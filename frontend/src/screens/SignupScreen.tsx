@@ -9,6 +9,7 @@ export const SignupScreen = () => {
   const formData = useAppForm({
     defaultValues: {
       username: "",
+      email: "",
       password: "",
       role: "ROLE_USER",
     },
@@ -24,6 +25,7 @@ export const SignupScreen = () => {
       <formData.AppForm>
         <formData.FormContainer extraError={error}>
           <formData.AppField name="username" children={(field) => <field.TextField label="Username" />} />
+          <formData.AppField name="email" children={(field) => <field.TextField label="Email" />} />
           <formData.AppField name="password" children={(field) => <field.PasswordField label="Password" />} />
           <formData.AppField
             name="role"
