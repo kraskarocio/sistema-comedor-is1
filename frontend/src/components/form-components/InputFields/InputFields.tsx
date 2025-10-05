@@ -1,9 +1,5 @@
-import { useId } from "react";
-
-import { ErrorContainer } from "@/components/form-components/ErrorContainer/ErrorContainer";
 import { useFieldContext } from "@/config/form-context";
-
-import styles from "./InputFields.module.css";
+import TextFieldMUI from '@mui/material/TextField';
 
 export const TextField = ({ label }: { label: string }) => {
   return <FieldWithType type="text" label={label} />;
@@ -14,13 +10,28 @@ export const PasswordField = ({ label }: { label: string }) => {
 };
 
 const FieldWithType = ({ label, type }: { label: string; type: string }) => {
-  const id = useId();
   const field = useFieldContext<string>();
+  const errorMessage = field.state.meta.errors[0]?.message || "";
+
   return (
     <>
-      <label htmlFor={id} className={styles.label}>
-        {label}
-      </label>
+      <TextFieldMUI
+        type={type}
+        id="outlined-required"
+        label={label}
+        data-testid="acagap"
+        fullWidth
+        onBlur={field.handleBlur}
+        value={field.state.value ?? ""}
+        onChange={(e) => field.handleChange(e.target.value)}
+        error={!!errorMessage}
+        helperText={errorMessage || " "}
+        slotProps={{
+          formHelperText: { sx: { minHeight: "1rem" } }
+        }}
+      />
+
+      {/*
       <div className={styles.dataContainer}>
         <input
           id={id}
@@ -32,7 +43,7 @@ const FieldWithType = ({ label, type }: { label: string; type: string }) => {
           onChange={(e) => field.handleChange(e.target.value)}
         />
         <ErrorContainer errors={field.state.meta.errors} />
-      </div>
+      </div> */}
     </>
   );
 };
