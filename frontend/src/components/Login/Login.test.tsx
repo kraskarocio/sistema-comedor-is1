@@ -10,7 +10,7 @@ describe("Login component - integration", () => {
     const mockOnSubmit = vi.fn();
     render(<Login onSubmit={mockOnSubmit} submitError={null} />);
 
-    const usernameInput = screen.getByTestId("username-input");
+    const usernameInput = screen.getByTestId("email-input");
     const passwordInput = screen.getByTestId("password-input");
     const submitButton = screen.getByRole("button", { name: /submit/i });
 
@@ -41,10 +41,10 @@ describe("Login component - integration", () => {
     const mockOnSubmit = vi.fn();
     render(<Login onSubmit={mockOnSubmit} submitError={null} />);
 
-    const usernameInput = screen.getByTestId("username-input");
+    const usernameInput = screen.getByTestId("email-input");
     const submitButton = screen.getByRole("button", { name: /submit/i });
 
-    fireEvent.change(usernameInput, { target: { value: "juanperez" } });
+    fireEvent.change(usernameInput, { target: { value: "juanperez@fi.uba.ar" } });
 
     expect(submitButton).toBeDisabled();
     expect(screen.getByText(/Password must not be empty/i)).toBeInTheDocument();
