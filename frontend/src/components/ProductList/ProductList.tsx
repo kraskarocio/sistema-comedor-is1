@@ -39,3 +39,32 @@ export function ProductList({ filters, onOpenDetail }: Props) {
     </>
   );
 }
+
+// --- Pagination local ---
+function Pagination({
+  page,
+  pageSize,
+  total,
+  onChange,
+}: {
+  page: number;
+  pageSize: number;
+  total: number;
+  onChange: (p: number) => void;
+}) {
+  const pages = Math.ceil(total / pageSize) || 1;
+  if (pages <= 1) return null;
+  return (
+    <nav className={styles.pagination} aria-label="pagination">
+      <button disabled={page <= 1} onClick={() => onChange(page - 1)}>
+        Prev
+      </button>
+      <span>
+        Page {page} / {pages}
+      </span>
+      <button disabled={page >= pages} onClick={() => onChange(page + 1)}>
+        Next
+      </button>
+    </nav>
+  );
+}
