@@ -1,5 +1,7 @@
-# Logs
-logs
+# -----------------------------
+# Logs & diagnostics
+# -----------------------------
+logs/
 *.log
 npm-debug.log*
 yarn-debug.log*
@@ -7,18 +9,139 @@ yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
 
-node_modules
-dist
-dist-ssr
-*.local
+# Node/Yarn caches (harmless if you don't use them)
+.npm/
+.pnpm-store/
+.yarn/*
+!.yarn/releases
+!.yarn/plugins
+!.yarn/sdks
+!.yarn/versions
+.pnp.*
+.pnp.js
 
-# Editor directories and files
+# -----------------------------
+# Dependencies
+# -----------------------------
+node_modules/
+
+# -----------------------------
+# Build output
+# -----------------------------
+dist/
+dist-ssr/
+build/
+
+# -----------------------------
+# Vite caches
+# -----------------------------
+.vite/
+node_modules/.vite/
+
+# -----------------------------
+# TypeScript
+# (tsc incremental build info)
+# -----------------------------
+*.tsbuildinfo
+*.tsbuildinfo.backup
+.tsbuildinfo
+
+# -----------------------------
+# Testing (Vitest / Playwright / Cypress)
+# -----------------------------
+coverage/
+.vitest/
+test-results/
+playwright-report/
+cypress/videos/
+cypress/screenshots/
+
+# -----------------------------
+# Linters / Formatters
+# -----------------------------
+.eslintcache
+.stylelintcache
+
+# -----------------------------
+# Environment & secrets
+# (Keep example templates tracked)
+# -----------------------------
+.env
+.env.*                 # e.g. .env.development, .env.production
+!.env.example
+.env.local
+.env.*.local
+.envrc
+.direnv/
+
+# -----------------------------
+# Editors / IDEs
+# -----------------------------
+# VS Code: ignore everything by default…
 .vscode/*
-!.vscode/extensions.json
-.idea
-.DS_Store
+# …but keep recommended extensions; uncomment lines below if you want to track settings/launch too
+# !.vscode/extensions.json
+# !.vscode/settings.json
+# !.vscode/launch.json
+# !.vscode/tasks.json
+
+# JetBrains / Fleet
+.idea/
+*.iml
+.fleet/
+
+# Misc editors
 *.suo
 *.ntvs*
 *.njsproj
 *.sln
+
+# Vim / swap / backups
 *.sw?
+*.swp
+*.swo
+*~
+.#*
+
+# -----------------------------
+# OS-specific cruft
+# -----------------------------
+.DS_Store
+Thumbs.db
+ehthumbs.db
+Icon?
+.LSOverride
+._*
+
+# -----------------------------
+# Temp / misc
+# -----------------------------
+tmp/
+temp/
+*.tmp
+*.temp
+*.pid
+*.seed
+*.pid.lock
+.nyc_output/
+.cache/
+.vscode-test/
+
+# -----------------------------
+# Packaging
+# -----------------------------
+*.tgz
+
+# -----------------------------
+# Hosting / CI outputs (optional)
+# -----------------------------
+.netlify/
+.vercel/
+storyblok/           # if used
+storybook-static/    # if you add Storybook later
+
+# -----------------------------
+# Docker (local overrides)
+# -----------------------------
+docker-compose.override.yml
+.docker/
