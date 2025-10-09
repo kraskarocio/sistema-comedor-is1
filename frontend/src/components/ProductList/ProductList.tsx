@@ -11,3 +11,31 @@ type Props = {
   onOpenDetail?: (id: number) => void;
 };
 
+export function ProductList({ filters, onOpenDetail }: Props) {
+  const { data, isLoading, isError, error } = useQuery({
+    queryKey: ["products", filters],
+    queryFn: () => listProducts(filters),
+    staleTime: 30_000,
+    gcTime: 5 * 60_000,
+  });
+
+  if (isLoading) return <p className={styles.state}>Loading menu…</p>;
+  if (isError) return <p className={styles.state}>Error: {(error as Error).message}</p>;
+  if (!data || data.items.length === 0) return <p className={styles.state}>No items match your filters.</p>;
+
+  return (
+    <>
+      <div className={styles.grid}>
+        {data.items.map((p) => (
+          <ProductCard key={p.id} product={p} onClick={onOpenDetail} />
+        ))}
+      </div>
+      <Pagination
+        page={data.page}
+        pageSize={data.pageSize}
+        total={data.total}
+        onChange={(page) => filters.onPageChange?.(page)}
+      />
+    </>
+  );
+}
