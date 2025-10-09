@@ -81,59 +81,59 @@ As a student, I want to view the available products so I can select a specific p
 
 ### Test 1: Access Menu from Sidebar
 
-* **Steps:**
-
+- **Steps:**
   1. Open the sidebar.
   2. Click on the “Products” option.
-* **Expected Result:**
+
+- **Expected Result:**
   Navigation to the products screen occurs, and all available products are displayed.
 
 ### Test 2: Access Menu via Category Selection
 
-* **Steps:**
-
+- **Steps:**
   1. Select a category from the home page.
-* **Expected Result:**
+
+- **Expected Result:**
   Navigation to the products screen occurs, and products are pre-filtered by the selected category.
 
 ### Test 3: Filter by Category
 
-* **Steps:**
-
+- **Steps:**
   1. On the products screen, select a category from the dropdown filter.
-* **Expected Result:**
+
+- **Expected Result:**
   Only products from the selected category are displayed.
 
 ### Test 4: Filter by Name
 
-* **Steps:**
-
+- **Steps:**
   1. Enter a product name or partial name in the search input.
-* **Expected Result:**
+
+- **Expected Result:**
   Only products matching the input text are displayed.
 
 ### Test 5: Display Product Cards
 
-* **Steps:**
-
+- **Steps:**
   1. Open the products screen.
-* **Expected Result:**
+
+- **Expected Result:**
   Each product is shown as a card with name, description, price, and “Add to Cart” button with a counter.
 
 ### Test 6: Out-of-Stock Products
 
-* **Steps:**
-
+- **Steps:**
   1. Open the products screen.
-* **Expected Result:**
+
+- **Expected Result:**
   Out-of-stock products appear greyed out with the text “Unavailable.” “Add to Cart” buttons are disabled.
 
 ### Test 7: Counter Validation
 
-* **Steps:**
-
+- **Steps:**
   1. Try entering negative numbers or non-numeric characters in the product counter.
-* **Expected Result:**
+
+- **Expected Result:**
   Only zero or positive integers are allowed in the counter.
 
 ---
