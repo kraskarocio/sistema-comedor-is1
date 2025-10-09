@@ -33,3 +33,10 @@ export type ProductFilters = {
   onPageChange?: (nextPage: number) => void;
 };
 
+export interface PagedResult<T> {
+  items: T[];
+  total: number;
+  page: number;
+  pageSize: number;
+}
+
