@@ -49,4 +49,13 @@ describe("Login component - integration", () => {
     expect(submitButton).toBeDisabled();
     expect(screen.getByText(/Password must not be empty/i)).toBeInTheDocument();
   });
+
+  it("shows submitError if passed as prop", async () => {
+    const mockOnSubmit = vi.fn();
+    const fakeServiceError = new Error("Network Error");
+    render(<Login onSubmit={mockOnSubmit} submitError={fakeServiceError} />);
+
+    expect(screen.getByText(/Error en los servicios. Vuelva a intentar el login, disculpe las molestias/i)).toBeInTheDocument();
+  });
+
 });
