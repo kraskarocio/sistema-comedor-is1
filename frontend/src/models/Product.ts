@@ -20,3 +20,16 @@ export interface Product {
   createdAt: string;      // ISO string
   updatedAt?: string;
 }
+
+export type ProductFilters = {
+  q?: string;
+  category?: FoodCategory;
+  diet?: "vegan" | "vegetarian" | "gluten-free";
+  spicyMax?: 0 | 1 | 2 | 3;
+  page?: number;          // 1-based
+  pageSize?: number;      // default 12
+  sort?: "name" | "-name" | "price" | "-price";
+  // internal callback used by ProductList pagination
+  onPageChange?: (nextPage: number) => void;
+};
+
