@@ -39,15 +39,15 @@ class UserService implements UserDetailsService {
     @Override
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
         return userRepository
-                .findByUsername(username)
+                .findByEmail(username)
                 .orElseThrow(() -> {
-                    var msg = String.format("Username '%s' not found", username);
+                    var msg = String.format("User with email '%s' not found", username);
                     return new UsernameNotFoundException(msg);
                 });
     }
 
     Optional<TokenDTO> createUser(UserCreateDTO data) {
-        if (userRepository.findByUsername(data.username()).isPresent()) {
+        if (userRepository.findByEmail(data.email()).isPresent()) {
             return loginUser(data);
         } else {
             var user = data.asUser(passwordEncoder::encode);
@@ -56,11 +56,24 @@ class UserService implements UserDetailsService {
         }
     }
 
+
+    boolean userExistsByEmail(String email) {
+        return userRepository.findByEmail(email).isPresent();
+    }
+
     Optional<TokenDTO> loginUser(UserCredentials data) {
-        Optional<User> maybeUser = userRepository.findByUsername(data.username());
-        return maybeUser
-                .filter(user -> passwordEncoder.matches(data.password(), user.getPassword()))
-                .map(this::generateTokens);
+        Optional<User> maybeUser = userRepository.findByEmail(data.email());        
+        if (maybeUser.isEmpty()) {
+            return Optional.empty();
+        }
+        
+        User user = maybeUser.get();
+        
+        if (!passwordEncoder.matches(data.password(), user.getPassword())) {
+            return Optional.empty();
+        }
+        
+        return Optional.of(generateTokens(user));
     }
 
     Optional<TokenDTO> refresh(RefreshDTO data) {
