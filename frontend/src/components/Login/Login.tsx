@@ -11,7 +11,7 @@ type Props = {
 export function Login({ onSubmit, submitError }: Props) {
   const formData = useAppForm({
     defaultValues: {
-      username: "",
+      email: "",
       password: "",
     },
     validators: {
@@ -37,7 +37,7 @@ export function Login({ onSubmit, submitError }: Props) {
       </Typography>
       <formData.AppForm>
         <formData.FormContainer extraError={submitError}>
-          <formData.AppField name="username" children={(field) => <field.TextField label="Username" />} />
+          <formData.AppField name="email" children={(field) => <field.TextField label="Email" />} />
           <formData.AppField name="password" children={(field) => <field.PasswordField label="Password" />} />
         </formData.FormContainer>
         <Box display="flex" flexDirection="row" gap="4px">

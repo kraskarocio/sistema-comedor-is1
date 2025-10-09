@@ -32,13 +32,18 @@ class SessionRestController {
     @PostMapping(produces = "application/json")
     @Operation(summary = "Log in, creating a new session")
     @ResponseStatus(HttpStatus.CREATED)
-    @ApiResponse(responseCode = "401", description = "Invalid username or password supplied", content = @Content)
+    @ApiResponse(responseCode = "401", description = "Invalid email or password", content = @Content)
+    @ApiResponse(responseCode = "404", description = "User not found", content = @Content)
     public TokenDTO login(
             @Valid @NonNull @RequestBody UserLoginDTO data
     ) throws MethodArgumentNotValidException {
-        return userService
-                .loginUser(data)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED));
+        if (userService.userExistsByEmail(data.email())) {
+            return userService
+                    .loginUser(data)
+                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid email or password"));
+        } else {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "No account found.");
+        }
     }
 
     @PutMapping(produces = "application/json")
