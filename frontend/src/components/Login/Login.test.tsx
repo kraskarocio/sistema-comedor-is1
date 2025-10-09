@@ -1,0 +1,26 @@
+import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { describe, it, expect, vi } from "vitest";
+import { Login } from "./Login";
+import { fireEvent } from "@testing-library/react";
+
+describe("Login component - integration", () => {
+
+  it("calls onSubmit with username and password on successful form submission", async () => {
+    const mockOnSubmit = vi.fn();
+    render(<Login onSubmit={mockOnSubmit} submitError={null} />);
+
+    const usernameInput = screen.getByTestId("username-input");
+    const passwordInput = screen.getByTestId("password-input");
+    const submitButton = screen.getByRole("button", { name: /submit/i });
+
+    fireEvent.change(usernameInput, { target: { value: "juanperez" } });
+    fireEvent.change(passwordInput, { target: { value: "Password123" } });
+    await userEvent.click(submitButton);
+
+    expect(mockOnSubmit).toHaveBeenCalledWith({
+      username: "juanperez",
+      password: "Password123",
+    });
+  });
+});
