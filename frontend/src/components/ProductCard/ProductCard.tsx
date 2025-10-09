@@ -6,3 +6,16 @@ type Props = {
     product: Product;
     onClick?: (id: number) => void;
 };
+
+function badgeForCategory(cat: Product["category"]) {
+    const label = {
+        burger: "Burger",
+        pizza: "Pizza",
+        coffee: "Coffee",
+        drink: "Drink",
+        salad: "Salad",
+        dessert: "Dessert",
+        side: "Side",
+    }[cat];
+    return <span className={styles.badge}>{label}</span>;
+}
