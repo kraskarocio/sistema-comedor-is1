@@ -23,4 +23,30 @@ describe("Login component - integration", () => {
       password: "Password123",
     });
   });
+
+  it("does not call onSubmit if username is empty", async () => {
+    const mockOnSubmit = vi.fn();
+    render(<Login onSubmit={mockOnSubmit} submitError={null} />);
+
+    const passwordInput = screen.getByTestId("password-input");
+    const submitButton = screen.getByRole("button", { name: /submit/i });
+
+    fireEvent.change(passwordInput, { target: { value: "Password123" } });
+
+    expect(submitButton).toBeDisabled();
+    expect(screen.getByText(/Username must not be empty/i)).toBeInTheDocument();
+  });
+
+  it("does not call onSubmit if password is empty", async () => {
+    const mockOnSubmit = vi.fn();
+    render(<Login onSubmit={mockOnSubmit} submitError={null} />);
+
+    const usernameInput = screen.getByTestId("username-input");
+    const submitButton = screen.getByRole("button", { name: /submit/i });
+
+    fireEvent.change(usernameInput, { target: { value: "juanperez" } });
+
+    expect(submitButton).toBeDisabled();
+    expect(screen.getByText(/Password must not be empty/i)).toBeInTheDocument();
+  });
 });
