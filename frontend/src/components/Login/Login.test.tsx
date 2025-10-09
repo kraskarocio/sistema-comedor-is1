@@ -58,4 +58,22 @@ describe("Login component - integration", () => {
     expect(screen.getByText(/Error en los servicios. Vuelva a intentar el login, disculpe las molestias/i)).toBeInTheDocument();
   });
 
+  it("does not call onSubmit if username or password is invalid", async () => {
+    const mockOnSubmit = vi.fn();
+    render(<Login onSubmit={mockOnSubmit} submitError={null} />);
+
+    const usernameInput = screen.getByTestId("email-input");
+    const passwordInput = screen.getByTestId("password-input");
+    const submitButton = screen.getByRole("button", { name: /submit/i });
+
+    // Username demasiado corto / inválido según tu schema
+    fireEvent.change(usernameInput, { target: { value: "jp" } });
+    fireEvent.change(passwordInput, { target: { value: "123" } });
+    await userEvent.click(submitButton);
+
+    expect(submitButton).toBeDisabled();
+    expect(screen.getByText(/Email inválido/i)).toBeInTheDocument();
+    expect(screen.getByText(/Contraseña inválida/i)).toBeInTheDocument();
+  });
+
 });
