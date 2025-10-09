@@ -3,6 +3,7 @@ import { Redirect, Route, Switch } from "wouter";
 import { BrandCreateScreen } from "@/screens/BrandCreateScreen";
 import { BrandDetailScreen } from "@/screens/BrandDetailScreen";
 import { BrandListScreen } from "@/screens/BrandListScreen";
+import {ProductListScreen } from "@/screens/ProductListScreen";
 import { LoginScreen } from "@/screens/LoginScreen";
 import { MainScreen } from "@/screens/MainScreen";
 import { SignupScreen } from "@/screens/SignupScreen";
@@ -38,6 +39,9 @@ export const Navigation = () => {
           </Route>
           <Route path="/signup">
             <SignupScreen />
+          </Route>
+          <Route path="/products">
+            <ProductListScreen />
           </Route>
           <Route>
             <Redirect href="/signup" />
