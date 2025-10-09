@@ -20,3 +20,104 @@ const DIETS: Array<{ id: NonNullable<ProductFilters["diet"]>; name: string }> = 
   { id: "gluten-free", name: "Gluten-free" },
 ];
 
+export function ProductListScreen() {
+  const [q, setQ] = useState("");
+  const [category, setCategory] = useState<FoodCategory | undefined>(undefined);
+  const [diet, setDiet] = useState<ProductFilters["diet"]>(undefined);
+  const [spicyMax, setSpicyMax] = useState<0 | 1 | 2 | 3 | undefined>(undefined);
+  const [sort, setSort] = useState<ProductFilters["sort"]>("name");
+  const [page, setPage] = useState(1);
+
+  const filters = useMemo<ProductFilters & { onPageChange: (p: number) => void }>(
+    () => ({ q, category, diet, spicyMax, sort, page, pageSize: 12, onPageChange: setPage }),
+    [q, category, diet, spicyMax, sort, page],
+  );
+
+  function openDetail(id: number) {
+    // hook up routing later when we add /products/:id
+    console.log("open menu item", id);
+  }
+
+  return (
+    <CommonLayout>
+      <section style={{ display: "flex", gap: 12, flexWrap: "wrap", alignItems: "center" }}>
+        <input
+          value={q}
+          onChange={(e) => {
+            setQ(e.target.value);
+            setPage(1);
+          }}
+          placeholder="Search menu… (e.g., pizza, burger, coffee)"
+          aria-label="Search"
+          style={{ padding: "10px 12px", borderRadius: 10, border: "1px solid #ccc", minWidth: 240 }}
+        />
+
+        <select
+          value={category ?? ""}
+          onChange={(e) => {
+            setCategory((e.target.value || undefined) as any);
+            setPage(1);
+          }}
+          aria-label="Filter by category"
+          style={{ padding: "10px 12px", borderRadius: 10, border: "1px solid #ccc" }}
+        >
+          <option value="">All categories</option>
+          {CATEGORIES.map((c) => (
+            <option key={c.id} value={c.id}>
+              {c.name}
+            </option>
+          ))}
+        </select>
+
+        <select
+          value={diet ?? ""}
+          onChange={(e) => {
+            setDiet((e.target.value || undefined) as any);
+            setPage(1);
+          }}
+          aria-label="Filter by diet"
+          style={{ padding: "10px 12px", borderRadius: 10, border: "1px solid #ccc" }}
+        >
+          <option value="">Any diet</option>
+          {DIETS.map((d) => (
+            <option key={d.id} value={d.id}>
+              {d.name}
+            </option>
+          ))}
+        </select>
+
+        <select
+          value={spicyMax ?? ""}
+          onChange={(e) => {
+            setSpicyMax((e.target.value ? Number(e.target.value) : undefined) as any);
+            setPage(1);
+          }}
+          aria-label="Max spicy"
+          style={{ padding: "10px 12px", borderRadius: 10, border: "1px solid #ccc" }}
+        >
+          <option value="">Any spice</option>
+          <option value={0}>No spice</option>
+          <option value={1}>Mild (≤1)</option>
+          <option value={2}>Medium (≤2)</option>
+          <option value={3}>Hot (≤3)</option>
+        </select>
+
+        <select
+          value={sort}
+          onChange={(e) => {
+            setSort(e.target.value as any);
+            setPage(1);
+          }}
+          aria-label="Sort"
+          style={{ padding: "10px 12px", borderRadius: 10, border: "1px solid #ccc" }}
+        >
+          <option value="name">Sort: Name (A→Z)</option>
+          <option value="-name">Sort: Name (Z→A)</option>
+          <option value="price">Sort: Price (low→high)</option>
+          <option value="-price">Sort: Price (high→low)</option>
+        </select>
+      </section>
+
+    </CommonLayout>
+  );
+}
