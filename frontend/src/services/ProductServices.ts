@@ -46,3 +46,8 @@ export async function listProducts(filters: ProductFilters = {}): Promise<PagedR
   const items = data.slice(start, start + pageSize);
   return { items, total, page, pageSize };
 }
+
+export async function getProduct(id: number) {
+  await delay();
+  return P.find((p) => p.id === id);
+}
