@@ -1,12 +1,12 @@
 import { useFieldContext } from "@/config/form-context";
 import TextFieldMUI from '@mui/material/TextField';
 
-export const TextField = ({ label }: { label: string }) => {
-  return <FieldWithType type="text" label={label} />;
+export const TextField = ({ label, testId }: { label: string; testId?: string }) => {
+  return <FieldWithType type="text" label={label} testId={testId} />;
 };
 
 export const PasswordField = ({ label }: { label: string }) => {
-  return <FieldWithType type="password" label={label} />;
+  return <FieldWithType type="password" label={label} testId="password-input"/>;
 };
 
 const FieldWithType = ({ label, type }: { label: string; type: string }) => {
