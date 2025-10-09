@@ -14,12 +14,12 @@ describe("Login component - integration", () => {
     const passwordInput = screen.getByTestId("password-input");
     const submitButton = screen.getByRole("button", { name: /submit/i });
 
-    fireEvent.change(usernameInput, { target: { value: "juanperez" } });
+    fireEvent.change(usernameInput, { target: { value: "juanperez@fi.uba.ar" } });
     fireEvent.change(passwordInput, { target: { value: "Password123" } });
     await userEvent.click(submitButton);
 
     expect(mockOnSubmit).toHaveBeenCalledWith({
-      username: "juanperez",
+      username: "juanperez@fi.uba.ar",
       password: "Password123",
     });
   });
