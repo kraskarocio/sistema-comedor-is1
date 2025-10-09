@@ -118,6 +118,7 @@ export function ProductListScreen() {
         </select>
       </section>
 
+      <ProductList filters={filters} onOpenDetail={openDetail} />
     </CommonLayout>
   );
 }
