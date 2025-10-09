@@ -19,3 +19,8 @@ function badgeForCategory(cat: Product["category"]) {
     }[cat];
     return <span className={styles.badge}>{label}</span>;
 }
+
+function spicyIcon(level = 0) {
+    return "🌶".repeat(level);
+}
+
