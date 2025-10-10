@@ -19,7 +19,7 @@ describe("Login component - integration", () => {
     await userEvent.click(submitButton);
 
     expect(mockOnSubmit).toHaveBeenCalledWith({
-      username: "juanperez@fi.uba.ar",
+      email: "juanperez@fi.uba.ar",
       password: "Password123",
     });
   });
@@ -34,7 +34,7 @@ describe("Login component - integration", () => {
     fireEvent.change(passwordInput, { target: { value: "Password123" } });
 
     expect(submitButton).toBeDisabled();
-    expect(screen.getByText(/Username must not be empty/i)).toBeInTheDocument();
+    expect(screen.getByText(/Required field/i)).toBeInTheDocument();
   });
 
   it("does not call onSubmit if password is empty", async () => {
@@ -47,18 +47,18 @@ describe("Login component - integration", () => {
     fireEvent.change(usernameInput, { target: { value: "juanperez@fi.uba.ar" } });
 
     expect(submitButton).toBeDisabled();
-    expect(screen.getByText(/Password must not be empty/i)).toBeInTheDocument();
+    expect(screen.getByText(/Required field/i)).toBeInTheDocument();
   });
 
   it("shows submitError if passed as prop", async () => {
     const mockOnSubmit = vi.fn();
-    const fakeServiceError = new Error("Network Error");
+    const fakeServiceError = new Error("Please try again");
     render(<Login onSubmit={mockOnSubmit} submitError={fakeServiceError} />);
 
-    expect(screen.getByText(/Error en los servicios. Vuelva a intentar el login, disculpe las molestias/i)).toBeInTheDocument();
+		expect(screen.getByText(/Please try again/i)).toBeInTheDocument();
   });
 
-  it("does not call onSubmit if username or password is invalid", async () => {
+  it("does not call onSubmit if email does not contain @", async () => {
     const mockOnSubmit = vi.fn();
     render(<Login onSubmit={mockOnSubmit} submitError={null} />);
 
@@ -66,14 +66,70 @@ describe("Login component - integration", () => {
     const passwordInput = screen.getByTestId("password-input");
     const submitButton = screen.getByRole("button", { name: /submit/i });
 
-    // Username demasiado corto / inválido según tu schema
-    fireEvent.change(usernameInput, { target: { value: "jp" } });
-    fireEvent.change(passwordInput, { target: { value: "123" } });
-    await userEvent.click(submitButton);
+    fireEvent.change(usernameInput, { target: { value: "juanperez.fi.uba.ar" } });
+    fireEvent.change(passwordInput, { target: { value: "Password123" } });
 
     expect(submitButton).toBeDisabled();
-    expect(screen.getByText(/Email inválido/i)).toBeInTheDocument();
-    expect(screen.getByText(/Contraseña inválida/i)).toBeInTheDocument();
+    expect(screen.getByText(/Invalid email address/i)).toBeInTheDocument();
   });
 
+  it("does not call onSubmit if email does not contain a dot", async () => {
+    const mockOnSubmit = vi.fn();
+    render(<Login onSubmit={mockOnSubmit} submitError={null} />);
+
+    const usernameInput = screen.getByTestId("email-input");
+    const passwordInput = screen.getByTestId("password-input");
+    const submitButton = screen.getByRole("button", { name: /submit/i });
+
+    fireEvent.change(usernameInput, { target: { value: "juanperez@fiubaar" } });
+    fireEvent.change(passwordInput, { target: { value: "Password123" } });
+
+    expect(submitButton).toBeDisabled();
+    expect(screen.getByText(/Invalid email address/i)).toBeInTheDocument();
+  });
+
+  it("does not call onSubmit if email is shorter than 4 characters", async () => {
+    const mockOnSubmit = vi.fn();
+    render(<Login onSubmit={mockOnSubmit} submitError={null} />);
+
+    const usernameInput = screen.getByTestId("email-input");
+    const passwordInput = screen.getByTestId("password-input");
+    const submitButton = screen.getByRole("button", { name: /submit/i });
+
+    fireEvent.change(usernameInput, { target: { value: "j@a" } });
+    fireEvent.change(passwordInput, { target: { value: "Password123" } });
+
+    expect(submitButton).toBeDisabled();
+    expect(screen.getByText(/Invalid email address/i)).toBeInTheDocument();
+  });
+
+  it("does not call onSubmit if password is shorter than 4 character", async () => {
+    const mockOnSubmit = vi.fn();
+    render(<Login onSubmit={mockOnSubmit} submitError={null} />);
+
+    const usernameInput = screen.getByTestId("email-input");
+    const passwordInput = screen.getByTestId("password-input");
+    const submitButton = screen.getByRole("button", { name: /submit/i });
+
+    fireEvent.change(usernameInput, { target: { value: "juanperez@fi.uba.ar" } });
+    fireEvent.change(passwordInput, { target: { value: "123" } });
+
+    expect(submitButton).toBeDisabled();
+    expect(screen.getByText(/Invalid password/i)).toBeInTheDocument();
+  });
+
+  it("does not call onSubmit if password does not have a number", async () => {
+    const mockOnSubmit = vi.fn();
+    render(<Login onSubmit={mockOnSubmit} submitError={null} />);
+
+    const usernameInput = screen.getByTestId("email-input");
+    const passwordInput = screen.getByTestId("password-input");
+    const submitButton = screen.getByRole("button", { name: /submit/i });
+
+    fireEvent.change(usernameInput, { target: { value: "juanperez@fi.uba.ar" } });
+    fireEvent.change(passwordInput, { target: { value: "Password" } });
+
+    expect(submitButton).toBeDisabled();
+    expect(screen.getByText(/Invalid password/i)).toBeInTheDocument();
+  });
 });

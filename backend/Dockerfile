@@ -4,7 +4,7 @@ WORKDIR /home/app
 COPY pom.xml pom.xml
 RUN mvn dependency:go-offline
 COPY . .
-RUN mvn package -DskipTests
+RUN mvn package
 
 # Stage 2 (runtime): Run the jar file in a minimal environment
 FROM eclipse-temurin:21-jre AS deploy
