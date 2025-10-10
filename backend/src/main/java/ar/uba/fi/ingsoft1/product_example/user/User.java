@@ -23,19 +23,27 @@ public class User implements UserDetails, UserCredentials {
     @Column(unique = true, nullable = false)
     private String username;
 
+    @Column(unique = true, nullable = false)
+    private String email;
+
     @Column(nullable = false)
     private String password;
 
     @Column(nullable = false)
     private String role;
 
-    public User(String username, String password, String role) {
+    public User(String username, String email, String password, String role) {
         this.username = username;
+        this.email = email;
         this.password = password;
         this.role = role;
     }
 
     @Override
+    public String email(){
+        return this.email;
+    }
+     
     public String username() {
         return this.username;
     }
@@ -58,6 +66,10 @@ public class User implements UserDetails, UserCredentials {
     public String getRole() {
         return role;
     }
+
+    public String getEmail() {
+        return email;
+    } 
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {

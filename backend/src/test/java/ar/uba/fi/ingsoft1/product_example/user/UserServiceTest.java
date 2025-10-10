@@ -19,6 +19,7 @@ class UserServiceTest {
     private UserService userService;
 
     private static final String USERNAME = "user";
+    private static final String EMAIL = "user@example.com";
     private static final String PASSWORD = "password";
 
     @BeforeEach
@@ -27,10 +28,10 @@ class UserServiceTest {
         var passwordHash = passwordEncoder.encode(PASSWORD);
 
         UserRepository userRepository = mock();
-        when(userRepository.findByUsername(anyString()))
+        when(userRepository.findByEmail(anyString()))
                 .thenReturn(Optional.empty());
-        when(userRepository.findByUsername(USERNAME))
-                .thenReturn(Optional.of(new User(USERNAME, passwordHash, "ROLE_USER")));
+        when(userRepository.findByEmail(EMAIL))
+                .thenReturn(Optional.of(new User(USERNAME, EMAIL, passwordHash, "ROLE_USER")));
 
         var key = "0".repeat(64);
         userService = new UserService(
@@ -43,19 +44,19 @@ class UserServiceTest {
 
     @Test
     void loginUser() {
-        var response = userService.loginUser(new UserLoginDTO(USERNAME, PASSWORD));
+        var response = userService.loginUser(new UserLoginDTO(EMAIL, PASSWORD));
         assertNotNull(response.orElseThrow());
     }
 
     @Test
     void loginWithWrongPassword() {
-        var response = userService.loginUser(new UserLoginDTO(USERNAME, PASSWORD + "_wrong"));
+        var response = userService.loginUser(new UserLoginDTO(EMAIL, PASSWORD + "_wrong"));
         assertEquals(Optional.empty(), response);
     }
 
     @Test
     void loginNonexistentUser() {
-        var response = userService.loginUser(new UserLoginDTO(USERNAME + "_wrong", PASSWORD));
+        var response = userService.loginUser(new UserLoginDTO("wrong@example.com", PASSWORD));
         assertEquals(Optional.empty(), response);
     }
 }

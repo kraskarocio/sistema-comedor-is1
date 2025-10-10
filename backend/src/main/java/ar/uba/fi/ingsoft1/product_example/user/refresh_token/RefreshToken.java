@@ -13,7 +13,6 @@ import java.time.Instant;
 
 @Entity
 @NoArgsConstructor
-@AllArgsConstructor
 public class RefreshToken {
     @Id
     private String value;
@@ -25,15 +24,13 @@ public class RefreshToken {
     @Column(nullable = false)
     private Instant expiresAt;
 
-    public String value() {
-        return this.value;
+    public RefreshToken(String value, User user, Instant expiresAt) {
+        this.value = value;
+        this.user = user;
+        this.expiresAt = expiresAt;
     }
 
-    public User user() {
-        return this.user;
-    }
-
-    public boolean isValid() {
-        return expiresAt.isAfter(Instant.now());
-    }
+    public String value() { return value; }
+    public User user() { return user; }
+    public boolean isValid() { return expiresAt.isAfter(Instant.now()); }
 }

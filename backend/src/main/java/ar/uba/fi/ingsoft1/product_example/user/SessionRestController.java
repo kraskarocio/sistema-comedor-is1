@@ -32,24 +32,48 @@ class SessionRestController {
     @PostMapping(produces = "application/json")
     @Operation(summary = "Log in, creating a new session")
     @ResponseStatus(HttpStatus.CREATED)
-    @ApiResponse(responseCode = "401", description = "Invalid username or password supplied", content = @Content)
-    public TokenDTO login(
-            @Valid @NonNull @RequestBody UserLoginDTO data
-    ) throws MethodArgumentNotValidException {
+    @ApiResponse(responseCode = "400", description = "Invalid email or password format", content = @Content)
+    @ApiResponse(responseCode = "401", description = "Invalid email or password", content = @Content)
+    @ApiResponse(responseCode = "404", description = "User not found", content = @Content)
+    public TokenDTO login(@Valid @NonNull @RequestBody UserLoginDTO data)
+            throws MethodArgumentNotValidException {
+
+        if (!isValidEmail(data.email())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Email inválido");
+        }
+        if (!isValidPassword(data.password())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Contraseña inválida");
+        }
+
+        // Login
         return userService
                 .loginUser(data)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED));
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.UNAUTHORIZED,
+                        "Contraseña incorrecta o usuario no registrado"
+                ));
+
     }
 
     @PutMapping(produces = "application/json")
     @Operation(summary = "Refresh a session")
     @ResponseStatus(HttpStatus.OK)
     @ApiResponse(responseCode = "401", description = "Invalid refresh token supplied", content = @Content)
-    public TokenDTO refresh(
-            @Valid @NonNull @RequestBody RefreshDTO data
-    ) throws MethodArgumentNotValidException {
+    public TokenDTO refresh(@Valid @NonNull @RequestBody RefreshDTO data)
+            throws MethodArgumentNotValidException {
         return userService
                 .refresh(data)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED));
+    }
+
+    // ===== Métodos privados para validación =====
+    private boolean isValidEmail(String email) {
+        if (email == null || email.length() <= 4) return false;
+        return email.matches("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$");
+    }
+
+    private boolean isValidPassword(String password) {
+        if (password == null) return false;
+        return password.matches("^(?=.*\\d)[A-Za-z\\d]{8,}$");
     }
 }

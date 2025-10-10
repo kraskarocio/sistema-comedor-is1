@@ -52,7 +52,6 @@ const formData = useAppForm({
       reader.readAsDataURL(file);
     }
   };
-
   return (
     <CommonLayout>
       <Box

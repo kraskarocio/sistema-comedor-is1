@@ -40,7 +40,7 @@ export const Navigation = () => {
             <SignupScreen />
           </Route>
           <Route>
-            <Redirect href="/signup" />
+            <Redirect href="/login" />
           </Route>
         </Switch>
       );
