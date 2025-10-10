@@ -1,0 +1,66 @@
+.sidebar {
+  --collapsed: 45px; /* collapsed width */
+  --expanded: 220px; /* expanded width on hover */
+  position: fixed; /* ← pin to the viewport */
+  left: 0;
+  top: 0;
+  height: 100vh; /* ← full viewport height */
+  width: var(--collapsed);
+  transition: width 0.2s ease;
+  z-index: 20;
+  background: #242424;
+  color: #fff;
+  border-right: 1px solid #474747;
+  padding: 8px 6px;
+  overflow: hidden;
+}
+
+.sidebar:hover,
+.sidebar:focus-within {
+  width: var(--expanded);
+}
+
+.list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  color: white;
+  text-decoration: none;
+}
+
+.item:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.icon {
+  font-size: 18px;
+  line-height: 1;
+}
+
+.label {
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+
+/* show labels on hover/keyboard focus (expanded state) */
+.sidebar:hover .label,
+.sidebar:focus-within .label {
+  opacity: 1;
+}
+
+/* active route */
+.active .item {
+  background: rgba(255, 255, 255, 0.14);
+}
