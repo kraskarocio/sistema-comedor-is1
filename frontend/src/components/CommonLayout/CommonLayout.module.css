@@ -7,7 +7,6 @@
 .contentRow {
   display: flex;
   flex: 1 0 0;
-  gap: 24px; /* <- exact space between sidebar and body */
   min-height: 0; /* good flex hygiene */
 }
 
@@ -17,13 +16,12 @@
   display: flex;
   flex-direction: column;
   align-items: center; /* keeps inner content centered horizontally */
-  padding: 0 2rem;
-  padding-left: 45px; /* collapsed width: match --collapsed */
+  padding-left: 56px; /* collapsed width: match --collapsed */
   transition: padding-left 0.2s ease;
 }
 
 /* When the sidebar is hovered or keyboard-focused, expand the left padding */
 [data-sidebar]:hover ~ .body,
 [data-sidebar]:focus-within ~ .body {
-  padding-left: 220px; /* expanded width: match --expanded */
+  padding-left: 211px; /* expanded width: match --expanded */
 }
