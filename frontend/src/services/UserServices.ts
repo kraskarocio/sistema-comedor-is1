@@ -11,7 +11,7 @@ function handleAuthError(errorText: string, statusCode: number): Error {
       const message = errorJson.message;
       return new Error(message);
     }
-  } catch {
+  } catch (err) {
 		console.warn("Failed to parse error JSON:", err);
   }
   if (statusCode === 404) {
