@@ -12,7 +12,7 @@ function handleAuthError(errorText: string, statusCode: number): Error {
       return new Error(message);
     }
   } catch {
-
+		console.warn("Failed to parse error JSON:", err);
   }
   if (statusCode === 404) {
     return new Error("No account found.");

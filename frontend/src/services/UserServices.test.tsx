@@ -14,7 +14,7 @@ vi.mock("@/config/app-query-client", () => ({
 import { useLogin } from "./UserServices";
 
 describe("UserServices - useLogin / auth error handling", () => {
-  let globalFetch: any;
+  let globalFetch: typeof global.fetch;
 
   beforeEach(() => {
     globalFetch = global.fetch;
@@ -98,7 +98,7 @@ describe("UserServices - useLogin / auth error handling", () => {
     );
 
 		const setTokenMock = vi.fn();
-		(TokenContext.useToken as any).mockReturnValue([{ state: "LOGGED_OUT" }, setTokenMock]);
+		(TokenContext.useToken as jest.Mock).mockReturnValue([{ state: "LOGGED_OUT" }, setTokenMock]);
 
     const { result } = renderUseLogin();
     await result.current.mutateAsync({ email: "test@test.com", password: "1234" });
