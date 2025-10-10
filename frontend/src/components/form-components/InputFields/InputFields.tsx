@@ -9,7 +9,7 @@ export const PasswordField = ({ label }: { label: string }) => {
   return <FieldWithType type="password" label={label} testId="password-input"/>;
 };
 
-const FieldWithType = ({ label, type }: { label: string; type: string }) => {
+const FieldWithType = ({ label, type, testId }: { label: string; type: string; testId?: string }) => {
   const field = useFieldContext<string>();
   const errorMessage = field.state.meta.errors[0]?.message || "";
 
@@ -29,6 +29,7 @@ const FieldWithType = ({ label, type }: { label: string; type: string }) => {
         slotProps={{
           formHelperText: { sx: { minHeight: "1rem" } }
         }}
+				inputProps={{ "data-testid": testId }}
       />
 
       {/*
