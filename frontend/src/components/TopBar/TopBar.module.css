@@ -1,21 +1,16 @@
 .topBar {
   display: flex;
-  list-style: none;
   justify-content: flex-end;
   align-items: center;
   padding: 1.15rem 1rem;
   border-bottom: 1px solid #474747;
 }
 
-.topBar > * {
-  margin: 1rem;
-}
-
 .menu {
   display: flex;
   gap: 1rem;
   list-style: none;
-  margin: 0;
+  margin-right: 0.5rem;
   padding: 0;
 }
 
@@ -31,4 +26,5 @@
 
 .menu a:hover,
 .menu button:hover {
+  color: #fff;
 }
