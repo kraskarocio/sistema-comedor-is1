@@ -7,7 +7,7 @@ import { SidebarItem } from "./SidebarItem";
 export function Sidebar() {
   return (
     <nav className={styles.sidebar} data-sidebar aria-label="Sidebar">
-      <ul className={styles.list}>
+      <ul className={styles.sideBarList}>
         <SidebarItem href="/" Icon={Home} label="Home" match="prefix" />
         <SidebarItem href="/products" Icon={ForkKnifeCrossed} label="Combos" match="prefix" />
         <SidebarItem href="/products" Icon={Hamburger} label="Products" match="prefix" />
