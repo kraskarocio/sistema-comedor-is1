@@ -4,34 +4,21 @@
   min-height: 100vh;
 }
 
-.topBar {
-  display: flex;
-  flex-direction: row;
-  list-style: none;
-
-  border-bottom: 1px solid #474747;
-  align-items: center;
-  justify-content: end;
-}
-
-.topBar > * {
-  margin: 1rem;
-}
-
 .contentRow {
   display: flex;
   flex: 1 0 0;
+  gap: 24px; /* <- exact space between sidebar and body */
   min-height: 0; /* good flex hygiene */
 }
 
 .body {
   flex: 1 0 0;
+  margin-top: 1rem;
   display: flex;
   flex-direction: column;
   align-items: center; /* keeps inner content centered horizontally */
   padding: 0 2rem;
-  padding: 0 2rem;
-  padding-left: 56px; /* collapsed width: match --collapsed */
+  padding-left: 45px; /* collapsed width: match --collapsed */
   transition: padding-left 0.2s ease;
 }
 
