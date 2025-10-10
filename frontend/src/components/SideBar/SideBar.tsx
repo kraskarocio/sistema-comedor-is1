@@ -1,18 +1,18 @@
 import { Coffee, CupSoda, ForkKnifeCrossed, Hamburger, Home } from "lucide-react";
 import React from "react";
 
-import styles from "./Sidebar.module.css";
-import { SidebarItem } from "./SidebarItem";
+import styles from "./SideBar.module.css";
+import { SideBarItem } from "./SideBarItem";
 
-export function Sidebar() {
+export function SideBar() {
   return (
-    <nav className={styles.sidebar} data-sidebar aria-label="Sidebar">
+    <nav className={styles.sidebar} data-sidebar aria-label="SideBar">
       <ul className={styles.sideBarList}>
-        <SidebarItem href="/" Icon={Home} label="Home" match="prefix" />
-        <SidebarItem href="/products" Icon={ForkKnifeCrossed} label="Combos" match="prefix" />
-        <SidebarItem href="/products" Icon={Hamburger} label="Products" match="prefix" />
-        <SidebarItem href="/products" Icon={Coffee} label="Coffee" match="prefix" />
-        <SidebarItem href="/products" Icon={CupSoda} label="Drinks" match="prefix" />
+        <SideBarItem href="/" Icon={Home} label="Home" match="prefix" />
+        <SideBarItem href="/products" Icon={ForkKnifeCrossed} label="Combos" match="prefix" />
+        <SideBarItem href="/products" Icon={Hamburger} label="Products" match="prefix" />
+        <SideBarItem href="/products" Icon={Coffee} label="Coffee" match="prefix" />
+        <SideBarItem href="/products" Icon={CupSoda} label="Drinks" match="prefix" />
       </ul>
     </nav>
   );
