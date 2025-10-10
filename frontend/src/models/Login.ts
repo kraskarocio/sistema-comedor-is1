@@ -1,14 +1,20 @@
 import { z } from "zod";
 
 export const SignupRequestSchema = z.object({
-  username: z.string().min(1, "Username must not be empty"),
-  email: z.string().email("Invalid email address"),
+  username: z.string().nonempty("Required field"),
+  email: z.string().nonempty("Required field").email("Invalid email address"),
     password: z
     .string()
+		.nonempty("Required field")
     .min(8, "Password must be at least 8 characters long")
     .regex(/^[A-Za-z0-9]+$/, "Password must contain only letters and numbers")
     .regex(/\d/, "Password must contain at least one number"),
   role: z.string(),
+  nombre: z.string().nonempty("Required field"),
+  apellido: z.string().nonempty("Required field"),
+  edad: z.string().nonempty("Required field"),
+  genero: z.string().nonempty("Required field"),
+  domicilio: z.string().nonempty("Required field"),
 });
 
 export type SignupRequest = z.infer<typeof SignupRequestSchema>;

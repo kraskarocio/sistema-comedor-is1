@@ -91,6 +91,7 @@ const formData = useAppForm({
                 <Avatar
                   src={photoPreview || undefined}
                   sx={{ width: 100, height: 100 }}
+									data-testid="photo-preview" // <- agregar
                 />
                 <input
                   accept="image/jpeg,image/png,image/jpg"
@@ -98,6 +99,7 @@ const formData = useAppForm({
                   id="photo-upload"
                   type="file"
                   onChange={handlePhotoUpload}
+									data-testid="photo-input"
                 />
                 <label htmlFor="photo-upload">
                   <IconButton 
@@ -115,21 +117,21 @@ const formData = useAppForm({
 
               <formData.AppField 
                 name="nombre" 
-                children={(field) => <field.TextField label="Name" />} 
+                children={(field) => <field.TextField label="Name" testId="name-input" />} 
               />
               <formData.AppField 
                 name="apellido" 
-                children={(field) => <field.TextField label="Surname" />} 
+                children={(field) => <field.TextField label="Surname" testId="surname-input"/>} 
               />
 
               <formData.AppField 
                 name="username" 
-                children={(field) => <field.TextField label="Username" />} 
+                children={(field) => <field.TextField label="Username" testId="username-input"/>} 
               />
 
               <formData.AppField 
                 name="email" 
-                children={(field) => <field.TextField label="Email" />} 
+                children={(field) => <field.TextField label="Email" testId="email-input" />} 
               />
 
               <formData.AppField 
@@ -152,6 +154,7 @@ const formData = useAppForm({
                     },
                   }}
                   fullWidth
+									data-testid="age-input"
                 />
                 )}
               />
@@ -167,6 +170,7 @@ const formData = useAppForm({
                     error={field.state.meta.errors?.length > 0}
                     helperText={field.state.meta.errors?.[0]?.message ?? ""}
                     fullWidth
+										data-testid="gender-input"
                   >
                     <MenuItem value="">Select</MenuItem>
                     <MenuItem value="masculino">Male</MenuItem>
@@ -178,7 +182,7 @@ const formData = useAppForm({
               />
               <formData.AppField 
                 name="domicilio" 
-                children={(field) => <field.TextField label="Address" />} 
+                children={(field) => <field.TextField label="Address" testId="address-input"/>} 
               />
 
               <formData.AppField 
@@ -193,12 +197,14 @@ const formData = useAppForm({
                     error={field.state.meta.errors.length > 0}
                     helperText={field.state.meta.errors?.[0]?.message ?? ""}
                     fullWidth
+										inputProps={{ "data-testid": "password-input" }}
                     InputProps={{
                       endAdornment: (
                         <InputAdornment position="end">
                           <IconButton
                             onClick={() => setShowPassword(!showPassword)}
                             edge="end"
+														aria-label="toggle password"
                           >
                             {showPassword ? <VisibilityOff /> : <Visibility />}
                           </IconButton>
