@@ -2,6 +2,7 @@ import React from "react";
 import { Link } from "wouter";
 
 import { ErrorBoundary } from "@/components/ErrorBoundary/ErrorBoundary";
+import { Sidebar } from "@/components/Sidebar/Sidebar";
 import { useToken } from "@/services/TokenContext";
 
 import styles from "./CommonLayout.module.css";
@@ -12,8 +13,11 @@ export const CommonLayout = ({ children }: React.PropsWithChildren) => {
   return (
     <div className={styles.mainLayout}>
       <ul className={styles.topBar}>{tokenState.state === "LOGGED_OUT" ? <LoggedOutLinks /> : <LoggedInLinks />}</ul>
-      <div className={styles.body}>
-        <ErrorBoundary>{children}</ErrorBoundary>
+      <div className={styles.contentRow}>
+        <Sidebar />
+        <div className={styles.body}>
+          <ErrorBoundary>{children}</ErrorBoundary>
+        </div>
       </div>
     </div>
   );
