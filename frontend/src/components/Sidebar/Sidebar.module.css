@@ -11,7 +11,7 @@
   background: #242424;
   color: #fff;
   border-right: 1px solid #474747;
-  padding: 8px 6px;
+  padding: 6px 6px;
   overflow: hidden;
 }
 
@@ -28,39 +28,40 @@
   gap: 6px;
 }
 
-.item {
+.sidebarItem {
   display: flex;
   align-items: center;
   gap: 10px;
   min-height: 40px;
-  padding: 8px 12px;
+  padding: 8px 10px;
   border-radius: 10px;
   color: white;
   text-decoration: none;
 }
 
-.item:hover {
+.sidebarItem:hover {
   background: rgba(255, 255, 255, 0.08);
 }
 
-.icon {
-  font-size: 18px;
+.sidebarItemIcon {
+  font-size: 16px;
   line-height: 1;
 }
 
-.label {
+.sidebarItemLabel {
   white-space: nowrap;
   opacity: 0;
   transition: opacity 0.15s ease;
+  color: #fff;
 }
 
 /* show labels on hover/keyboard focus (expanded state) */
-.sidebar:hover .label,
-.sidebar:focus-within .label {
+.sidebar:hover .sidebarItemLabel,
+.sidebar:focus-within .sidebarItemLabel {
   opacity: 1;
 }
 
 /* active route */
-.active .item {
-  background: rgba(255, 255, 255, 0.14);
+.active .sidebarItem {
+  background: rgba(255, 255, 255, 0.08);
 }

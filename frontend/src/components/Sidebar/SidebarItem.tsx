@@ -19,11 +19,11 @@ export function SidebarItem({ href, Icon, label, match = "prefix" }: SidebarItem
 
   return (
     <li className={isActive ? styles.active : undefined}>
-      <Link href={href} className={styles.item} aria-current={isActive ? "page" : undefined}>
-        <span className={styles.icon} aria-hidden>
+      <Link href={href} className={styles.sidebarItem} aria-current={isActive ? "page" : undefined}>
+        <span className={styles.sidebarItemIcon} aria-hidden>
           <Icon aria-hidden focusable="false" className="icon" />
         </span>
-        <span className={styles.label}>{label}</span>
+        <span className={styles.sidebarItemLabel}>{label}</span>
       </Link>
     </li>
   );
