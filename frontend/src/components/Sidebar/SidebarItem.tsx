@@ -12,3 +12,19 @@ type SidebarItemProps = {
   match?: MatchMode; // "prefix" highlights /products and /products/123
 };
 
+export function SidebarItem({ href, Icon, label, match = "prefix" }: SidebarItemProps) {
+  const [location] = useLocation();
+
+  const isActive = match === "exact" ? location === href : location === href || location.startsWith(href + "/");
+
+  return (
+    <li className={isActive ? styles.active : undefined}>
+      <Link href={href} className={styles.item} aria-current={isActive ? "page" : undefined}>
+        <span className={styles.icon} aria-hidden>
+          <Icon aria-hidden focusable="false" className="icon" />
+        </span>
+        <span className={styles.label}>{label}</span>
+      </Link>
+    </li>
+  );
+}
