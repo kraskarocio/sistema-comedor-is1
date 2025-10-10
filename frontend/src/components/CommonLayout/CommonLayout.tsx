@@ -1,34 +1,35 @@
 import React from "react";
 import { Link } from "wouter";
-
 import { ErrorBoundary } from "@/components/ErrorBoundary/ErrorBoundary";
 import { useToken } from "@/services/TokenContext";
-
 import styles from "./CommonLayout.module.css";
+import { Box, Container } from '@mui/material';
 
 export const CommonLayout = ({ children }: React.PropsWithChildren) => {
   const [tokenState] = useToken();
 
   return (
-    <div className={styles.mainLayout}>
-      <ul className={styles.topBar}>{tokenState.state === "LOGGED_OUT" ? <LoggedOutLinks /> : <LoggedInLinks />}</ul>
-      <div className={styles.body}>
+    <Container
+      sx={{
+        backgroundColor: "#ebebebff",
+        minHeight: "100vh",
+        padding: 2,
+        display: "flex",
+      }}
+    >
+      <ul className={styles.topBar}>{tokenState.state !== "LOGGED_OUT" && <LoggedInLinks />}</ul>
+      <Box
+        sx={{
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center",
+          justifyContent: "center",
+          flexGrow: 1,
+        }}
+      >
         <ErrorBoundary>{children}</ErrorBoundary>
-      </div>
-    </div>
-  );
-};
-
-const LoggedOutLinks = () => {
-  return (
-    <>
-      <li>
-        <Link href="/login">Log in</Link>
-      </li>
-      <li>
-        <Link href="/signup">Sign Up</Link>
-      </li>
-    </>
+      </Box>
+    </Container>
   );
 };
 
