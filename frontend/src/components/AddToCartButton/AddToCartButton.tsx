@@ -2,6 +2,7 @@ import { Plus } from "lucide-react";
 import React from "react";
 
 import styles from "./AddToCartButton.module.css";
+import { ATCB_DEFAULTS } from "./constants";
 
 type Props = {
   /** Accessible label, e.g. "Add Margherita to cart" */
@@ -17,20 +18,20 @@ type Props = {
 };
 
 export function AddToCartButton({
-  label = "Add to cart",
-  size = 40,
+  label = ATCB_DEFAULTS.label,
+  size = ATCB_DEFAULTS.size,
   onClick,
   className,
-  stopPropagation = true,
+  stopPropagation = ATCB_DEFAULTS.stopPropagation,
 }: Props) {
   const handleClick: React.MouseEventHandler<HTMLButtonElement> = (e) => {
     if (stopPropagation) e.stopPropagation();
     onClick?.();
   };
 
-  const styleVar: React.CSSProperties = {
-    // provide CSS var for the module styles
-    ["--size" as any]: typeof size === "number" ? `${size}px` : size,
+  // Type-safe CSS custom property
+  const styleVar: React.CSSProperties & { "--size"?: string } = {
+    "--size": typeof size === "number" ? `${size}px` : size,
   };
 
   return (
@@ -41,7 +42,7 @@ export function AddToCartButton({
       onClick={handleClick}
       style={styleVar}
     >
-      <Plus size={18} aria-hidden="true" />
+      <Plus size={ATCB_DEFAULTS.iconSize} aria-hidden="true" />
     </button>
   );
 }
