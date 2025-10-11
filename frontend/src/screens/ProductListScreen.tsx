@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 
 import { CartFab } from "../components/CartFab/CartFab";
 import { CommonLayout } from "../components/CommonLayout/CommonLayout";

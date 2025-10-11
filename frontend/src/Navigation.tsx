@@ -44,7 +44,7 @@ export const Navigation = () => {
             <ProductListScreen />
           </Route>
           <Route>
-            <Redirect href="/signup" />
+            <Redirect href="/login" />
           </Route>
         </Switch>
       );

@@ -1,8 +1,6 @@
 import { P } from "../mocks/Products.ts";
 import type { PagedResult, Product, ProductFilters } from "../models/Product";
 
-const NOW = new Date().toISOString();
-
 function delay(ms = 300) {
   return new Promise((res) => setTimeout(res, ms));
 }

@@ -4,6 +4,25 @@ import { BASE_API_URL } from "@/config/app-query-client";
 import { AuthResponseSchema, LoginRequest, SignupRequest } from "@/models/Login";
 import { useToken } from "@/services/TokenContext";
 
+function handleAuthError(errorText: string, statusCode: number): Error {
+  try {
+    const errorJson = JSON.parse(errorText);
+    if (errorJson.message) {
+      const message = errorJson.message;
+      return new Error(message);
+    }
+  } catch (err) {
+		console.warn("Failed to parse error JSON:", err);
+  }
+  if (statusCode === 404) {
+    return new Error("No account found.");
+  }
+  if (statusCode === 401) {
+    return new Error("Invalid email or password.");
+  }
+  return new Error("Please try again.");
+}
+
 export function useLogin() {
   const [, setToken] = useToken();
 
@@ -61,6 +80,7 @@ async function auth(method: "PUT" | "POST", endpoint: string, data: object) {
   if (response.ok) {
     return AuthResponseSchema.parse(await response.json());
   } else {
-    throw new Error(`Failed with status ${response.status}: ${await response.text()}`);
+    const errorText = await response.text();
+    throw handleAuthError(errorText, response.status);
   }
 }
