@@ -35,6 +35,7 @@
   inset: 8px auto auto 8px;
   display: flex;
   align-items: flex-start;
+  gap: 8px;
 }
 
 .addBtn {
