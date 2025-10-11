@@ -17,7 +17,7 @@ export async function listProducts(filters: ProductFilters = {}): Promise<PagedR
     data = data.filter(
       (p) =>
         p.name.toLowerCase().includes(needle) ||
-        p.vendorName?.toLowerCase().includes(needle) ||
+        p.description?.toLowerCase().includes(needle) ||
         p.category.toLowerCase().includes(needle),
     );
   }
