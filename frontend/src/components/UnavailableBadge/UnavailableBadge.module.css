@@ -1,0 +1,18 @@
+.unavailableBadge {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  line-height: 1;
+  background: rgba(220, 38, 38, 0.25); /* soft red fits your dark card */
+  color: #ffecec;
+  border: 1px solid rgba(220, 38, 38, 0.5);
+  backdrop-filter: blur(2px);
+}
+
+.unavailableBadge::before {
+  content: "⛔";
+  margin-right: 6px;
+  font-size: 12px;
+}
