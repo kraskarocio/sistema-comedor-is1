@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import type { Product } from "../../models/Product";
 import { AddToCartButton } from "../AddToCartButton/AddToCartButton";
@@ -15,22 +15,11 @@ type Props = {
   onQuantityChange?: (id: number, qty: number) => void;
 };
 
-function badgeForCategory(cat: Product["category"]) {
-  const label = {
-    burger: "Burger",
-    pizza: "Pizza",
-    coffee: "Coffee",
-    drink: "Drink",
-    salad: "Salad",
-    dessert: "Dessert",
-    side: "Side",
-  }[cat];
-  return <span className={styles.badge}>{label}</span>;
-}
-
 function spicyIcon(level = 0) {
   return "🌶".repeat(level);
 }
+
+const isOutOfStock = (p: Pick<Product, "stock">) => (p.stock ?? 0) <= 0;
 
 export function ProductCard({ product, onClick, onAddToCart, onQuantityChange }: Props) {
   const [showQty, setShowQty] = useState(false);
@@ -55,6 +44,13 @@ export function ProductCard({ product, onClick, onAddToCart, onQuantityChange }:
 
   // Used to renderize a "Currently Unavailable" badge
   const out = isOutOfStock(product);
+
+  // If product stocks changes, adjust quantity selected to new available stock
+  useEffect(() => {
+    if (typeof product.stock === "number") {
+      setQty((q) => Math.min(q, Math.max(0, product.stock)));
+    }
+  }, [product.stock]);
 
   return (
     <article
