@@ -24,8 +24,15 @@
   list-style: none;
   padding: 0;
   margin: 0;
-  display: grid;
+  display: flex;
+  flex-direction: column;
   gap: 5px;
+  height: 100%;
+}
+
+/* invisible flex filler */
+.spacer {
+  flex: 1 1 auto;
 }
 
 .sidebarItem {

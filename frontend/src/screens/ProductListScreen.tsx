@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from "react";
 
+import { CartFab } from "../components/CartFab/CartFab";
 import { CommonLayout } from "../components/CommonLayout/CommonLayout";
 import { ProductList } from "../components/ProductList/ProductList";
 import type { FoodCategory, ProductFilters } from "../models/Product";
@@ -33,9 +34,15 @@ export function ProductListScreen() {
     [q, category, diet, spicyMax, sort, page],
   );
 
+  const [cartCount] = useState(0); // update later when wiring add-to-cart
+
   function openDetail(id: number) {
-    // hook up routing later when we add /products/:id
     console.log("open menu item", id);
+  }
+
+  function openCart() {
+    // hook up later (navigate to /cart, open drawer, etc.)
+    console.log("open cart");
   }
 
   return (
@@ -119,6 +126,7 @@ export function ProductListScreen() {
       </section>
 
       <ProductList filters={filters} onOpenDetail={openDetail} />
+      <CartFab count={cartCount} onClick={openCart} />
     </CommonLayout>
   );
 }
