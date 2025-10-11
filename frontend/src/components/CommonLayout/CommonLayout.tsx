@@ -14,7 +14,7 @@ export const CommonLayout = ({ children }: React.PropsWithChildren) => {
         <SideBar />
         <div className={styles.body}>
           <ErrorBoundary>{children}</ErrorBoundary>
-        </div>
+				</div>
       </div>
     </div>
   );

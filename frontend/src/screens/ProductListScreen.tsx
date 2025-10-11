@@ -47,7 +47,7 @@ export function ProductListScreen() {
 
   return (
     <CommonLayout>
-      <section style={{ display: "flex", gap: 12, flexWrap: "wrap", alignItems: "center" }}>
+      <section style={{ display: "flex", gap: 12, flexWrap: "wrap", alignItems: "center", height: "100%" }}>
         <input
           value={q}
           onChange={(e) => {

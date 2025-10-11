@@ -35,15 +35,30 @@ export function Login({ onSubmit, submitError }: Props) {
       >
         Sign in to continue
       </Typography>
+
       <formData.AppForm>
-        <formData.FormContainer extraError={submitError}>
-          <formData.AppField name="email" children={(field) => <field.TextField label="Email" testId="email-input"/>} />
-          <formData.AppField name="password" children={(field) => <field.PasswordField label="Password" />} />
-        </formData.FormContainer>
-        <Box display="flex" flexDirection="row" gap="4px">
-          <Typography color="grey">Don't have an account?</Typography>
-          <Typography color="#29c4b5"> <Link style={{ color: "#29c4b5", textDecoration: "none", fontWeight: "bold" }} href="/signup">Sign Up</Link></Typography>
-        </Box>
+          <formData.FormContainer extraError={submitError}>
+            <formData.AppField
+              name="email"
+              children={(field) => <field.TextField label="Email" testId="email-input" />}
+            />
+            <formData.AppField
+              name="password"
+              children={(field) => <field.PasswordField label="Password" />}
+            />
+          </formData.FormContainer>
+
+          <Box display="flex" flexDirection="row" gap="4px">
+            <Typography color="grey">Don't have an account?</Typography>
+            <Typography color="#29c4b5">
+              <Link
+                style={{ color: "#29c4b5", textDecoration: "none", fontWeight: "bold" }}
+                href="/signup"
+              >
+                Sign Up
+              </Link>
+            </Typography>
+          </Box>
       </formData.AppForm>
     </>
   );
