@@ -10,7 +10,7 @@
   transition:
     transform 0.12s ease,
     box-shadow 0.12s ease;
-  align-items: center; 
+  align-items: center; /* fixed typo (was alignitems) */
 }
 
 .card:hover {
@@ -38,7 +38,7 @@
 }
 
 .addBtn {
-  --size: 40px; 
+  --size: 40px; /* pick 40–44px for comfy touch targets */
   inline-size: var(--size); /* = width */
   block-size: var(--size); /* = height */
   border-radius: 50%; /* circle */
