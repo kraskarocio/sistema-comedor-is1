@@ -48,7 +48,9 @@ export function QuantityStepper({
     if (e.key === "End" && typeof max === "number") onChange(clamp(max));
   };
 
-  const styleVar: React.CSSProperties = { ["--qs-size" as any]: `${size}px` };
+  const styleVar: React.CSSProperties & { "--qs-size"?: string } = {
+    "--qs-size": `${size}px`,
+  };
 
   const atMin = value <= min;
   const atMax = typeof max === "number" ? value >= max : false;

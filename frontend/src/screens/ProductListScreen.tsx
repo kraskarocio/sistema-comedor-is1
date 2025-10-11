@@ -6,6 +6,10 @@ import { CommonLayout } from "../components/CommonLayout/CommonLayout";
 import { ProductList } from "../components/ProductList/ProductList";
 import type { FoodCategory, ProductFilters } from "../models/Product";
 
+type Diet = NonNullable<ProductFilters["diet"]>;
+type Sort = NonNullable<ProductFilters["sort"]>;
+type Spice = 0 | 1 | 2 | 3;
+
 const CATEGORIES: Array<{ id: FoodCategory; name: string }> = [
   { id: "burger", name: "Burgers" },
   { id: "pizza", name: "Pizza" },
@@ -129,8 +133,9 @@ export function ProductListScreen() {
 
         <select
           value={diet ?? ""}
-          onChange={(e) => {
-            setDiet((e.target.value || undefined) as any);
+          onChange={(e: React.ChangeEvent<HTMLSelectElement>) => {
+            const v = e.currentTarget.value;
+            setDiet(v === "" ? undefined : (v as Diet));
             setPage(1);
           }}
           aria-label="Filter by diet"
@@ -146,8 +151,10 @@ export function ProductListScreen() {
 
         <select
           value={spicyMax ?? ""}
-          onChange={(e) => {
-            setSpicyMax((e.target.value ? Number(e.target.value) : undefined) as any);
+          onChange={(e: React.ChangeEvent<HTMLSelectElement>) => {
+            const v = e.currentTarget.value;
+            const next = v === "" ? undefined : (Number(v) as Spice);
+            setSpicyMax(next);
             setPage(1);
           }}
           aria-label="Max spicy"
@@ -162,8 +169,8 @@ export function ProductListScreen() {
 
         <select
           value={sort}
-          onChange={(e) => {
-            setSort(e.target.value as any);
+          onChange={(e: React.ChangeEvent<HTMLSelectElement>) => {
+            setSort(e.currentTarget.value as Sort);
             setPage(1);
           }}
           aria-label="Sort"

@@ -12,7 +12,7 @@ type Props = {
 
 export function ProductList({ filters, onOpenDetail }: Props) {
   // strip the callback from the key
-  const { onPageChange, ...keyFilters } = filters;
+  const { ...keyFilters } = filters;
 
   const { data, isLoading, isError, error } = useQuery({
     queryKey: ["products", keyFilters], // ← only serializable fields
