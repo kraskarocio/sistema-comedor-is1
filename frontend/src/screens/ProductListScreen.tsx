@@ -1,4 +1,5 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { useLocation, useRoute } from "wouter";
 
 import { CartFab } from "../components/CartFab/CartFab";
 import { CommonLayout } from "../components/CommonLayout/CommonLayout";
@@ -21,28 +22,81 @@ const DIETS: Array<{ id: NonNullable<ProductFilters["diet"]>; name: string }> = 
   { id: "gluten-free", name: "Gluten-free" },
 ];
 
+// Accept singular/plural/aliases
+const CATEGORY_ALIASES: Record<string, FoodCategory> = {
+  burger: "burger",
+  burgers: "burger",
+  pizza: "pizza",
+  pizzas: "pizza",
+  coffee: "coffee",
+  coffees: "coffee",
+  drink: "drink",
+  drinks: "drink",
+  salad: "salad",
+  salads: "salad",
+  dessert: "dessert",
+  desserts: "dessert",
+  side: "side",
+  sides: "side",
+};
+function normalizeCategory(s: string | null | undefined): FoodCategory | undefined {
+  if (!s) return undefined;
+  return CATEGORY_ALIASES[s.toLowerCase()];
+}
+
 export function ProductListScreen() {
+  // Current location and a setter to navigate
+  const [location, setLocation] = useLocation();
+
+  // Match /products/:category and extract the param
+  const [match, params] = useRoute("/products/:category");
+  const categoryFromPath = match ? params.category : undefined;
+
+  // Also support ?category=... (parse from current location)
+  const categoryFromQuery = useMemo(() => {
+    const qs = location.split("?")[1] ?? "";
+    return new URLSearchParams(qs).get("category") ?? undefined;
+  }, [location]);
+
+  const category = useMemo<FoodCategory | undefined>(
+    () => normalizeCategory(categoryFromPath ?? categoryFromQuery),
+    [categoryFromPath, categoryFromQuery],
+  );
+
   const [q, setQ] = useState("");
-  const [category, setCategory] = useState<FoodCategory | undefined>(undefined);
   const [diet, setDiet] = useState<ProductFilters["diet"]>(undefined);
   const [spicyMax, setSpicyMax] = useState<0 | 1 | 2 | 3 | undefined>(undefined);
   const [sort, setSort] = useState<ProductFilters["sort"]>("name");
   const [page, setPage] = useState(1);
+
+  // Reset pagination when URL-driven category changes
+  useEffect(() => {
+    setPage(1);
+  }, [category]);
 
   const filters = useMemo<ProductFilters & { onPageChange: (p: number) => void }>(
     () => ({ q, category, diet, spicyMax, sort, page, pageSize: 12, onPageChange: setPage }),
     [q, category, diet, spicyMax, sort, page],
   );
 
-  const [cartCount] = useState(0); // update later when wiring add-to-cart
+  const [cartCount] = useState(0);
 
   function openDetail(id: number) {
     console.log("open menu item", id);
   }
-
   function openCart() {
-    // hook up later (navigate to /cart, open drawer, etc.)
     console.log("open cart");
+  }
+
+  // Update the URL (wouter) when the user changes the category select
+  function handleCategoryChange(next: string) {
+    if (!next) {
+      setLocation("/products"); // clear filter
+    } else {
+      const normalized = normalizeCategory(next) ?? (next as FoodCategory);
+      setLocation(`/products/${normalized}`);
+    }
+    setPage(1);
   }
 
   return (
@@ -61,10 +115,7 @@ export function ProductListScreen() {
 
         <select
           value={category ?? ""}
-          onChange={(e) => {
-            setCategory((e.target.value || undefined) as any);
-            setPage(1);
-          }}
+          onChange={(e) => handleCategoryChange(e.target.value)}
           aria-label="Filter by category"
           style={{ padding: "10px 12px", borderRadius: 10, border: "1px solid #ccc" }}
         >
