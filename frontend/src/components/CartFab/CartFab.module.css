@@ -1,0 +1,64 @@
+.fab {
+  --size: 56px;
+
+  position: fixed;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: max(16px, env(safe-area-inset-bottom));
+  z-index: 1000;
+
+  inline-size: var(--size);
+  block-size: var(--size);
+  border-radius: 50%;
+  border: none;
+  box-sizing: border-box;
+  padding: 0;
+
+  display: grid;
+  place-items: center;
+  background: #44c730; /* matches add button */
+  color: #0a0a0a;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+
+  cursor: pointer;
+  transition:
+    transform 0.12s ease,
+    box-shadow 0.12s ease,
+    opacity 0.12s ease;
+}
+
+.fab:hover {
+  transform: translateY(-2px) scale(1.03);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.22);
+}
+.fab:active {
+  transform: scale(0.98);
+}
+.fab:focus-visible {
+  outline: 2px solid #2b6cb0;
+  outline-offset: 3px;
+}
+
+/* notification/count badge */
+.fab {
+  position: fixed;
+} /* ensure positioned ancestor for badge */
+.fab {
+  position: fixed;
+} /* repeated to emphasize it’s fixed to viewport */
+
+.badge {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-inline-size: 20px;
+  block-size: 20px;
+  padding-inline: 6px;
+
+  border-radius: 999px;
+  background: #ff4d4f;
+  color: #fff;
+  font-size: 12px;
+  line-height: 20px;
+  text-align: center;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+}
