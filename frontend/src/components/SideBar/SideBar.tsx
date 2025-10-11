@@ -1,4 +1,4 @@
-import { CircleUserRound, Coffee, CupSoda, ForkKnifeCrossed, Hamburger, Home } from "lucide-react";
+import { CakeSlice, CircleUserRound, Coffee, CupSoda, ForkKnifeCrossed, Hamburger, Home, Salad } from "lucide-react";
 
 import styles from "./SideBar.module.css";
 import { SideBarItem } from "./SideBarItem";
@@ -8,10 +8,12 @@ export function SideBar() {
     <nav className={styles.sidebar} data-sidebar aria-label="SideBar">
       <ul className={styles.sideBarList}>
         <SideBarItem href="/" Icon={Home} label="Home" match="prefix" />
-        <SideBarItem href="/products" Icon={ForkKnifeCrossed} label="Combos" match="prefix" />
-        <SideBarItem href="/products" Icon={Hamburger} label="Products" match="prefix" />
-        <SideBarItem href="/products" Icon={Coffee} label="Coffee" match="prefix" />
-        <SideBarItem href="/products" Icon={CupSoda} label="Drinks" match="prefix" />
+        <SideBarItem href="/combos/" Icon={ForkKnifeCrossed} label="Combos" match="prefix" />
+        <SideBarItem href="/products/" Icon={Hamburger} label="Products" match="prefix" />
+        <SideBarItem href="/products/side" Icon={Salad} label="Side" match="prefix" />
+        <SideBarItem href="/products/coffee" Icon={Coffee} label="Coffee" match="prefix" />
+        <SideBarItem href="/products/dessert" Icon={CakeSlice} label="Dessert" match="prefix" />
+        <SideBarItem href="/products/drink" Icon={CupSoda} label="Drink" match="prefix" />
 
         <li className={styles.spacer} aria-hidden />
 
