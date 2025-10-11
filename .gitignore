@@ -17,3 +17,5 @@ dist/
 
 #Other
 *.log
+
+./idea
