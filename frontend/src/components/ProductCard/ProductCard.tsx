@@ -2,6 +2,7 @@ import { useState } from "react";
 
 import type { Product } from "../../models/Product";
 import { AddToCartButton } from "../AddToCartButton/AddToCartButton";
+import { CategoryBadge } from "../CategoryBadge/CategoryBadge";
 import { QuantityStepper } from "../QuantityStepper/QuantityStepper";
 import styles from "./ProductCard.module.css";
 
@@ -79,7 +80,7 @@ export function ProductCard({ product, onClick, onAddToCart, onQuantityChange }:
 
         {/* badges: top-right */}
         <div className={styles.badges}>
-          {badgeForCategory(product.category)}
+          <CategoryBadge category={product.category} />
           {product.diets?.includes("vegan") && <span className={styles.tag}>Vegan</span>}
           {product.diets?.includes("vegetarian") && <span className={styles.tag}>Veggie</span>}
           {product.diets?.includes("gluten-free") && <span className={styles.tag}>GF</span>}

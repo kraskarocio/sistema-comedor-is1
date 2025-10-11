@@ -1,23 +1,16 @@
-export type FoodCategory =
-  | "burger"
-  | "pizza"
-  | "coffee"
-  | "drink"
-  | "salad"
-  | "dessert"
-  | "side";
+export type FoodCategory = "burger" | "pizza" | "coffee" | "drink" | "salad" | "dessert" | "side";
 
 export interface Product {
   id: number;
   name: string;
   category: FoodCategory;
-  price: number;          // currency units
+  price: number; // currency units
+  description: string; // short marketing copy / details
+  stock: number; // integer >= 0 (units available)
   imageUrl?: string;
-  vendorName?: string;    // e.g., the kitchen/restaurant name
   spicyLevel?: 0 | 1 | 2 | 3; // 0 none, 3 very spicy
-  calories?: number;
   diets?: Array<"vegan" | "vegetarian" | "gluten-free">;
-  createdAt: string;      // ISO string
+  createdAt: string; // ISO string
   updatedAt?: string;
 }
 
@@ -26,8 +19,8 @@ export type ProductFilters = {
   category?: FoodCategory;
   diet?: "vegan" | "vegetarian" | "gluten-free";
   spicyMax?: 0 | 1 | 2 | 3;
-  page?: number;          // 1-based
-  pageSize?: number;      // default 12
+  page?: number; // 1-based
+  pageSize?: number; // default 12
   sort?: "name" | "-name" | "price" | "-price";
   // internal callback used by ProductList pagination
   onPageChange?: (nextPage: number) => void;
@@ -39,4 +32,3 @@ export interface PagedResult<T> {
   page: number;
   pageSize: number;
 }
-
