@@ -16,3 +16,32 @@ type Props = {
   stopPropagation?: boolean;
 };
 
+export function AddToCartButton({
+  label = "Add to cart",
+  size = 40,
+  onClick,
+  className,
+  stopPropagation = true,
+}: Props) {
+  const handleClick: React.MouseEventHandler<HTMLButtonElement> = (e) => {
+    if (stopPropagation) e.stopPropagation();
+    onClick?.();
+  };
+
+  const styleVar: React.CSSProperties = {
+    // provide CSS var for the module styles
+    ["--size" as any]: typeof size === "number" ? `${size}px` : size,
+  };
+
+  return (
+    <button
+      type="button"
+      className={`${styles.addBtn} ${className ?? ""}`}
+      aria-label={label}
+      onClick={handleClick}
+      style={styleVar}
+    >
+      <Plus size={18} aria-hidden="true" />
+    </button>
+  );
+}
