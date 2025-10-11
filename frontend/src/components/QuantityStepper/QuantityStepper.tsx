@@ -2,6 +2,7 @@ import { Minus, Plus } from "lucide-react";
 import React from "react";
 
 import styles from "./QuantityStepper.module.css";
+import { QS_DEFAULTS } from "./constants";
 
 type Props = {
   value: number; // current quantity (>= min)
@@ -16,10 +17,10 @@ type Props = {
 export function QuantityStepper({
   value,
   onChange,
-  min = 1,
-  max = 10,
-  size = 32,
-  stopPropagation = true,
+  min = QS_DEFAULTS.min,
+  max = QS_DEFAULTS.max,
+  size = QS_DEFAULTS.size,
+  stopPropagation = QS_DEFAULTS.stopPropagation,
   className,
 }: Props) {
   const clamp = (n: number) => {
@@ -72,7 +73,7 @@ export function QuantityStepper({
         disabled={atMin}
         aria-disabled={atMin}
       >
-        <Minus size={16} aria-hidden="true" />
+        <Minus size={QS_DEFAULTS.iconSize} aria-hidden="true" />
       </button>
 
       <output className={styles.value} aria-live="polite" aria-atomic="true">
@@ -87,7 +88,7 @@ export function QuantityStepper({
         disabled={atMax}
         aria-disabled={atMax}
       >
-        <Plus size={16} aria-hidden="true" />
+        <Plus size={QS_DEFAULTS.iconSize} aria-hidden="true" />
       </button>
     </div>
   );
