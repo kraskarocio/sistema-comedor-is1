@@ -9,8 +9,15 @@
   cursor: pointer;
   transition:
     transform 0.12s ease,
-    box-shadow 0.12s ease;
-  align-items: center; /* fixed typo (was alignitems) */
+    box-shadow 0.12s ease,
+    background-color 0.12s ease,
+    filter 0.12s ease;
+  align-items: center;
+}
+
+.out {
+  background: #6b7280; /* slate-ish grey*/
+  cursor: default; /* not clickeable*/
 }
 
 .card:hover {
@@ -23,6 +30,11 @@
   background: #f7f7f7;
   display: grid;
   place-items: center;
+}
+
+/* desaturate the photo for a stronger cue */
+.out .imageWrap img {
+  filter: grayscale(100%) brightness(0.85) contrast(0.95);
 }
 .imageWrap img {
   width: 100%;
@@ -79,15 +91,12 @@
   flex-wrap: wrap;
 }
 .tag {
-  background: #964936;
+  background: #2f855a;
   color: white;
   font-size: 11px;
   padding: 4px 8px;
   border-radius: 999px;
   opacity: 0.9;
-}
-.tag {
-  background: #2f855a;
 }
 .body {
   padding: 8px 14px;
@@ -102,11 +111,6 @@
   font-size: 1rem;
   line-height: 1.25;
 }
-.vendor {
-  margin: 0 6px 6px 0;
-  color: #ddd;
-  font-size: 0.9rem;
-} /* on dark card */
 .row {
   display: flex;
   justify-content: space-between;
@@ -119,4 +123,16 @@
 }
 .spicy {
   font-size: 14px;
+}
+
+/* gently dim secondary accents */
+.out .tag,
+.out .spicy {
+  opacity: 0.7;
+}
+/* keep text readable but slightly muted */
+.out .title,
+.out .price,
+.out .productDesc {
+  opacity: 0.9;
 }
