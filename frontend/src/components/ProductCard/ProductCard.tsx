@@ -54,7 +54,7 @@ export function ProductCard({ product, onClick, onAddToCart, onQuantityChange }:
 
   return (
     <article
-      className={styles.card}
+      className={`${styles.card} ${out ? styles.out : ""}`}
       role="button"
       tabIndex={0}
       onClick={() => onClick?.(product.id)}
