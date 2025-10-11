@@ -4,6 +4,7 @@ import type { Product } from "../../models/Product";
 import { AddToCartButton } from "../AddToCartButton/AddToCartButton";
 import { CategoryBadge } from "../CategoryBadge/CategoryBadge";
 import { QuantityStepper } from "../QuantityStepper/QuantityStepper";
+import { UnavailableBadge } from "../UnavailableBadge/UnavailableBadge";
 import styles from "./ProductCard.module.css";
 
 type Props = {
@@ -52,6 +53,9 @@ export function ProductCard({ product, onClick, onAddToCart, onQuantityChange }:
     }
   };
 
+  // Used to renderize a "Currently Unavailable" badge
+  const out = isOutOfStock(product);
+
   return (
     <article
       className={styles.card}
@@ -59,22 +63,19 @@ export function ProductCard({ product, onClick, onAddToCart, onQuantityChange }:
       tabIndex={0}
       onClick={() => onClick?.(product.id)}
       onKeyDown={(e) => e.key === "Enter" && onClick?.(product.id)}
+      aria-disabled={out || undefined}
     >
       <div className={styles.imageWrap}>
         <img src={product.imageUrl} alt={product.name} />
 
         {/* actions: top-left */}
-
         <div className={styles.actions}>
-          {!showQty && <AddToCartButton label={`Add ${product.name} to cart`} size={40} onClick={handleAdd} />}
-
-          {showQty && (
-            <QuantityStepper
-              value={qty}
-              onChange={handleQty}
-              min={0} // allow returning to 0 to reset UI
-              size={32}
-            />
+          {out ? (
+            <UnavailableBadge />
+          ) : !showQty ? (
+            <AddToCartButton label={`Add ${product.name} to cart`} size={40} onClick={handleAdd} />
+          ) : (
+            <QuantityStepper value={qty} onChange={handleQty} min={0} max={product.stock} size={32} />
           )}
         </div>
 
@@ -88,10 +89,10 @@ export function ProductCard({ product, onClick, onAddToCart, onQuantityChange }:
       </div>
 
       <div className={styles.body}>
-        <p className={styles.vendor}>{product.vendorName ?? "—"}</p>
+        <p className={styles.productDesc}>{product.description ?? "—"}</p>
         <div className={styles.row}>
           <p className={styles.price}>
-            {new Intl.NumberFormat(undefined, { style: "currency", currency: "USD" }).format(product.price)}
+            {new Intl.NumberFormat(undefined, { style: "currency", currency: "ARS" }).format(product.price)}
           </p>
           <h3 className={styles.title}>{product.name}</h3>
           {!!product.spicyLevel && (
