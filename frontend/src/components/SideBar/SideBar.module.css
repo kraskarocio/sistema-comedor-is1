@@ -1,0 +1,75 @@
+.sidebar {
+  --collapsed: 45px; /* collapsed width */
+  --expanded: 200px; /* expanded width on hover */
+  position: fixed; /* ← pin to the viewport */
+  left: 0;
+  top: 0;
+  height: 100vh; /* ← full viewport height */
+  width: var(--collapsed);
+  transition: width 0.2s ease;
+  z-index: 20;
+  background: #242424;
+  color: #fff;
+  border-right: 1px solid #474747;
+  padding: 5px 5px;
+  overflow: hidden;
+}
+
+.sidebar:hover,
+.sidebar:focus-within {
+  width: var(--expanded);
+}
+
+.sideBarList {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  height: 100%;
+}
+
+/* invisible flex filler */
+.spacer {
+  flex: 1 1 auto;
+}
+
+.sidebarItem {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  padding: 8px 10px;
+  border-radius: 15px;
+  color: white;
+  text-decoration: none;
+}
+
+.sidebarItem:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.sidebarItemIcon {
+  font-size: 16px;
+  line-height: 1;
+  color: #fff;
+}
+
+.sidebarItemLabel {
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+  color: #fff;
+}
+
+/* show labels on hover/keyboard focus (expanded state) */
+.sidebar:hover .sidebarItemLabel,
+.sidebar:focus-within .sidebarItemLabel {
+  opacity: 1;
+}
+
+/* active route */
+.active .sidebarItem {
+  background: rgba(255, 255, 255, 0.08);
+}

@@ -5,6 +5,7 @@ import { BrandDetailScreen } from "@/screens/BrandDetailScreen";
 import { BrandListScreen } from "@/screens/BrandListScreen";
 import { LoginScreen } from "@/screens/LoginScreen";
 import { MainScreen } from "@/screens/MainScreen";
+import { ProductListScreen } from "@/screens/ProductListScreen";
 import { SignupScreen } from "@/screens/SignupScreen";
 import { useToken } from "@/services/TokenContext";
 
@@ -38,6 +39,12 @@ export const Navigation = () => {
           </Route>
           <Route path="/signup">
             <SignupScreen />
+          </Route>
+          <Route path="/products">
+            <ProductListScreen />
+          </Route>
+          <Route path="/products/:category">
+            <ProductListScreen />
           </Route>
           <Route>
             <Redirect href="/login" />

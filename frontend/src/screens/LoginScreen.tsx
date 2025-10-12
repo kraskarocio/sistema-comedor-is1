@@ -7,6 +7,7 @@ export const LoginScreen = () => {
   const { mutate, error } = useLogin();
   return (
     <CommonLayout>
+      <section style={{ display: "flex", flexWrap: "wrap", alignItems: "center", width:"100%", justifyContent: "center", height: "100%"}}>
       <Box
         display="flex"
         flexDirection="column"
@@ -25,6 +26,7 @@ export const LoginScreen = () => {
         }}>
         <Login onSubmit={mutate} submitError={error} />
       </Box>
+      </section>
     </CommonLayout>
   );
 };

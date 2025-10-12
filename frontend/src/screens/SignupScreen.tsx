@@ -54,6 +54,7 @@ const formData = useAppForm({
   };
   return (
     <CommonLayout>
+      <section style={{ display: "flex", flexWrap: "wrap", alignItems: "center", width:"100%", justifyContent: "center", backgroundColor:"#ebebebff" }}>
       <Box
         display="flex"
         flexDirection="column"
@@ -218,6 +219,7 @@ const formData = useAppForm({
           </formData.FormContainer>
         </formData.AppForm>
       </Box>
+      </section>
     </CommonLayout>
   );
 };

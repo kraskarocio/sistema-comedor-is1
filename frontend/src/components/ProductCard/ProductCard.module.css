@@ -1,0 +1,138 @@
+.card {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  border-radius: 16px;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.05);
+  overflow: hidden;
+  background: #5e4e4b;
+  cursor: pointer;
+  transition:
+    transform 0.12s ease,
+    box-shadow 0.12s ease,
+    background-color 0.12s ease,
+    filter 0.12s ease;
+  align-items: center;
+}
+
+.out {
+  background: #6b7280; /* slate-ish grey*/
+  cursor: default; /* not clickeable*/
+}
+
+.card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.08);
+}
+
+.imageWrap {
+  position: relative;
+  background: #f7f7f7;
+  display: grid;
+  place-items: center;
+}
+
+/* desaturate the photo for a stronger cue */
+.out .imageWrap img {
+  filter: grayscale(100%) brightness(0.85) contrast(0.95);
+}
+.imageWrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.actions {
+  position: absolute;
+  inset: 8px auto auto 8px;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.addBtn {
+  --size: 40px; /* pick 40–44px for comfy touch targets */
+  inline-size: var(--size); /* = width */
+  block-size: var(--size); /* = height */
+  border-radius: 50%; /* circle */
+  padding: 0;
+  border: 1px solid rgba(14, 61, 7, 0.1);
+  background: #44c730;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+  font: inherit;
+  font-size: 18px;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition:
+    transform 0.08s ease,
+    box-shadow 0.08s ease,
+    background 0.08s ease;
+}
+.addBtn:hover {
+  transform: scale(1.12);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.16);
+  border-color: rgba(14, 61, 7, 0.1);
+}
+.addBtn:active {
+  transform: scale(0.95);
+}
+.addBtn:focus-visible {
+  outline: 2px solid #1f750f;
+  outline-offset: 2px;
+}
+
+.badges {
+  position: absolute;
+  inset: 8px 8px auto auto;
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.tag {
+  background: #2f855a;
+  color: white;
+  font-size: 11px;
+  padding: 4px 8px;
+  border-radius: 999px;
+  opacity: 0.9;
+}
+.body {
+  padding: 8px 14px;
+}
+
+.productDesc {
+  font-size: 15px;
+}
+
+.title {
+  margin: 0 0 2px;
+  font-size: 1rem;
+  line-height: 1.25;
+}
+.row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.price {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+}
+.spicy {
+  font-size: 14px;
+}
+
+/* gently dim secondary accents */
+.out .tag,
+.out .spicy {
+  opacity: 0.7;
+}
+/* keep text readable but slightly muted */
+.out .title,
+.out .price,
+.out .productDesc {
+  opacity: 0.9;
+}
