@@ -9,6 +9,8 @@ import { ProductListScreen } from "@/screens/ProductListScreen";
 import { SignupScreen } from "@/screens/SignupScreen";
 import { useToken } from "@/services/TokenContext";
 
+import AdminIngredientAddScreen from "./screens/AdminIngredientAddScreen";
+
 export const Navigation = () => {
   const [tokenState] = useToken();
   switch (tokenState.state) {
@@ -45,6 +47,9 @@ export const Navigation = () => {
           </Route>
           <Route path="/products/:category">
             <ProductListScreen />
+          </Route>
+          <Route path="/admin/ingredients/add">
+            <AdminIngredientAddScreen />
           </Route>
           <Route>
             <Redirect href="/login" />
