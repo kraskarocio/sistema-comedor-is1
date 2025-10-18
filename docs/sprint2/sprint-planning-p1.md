@@ -18,9 +18,7 @@ Deliver a first admin experience for **Ingredients, Products, and Combos** (secu
 
 ---
 
-Absolutely—here’s a clean split:
-
-# Stories Overview (with Story Points)
+# Stories Overview 
 
 | Story ID        | Persona       | Story (title)                      | Lead Owner(s)                    | Est. (SP) | Key Dependencies                                                  |
 | --------------- | ------------- | ---------------------------------- | -------------------------------- | --------: | ----------------------------------------------------------------- |
