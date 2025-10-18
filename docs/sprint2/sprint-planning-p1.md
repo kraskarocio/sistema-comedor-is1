@@ -10,7 +10,6 @@
   * **Product Owner:** Nervo
   * **Developers:** Rocío (Kraska), Alexia, Juan
   * **Tester:** Franco
-* **Estimation Policy:** All stories sized at **5 story points** by team decision during planning.
 
 ## Sprint Goal
 
