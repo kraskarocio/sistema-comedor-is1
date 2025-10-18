@@ -2,7 +2,7 @@ import { ProductsTable } from "@/components/ProductsTable/ProductsTable";
 
 
 export function ProductAdminScreen() {
-    const data = "dataproducts";
+    const data = "dataproductssss";
     return (
         <>
             <ProductsTable />
