@@ -119,6 +119,3 @@
 
 * Code merged to `main`; unit & edge tests pass in CI; coverage stable or ↑; docs updated (Drive) and linked in Jira; demo script/evidence attached; PO can validate on environment.
 
----
-
-If you want, I can also generate a one-page **Review PDF** and a **Retro PDF** from these (with fillable fields) or drop them straight into a Google Doc format.
