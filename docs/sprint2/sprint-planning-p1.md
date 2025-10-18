@@ -18,35 +18,49 @@ Deliver a first admin experience for **Ingredients, Products, and Combos** (secu
 
 ---
 
-## Scope Overview (Stories, Owners, Dependencies)
+Absolutely—here’s a clean split:
 
-| ID                 | Area        | Story (summary)                                        | Owner(s)       | Est. (SP) | Key Dependencies         |
-| ------------------ | ----------- | ------------------------------------------------------ | -------------- | --------: | ------------------------ |
-| S2-SEC-01          | Security    | Admin-only guard for `/admin/**`                       | Nervo          |         5 | —                        |
-| S2-ING-API         | Ingredients | CRUD endpoint `/admin/ingredients` + schemas           | Juan           |         5 | S2-SEC-01                |
-| S2-ING-UI-LIST     | Ingredients | List view with pagination + Edit/Delete actions        | Juan, Alexia   |         5 | S2-ING-API               |
-| S2-ING-UI-DEL      | Ingredients | Delete confirmation modal                              | Tom            |         5 | S2-ING-UI-LIST           |
-| S2-ING-UI-ADD      | Ingredients | Add form `/admin/ingredients/add`                      | Tom            |         5 | S2-ING-API               |
-| S2-ING-UI-UPD      | Ingredients | Update form `/admin/ingredients/update`                | Tom            |         5 | S2-ING-API               |
-| S2-PROD-API        | Products    | CRUD endpoint `/admin/products` + schema               | Rocío (Kraska) |         5 | S2-ING-API, S2-SEC-01    |
-| S2-PROD-UI-LIST    | Products    | List view + pagination + Edit/Delete                   | Alexia, Juan   |         5 | S2-PROD-API              |
-| S2-PROD-UI-ADD     | Products    | Add form `admin/products/add`                          | Alexia         |         5 | S2-PROD-API, S2-ING-API  |
-| S2-PROD-UI-UPD     | Products    | Update form `admin/products/update`                    | Alexia         |         5 | S2-PROD-API              |
-| S2-COMB-API        | Combos      | CRUD endpoint `/admin/combos` + schema                 | Nervo          |         5 | S2-PROD-API, S2-SEC-01   |
-| S2-COMB-UI-LIST    | Combos      | List view + pagination + Edit/Delete                   | Juan, Alexia   |         5 | S2-COMB-API              |
-| S2-COMB-UI-ADD     | Combos      | Add form `admin/combos/add`                            | Juan           |         5 | S2-COMB-API, S2-PROD-API |
-| S2-COMB-UI-UPD     | Combos      | Update form `admin/combos/modify`                      | Juan           |         5 | S2-COMB-API              |
-| S2-MENU-API-SEARCH | Menu (BE)   | Search/filter endpoints (keywords; sort by price/name) | Rocío          |         5 | S2-PROD-API, S2-COMB-API |
-| S2-MENU-DESC       | Menu (FE)   | Keep description in product card & payload             | Nervo          |         5 | S2-MENU-API-SEARCH       |
-| S2-FE-MODELS       | Frontend    | Align FE models to BE (ingredient/product/combo)       | Tom            |         5 | S2-ING/PROD/COMB APIs    |
-| S2-PROD-DETAIL     | Product UI  | Product detail page + “Add to cart”                    | Nervo          |         5 | S2-MENU-API-SEARCH       |
-| S2-COMB-DETAIL     | Combo UI    | Combo detail page (links to product details)           | Nervo          |         5 | S2-MENU-API-SEARCH       |
-| S2-CLEANUP         | Frontend    | Remove categories & mocks (keep on separate branch)    | Alexia         |         5 | After S2-FE-MODELS       |
-| S2-QA-EDGE         | QA          | Add edge-case tests for new endpoints/forms            | Franco (+Devs) |         5 | All above as they land   |
+# Stories Overview (with Story Points)
 
-> **Note:** Uniform 5-SP sizing is recorded per team decision; monitor throughput closely and be ready to re-slice if flow slows.
+| Story ID        | Persona       | Story (title)                      | Lead Owner(s)                    | Est. (SP) | Key Dependencies                                                  |
+| --------------- | ------------- | ---------------------------------- | -------------------------------- | --------: | ----------------------------------------------------------------- |
+| **S2-STU-MENU** | Estudiante    | **Menú: Visualización y Filtrado** | Rocío (BE), Tom (FE), Nervo (FE) |         8 | Admin CRUDs (ingredientes, productos, combos); FE model alignment |
+| **S2-ADM-ING**  | Administrador | **Gestión de ingredientes**        | Juan (BE), Tom (FE)              |         5 | **S2-SEC-01** (guard `/admin/**`); DB schemas                     |
+| **S2-ADM-PROD** | Administrador | **Gestión de productos**           | Rocío (BE), Alexia (FE)          |         8 | **S2-ADM-ING** (ingredientes)                                     |
+| **S2-ADM-COMB** | Administrador | **Gestión de combos**              | Nervo (BE), Juan (FE)            |         8 | **S2-ADM-PROD** (productos)                                       |
+
+> QA: **Franco** across all stories (unit, integration, UI/UX validations).
 
 ---
+
+# Task Breakdown
+
+| Task ID             | Linked Story | Area     | Task (summary)                                                                                                | Owner(s)       | Key Dependencies                     |
+| ------------------- | ------------ | -------- | ------------------------------------------------------------------------------------------------------------- | -------------- | ------------------------------------ |
+| **S2-SEC-01**       | All admin    | Security | Admin-only guard for **`/admin/**`** (401/403 for unauth’d/non-admin; no mutations without admin)             | Nervo          | —                                    |
+| **S2-ING-API**      | S2-ADM-ING   | Backend  | CRUD endpoint **`/admin/ingredients`** + schemas (ingredients, products_ingredients, combos_products)         | Juan           | S2-SEC-01                            |
+| **S2-ING-UI-LIST**  | S2-ADM-ING   | Frontend | List view **`/admin/ingredients`** with pagination + Edit/Delete buttons                                      | Juan, Alexia   | S2-ING-API                           |
+| **S2-ING-UI-DEL**   | S2-ADM-ING   | Frontend | Delete confirmation modal (Confirm/Cancel, success toast, live refresh)                                       | Tom            | S2-ING-UI-LIST                       |
+| **S2-ING-UI-ADD**   | S2-ADM-ING   | Frontend | Add form **`/admin/ingredients/add`** (name, stock; validations)                                              | Tom            | S2-ING-API                           |
+| **S2-ING-UI-UPD**   | S2-ADM-ING   | Frontend | Update form **`/admin/ingredients/update/:id`** (name, stock; validations)                                    | Tom            | S2-ING-API                           |
+| **S2-PROD-API**     | S2-ADM-PROD  | Backend  | CRUD endpoint **`/admin/products`** + schema; stock computed from ingredients                                 | Rocío (Kraska) | S2-ING-API, S2-SEC-01                |
+| **S2-PROD-UI-LIST** | S2-ADM-PROD  | Frontend | List view **`/admin/products`** + pagination + Edit/Delete                                                    | Alexia, Juan   | S2-PROD-API                          |
+| **S2-PROD-UI-ADD**  | S2-ADM-PROD  | Frontend | Add form **`/admin/products/add`** (name, desc, image_url, price; **dropdown ingredientes + qty**; list card) | Alexia         | S2-PROD-API, S2-ING-API              |
+| **S2-PROD-UI-UPD**  | S2-ADM-PROD  | Frontend | Update form **`/admin/products/update/:id`** (edit fields + composition list card)                            | Alexia         | S2-PROD-API                          |
+| **S2-COMB-API**     | S2-ADM-COMB  | Backend  | CRUD endpoint **`/admin/combos`** + schema; stock computed from products                                      | Nervo          | S2-PROD-API, S2-SEC-01               |
+| **S2-COMB-UI-LIST** | S2-ADM-COMB  | Frontend | List view **`/admin/combos`** + pagination + Edit/Delete                                                      | Juan, Alexia   | S2-COMB-API                          |
+| **S2-COMB-UI-ADD**  | S2-ADM-COMB  | Frontend | Add form **`/admin/combos/add`** (name, desc, image_url, price; **dropdown productos + qty**; list card)      | Juan           | S2-COMB-API, S2-PROD-API             |
+| **S2-COMB-UI-UPD**  | S2-ADM-COMB  | Frontend | Update form **`/admin/combos/update/:id`** (edit fields + composition list card)                              | Juan           | S2-COMB-API                          |
+| **S2-MENU-API**     | S2-STU-MENU  | Backend  | Public menu endpoints (keywords contains; sort by price/name; pagination; error handling)                     | Rocío          | S2-PROD-API, S2-COMB-API             |
+| **S2-MENU-DESC**    | S2-STU-MENU  | Frontend | Keep description snippet in cards; full description in detail payload                                         | Nervo          | S2-MENU-API                          |
+| **S2-FE-MODELS**    | S2-STU-MENU  | Frontend | Align FE models to BE (ingredient/product/combo)                                                              | Tom            | S2-ING-API, S2-PROD-API, S2-COMB-API |
+| **S2-PROD-DETAIL**  | S2-STU-MENU  | Frontend | Product Detail page + “Add to cart” (qty selector, etc.)                                                      | Nervo          | S2-MENU-API                          |
+| **S2-COMB-DETAIL**  | S2-STU-MENU  | Frontend | Combo Detail page (lists component products with links)                                                       | Nervo          | S2-MENU-API                          |
+| **S2-CLEANUP**      | S2-STU-MENU  | Frontend | Remove categories & mocks; park on separate branch                                                            | Alexia         | After S2-FE-MODELS                   |
+| **S2-QA-EDGE**      | All stories  | QA       | Edge-case tests for new endpoints/forms (422/404/401/403; validation, pagination, sort)                       | Franco (+Devs) | As features land                     |
+
+
+--- 
 
 ## Data Models (source of truth for BE & FE)
 
@@ -57,6 +71,8 @@ Deliver a first admin experience for **Ingredients, Products, and Combos** (secu
 * **Combo**: `{ id, name, description, image_url, price:decimal ≥ 0, items:[{ product_id, qty:int ≥1 }] }`
 
   * **Stock (computed):** `min( floor(product.stock / qty) for each item )`. Not editable in UI.
+
+> This is also on LucidChart!
 
 ---
 
