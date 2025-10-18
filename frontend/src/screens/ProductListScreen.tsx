@@ -6,7 +6,6 @@ import { CommonLayout } from "../components/CommonLayout/CommonLayout";
 import { ProductList } from "../components/ProductList/ProductList";
 import type { FoodCategory, ProductFilters } from "../models/Product";
 
-type Diet = NonNullable<ProductFilters["diet"]>;
 type Sort = NonNullable<ProductFilters["sort"]>;
 type Spice = 0 | 1 | 2 | 3;
 
@@ -18,12 +17,6 @@ const CATEGORIES: Array<{ id: FoodCategory; name: string }> = [
   { id: "salad", name: "Salads" },
   { id: "dessert", name: "Desserts" },
   { id: "side", name: "Sides" },
-];
-
-const DIETS: Array<{ id: NonNullable<ProductFilters["diet"]>; name: string }> = [
-  { id: "vegan", name: "Vegan" },
-  { id: "vegetarian", name: "Vegetarian" },
-  { id: "gluten-free", name: "Gluten-free" },
 ];
 
 // Accept singular/plural/aliases
@@ -68,7 +61,6 @@ export function ProductListScreen() {
   );
 
   const [q, setQ] = useState("");
-  const [diet, setDiet] = useState<ProductFilters["diet"]>(undefined);
   const [spicyMax, setSpicyMax] = useState<0 | 1 | 2 | 3 | undefined>(undefined);
   const [sort, setSort] = useState<ProductFilters["sort"]>("name");
   const [page, setPage] = useState(1);
@@ -79,8 +71,8 @@ export function ProductListScreen() {
   }, [category]);
 
   const filters = useMemo<ProductFilters & { onPageChange: (p: number) => void }>(
-    () => ({ q, category, diet, spicyMax, sort, page, pageSize: 12, onPageChange: setPage }),
-    [q, category, diet, spicyMax, sort, page],
+    () => ({ q, category, spicyMax, sort, page, pageSize: 12, onPageChange: setPage }),
+    [q, category, spicyMax, sort, page],
   );
 
   const [cartCount] = useState(0);
@@ -130,25 +122,6 @@ export function ProductListScreen() {
             </option>
           ))}
         </select>
-
-        <select
-          value={diet ?? ""}
-          onChange={(e: React.ChangeEvent<HTMLSelectElement>) => {
-            const v = e.currentTarget.value;
-            setDiet(v === "" ? undefined : (v as Diet));
-            setPage(1);
-          }}
-          aria-label="Filter by diet"
-          style={{ padding: "10px 12px", borderRadius: 10, border: "1px solid #ccc" }}
-        >
-          <option value="">Any diet</option>
-          {DIETS.map((d) => (
-            <option key={d.id} value={d.id}>
-              {d.name}
-            </option>
-          ))}
-        </select>
-
         <select
           value={spicyMax ?? ""}
           onChange={(e: React.ChangeEvent<HTMLSelectElement>) => {
