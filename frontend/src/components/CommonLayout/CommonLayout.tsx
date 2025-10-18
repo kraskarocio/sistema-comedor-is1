@@ -5,7 +5,7 @@ import { SideBar } from "../SideBar/SideBar";
 
 export const CommonLayout = ({ children }: React.PropsWithChildren) => {
   return (
-    <ContainerBox data-testid="aca">
+    <ContainerBox>
       <SideBar />
       <ErrorBoundary>{children}</ErrorBoundary>
     </ContainerBox>

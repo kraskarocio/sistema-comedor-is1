@@ -8,10 +8,7 @@ export interface Product {
   description: string; // short marketing copy / details
   stock: number; // integer >= 0 (units available)
   imageUrl?: string;
-  spicyLevel?: 0 | 1 | 2 | 3; // 0 none, 3 very spicy
-  diets?: Array<"vegan" | "vegetarian" | "gluten-free">;
   createdAt: string; // ISO string
-  updatedAt?: string;
 }
 
 export type ProductFilters = {

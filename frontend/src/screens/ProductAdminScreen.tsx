@@ -1,7 +1,10 @@
+import { ProductsTable } from "@/components/ProductsTable/ProductsTable";
 
 
 export function ProductAdminScreen() {
     return (
-        <div>hola</div>
+        <>
+            <ProductsTable />
+        </>
     )
 }
