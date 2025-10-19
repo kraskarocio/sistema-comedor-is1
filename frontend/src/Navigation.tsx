@@ -8,6 +8,7 @@ import { MainScreen } from "@/screens/MainScreen";
 import { ProductListScreen } from "@/screens/ProductListScreen";
 import { SignupScreen } from "@/screens/SignupScreen";
 import { useToken } from "@/services/TokenContext";
+import { ProductAdminScreen } from "./screens/ProductAdminScreen";
 
 import AdminIngredientAddScreen from "./screens/AdminIngredientAddScreen";
 
@@ -44,6 +45,9 @@ export const Navigation = () => {
           </Route>
           <Route path="/products">
             <ProductListScreen />
+          </Route>
+          <Route path="/admin-products">
+            <ProductAdminScreen />
           </Route>
           <Route path="/products/:category">
             <ProductListScreen />

@@ -14,6 +14,7 @@ export function SideBar() {
         <SideBarItem href="/products/coffee" Icon={Coffee} label="Coffee" match="prefix" />
         <SideBarItem href="/products/dessert" Icon={CakeSlice} label="Dessert" match="prefix" />
         <SideBarItem href="/products/drink" Icon={CupSoda} label="Drink" match="prefix" />
+        <SideBarItem href="/admin-products" Icon={CupSoda} label="Products Admin" match="prefix" />
 
         <li className={styles.spacer} aria-hidden />
 
