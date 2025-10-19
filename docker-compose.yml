@@ -36,6 +36,8 @@ services:
       SPRING_DATASOURCE_PASSWORD: "${DB_APP_PASSWORD}"
       SPRING_DATASOURCE_URL: "jdbc:postgresql://db:5432/products"
       SPRING_DATASOURCE_DRIVER_CLASS_NAME: "org.postgresql.Driver"
+      ADMIN_USERNAME: "${ADMIN_USERNAME}"
+      ADMIN_PASSWORD: "${ADMIN_PASSWORD}"
 
   frontend:
     build: ./frontend
