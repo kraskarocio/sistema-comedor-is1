@@ -1,20 +1,22 @@
-import { Redirect, Route, Switch } from "wouter";
+import { Redirect, Route, Switch } from 'wouter';
 
-import { BrandCreateScreen } from "@/screens/BrandCreateScreen";
-import { BrandDetailScreen } from "@/screens/BrandDetailScreen";
-import { BrandListScreen } from "@/screens/BrandListScreen";
-import { LoginScreen } from "@/screens/LoginScreen";
-import { MainScreen } from "@/screens/MainScreen";
-import { ProductListScreen } from "@/screens/ProductListScreen";
-import { SignupScreen } from "@/screens/SignupScreen";
-import { useToken } from "@/services/TokenContext";
-import { ProductAdminScreen } from "./screens/ProductAdminScreen";
+import { BrandCreateScreen } from '@/screens/BrandCreateScreen';
+import { BrandDetailScreen } from '@/screens/BrandDetailScreen';
+import { BrandListScreen } from '@/screens/BrandListScreen';
+import { LoginScreen } from '@/screens/LoginScreen';
+import { MainScreen } from '@/screens/MainScreen';
+import { ProductListScreen } from '@/screens/ProductListScreen';
+import { SignupScreen } from '@/screens/SignupScreen';
+import { useToken } from '@/services/TokenContext';
+
+import { ProductAddAdminScreen } from './screens/ProductAddAdminScreen';
+import { ProductAdminScreen } from './screens/ProductAdminScreen';
 
 export const Navigation = () => {
   const [tokenState] = useToken();
   switch (tokenState.state) {
-    case "LOGGED_IN":
-    case "REFRESHING":
+    case 'LOGGED_IN':
+    case 'REFRESHING':
       return (
         <Switch>
           <Route path="/brands">
@@ -27,20 +29,6 @@ export const Navigation = () => {
           <Route path="/">
             <MainScreen />
           </Route>
-          <Route>
-            <Redirect href="/" />
-          </Route>
-        </Switch>
-      );
-    case "LOGGED_OUT":
-      return (
-        <Switch>
-          <Route path="/login">
-            <LoginScreen />
-          </Route>
-          <Route path="/signup">
-            <SignupScreen />
-          </Route>
           <Route path="/products">
             <ProductListScreen />
           </Route>
@@ -49,6 +37,29 @@ export const Navigation = () => {
           </Route>
           <Route path="/products/:category">
             <ProductListScreen />
+          </Route>
+          <Route path="/admin-products-add">
+            <ProductAddAdminScreen />
+          </Route>
+          <Route>
+            <Redirect href="/" />
+          </Route>
+        </Switch>
+      );
+    case 'LOGGED_OUT':
+      return (
+        <Switch>
+          <Route path="/login">
+            <LoginScreen />
+          </Route>
+          <Route path="/signup">
+            <SignupScreen />
+          </Route>
+          <Route path="/admin-products">
+            <ProductAdminScreen />
+          </Route>
+          <Route path="/admin-products-add">
+            <ProductAddAdminScreen />
           </Route>
           <Route>
             <Redirect href="/login" />
