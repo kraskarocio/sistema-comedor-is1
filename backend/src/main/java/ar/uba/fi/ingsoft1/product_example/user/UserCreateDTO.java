@@ -13,4 +13,12 @@ public record UserCreateDTO(
     public User asUser(Function<String, String> encryptPassword) {
         return new User(username, email, encryptPassword.apply(password), role);
     }
+
+		public boolean isAdmin(){
+			return this.hasRole("ROLE_ADMIN");
+		}
+
+		private boolean hasRole(String role){
+			return role.equalsIgnoreCase(this.role);
+		}
 }

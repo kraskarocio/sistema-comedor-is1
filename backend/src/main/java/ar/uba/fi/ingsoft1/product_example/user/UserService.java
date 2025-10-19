@@ -11,6 +11,7 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.security.access.AccessDeniedException;
 
 import java.util.Optional;
 
@@ -47,6 +48,9 @@ class UserService implements UserDetailsService {
     }
 
     Optional<TokenDTO> createUser(UserCreateDTO data) {
+				if (data.isAdmin()) {
+					throw new AccessDeniedException("Cannot create admin users via this endpoint");
+				}
         if (userRepository.findByEmail(data.email()).isPresent()) {
             return loginUser(data);
         } else {
