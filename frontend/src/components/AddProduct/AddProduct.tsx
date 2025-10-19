@@ -1,7 +1,14 @@
-import { Box, MenuItem, TextField, Typography } from '@mui/material';
+import AddIcon from '@mui/icons-material/Add';
+import DeleteIcon from '@mui/icons-material/Delete';
+import RemoveIcon from '@mui/icons-material/Remove';
+import { Box, Button, Grid, IconButton, List, ListItem, MenuItem, Select, Typography } from '@mui/material';
+import { useState } from 'react';
 
 import { useAppForm } from '@/config/use-app-form';
+import { Ingredient } from '@/models/Ingredients';
 import { AddProductRequest, AddProductRequestSchema } from '@/models/ProductsAdmin';
+
+import ingredients_admin_mock from '../../mocks/ingredients_admin.json';
 
 type Props = {
   onSubmit: (value: AddProductRequest) => void;
@@ -9,6 +16,9 @@ type Props = {
 };
 
 export const AddProduct = ({ onSubmit, submitError }: Props) => {
+  const [selectedIngredient, setSelectedIngredient] = useState('');
+  const [ingredients, setIngredients] = useState<{ name: string; quantity: number }[]>([]);
+
   const formData = useAppForm({
     defaultValues: {
       name: '',
@@ -23,6 +33,22 @@ export const AddProduct = ({ onSubmit, submitError }: Props) => {
     },
     onSubmit: async ({ value }) => onSubmit(value),
   });
+
+  const handleAddIngredient = () => {
+    if (selectedIngredient && !ingredients.find((i) => i.name === selectedIngredient)) {
+      setIngredients([...ingredients, { name: selectedIngredient, quantity: 1 }]);
+    }
+  };
+
+  const handleQuantityChange = (name: string, delta: number) => {
+    setIngredients((prev) =>
+      prev.map((i) => (i.name === name ? { ...i, quantity: Math.max(1, i.quantity + delta) } : i)),
+    );
+  };
+
+  const handleRemove = (name: string) => {
+    setIngredients((prev) => prev.filter((i) => i.name !== name));
+  };
 
   return (
     <>
@@ -54,25 +80,97 @@ export const AddProduct = ({ onSubmit, submitError }: Props) => {
             children={(field) => <field.TextField label="Price" testId="email-input" />}
           />
 
-          <formData.AppField
-            name="ingredients"
-            children={(field) => (
-              <TextField
-                label="Ingredients"
-                select
-                value={field.state.value || ''}
-                onChange={(e) => field.handleChange(e.target.value)}
-                onBlur={field.handleBlur}
-                error={field.state.meta.errors?.length > 0}
-                helperText={field.state.meta.errors?.[0]?.message ?? ''}
+          <Grid container spacing={2} data-testid="gridAddIngredient">
+            <Grid size={{ xs: 8, md: 10 }}>
+              <Select fullWidth value={selectedIngredient} onChange={(e) => setSelectedIngredient(e.target.value)}>
+                {ingredients_admin_mock.map((ing: Ingredient) => (
+                  <MenuItem key={ing.id} value={ing.name}>
+                    {ing.name}
+                  </MenuItem>
+                ))}
+              </Select>
+            </Grid>
+            <Grid size={{ xs: 4, md: 2 }}>
+              <Button
                 fullWidth
-                data-testid="gender-input"
+                variant="contained"
+                sx={{ height: '100%', backgroundColor: '#29c4b5' }}
+                onClick={handleAddIngredient}
               >
-                <MenuItem value="">Ingredient 1</MenuItem>
-                <MenuItem value="masculino">Ingredient 2</MenuItem>
-              </TextField>
-            )}
-          />
+                Agregar
+              </Button>
+            </Grid>
+          </Grid>
+
+          <List>
+            {ingredients.map(({ name, quantity }) => (
+              <ListItem key={name} style={{ borderBottom: '1px solid #d6d6d6ff' }}>
+                <Box display="flex" justifyContent="space-between" alignItems="center" width="100%">
+                  <Box display="flex" justifyContent={'normal'} gap={'1rem'} alignItems={'center'}>
+                    <IconButton color="error" onClick={() => handleRemove(name)}>
+                      <DeleteIcon />
+                    </IconButton>
+                    <Typography variant="h6" style={{ color: 'black' }}>
+                      {name}
+                    </Typography>
+                  </Box>
+                  <Box display="flex" alignItems="center" gap={1}>
+                    <Box
+                      sx={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        borderRadius: 1,
+                        overflow: 'hidden',
+                        border: '1px solid #ccc',
+                      }}
+                    >
+                      <IconButton
+                        onClick={() => handleQuantityChange(name, -1)}
+                        sx={{
+                          backgroundColor: 'turquoise',
+                          color: 'white',
+                          borderRadius: 0,
+                          '&:hover': {
+                            backgroundColor: '#29c4b5',
+                          },
+                        }}
+                      >
+                        <RemoveIcon />
+                      </IconButton>
+
+                      <Box
+                        sx={{
+                          px: 2,
+                          py: 1,
+                          backgroundColor: 'white',
+                          minWidth: 40,
+                          textAlign: 'center',
+                        }}
+                      >
+                        <Typography variant="body1" color="black">
+                          {quantity}
+                        </Typography>
+                      </Box>
+
+                      <IconButton
+                        onClick={() => handleQuantityChange(name, 1)}
+                        sx={{
+                          backgroundColor: 'turquoise',
+                          color: 'white',
+                          borderRadius: 0,
+                          '&:hover': {
+                            backgroundColor: '#29c4b5',
+                          },
+                        }}
+                      >
+                        <AddIcon />
+                      </IconButton>
+                    </Box>
+                  </Box>
+                </Box>
+              </ListItem>
+            ))}
+          </List>
         </formData.FormContainer>
       </formData.AppForm>
     </>

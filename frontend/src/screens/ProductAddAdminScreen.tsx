@@ -11,7 +11,6 @@ export function ProductAddAdminScreen() {
   return (
     <CommonLayout>
       <TopBar />
-
       <CommonBox>
         <CardBox>
           <AddProduct onSubmit={mutate} submitError={error} />

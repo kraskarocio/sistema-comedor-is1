@@ -1,0 +1,37 @@
+[
+  {
+    "id": 1,
+    "name": "Tomate",
+    "stock": 120
+  },
+  {
+    "id": 2,
+    "name": "Queso Mozzarella",
+    "stock": 85
+  },
+  {
+    "id": 3,
+    "name": "Albahaca",
+    "stock": 40
+  },
+  {
+    "id": 4,
+    "name": "Jamón",
+    "stock": 60
+  },
+  {
+    "id": 5,
+    "name": "Aceitunas Negras",
+    "stock": 30
+  },
+  {
+    "id": 6,
+    "name": "Champiñones",
+    "stock": 50
+  },
+  {
+    "id": 7,
+    "name": "Cebolla",
+    "stock": 100
+  }
+]
