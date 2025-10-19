@@ -22,7 +22,7 @@ import java.util.List;
 @EnableWebSecurity(debug = false)
 public class SecurityConfig {
 
-    public static final String[] PUBLIC_ENDPOINTS = {"/users", "/sessions"};
+    public static final String[] PUBLIC_ENDPOINTS = { "/users", "/sessions" };
 
     private final JwtAuthFilter authFilter;
 
@@ -46,18 +46,21 @@ public class SecurityConfig {
                         .requestMatchers("/v3/api-docs/**").permitAll()
                         .requestMatchers(PUBLIC_ENDPOINTS).permitAll()
                         .requestMatchers("/admin/**").hasRole("ADMIN")
-												.requestMatchers(HttpMethod.POST, "/products/**").hasRole("ADMIN")
-												.requestMatchers(HttpMethod.PUT, "/products/**").hasRole("ADMIN")
-												.requestMatchers(HttpMethod.PATCH, "/products/**").hasRole("ADMIN")
-												.requestMatchers(HttpMethod.DELETE, "/products/**").hasRole("ADMIN")
-												.requestMatchers(HttpMethod.POST, "/combos/**").hasRole("ADMIN")
-												.requestMatchers(HttpMethod.PUT, "/combos/**").hasRole("ADMIN")
-												.requestMatchers(HttpMethod.PATCH, "/combos/**").hasRole("ADMIN")
-												.requestMatchers(HttpMethod.DELETE, "/combos/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.POST, "/products/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.PUT, "/products/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.PATCH, "/products/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.DELETE, "/products/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.POST, "/combos/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.PUT, "/combos/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.PATCH, "/combos/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.DELETE, "/combos/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.POST, "/brands").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.POST, "/products").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.POST, "/ingredients").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.DELETE, "/ingredients").hasRole("ADMIN")
                         .requestMatchers("/brands/**").authenticated()
-												.requestMatchers(HttpMethod.GET, "/combos/**").authenticated()
-												.requestMatchers(HttpMethod.GET, "/products/**").authenticated()
+                        .requestMatchers("/products/**").authenticated()
+                        .requestMatchers("/ingredients/**").authenticated()
                         .anyRequest().denyAll())
                 .sessionManagement(sessionManager -> sessionManager
                         .sessionCreationPolicy(SessionCreationPolicy.STATELESS))
