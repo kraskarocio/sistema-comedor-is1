@@ -22,8 +22,10 @@ import java.util.List;
 @EnableWebSecurity(debug = false)
 public class SecurityConfig {
 
-    public static final String[] PUBLIC_ENDPOINTS = {"/users", "/sessions"};
-
+    public static final String[] PUBLIC_ENDPOINTS = {
+            "/users", "/sessions",         
+            "/api/users", "/api/sessions"
+    };
     private final JwtAuthFilter authFilter;
 
     @Autowired
@@ -45,10 +47,14 @@ public class SecurityConfig {
                         .requestMatchers("/swagger-ui/**").permitAll()
                         .requestMatchers("/v3/api-docs/**").permitAll()
                         .requestMatchers(PUBLIC_ENDPOINTS).permitAll()
-                        .requestMatchers(HttpMethod.POST, "/brands").hasRole("ADMIN")
-                        .requestMatchers(HttpMethod.POST, "/products").hasRole("ADMIN")
-                        .requestMatchers("/brands/**").authenticated()
-                        .requestMatchers("/products/**").authenticated()
+                        .requestMatchers(HttpMethod.POST, "/brands", "/api/brands").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.POST, "/products", "/api/products").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.PATCH, "/products/**", "/api/products/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.PUT, "/products/**", "/api/products/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.DELETE, "/products/**", "/api/products/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.GET, "/products/**", "/api/products/**").authenticated()
+                        .requestMatchers("/brands/**", "/api/brands/**").authenticated()
+                        .requestMatchers("/products/**", "/api/products/**").authenticated()
                         .anyRequest().denyAll())
                 .sessionManagement(sessionManager -> sessionManager
                         .sessionCreationPolicy(SessionCreationPolicy.STATELESS))

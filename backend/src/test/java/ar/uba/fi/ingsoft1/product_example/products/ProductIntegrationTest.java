@@ -36,7 +36,7 @@ class ProductIntegrationTest {
 
     @BeforeEach
     void setup() {
-        brand = brandRepository.save(new Brand(null, "Brand", List.of()));
+        brand = brandRepository.save(new Brand(null, "Brand"));
     }
 
     @Test
@@ -46,7 +46,7 @@ class ProductIntegrationTest {
         var description = "Description";
 
         productService.createProduct(
-                new ProductCreateDTO(name1, description, brand.getId())
+                new ProductCreateDTO(name1, description, "", 100.0, 10)
         );
         var request = get("/products").contentType(MediaType.APPLICATION_JSON);
         mockMvc.perform(request).andExpectAll(
@@ -62,13 +62,16 @@ class ProductIntegrationTest {
         var name1 = "First Name";
         var name2 = "Second Name";
         var description = "Description";
+        var url = "http://example.com/product2";
+        var price = 200.0;
+        var stock = 20;
 
         var id = productService.createProduct(
-                new ProductCreateDTO(name1, description, brand.getId())
+                new ProductCreateDTO(name1, description, url, price, stock)
         ).id();
         productService.updateProduct(
                 id,
-                new ProductUpdateDTO(Optional.of(name2), Optional.empty())
+                new ProductUpdateDTO(Optional.of(name2), Optional.of(description), Optional.of(url), Optional.of(price), Optional.of(stock))
         );
         var response = productService.getProductById(id);
 

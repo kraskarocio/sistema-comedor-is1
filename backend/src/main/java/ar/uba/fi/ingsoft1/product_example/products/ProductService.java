@@ -1,6 +1,5 @@
 package ar.uba.fi.ingsoft1.product_example.products;
 
-import ar.uba.fi.ingsoft1.product_example.brands.BrandRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -14,7 +13,6 @@ import java.util.Optional;
 class ProductService {
 
     private final ProductRepository productRepository;
-    private final BrandRepository brandRepository;
 
     public List<ProductDTO> getProducts(ProductSearchDTO filter) {
         return productRepository
@@ -29,7 +27,7 @@ class ProductService {
     }
 
     public ProductDTO createProduct(ProductCreateDTO data) {
-        var product = data.asProduct(brandRepository::getReferenceById);
+        var product = data.asProduct();
         return new ProductDTO(productRepository.save(product));
     }
 
@@ -38,5 +36,8 @@ class ProductService {
                 .map(update::applyTo)
                 .map(productRepository::save)
                 .map(ProductDTO::new);
+    }
+    public void deleteProduct(Long id) {
+        productRepository.deleteById(id);
     }
 }

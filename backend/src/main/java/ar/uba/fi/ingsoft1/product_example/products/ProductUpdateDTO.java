@@ -4,11 +4,17 @@ import java.util.Optional;
 
 record ProductUpdateDTO(
         Optional<String> name,
-        Optional<String> description
+        Optional<String> description,
+        Optional<String> urlImage,
+        Optional<Double> price,
+        Optional<Integer> stock
 ) {
     public Product applyTo(Product product) {
         name.ifPresent(product::setName);
         description.ifPresent(product::setDescription);
+        urlImage.ifPresent(product::setUrlImage);
+        price.ifPresent(product::setPrice);
+        stock.ifPresent(product::setStock);
         return product;
     }
 }

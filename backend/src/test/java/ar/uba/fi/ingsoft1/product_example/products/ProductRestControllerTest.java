@@ -34,8 +34,11 @@ class ProductRestControllerTest {
         final long id = 1;
         final String name = "Name";
         final String description = "Description";
+        final String url = "http://example.com/product";
+        final double price = 100.0;
+        final int stock = 10;
 
-        var dto = new ProductDTO(id, name, description);
+        var dto = new ProductDTO(id, name, description, url, price, stock);
         when(productService.getProductById(id)).thenReturn(Optional.of(dto));
 
         var request = get("/products/" + id)
@@ -44,7 +47,10 @@ class ProductRestControllerTest {
                 status().isOk(),
                 jsonPath("$.id").value(id),
                 jsonPath("$.name").value(name),
-                jsonPath("$.description").value(description)
+                jsonPath("$.description").value(description),
+                jsonPath("$.url").value(url),
+                jsonPath("$.price").value(price),
+                jsonPath("$.stock").value(stock)
         );
     }
 
@@ -65,8 +71,8 @@ class ProductRestControllerTest {
     @Test
     @WithMockUser(roles = {"ADMIN"})
     void createProductSuccessfully() throws Exception {
-        var newProduct = new ProductCreateDTO("Name", "Description", 1);
-        var resultProduct = new ProductDTO(1L, "Name", "Description");
+        var newProduct = new ProductCreateDTO("Name", "Description", "", 100.0, 10);
+        var resultProduct = new ProductDTO(1L, "Name", "Description", "", 100.0, 10);
         when(productService.createProduct(newProduct)).thenReturn(resultProduct);
 
         var request = post("/products")
@@ -83,8 +89,8 @@ class ProductRestControllerTest {
     @Test
     @WithMockUser
     void createProductWithRegularUser() throws Exception {
-        var newProduct = new ProductCreateDTO("Name", "Description", 1);
-        var resultProduct = new ProductDTO(1L, "Name", "Description");
+        var newProduct = new ProductCreateDTO("Name", "Description", "", 100.0, 10);
+        var resultProduct = new ProductDTO(1L, "Name", "Description", "", 100.0, 10);
         when(productService.createProduct(newProduct)).thenReturn(resultProduct);
 
         var request = post("/products")

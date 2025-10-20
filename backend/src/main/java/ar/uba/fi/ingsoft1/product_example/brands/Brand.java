@@ -24,9 +24,6 @@ public class Brand {
 
     private String name;
 
-    @OneToMany(cascade = CascadeType.ALL, mappedBy = "brand")
-    private List<Product> products;
-
     public Brand(String name) {
         this.name = name;
     }
