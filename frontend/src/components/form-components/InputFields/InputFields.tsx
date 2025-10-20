@@ -1,27 +1,40 @@
 import { PhotoCamera, Visibility, VisibilityOff } from '@mui/icons-material';
-import { Avatar, IconButton, InputAdornment, Typography } from '@mui/material';
+import { Avatar, Box, IconButton, InputAdornment, Typography } from '@mui/material';
 import TextFieldMUI from '@mui/material/TextField';
-import { useState } from 'react';
+import { useId, useState } from 'react';
 
 import { useFieldContext } from '@/config/form-context';
 
-export const TextField = ({ label, testId }: { label: string; testId?: string }) => {
+type FieldImageProps = {
+  screen: string;
+  label: string;
+  testId?: string;
+  fallbackIcon?: React.ReactNode;
+};
+
+type FieldProps = {
+  label: string;
+  testId?: string;
+};
+
+export const TextField = ({ label, testId }: FieldProps) => {
   return <FieldWithType type="text" label={label} testId={testId} />;
 };
 
-export const NumberField = ({ label, testId }: { label: string; testId?: string }) => {
+export const NumberField = ({ label, testId }: FieldProps) => {
   return <FieldWithType type="number" label={label} testId={testId} />;
 };
 
-export const PasswordField = ({ label }: { label: string }) => {
+export const PasswordField = ({ label }: FieldProps) => {
   return <FieldWithType type="password" label={label} testId="password-input" />;
 };
 
-export const ImageField = ({ label, testId }: { label: string; testId?: string }) => {
-  return <FieldImage label={label} testId={testId} />;
+export const ImageField = ({ label, testId, fallbackIcon, screen }: FieldImageProps) => {
+  return <FieldImage screen={screen} label={label} testId={testId} fallbackIcon={fallbackIcon} />;
 };
 
 const FieldWithType = ({ label, type, testId }: { label: string; type: string; testId?: string }) => {
+  const id = useId();
   const field = useFieldContext<string>();
   const errorMessage = field.state.meta.errors[0]?.message || '';
   const [showPassword, setShowPassword] = useState(false);
@@ -31,7 +44,7 @@ const FieldWithType = ({ label, type, testId }: { label: string; type: string; t
   return (
     <TextFieldMUI
       type={isPassword ? (showPassword ? 'text' : 'password') : type}
-      id="outlined-required"
+      id={id}
       label={label}
       fullWidth
       onBlur={field.handleBlur}
@@ -62,8 +75,9 @@ const FieldWithType = ({ label, type, testId }: { label: string; type: string; t
   );
 };
 
-const FieldImage = ({ label, testId }: { label: string; testId?: string }) => {
+const FieldImage = ({ label, testId, fallbackIcon, screen }: FieldImageProps) => {
   const [photoPreview, setPhotoPreview] = useState<string | null>(null);
+  const id = useId();
 
   const handlePhotoUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -78,16 +92,33 @@ const FieldImage = ({ label, testId }: { label: string; testId?: string }) => {
 
   return (
     <>
-      <Avatar src={photoPreview || undefined} sx={{ width: 100, height: 100 }} data-testid="photo-preview" />
+      {screen === 'SIGN_UP' ? (
+        <Avatar src={photoPreview || undefined} sx={{ width: 100, height: 100 }} data-testid="photo-preview" />
+      ) : (
+        <Box
+          sx={{
+            width: 100,
+            height: 100,
+            borderRadius: '50%',
+            backgroundColor: '#f0f0f0',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+          data-testid="photo-placeholder"
+        >
+          {fallbackIcon}
+        </Box>
+      )}
       <input
         accept="image/jpeg,image/png,image/jpg"
         style={{ display: 'none' }}
-        id="photo-upload"
+        id={id}
         type="file"
         onChange={handlePhotoUpload}
         data-testid={testId}
       />
-      <label htmlFor="photo-upload">
+      <label htmlFor={id}>
         <IconButton color="primary" component="span" sx={{ color: '#29c4b5' }}>
           <PhotoCamera />
         </IconButton>

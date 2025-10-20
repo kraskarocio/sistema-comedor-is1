@@ -47,7 +47,9 @@ export const SignupScreen = () => {
               <Box display="flex" flexDirection="column" alignItems="center" gap={1}>
                 <formData.AppField
                   name="image"
-                  children={(field) => <field.ImageField label="Upload photo (optional)" testId="photo-input" />}
+                  children={(field) => (
+                    <field.ImageField screen="SIGN_UP" label="Upload photo (optional)" testId="photo-input" />
+                  )}
                 />
               </Box>
 

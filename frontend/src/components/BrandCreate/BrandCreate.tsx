@@ -1,5 +1,5 @@
-import { useAppForm } from "@/config/use-app-form";
-import { BrandCreateRequest, BrandCreateRequestSchema } from "@/models/Brand";
+import { useAppForm } from '@/config/use-app-form';
+import { BrandCreateRequest, BrandCreateRequestSchema } from '@/models/Brand';
 
 type Props = {
   onSubmit: (value: BrandCreateRequest) => void;
@@ -9,7 +9,7 @@ type Props = {
 export const BrandCreate = ({ onSubmit, submitError }: Props) => {
   const formData = useAppForm({
     defaultValues: {
-      name: "",
+      name: '',
     },
     validators: {
       onChange: BrandCreateRequestSchema,

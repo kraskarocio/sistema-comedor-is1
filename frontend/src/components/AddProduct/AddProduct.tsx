@@ -1,7 +1,8 @@
 import AddIcon from '@mui/icons-material/Add';
 import DeleteIcon from '@mui/icons-material/Delete';
+import FastfoodIcon from '@mui/icons-material/Fastfood';
 import RemoveIcon from '@mui/icons-material/Remove';
-import { Box, Button, Grid, IconButton, List, ListItem, MenuItem, Select, Typography } from '@mui/material';
+import { Box, Button, Grid, IconButton, List, ListItem, MenuItem, TextField, Typography } from '@mui/material';
 import { useState } from 'react';
 
 import { useAppForm } from '@/config/use-app-form';
@@ -27,7 +28,6 @@ export const AddProduct = ({ onSubmit, submitError }: Props) => {
       price: '',
       ingredients: '',
     },
-
     validators: {
       onChange: AddProductRequestSchema,
     },
@@ -71,7 +71,14 @@ export const AddProduct = ({ onSubmit, submitError }: Props) => {
           <Box display="flex" flexDirection="column" alignItems="center" gap={1}>
             <formData.AppField
               name="image_url"
-              children={(field) => <field.ImageField label="Upload photo" testId="photo-input" />}
+              children={(field) => (
+                <field.ImageField
+                  screen="ADD_PRODUCT"
+                  label="Upload photo"
+                  testId="photo-input"
+                  fallbackIcon={<FastfoodIcon fontSize="large" sx={{ color: '#aaa' }} />}
+                />
+              )}
             />
           </Box>
 
@@ -82,13 +89,20 @@ export const AddProduct = ({ onSubmit, submitError }: Props) => {
 
           <Grid container spacing={2} data-testid="gridAddIngredient">
             <Grid size={{ xs: 8, md: 10 }}>
-              <Select fullWidth value={selectedIngredient} onChange={(e) => setSelectedIngredient(e.target.value)}>
+              <TextField
+                label="dsdasdas"
+                select
+                value={selectedIngredient}
+                onChange={(e) => setSelectedIngredient(e.target.value)}
+                fullWidth
+                data-testid="ingredients-input"
+              >
                 {ingredients_admin_mock.map((ing: Ingredient) => (
                   <MenuItem key={ing.id} value={ing.name}>
                     {ing.name}
                   </MenuItem>
                 ))}
-              </Select>
+              </TextField>
             </Grid>
             <Grid size={{ xs: 4, md: 2 }}>
               <Button
@@ -97,7 +111,7 @@ export const AddProduct = ({ onSubmit, submitError }: Props) => {
                 sx={{ height: '100%', backgroundColor: '#29c4b5' }}
                 onClick={handleAddIngredient}
               >
-                Agregar
+                Add
               </Button>
             </Grid>
           </Grid>
@@ -107,7 +121,7 @@ export const AddProduct = ({ onSubmit, submitError }: Props) => {
               <ListItem key={name} style={{ borderBottom: '1px solid #d6d6d6ff' }}>
                 <Box display="flex" justifyContent="space-between" alignItems="center" width="100%">
                   <Box display="flex" justifyContent={'normal'} gap={'1rem'} alignItems={'center'}>
-                    <IconButton color="error" onClick={() => handleRemove(name)}>
+                    <IconButton onClick={() => handleRemove(name)}>
                       <DeleteIcon />
                     </IconButton>
                     <Typography variant="h6" style={{ color: 'black' }}>
