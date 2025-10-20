@@ -3,7 +3,7 @@ import DeleteIcon from '@mui/icons-material/Delete';
 import FastfoodIcon from '@mui/icons-material/Fastfood';
 import RemoveIcon from '@mui/icons-material/Remove';
 import { Box, Button, Grid, IconButton, List, ListItem, MenuItem, TextField, Typography } from '@mui/material';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import { useAppForm } from '@/config/use-app-form';
 import { Ingredient } from '@/models/Ingredients';
@@ -25,7 +25,6 @@ type IngredientProps = {
 export const AddProduct = ({ onSubmit, submitError }: Props) => {
   const [selectedIngredient, setSelectedIngredient] = useState<string>('');
   const [ingredients, setIngredients] = useState<IngredientProps[]>([]);
-  const didMount = useRef(false);
 
   const formData = useAppForm({
     defaultValues: {
@@ -42,11 +41,9 @@ export const AddProduct = ({ onSubmit, submitError }: Props) => {
   });
 
   useEffect(() => {
-    if (didMount.current) {
-      formData.setFieldValue('ingredients', ingredients);
-    } else {
-      didMount.current = true;
-    }
+    if (ingredients.length === 0) return;
+
+    formData.setFieldValue('ingredients', ingredients);
   }, [ingredients]);
 
   const handleAddIngredient = () => {
@@ -84,13 +81,6 @@ export const AddProduct = ({ onSubmit, submitError }: Props) => {
 
       <formData.AppForm>
         <formData.FormContainer extraError={submitError}>
-          <formData.AppField name="name" children={(field) => <field.TextField label="Name" testId="name-input" />} />
-
-          <formData.AppField
-            name="description"
-            children={(field) => <field.TextField label="Description" testId="description-input" />}
-          />
-
           <Box display="flex" flexDirection="column" alignItems="center" gap={1}>
             <formData.AppField
               name="image_url"
@@ -105,9 +95,16 @@ export const AddProduct = ({ onSubmit, submitError }: Props) => {
             />
           </Box>
 
+          <formData.AppField name="name" children={(field) => <field.TextField label="Name" testId="name-input" />} />
+
+          <formData.AppField
+            name="description"
+            children={(field) => <field.TextField label="Description" testId="description-input" />}
+          />
+
           <formData.AppField
             name="price"
-            children={(field) => <field.TextField label="Price" testId="email-input" />}
+            children={(field) => <field.PriceField label="Price" testId="price-input" />}
           />
 
           <Grid container spacing={2} data-testid="gridAddIngredient">

@@ -78,13 +78,16 @@ const FieldWithType = ({ label, type, testId }: { label: string; type: string; t
 const FieldImage = ({ label, testId, fallbackIcon, screen }: FieldImageProps) => {
   const [photoPreview, setPhotoPreview] = useState<string | null>(null);
   const id = useId();
+  const field = useFieldContext<string>();
 
   const handlePhotoUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (file) {
       const reader = new FileReader();
       reader.onloadend = () => {
-        setPhotoPreview(reader.result as string);
+        const result = reader.result as string;
+        setPhotoPreview(result);
+        field.handleChange(result);
       };
       reader.readAsDataURL(file);
     }
@@ -92,7 +95,7 @@ const FieldImage = ({ label, testId, fallbackIcon, screen }: FieldImageProps) =>
 
   return (
     <>
-      {screen === 'SIGN_UP' ? (
+      {screen === 'SIGN_UP' || photoPreview ? (
         <Avatar src={photoPreview || undefined} sx={{ width: 100, height: 100 }} data-testid="photo-preview" />
       ) : (
         <Box
@@ -127,5 +130,61 @@ const FieldImage = ({ label, testId, fallbackIcon, screen }: FieldImageProps) =>
         {label}
       </Typography>
     </>
+  );
+};
+
+export const PriceField = ({ label, testId }: { label: string; testId?: string }) => {
+  const id = useId();
+  const field = useFieldContext<string>();
+  const errorMessage = field.state.meta.errors[0]?.message || '';
+
+  const formatPriceInput = (value: string) => {
+    // Allow only digits and a single comma
+    const cleaned = value.replace(/[^\d,]/g, '');
+
+    // If there's more than one comma, discard the extras
+    const parts = cleaned.split(',');
+    const integerPart = parts[0];
+    const decimalPart = parts[1] ?? '';
+
+    // Format thousands using dot separators
+    const formattedInteger = integerPart.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+
+    const formatted =
+      decimalPart !== ''
+        ? `${formattedInteger},${decimalPart}`
+        : cleaned.includes(',')
+          ? `${formattedInteger},`
+          : formattedInteger;
+
+    return formatted;
+  };
+
+  const handleChange = (value: string) => {
+    const formatted = formatPriceInput(value);
+    field.handleChange(formatted);
+  };
+
+  return (
+    <TextFieldMUI
+      type="text"
+      id={id}
+      label={label}
+      fullWidth
+      value={field.state.value ?? ''}
+      onChange={(e) => handleChange(e.target.value)}
+      onBlur={field.handleBlur}
+      error={!!errorMessage}
+      helperText={errorMessage || ' '}
+      data-testid={testId}
+      slotProps={{
+        input: {
+          startAdornment: <InputAdornment position="start">$</InputAdornment>,
+        },
+        formHelperText: {
+          sx: { minHeight: '1rem' },
+        },
+      }}
+    />
   );
 };

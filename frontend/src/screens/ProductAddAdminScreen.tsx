@@ -11,7 +11,7 @@ export function ProductAddAdminScreen() {
   return (
     <CommonLayout>
       <TopBar />
-      <CommonBox>
+      <CommonBox style={{ padding: '2rem 0' }}>
         <CardBox>
           <AddProduct onSubmit={mutate} submitError={error} />
         </CardBox>
