@@ -61,4 +61,19 @@ class ProductRestController {
         productService.deleteProduct(id);
         return ResponseEntity.noContent().build();
     }
+    @PostMapping("/{productId}/ingredients/{ingredientId}")
+    public ResponseEntity<ProductDTO> addIngredientToProduct(
+            @PathVariable Long productId,
+            @PathVariable Long ingredientId) {
+        return productService.addIngredientToProduct(productId, ingredientId)
+                .map(ResponseEntity::ok)
+                .orElse(ResponseEntity.notFound().build());
+    }
+    @DeleteMapping("/{productId}/ingredients/{ingredientId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteIngredientFromProduct(
+            @PathVariable Long productId,
+            @PathVariable Long ingredientId) {
+        productService.deleteIngredientFromProduct(productId, ingredientId);
+    }
 }
