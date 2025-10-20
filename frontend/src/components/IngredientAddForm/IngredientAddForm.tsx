@@ -1,8 +1,7 @@
-// components/IngredientAddForm/IngredientAddForm.tsx
-import { Alert, Box, Button, Paper, Stack, TextField, Typography } from "@mui/material";
-import * as React from "react";
+import { Alert, Box, Button, Paper, Stack, TextField, Typography } from '@mui/material';
+import * as React from 'react';
 
-import type { IngredientInput } from "../../models/Ingredient";
+import type { IngredientInput } from '../../models/Ingredient';
 
 export type IngredientFormProps = {
   initialValues?: IngredientInput;
@@ -13,12 +12,11 @@ export type IngredientFormProps = {
   onCancel?: () => void;
 };
 
-// Adjust to your real DB limits:
 const NAME_MAX = 100;
 const DESC_MAX = 500;
 
 export default function IngredientAddForm({
-  initialValues = { name: "", description: "", stock: 0 },
+  initialValues = { name: '', description: '', stock: 0 },
   errors = {},
   submitting = false,
   serverError,
@@ -31,9 +29,9 @@ export default function IngredientAddForm({
     (field: keyof IngredientInput) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
       const { value } = e.target;
       setValues((v) => {
-        if (field === "stock") {
+        if (field === 'stock') {
           // Allow clearing the number field without forcing 0
-          const next = value === "" ? Number.NaN : Number(value);
+          const next = value === '' ? Number.NaN : Number(value);
           return { ...v, stock: next };
         }
         return { ...v, [field]: value };
@@ -43,14 +41,14 @@ export default function IngredientAddForm({
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     onSubmit({
-      name: String(values.name ?? "").trim(),
-      description: String(values.description ?? "").trim(),
+      name: String(values.name ?? '').trim(),
+      description: String(values.description ?? '').trim(),
       stock: Number(values.stock ?? 0),
     });
   };
 
   return (
-    <Paper elevation={2} sx={{ p: 3, maxWidth: 720, mx: "auto" }}>
+    <Paper elevation={2} sx={{ p: 3, maxWidth: 720, mx: 'auto' }}>
       <Typography variant="h5" sx={{ mb: 2 }}>
         Add ingredient
       </Typography>
@@ -61,7 +59,7 @@ export default function IngredientAddForm({
             name="name"
             label="Name"
             value={values.name}
-            onChange={handleChange("name")}
+            onChange={handleChange('name')}
             error={Boolean(errors.name)}
             helperText={errors.name ?? `Max ${NAME_MAX} characters`}
             inputProps={{ maxLength: NAME_MAX }}
@@ -74,7 +72,7 @@ export default function IngredientAddForm({
             name="description"
             label="Description"
             value={values.description}
-            onChange={handleChange("description")}
+            onChange={handleChange('description')}
             error={Boolean(errors.description)}
             helperText={errors.description ?? `Max ${DESC_MAX} characters`}
             inputProps={{ maxLength: DESC_MAX }}
@@ -89,10 +87,10 @@ export default function IngredientAddForm({
             name="stock"
             label="Stock"
             type="number"
-            value={Number.isNaN(values.stock) ? "" : values.stock}
-            onChange={handleChange("stock")}
+            value={Number.isNaN(values.stock) ? '' : values.stock}
+            onChange={handleChange('stock')}
             error={Boolean(errors.stock)}
-            helperText={errors.stock ?? "Must be an integer ≥ 0"}
+            helperText={errors.stock ?? 'Must be an integer ≥ 0'}
             inputProps={{ min: 0, step: 1 }}
             required
             fullWidth
@@ -108,7 +106,7 @@ export default function IngredientAddForm({
               </Button>
             )}
             <Button type="submit" variant="contained" disabled={submitting}>
-              {submitting ? "Saving..." : "Save"}
+              {submitting ? 'Saving...' : 'Save'}
             </Button>
           </Stack>
         </Stack>
