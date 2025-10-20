@@ -15,7 +15,15 @@ export const AddProductRequestSchema = z.object({
   description: z.string().nonempty('Required field').max(500, 'Description must not exceed 500 characters'),
   image_url: z.url({ message: 'Must be a valid URL' }),
   price: z.string().nonempty('Required field'),
-  ingredients: z.string().nonempty('Required field'),
+  ingredients: z
+    .array(
+      z.object({
+        id: z.number(),
+        name: z.string().nonempty('Ingredient name is required'),
+        quantity: z.number().min(1, 'Quantity must be at least 1'),
+      }),
+    )
+    .min(1, 'At least one ingredient is required'),
 });
 
 export type AddProductRequest = z.infer<typeof AddProductRequestSchema>;

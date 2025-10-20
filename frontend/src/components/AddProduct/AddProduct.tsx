@@ -3,7 +3,7 @@ import DeleteIcon from '@mui/icons-material/Delete';
 import FastfoodIcon from '@mui/icons-material/Fastfood';
 import RemoveIcon from '@mui/icons-material/Remove';
 import { Box, Button, Grid, IconButton, List, ListItem, MenuItem, TextField, Typography } from '@mui/material';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { useAppForm } from '@/config/use-app-form';
 import { Ingredient } from '@/models/Ingredients';
@@ -16,9 +16,16 @@ type Props = {
   submitError: Error | null;
 };
 
+type IngredientProps = {
+  name: string;
+  quantity: number;
+  id: number;
+};
+
 export const AddProduct = ({ onSubmit, submitError }: Props) => {
-  const [selectedIngredient, setSelectedIngredient] = useState('');
-  const [ingredients, setIngredients] = useState<{ name: string; quantity: number }[]>([]);
+  const [selectedIngredient, setSelectedIngredient] = useState<string>('');
+  const [ingredients, setIngredients] = useState<IngredientProps[]>([]);
+  const didMount = useRef(false);
 
   const formData = useAppForm({
     defaultValues: {
@@ -26,7 +33,7 @@ export const AddProduct = ({ onSubmit, submitError }: Props) => {
       description: '',
       image_url: '',
       price: '',
-      ingredients: '',
+      ingredients: [] as AddProductRequest['ingredients'],
     },
     validators: {
       onChange: AddProductRequestSchema,
@@ -34,9 +41,21 @@ export const AddProduct = ({ onSubmit, submitError }: Props) => {
     onSubmit: async ({ value }) => onSubmit(value),
   });
 
+  useEffect(() => {
+    if (didMount.current) {
+      formData.setFieldValue('ingredients', ingredients);
+    } else {
+      didMount.current = true;
+    }
+  }, [ingredients]);
+
   const handleAddIngredient = () => {
-    if (selectedIngredient && !ingredients.find((i) => i.name === selectedIngredient)) {
-      setIngredients([...ingredients, { name: selectedIngredient, quantity: 1 }]);
+    const selectedIngredientObject = JSON.parse(selectedIngredient);
+    if (selectedIngredientObject && !ingredients.find((i) => i.id === selectedIngredientObject.id)) {
+      setIngredients([
+        ...ingredients,
+        { ...selectedIngredientObject, name: selectedIngredientObject.name, quantity: 1 },
+      ]);
     }
   };
 
@@ -48,6 +67,10 @@ export const AddProduct = ({ onSubmit, submitError }: Props) => {
 
   const handleRemove = (name: string) => {
     setIngredients((prev) => prev.filter((i) => i.name !== name));
+  };
+
+  const handleChangeDropdownOption = (value: any) => {
+    setSelectedIngredient(value);
   };
 
   return (
@@ -89,20 +112,28 @@ export const AddProduct = ({ onSubmit, submitError }: Props) => {
 
           <Grid container spacing={2} data-testid="gridAddIngredient">
             <Grid size={{ xs: 8, md: 10 }}>
-              <TextField
-                label="dsdasdas"
-                select
-                value={selectedIngredient}
-                onChange={(e) => setSelectedIngredient(e.target.value)}
-                fullWidth
-                data-testid="ingredients-input"
-              >
-                {ingredients_admin_mock.map((ing: Ingredient) => (
-                  <MenuItem key={ing.id} value={ing.name}>
-                    {ing.name}
-                  </MenuItem>
-                ))}
-              </TextField>
+              <formData.AppField
+                name="ingredients"
+                children={(field) => (
+                  <TextField
+                    label="Ingredients"
+                    select
+                    value={selectedIngredient}
+                    onChange={(e) => handleChangeDropdownOption(e.target.value)}
+                    fullWidth
+                    data-testid="ingredients-input"
+                    onBlur={field.handleBlur}
+                    error={field.state.meta.errors?.length > 0}
+                    helperText={field.state.meta.errors?.[0]?.message ?? ''}
+                  >
+                    {ingredients_admin_mock.map((ing: Ingredient) => (
+                      <MenuItem key={ing.id} value={JSON.stringify(ing)}>
+                        {ing.name}
+                      </MenuItem>
+                    ))}
+                  </TextField>
+                )}
+              />
             </Grid>
             <Grid size={{ xs: 4, md: 2 }}>
               <Button

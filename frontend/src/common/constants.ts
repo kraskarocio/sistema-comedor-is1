@@ -1,0 +1,11 @@
+export interface GenderOption {
+  label: string;
+  value: string;
+}
+
+export const genderOptions: GenderOption[] = [
+  { label: 'Male', value: 'masculino' },
+  { label: 'Female', value: 'femenino' },
+  { label: 'Other', value: 'otro' },
+  { label: 'I prefer not to say', value: 'prefiero_no_decir' },
+];
