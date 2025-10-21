@@ -1,4 +1,4 @@
-export type FoodCategory = "burger" | "pizza" | "coffee" | "drink" | "salad" | "dessert" | "side";
+export type FoodCategory = 'burger' | 'pizza' | 'coffee' | 'drink' | 'salad' | 'dessert' | 'side';
 
 export interface Product {
   id: number;
@@ -14,12 +14,9 @@ export interface Product {
 export type ProductFilters = {
   q?: string;
   category?: FoodCategory;
-  diet?: "vegan" | "vegetarian" | "gluten-free";
-  spicyMax?: 0 | 1 | 2 | 3;
   page?: number; // 1-based
   pageSize?: number; // default 12
-  sort?: "name" | "-name" | "price" | "-price";
-  // internal callback used by ProductList pagination
+  sort?: 'name' | '-name' | 'price' | '-price';
   onPageChange?: (nextPage: number) => void;
 };
 
@@ -29,3 +26,9 @@ export interface PagedResult<T> {
   page: number;
   pageSize: number;
 }
+
+export type IngredientProps = {
+  name: string;
+  quantity: number;
+  id: number;
+};

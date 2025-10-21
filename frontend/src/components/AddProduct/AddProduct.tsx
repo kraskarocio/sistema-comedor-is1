@@ -10,29 +10,26 @@ import { Ingredient } from '@/models/Ingredients';
 import { AddProductRequest, AddProductRequestSchema } from '@/models/ProductsAdmin';
 
 import ingredients_admin_mock from '../../mocks/ingredients_admin.json';
+import { IngredientProps } from '@/models/Product';
 
 type Props = {
   onSubmit: (value: AddProductRequest) => void;
   submitError: Error | null;
+  initialData?: Partial<AddProductRequest>;
 };
 
-type IngredientProps = {
-  name: string;
-  quantity: number;
-  id: number;
-};
 
-export const AddProduct = ({ onSubmit, submitError }: Props) => {
+export const AddProduct = ({ onSubmit, submitError, initialData }: Props) => {
   const [selectedIngredient, setSelectedIngredient] = useState<string>('');
   const [ingredients, setIngredients] = useState<IngredientProps[]>([]);
 
   const formData = useAppForm({
     defaultValues: {
-      name: '',
-      description: '',
-      image_url: '',
-      price: '',
-      ingredients: [] as AddProductRequest['ingredients'],
+      name: initialData?.name ?? '',
+      description: initialData?.description ?? '',
+      imageUrl: initialData?.imageUrl ?? '',
+      price: initialData?.price ?? '',
+      ingredients: initialData?.ingredients ?? [],
     },
     validators: {
       onChange: AddProductRequestSchema,
@@ -45,6 +42,12 @@ export const AddProduct = ({ onSubmit, submitError }: Props) => {
 
     formData.setFieldValue('ingredients', ingredients);
   }, [ingredients]);
+
+  useEffect(() => {
+    if (initialData?.ingredients) {
+      setIngredients(initialData.ingredients);
+    }
+  }, []);
 
   const handleAddIngredient = () => {
     const selectedIngredientObject = JSON.parse(selectedIngredient);
@@ -83,7 +86,7 @@ export const AddProduct = ({ onSubmit, submitError }: Props) => {
         <formData.FormContainer extraError={submitError}>
           <Box display="flex" flexDirection="column" alignItems="center" gap={1}>
             <formData.AppField
-              name="image_url"
+              name="imageUrl"
               children={(field) => (
                 <field.ImageField
                   screen="ADD_PRODUCT"

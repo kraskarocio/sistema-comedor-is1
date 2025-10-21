@@ -8,6 +8,7 @@ interface TableHeaderProps {
   setOrderBy: (value: ProductKeys) => void;
   setOrderMode: (value: Order) => void;
 }
+
 export function TableHeader(props: TableHeaderProps) {
   const { setOrderMode, setOrderBy, orderBy, orderMode } = props;
 

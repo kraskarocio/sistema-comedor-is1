@@ -64,6 +64,16 @@ export function useAddProducts() {
   });
 }
 
+// TODO: edit
+export function useEditProduct() {
+  return useMutation({
+    mutationFn: async (req: AddProductRequest) => {
+      const response = await api('POST', '/products', req);
+      return response;
+    },
+  });
+}
+
 async function api(method: 'PUT' | 'POST', endpoint: string, data: object) {
   const response = await fetch(BASE_API_URL + endpoint, {
     method,
