@@ -17,7 +17,6 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
-import java.util.Optional;
 
 @RestController
 @RequestMapping("/products")
@@ -56,24 +55,10 @@ class ProductRestController {
                 .map(product -> ResponseEntity.ok(product))
                 .orElse(ResponseEntity.notFound().build());
     }
+    
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteProduct(@PathVariable Long id) {
         productService.deleteProduct(id);
         return ResponseEntity.noContent().build();
-    }
-    @PostMapping("/{productId}/ingredients/{ingredientId}")
-    public ResponseEntity<ProductDTO> addIngredientToProduct(
-            @PathVariable Long productId,
-            @PathVariable Long ingredientId) {
-        return productService.addIngredientToProduct(productId, ingredientId)
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
-    }
-    @DeleteMapping("/{productId}/ingredients/{ingredientId}")
-    @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void deleteIngredientFromProduct(
-            @PathVariable Long productId,
-            @PathVariable Long ingredientId) {
-        productService.deleteIngredientFromProduct(productId, ingredientId);
     }
 }

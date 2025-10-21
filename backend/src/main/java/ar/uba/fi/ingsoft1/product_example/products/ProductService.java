@@ -1,14 +1,13 @@
 package ar.uba.fi.ingsoft1.product_example.products;
-import ar.uba.fi.ingsoft1.product_example.ingredient.domain.Ingredient;
+
 import ar.uba.fi.ingsoft1.product_example.ingredient.IngredientRepository;
+import ar.uba.fi.ingsoft1.product_example.productingredient.domain.ProductIngredient;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Optional;
-import java.util.Set;
-import java.util.stream.Collectors;
 
 @Service
 @Transactional
@@ -31,14 +30,26 @@ class ProductService {
     }
 
     public ProductDTO createProduct(ProductCreateDTO data) {
-        Set<Ingredient> ingredientObjects = data.ingredients() != null 
-            ? ingredientRepository.findAllById(data.ingredients())
-                .stream()
-                .collect(Collectors.toSet())
-            : Set.of();
-            
-        var product = data.asProduct(ingredientObjects);
-        return new ProductDTO(productRepository.save(product));
+        var product = productRepository.save(data.asProduct());
+        productRepository.flush();
+        List<ProductCreateDTO.ProductIngredientCreateRequest> ingredients = data.ingredients();
+        if (ingredients != null && !ingredients.isEmpty()) {
+            for (var ingredientRequest : ingredients) {
+                if (ingredientRequest != null && ingredientRequest.ingredientId() != null) {
+                    ingredientRepository.findById(ingredientRequest.ingredientId())
+                            .ifPresent(ingredient -> {
+                                var productIngredient = new ProductIngredient(
+                                        product,
+                                        ingredient,
+                                        ingredientRequest.quantity()
+                                );
+                                product.getProductIngredients().add(productIngredient);
+                            });
+                }
+            }
+        }
+        productRepository.flush();
+        return new ProductDTO(product);
     }
 
     public Optional<ProductDTO> updateProduct(Long id, ProductUpdateDTO update) {
@@ -47,21 +58,7 @@ class ProductService {
                 .map(productRepository::save)
                 .map(ProductDTO::new);
     }
-    public Optional<ProductDTO> addIngredientToProduct(Long productId, Long ingredientId) {
-        return productRepository.findById(productId)
-            .flatMap(product -> ingredientRepository.findById(ingredientId)
-                .map(ingredient -> {
-                    product.getIngredients().add(ingredient);
-                    return new ProductDTO(productRepository.save(product));
-                }));
-    }
-    public void deleteIngredientFromProduct(Long productId, Long ingredientId) {
-        productRepository.findById(productId)
-            .ifPresent(product -> {
-                product.getIngredients().removeIf(ingredient -> ingredient.getId().equals(ingredientId));
-                productRepository.save(product);
-            });
-    }
+
     public void deleteProduct(Long id) {
         productRepository.deleteById(id);
     }

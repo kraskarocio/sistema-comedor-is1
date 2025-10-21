@@ -58,6 +58,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/ingredients/**", "/api/ingredients/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.DELETE, "/ingredients/**", "/api/ingredients/**").hasRole("ADMIN")
                         .requestMatchers("/ingredients/**", "/api/ingredients/**").authenticated()
+                        .requestMatchers("/product-ingredients/**", "/api/product-ingredients/**").hasRole("ADMIN")
                         .anyRequest().denyAll())
                 .sessionManagement(sessionManager -> sessionManager
                         .sessionCreationPolicy(SessionCreationPolicy.STATELESS))
