@@ -17,21 +17,28 @@ export function JsonField({ label, value, onChange, minRows = 6, errorText }: Pr
     setText(value == null ? '' : JSON.stringify(value, null, 2));
   }, [value]);
 
+  // external errorText updates the helper text when it changes:
+  React.useEffect(() => {
+    setError(errorText ?? null);
+  }, [errorText]);
+
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+    const t = e.target.value;
+    setText(t);
+    try {
+      const parsed: unknown = t.trim() === '' ? null : JSON.parse(t);
+      setError(null);
+      onChange(parsed);
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Invalid JSON');
+    }
+  };
+
   return (
     <TextField
       label={label}
       value={text}
-      onChange={(e) => {
-        const t = e.target.value;
-        setText(t);
-        try {
-          const parsed = t.trim() === '' ? null : JSON.parse(t);
-          setError(null);
-          onChange(parsed as unknown);
-        } catch (err: any) {
-          setError(err?.message || 'Invalid JSON');
-        }
-      }}
+      onChange={handleChange}
       multiline
       fullWidth
       minRows={minRows}

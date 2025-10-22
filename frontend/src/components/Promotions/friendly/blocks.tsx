@@ -2,7 +2,7 @@ import * as React from 'react';
 
 // ---- Types your backend already understands (shapes kept simple) ----
 export type WhenNode =
-  | { op: 'ge' | 'le' | 'eq' | 'contains' | 'in'; path: string; value: any }
+  | { op: 'ge' | 'le' | 'eq' | 'contains' | 'in'; path: string; value: unknown } // <- unknown instead of any
   | { op: 'and' | 'or'; children: WhenNode[] };
 
 export type ActionNode =
@@ -127,8 +127,12 @@ export const PercentOffBlock: ActionBlock<{
   },
 };
 
-// (You can add more ActionBlocks like amount_off, free_shipping, etc.)
-
 // ---- Export simple catalogs ----
-export const CONDITION_BLOCKS: Array<ConditionBlock<any>> = [SubtotalGeBlock, AnyItemInCategoryBlock];
-export const ACTION_BLOCKS: Array<ActionBlock<any>> = [PercentOffBlock];
+// We intentionally **erase the generic V** here so a union of blocks can live together in one array.
+// This avoids `any`, uses `unknown`, and sidesteps variance issues for `toDsl`/Component props.
+export const CONDITION_BLOCKS: ReadonlyArray<ConditionBlock<unknown>> = [
+  SubtotalGeBlock as unknown as ConditionBlock<unknown>,
+  AnyItemInCategoryBlock as unknown as ConditionBlock<unknown>,
+];
+
+export const ACTION_BLOCKS: ReadonlyArray<ActionBlock<unknown>> = [PercentOffBlock as unknown as ActionBlock<unknown>];

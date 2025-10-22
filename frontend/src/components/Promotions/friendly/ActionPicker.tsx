@@ -1,21 +1,30 @@
-import { ACTION_BLOCKS, type ActionBlock, type ActionNode } from './blocks';
+import * as React from 'react';
 
-export function ActionPicker(props: {
-  action: { blockId: string; value: any };
-  onChange: (a: { blockId: string; value: any }) => void;
-}) {
-  const { action, onChange } = props;
+import { ACTION_BLOCKS, type ActionBlock } from './blocks';
 
-  const getBlock = (id: string): ActionBlock<any> | undefined => ACTION_BLOCKS.find((b) => b.id === id);
+type ActionSelection = { blockId: string; value: unknown };
 
-  const block = getBlock(action.blockId)!;
+type Props = {
+  action: ActionSelection;
+  onChange: (a: ActionSelection) => void;
+};
+
+export function ActionPicker({ action, onChange }: Props) {
+  const getBlock = React.useCallback(
+    (id: string): ActionBlock<unknown> | undefined => ACTION_BLOCKS.find((b) => b.id === id),
+    [],
+  );
+
+  const block = getBlock(action.blockId);
+  if (!block) return null; // or render an error state
+
   const BlockUI = block.Component;
 
   return (
     <div style={{ display: 'grid', gap: 8 }}>
       <select
         value={action.blockId}
-        onChange={(e) => {
+        onChange={(e: React.ChangeEvent<HTMLSelectElement>) => {
           const next = getBlock(e.target.value)!;
           onChange({ blockId: next.id, value: next.defaultValue });
         }}
@@ -27,12 +36,7 @@ export function ActionPicker(props: {
         ))}
       </select>
 
-      <BlockUI value={action.value} onChange={(v) => onChange({ ...action, value: v })} />
+      <BlockUI value={action.value} onChange={(v: unknown) => onChange({ ...action, value: v })} />
     </div>
   );
-}
-
-export function toActionDsl(a: { blockId: string; value: any }): ActionNode {
-  const block = ACTION_BLOCKS.find((b) => b.id === a.blockId)!;
-  return block.toDsl(a.value);
 }

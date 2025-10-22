@@ -15,8 +15,14 @@ import * as React from 'react';
 
 import type { CombiningMode, PromotionUpsertDTO } from '@/models/Promotion';
 
-import { ActionPicker, toActionDsl } from './ActionPicker';
-import { ConditionBuilder, rowsToWhenDsl } from './ConditionBuilder';
+import { ActionPicker } from './ActionPicker';
+import { ConditionBuilder } from './ConditionBuilder';
+// blocks exports the node types
+import type { ActionNode, WhenNode } from './blocks';
+import { type Row, rowsToWhenDsl } from './rowsToWhenDsl';
+import { toActionDsl } from './toActionsDsl';
+
+type ActionSelection = { blockId: string; value: unknown };
 
 type Props = {
   open: boolean;
@@ -25,23 +31,23 @@ type Props = {
   onSaved: (dto: PromotionUpsertDTO) => Promise<void> | void;
 };
 
-const emptyConditions = [{ blockId: 'subtotal_ge', value: { amount: 1000 } }];
-const emptyAction = { blockId: 'percent_off', value: { percent: 10, scopeCategory: null, capCents: null } };
+const emptyConditions: Row[] = [{ blockId: 'subtotal_ge', value: { amount: 1000 } }];
+const emptyAction: ActionSelection = {
+  blockId: 'percent_off',
+  value: { percent: 10, scopeCategory: null, capCents: null },
+};
 
 export default function PromotionDialogFriendly({ open, initial, onClose, onSaved }: Props) {
   const [name, setName] = React.useState(initial.name || '');
   const [priority, setPriority] = React.useState(initial.priority ?? 100);
   const [active, setActive] = React.useState(initial.active ?? true);
-
-  // NEW: enum state
   const [combiningMode, setCombiningMode] = React.useState<CombiningMode>(initial.combiningMode ?? 'STACKABLE');
-
   const [startAt, setStartAt] = React.useState<string | null>(initial.startAt ?? null);
   const [endAt, setEndAt] = React.useState<string | null>(initial.endAt ?? null);
 
-  // Friendly editors
-  const [rows, setRows] = React.useState(emptyConditions);
-  const [action, setAction] = React.useState(emptyAction);
+  // Friendly editors (typed)
+  const [rows, setRows] = React.useState<Row[]>(emptyConditions);
+  const [action, setAction] = React.useState<ActionSelection>(emptyAction);
 
   const [saving, setSaving] = React.useState(false);
   const canSave = name.trim().length > 0 && !saving;
@@ -131,14 +137,14 @@ export default function PromotionDialogFriendly({ open, initial, onClose, onSave
         <Button
           variant="contained"
           onClick={async () => {
-            const when = rowsToWhenDsl(rows) as any;
-            const actionNode = toActionDsl(action) as any;
+            const when: WhenNode = rowsToWhenDsl(rows);
+            const actionNode: ActionNode = toActionDsl(action);
 
             const dto: PromotionUpsertDTO = {
               name,
               priority,
               active,
-              combiningMode, // <— send enum
+              combiningMode,
               startAt,
               endAt,
               when,

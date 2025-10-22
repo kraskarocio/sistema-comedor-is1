@@ -1,21 +1,39 @@
 import * as React from 'react';
 
 import { CONDITION_BLOCKS } from './blocks';
-import type { WhenNode } from './blocks';
 
-type Row = { blockId: string; value: any };
+type Row = { blockId: string; value: unknown };
 
-export function ConditionBuilder(props: { rows: Row[]; onChange: (rows: Row[]) => void }) {
-  const { rows, onChange } = props;
+type Props = { rows: Row[]; onChange: (rows: Row[]) => void };
 
-  const blocksById = React.useMemo(() => Object.fromEntries(CONDITION_BLOCKS.map((b) => [b.id, b] as const)), []);
+export function ConditionBuilder({ rows, onChange }: Props) {
+  const blocksById = React.useMemo(
+    () =>
+      Object.fromEntries(CONDITION_BLOCKS.map((b) => [b.id, b] as const)) as Record<
+        string,
+        (typeof CONDITION_BLOCKS)[number]
+      >,
+    [],
+  );
 
-  const setRow = (i: number, r: Row) => onChange(rows.map((x, idx) => (idx === i ? r : x)));
-  const addRow = () => {
+  const setRow = React.useCallback(
+    (i: number, r: Row) => {
+      onChange(rows.map((x, idx) => (idx === i ? r : x)));
+    },
+    [rows, onChange],
+  );
+
+  const addRow = React.useCallback(() => {
     const first = CONDITION_BLOCKS[0];
     onChange([...rows, { blockId: first.id, value: first.defaultValue }]);
-  };
-  const removeRow = (i: number) => onChange(rows.filter((_, idx) => idx !== i));
+  }, [rows, onChange]);
+
+  const removeRow = React.useCallback(
+    (i: number) => {
+      onChange(rows.filter((_, idx) => idx !== i));
+    },
+    [rows, onChange],
+  );
 
   return (
     <div style={{ display: 'grid', gap: 12 }}>
@@ -27,7 +45,7 @@ export function ConditionBuilder(props: { rows: Row[]; onChange: (rows: Row[]) =
             <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
               <select
                 value={row.blockId}
-                onChange={(e) => {
+                onChange={(e: React.ChangeEvent<HTMLSelectElement>) => {
                   const next = blocksById[e.target.value];
                   setRow(i, { blockId: next.id, value: next.defaultValue });
                 }}
@@ -43,7 +61,7 @@ export function ConditionBuilder(props: { rows: Row[]; onChange: (rows: Row[]) =
               </button>
             </div>
 
-            <BlockUI value={row.value} onChange={(v) => setRow(i, { ...row, value: v })} />
+            <BlockUI value={row.value} onChange={(v: unknown) => setRow(i, { ...row, value: v })} />
           </div>
         );
       })}
@@ -51,13 +69,4 @@ export function ConditionBuilder(props: { rows: Row[]; onChange: (rows: Row[]) =
       <button onClick={addRow}>+ Add condition</button>
     </div>
   );
-}
-
-// Helper to build an AND node (or single) for saving
-export function rowsToWhenDsl(rows: Row[]): WhenNode {
-  const blocksById = Object.fromEntries(CONDITION_BLOCKS.map((b) => [b.id, b] as const));
-  const nodes = rows.map((r) => blocksById[r.blockId].toDsl(r.value));
-  if (nodes.length === 0) return { op: 'and', children: [] };
-  if (nodes.length === 1) return nodes[0];
-  return { op: 'and', children: nodes };
 }

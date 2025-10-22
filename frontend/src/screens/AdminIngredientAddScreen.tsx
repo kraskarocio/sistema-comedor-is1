@@ -69,9 +69,10 @@ export default function AdminIngredientAddScreen() {
         await handleResponse(res, (json) => json);
         goToList();
         return;
-      } catch (err: any) {
-        if (err?.message !== 'Attempting token refresh') throw err;
-
+      } catch (err: unknown) {
+        if (!(err instanceof Error) || err.message !== 'Attempting token refresh') {
+          throw err;
+        }
         const token2 = await getAccessToken();
         res = await createIngredientReq(values, token2);
 
@@ -84,8 +85,10 @@ export default function AdminIngredientAddScreen() {
         goToList();
         return;
       }
-    } catch (err: any) {
-      setServerError(err?.message ?? 'Unexpected error. Please try again.');
+    } catch (err: unknown) {
+      if (err instanceof Error) {
+        setServerError(err?.message ?? 'Unexpected error. Please try again.');
+      }
     } finally {
       setSubmitting(false);
     }

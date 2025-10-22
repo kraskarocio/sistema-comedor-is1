@@ -29,9 +29,9 @@ export function useAuthedFetch() {
 
     try {
       return await handleResponse(res, (json) => json as T);
-    } catch (err: any) {
-      if (err?.message !== 'Attempting token refresh') {
-        // non-auth errors -> throw HttpError for react-query
+    } catch (err: unknown) {
+      // If it's not the "Attempting token refresh" signal, wrap as HttpError
+      if (!(err instanceof Error) || err.message !== 'Attempting token refresh') {
         const body = await res.text().catch(() => '');
         throw new HttpError(res.status, body);
       }
