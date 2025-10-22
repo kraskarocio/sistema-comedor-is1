@@ -1,7 +1,7 @@
 import { PhotoCamera, Visibility, VisibilityOff } from '@mui/icons-material';
 import { Avatar, Box, IconButton, InputAdornment, Typography } from '@mui/material';
 import TextFieldMUI from '@mui/material/TextField';
-import { useId, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 
 import { useFieldContext } from '@/config/form-context';
 
@@ -135,8 +135,9 @@ const FieldImage = ({ label, testId, fallbackIcon, screen }: FieldImageProps) =>
 
 export const PriceField = ({ label, testId }: { label: string; testId?: string }) => {
   const id = useId();
-  const field = useFieldContext<string>();
+  const field = useFieldContext<number>();
   const errorMessage = field.state.meta.errors[0]?.message || '';
+  const [displayValue, setDisplayValue] = useState('');
 
   const formatPriceInput = (value: string) => {
     // Allow only digits and a single comma
@@ -162,8 +163,19 @@ export const PriceField = ({ label, testId }: { label: string; testId?: string }
 
   const handleChange = (value: string) => {
     const formatted = formatPriceInput(value);
-    field.handleChange(formatted);
+    setDisplayValue(formatted);
+
+    const numericValue = parseFloat(value.replace(/\./g, '').replace(',', '.'));
+    field.handleChange(numericValue);
   };
+
+  useEffect(() => {
+    if (field.state.value !== undefined) {
+      const raw = String(field.state.value).replace('.', ',');
+      const formatted = formatPriceInput(raw);
+      setDisplayValue(formatted);
+    }
+  }, []);
 
   return (
     <TextFieldMUI
@@ -171,7 +183,8 @@ export const PriceField = ({ label, testId }: { label: string; testId?: string }
       id={id}
       label={label}
       fullWidth
-      value={field.state.value ?? ''}
+      // value={field.state.value ?? ''}
+      value={displayValue}
       onChange={(e) => handleChange(e.target.value)}
       onBlur={field.handleBlur}
       error={!!errorMessage}
