@@ -42,6 +42,7 @@ public class SecurityConfig {
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/error").permitAll()
+                        .requestMatchers("/promotions").permitAll()
                         .requestMatchers("/swagger-ui/**").permitAll()
                         .requestMatchers("/v3/api-docs/**").permitAll()
                         .requestMatchers(PUBLIC_ENDPOINTS).permitAll()
@@ -54,6 +55,10 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.PUT, "/combos/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.PATCH, "/combos/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.DELETE, "/combos/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.POST, "/promotions/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.PUT, "/promotions/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.PATCH, "/promotions/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.DELETE, "/promotions/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.POST, "/brands").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.POST, "/products").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.POST, "/ingredients").hasRole("ADMIN")
