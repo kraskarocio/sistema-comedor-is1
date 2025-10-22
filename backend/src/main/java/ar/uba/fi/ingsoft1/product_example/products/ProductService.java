@@ -33,31 +33,40 @@ class ProductService {
         var product = productRepository.save(data.asProduct());
         productRepository.flush();
         List<ProductCreateDTO.ProductIngredientCreateRequest> ingredients = data.ingredients();
-        if (ingredients != null && !ingredients.isEmpty()) {
-            for (var ingredientRequest : ingredients) {
-                if (ingredientRequest != null && ingredientRequest.ingredientId() != null) {
-                    ingredientRepository.findById(ingredientRequest.ingredientId())
-                            .ifPresent(ingredient -> {
-                                var productIngredient = new ProductIngredient(
-                                        product,
-                                        ingredient,
-                                        ingredientRequest.quantity()
-                                );
-                                product.getProductIngredients().add(productIngredient);
-                            });
-                }
-            }
-        }
+        addIngredientsToProduct(product, ingredients);
         productRepository.flush();
         return new ProductDTO(product);
+    }
+    private void addIngredientsToProduct(Product product, List<ProductCreateDTO.ProductIngredientCreateRequest> ingredients) {
+        if (ingredients == null || ingredients.isEmpty()) return;
+        for (var ingredientRequest : ingredients) {
+            if (ingredientRequest != null && ingredientRequest.ingredientId() != null) {
+                ingredientRepository.findById(ingredientRequest.ingredientId())
+                        .ifPresent(ingredient -> {
+                            var productIngredient = new ProductIngredient(
+                                    product,
+                                    ingredient,
+                                    ingredientRequest.quantity()
+                            );
+                            product.getProductIngredients().add(productIngredient);
+                        });
+            }            
+        }
     }
 
     public Optional<ProductDTO> updateProduct(Long id, ProductUpdateDTO update) {
         return productRepository.findById(id)
-                .map(update::applyTo)
-                .map(productRepository::save)
+                .map(product -> {
+                    update.applyTo(product);
+                    update.ingredients().ifPresent(ingredients -> {
+                        product.getProductIngredients().clear();
+                        addIngredientsToProduct(product, ingredients);
+                    });
+                    return productRepository.save(product);
+                })
                 .map(ProductDTO::new);
-    }
+}
+
 
     public void deleteProduct(Long id) {
         productRepository.deleteById(id);
