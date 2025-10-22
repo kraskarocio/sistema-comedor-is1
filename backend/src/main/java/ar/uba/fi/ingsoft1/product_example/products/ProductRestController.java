@@ -13,9 +13,11 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
-
+import org.springframework.data.domain.Page;
+import java.util.Optional;
 import java.util.List;
 
 @RestController
@@ -31,7 +33,19 @@ class ProductRestController {
         return productService.getProducts(filter);
     }
 
-    @GetMapping("/{id}")
+    @GetMapping(value = "/pageable")
+    public Page<ProductDTO> getProductsPaginated(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "name") String sortBy,
+            @RequestParam(defaultValue = "asc") String sortDir,
+            @RequestParam Optional<String> name
+    ) {
+        return productService.getProductsPaginated(page, size, sortBy, sortDir, name);
+}
+
+
+    @GetMapping(value = "/{id}")
     public ResponseEntity<ProductDTO> getProductById(@PathVariable long id) {
         return productService.getProductById(id)
                 .map(ResponseEntity::ok)
@@ -40,9 +54,7 @@ class ProductRestController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public ProductDTO createProduct(
-            @NonNull @RequestBody ProductCreateDTO data
-    ) {
+    public ProductDTO createProduct(@NonNull @RequestBody ProductCreateDTO data) {
         return productService.createProduct(data);
     }
 
@@ -52,7 +64,7 @@ class ProductRestController {
             @RequestBody ProductUpdateDTO updateData
     ) {
         return productService.updateProduct(id, updateData)
-                .map(product -> ResponseEntity.ok(product))
+                .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
     }
     

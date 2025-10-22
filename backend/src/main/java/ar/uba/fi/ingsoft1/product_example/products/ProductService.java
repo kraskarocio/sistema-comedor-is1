@@ -5,7 +5,10 @@ import ar.uba.fi.ingsoft1.product_example.productingredient.domain.ProductIngred
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import java.util.List;
 import java.util.Optional;
 
@@ -23,6 +26,18 @@ class ProductService {
                 .stream()
                 .map(ProductDTO::new)
                 .toList();
+    }
+
+    public Page<ProductDTO> getProductsPaginated(int page, int size, String sortBy, String sortDir, Optional<String> name) {
+        Sort sort = sortDir.equalsIgnoreCase("asc")
+                ? Sort.by(sortBy).ascending()
+                : Sort.by(sortBy).descending();
+
+        Pageable pageable = PageRequest.of(page, size, sort);
+        String nameFilter = name.orElse("");
+
+        return productRepository.findByNameContainingIgnoreCase(nameFilter, pageable)
+                .map(ProductDTO::new);
     }
 
     public Optional<ProductDTO> getProductById(long id) {
