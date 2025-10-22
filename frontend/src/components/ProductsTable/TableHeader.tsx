@@ -5,7 +5,7 @@ import { HeadCell, Order, ProductKeys, headCells } from './constants';
 interface TableHeaderProps {
   orderBy: ProductKeys;
   orderMode: Order;
-  setOrderBy: (value: ProductKeys) => void;
+  setOrderBy: (value: any) => void;
   setOrderMode: (value: Order) => void;
 }
 

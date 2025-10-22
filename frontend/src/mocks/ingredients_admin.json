@@ -1,37 +1,27 @@
 [
   {
-    "id": 1,
-    "name": "Tomate",
-    "stock": 120
+    "ingredientId": 1,
+    "name": "Tomato",
+    "quantity": 2
   },
   {
-    "id": 2,
-    "name": "Queso Mozzarella",
-    "stock": 85
+    "ingredientId": 2,
+    "name": "Mozzarella",
+    "quantity": 1
   },
   {
-    "id": 3,
-    "name": "Albahaca",
-    "stock": 40
+    "ingredientId": 3,
+    "name": "Basil",
+    "quantity": 5
   },
   {
-    "id": 4,
-    "name": "Jamón",
-    "stock": 60
+    "ingredientId": 4,
+    "name": "Olive Oil",
+    "quantity": 1
   },
   {
-    "id": 5,
-    "name": "Aceitunas Negras",
-    "stock": 30
-  },
-  {
-    "id": 6,
-    "name": "Champiñones",
-    "stock": 50
-  },
-  {
-    "id": 7,
-    "name": "Cebolla",
-    "stock": 100
+    "ingredientId": 5,
+    "name": "Garlic",
+    "quantity": 3
   }
 ]

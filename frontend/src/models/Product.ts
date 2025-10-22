@@ -1,3 +1,5 @@
+import { IngredientAdd } from "./Ingredients";
+
 export interface ProductIngredient {
   id: number;
   name: string;
@@ -11,6 +13,16 @@ export interface Product {
   price: number;
   urlImage?: string;
   ingredients: ProductIngredient[];
+  maxStockPossible: number;
+}
+
+export interface ProductAdmin {
+  id: number;
+  name: string;
+  description: string;
+  urlImage?: string;
+  price: number;
+  ingredients: IngredientAdd[];
   maxStockPossible: number;
 }
 

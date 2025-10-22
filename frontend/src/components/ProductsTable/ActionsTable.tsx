@@ -4,10 +4,10 @@ import { Button, Modal, TableCell } from '@mui/material';
 import { useState } from 'react';
 
 import { ProductEditAdminScreen } from '@/screens/ProductEditAdminScreen';
-import { Product } from '@/models/Product';
+import { ProductAdmin } from '@/models/Product';
 
 interface ActionsTableProps {
-  row: Product;
+  row: ProductAdmin;
 }
 
 export function ActionsTable({ row }: ActionsTableProps) {

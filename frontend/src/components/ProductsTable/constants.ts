@@ -1,8 +1,8 @@
-import { Product } from "@/models/Product";
+import {  ProductAdmin } from '@/models/Product';
 
-export type ProductKeys = keyof Product | 'actions';
+export type ProductKeys = keyof ProductAdmin | 'actions';
 export type Order = 'asc' | 'desc';
-export type SortableKeys = Exclude<ProductKeys, 'actions'>;
+export type SortableKeys = 'name' | 'price';
 
 export interface EnhancedTableProps {
   numSelected: number;
@@ -36,7 +36,7 @@ export const headCells: readonly HeadCell[] = [
     label: 'Price ($)',
   },
   {
-    id: 'stock',
+    id: 'maxStockPossible',
     numeric: true,
     label: 'Stock',
   },

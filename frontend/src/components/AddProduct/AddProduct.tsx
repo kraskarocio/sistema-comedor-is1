@@ -6,7 +6,7 @@ import { Box, Button, Grid, IconButton, List, ListItem, MenuItem, TextField, Typ
 import { useEffect, useState } from 'react';
 
 import { useAppForm } from '@/config/use-app-form';
-import { Ingredient, IngredientAdd } from '@/models/Ingredients';
+import { IngredientAdd } from '@/models/Ingredients';
 import { AddProductRequest, AddProductRequestSchema } from '@/models/ProductsAdmin';
 
 import ingredients_admin_mock from '../../mocks/ingredients_admin.json';
@@ -38,7 +38,15 @@ export const AddProduct = ({ onSubmit, submitError, initialData }: Props) => {
   useEffect(() => {
     if (ingredients.length === 0) return;
 
-    formData.setFieldValue('ingredients', ingredients);
+    // TODO: use interfaces
+    formData.setFieldValue(
+      'ingredients',
+      ingredients.map((i) => ({
+        ingredientId: i.ingredientId,
+        name: i.name ?? 'Name default',
+        quantity: i.quantity,
+      })),
+    );
   }, [ingredients]);
 
   useEffect(() => {
@@ -49,7 +57,7 @@ export const AddProduct = ({ onSubmit, submitError, initialData }: Props) => {
 
   const handleAddIngredient = () => {
     const selectedIngredientObject = JSON.parse(selectedIngredient);
-    if (selectedIngredientObject && !ingredients.find((i) => i.id === selectedIngredientObject.id)) {
+    if (selectedIngredientObject && !ingredients.find((i) => i.ingredientId === selectedIngredientObject.id)) {
       setIngredients([
         ...ingredients,
         { ...selectedIngredientObject, name: selectedIngredientObject.name, quantity: 1 },
@@ -124,8 +132,8 @@ export const AddProduct = ({ onSubmit, submitError, initialData }: Props) => {
                     error={field.state.meta.errors?.length > 0}
                     helperText={field.state.meta.errors?.[0]?.message ?? ''}
                   >
-                    {ingredients_admin_mock.map((ing: Ingredient) => (
-                      <MenuItem key={ing.id} value={JSON.stringify(ing)}>
+                    {ingredients_admin_mock.map((ing: IngredientAdd) => (
+                      <MenuItem key={ing.ingredientId} value={JSON.stringify(ing)}>
                         {ing.name}
                       </MenuItem>
                     ))}
@@ -150,7 +158,7 @@ export const AddProduct = ({ onSubmit, submitError, initialData }: Props) => {
               <ListItem key={name} style={{ borderBottom: '1px solid #d6d6d6ff' }}>
                 <Box display="flex" justifyContent="space-between" alignItems="center" width="100%">
                   <Box display="flex" justifyContent={'normal'} gap={'1rem'} alignItems={'center'}>
-                    <IconButton onClick={() => handleRemove(name)}>
+                    <IconButton onClick={() => handleRemove(name || '')}>
                       <DeleteIcon />
                     </IconButton>
                     <Typography variant="h6" style={{ color: 'black' }}>
@@ -168,7 +176,7 @@ export const AddProduct = ({ onSubmit, submitError, initialData }: Props) => {
                       }}
                     >
                       <IconButton
-                        onClick={() => handleQuantityChange(name, -1)}
+                        onClick={() => handleQuantityChange(name || '', -1)}
                         sx={{
                           backgroundColor: 'turquoise',
                           color: 'white',
@@ -196,7 +204,7 @@ export const AddProduct = ({ onSubmit, submitError, initialData }: Props) => {
                       </Box>
 
                       <IconButton
-                        onClick={() => handleQuantityChange(name, 1)}
+                        onClick={() => handleQuantityChange(name || '', 1)}
                         sx={{
                           backgroundColor: 'turquoise',
                           color: 'white',

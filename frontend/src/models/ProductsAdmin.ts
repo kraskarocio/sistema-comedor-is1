@@ -10,7 +10,7 @@ export const AddProductRequestSchema = z.object({
   ingredients: z
     .array(
       z.object({
-        id: z.number(),
+        ingredientId: z.number(),
         name: z.string().nonempty('Ingredient name is required'),
         quantity: z.number().min(1, 'Quantity must be at least 1'),
       }),

@@ -1,10 +1,10 @@
 import { AddProduct } from '@/components/AddProduct/AddProduct';
-import { Product } from '@/models/Product';
+import { ProductAdmin } from '@/models/Product';
 import { useEditProduct } from '@/services/ProductServices';
 
 import { CardBox } from './Styles';
 
-export function ProductEditAdminScreen({ product }: { product: Product }) {
+export function ProductEditAdminScreen({ product }: { product: ProductAdmin }) {
   const { mutate, error } = useEditProduct();
 
   return (
@@ -15,9 +15,13 @@ export function ProductEditAdminScreen({ product }: { product: Product }) {
         initialData={{
           name: product.name,
           description: product.description,
-          imageUrl: product.imageUrl,
+          imageUrl: product.urlImage,
           price: product.price,
-          ingredients: product.ingredients,
+          ingredients: product.ingredients.map((ing) => ({
+            ingredientId: ing.ingredientId,
+            name: ing.name ?? '', // asegurás que sea string
+            quantity: ing.quantity,
+          })),
         }}
       />
     </CardBox>
