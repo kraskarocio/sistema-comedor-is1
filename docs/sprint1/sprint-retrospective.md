@@ -2,7 +2,7 @@
 
 ## Context
 
-* **Date:** 15/09/2025 — 21:00 on Discord (30 min)
+* **Date:** 15/10/2025 — 21:00 on Discord (30 min)
 * **Attendees:** Alexia, Juan, Franco, Rocío, Tom, Nervo
 
 ## What Went Well
