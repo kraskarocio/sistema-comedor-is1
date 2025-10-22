@@ -5,6 +5,7 @@ import { BrandListScreen } from "@/screens/BrandListScreen";
 import { LoginScreen } from "@/screens/LoginScreen";
 import { MainScreen } from "@/screens/MainScreen";
 import { ProductListScreen } from "@/screens/ProductListScreen";
+import { ComboListScreen } from "@/screens/ComboListScreen";
 import { SignupScreen } from "@/screens/SignupScreen";
 import { DecodedToken, TokenContextData } from "@/services/TokenContext";
 
@@ -26,6 +27,7 @@ export const ROUTES: Routes = {
   LOGGED_OUT: [
     { path: "/login", component: <LoginScreen /> },
     { path: "/products", component: <ProductListScreen /> },
+    { path: "/combos", component: <ComboListScreen /> },
     { path: "/products/:category", component: (_params: Record<string,string>) => <ProductListScreen /> },
     { path: "*", redirectIfNotAllowed: "/login" },
   ],

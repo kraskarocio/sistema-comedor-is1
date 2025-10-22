@@ -1,6 +1,7 @@
 import { ProductCard } from "../ProductCard/ProductCard";
 import { useMenuList } from "@/services/MenuService";
 import type { Product, ProductFilters } from "@/models/Product";
+import { Grid } from "@mui/material";
 import styles from "./ProductList.module.css";
 
 type Props = {
@@ -17,11 +18,13 @@ export function ProductList({ filters, onOpenDetail }: Props) {
 
   return (
     <>
-      <div className={styles.grid}>
+      <Grid container spacing={2}>
         {data.items.map((p: Product) => (
-          <ProductCard key={p.id} product={p} onClick={onOpenDetail} />
+          <Grid size={{ xs: 6, md:6}}  key={p.id}>
+            <ProductCard product={p} onClick={onOpenDetail} />
+          </Grid>
         ))}
-      </div>
+      </Grid>
 
       <Pagination
         page={data.page}

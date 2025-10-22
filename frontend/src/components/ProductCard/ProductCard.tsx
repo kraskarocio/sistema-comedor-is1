@@ -1,48 +1,36 @@
 import { useEffect, useState } from "react";
+import { Card, CardMedia, CardContent, CardActions, Typography, Button, Chip } from "@mui/material";
 
 import type { Product } from "../../models/Product"; // actualizar tipo si quieres
-import { AddToCartButton } from "../AddToCartButton/AddToCartButton";
-import { QuantityStepper } from "../QuantityStepper/QuantityStepper";
-import { UnavailableBadge } from "../UnavailableBadge/UnavailableBadge";
-import styles from "./ProductCard.module.css";
+import { QuantityStepper } from "../QuantityStepper/QuantityStepper"; // mantenemos tu stepper actual
 
 type Props = {
   product: Product;
   onClick?: (id: number) => void;
-  // TODO: Wire this up!
-  onAddToCart?: (id: number, qty: number) => void; // ready for future wiring
+  onAddToCart?: (id: number, qty: number) => void;
   onQuantityChange?: (id: number, qty: number) => void;
 };
 
-const isOutOfStock = (p: Pick<Product, "maxStockPossible">) => (p.maxStockPossible ?? 0) <= 0;
-
 export function ProductCard({ product, onClick, onAddToCart, onQuantityChange }: Props) {
-
   const [showQty, setShowQty] = useState(false);
-  const [qty, setQty] = useState(1); // always >= 1
+  const [qty, setQty] = useState(1);
 
-	const handleAdd = () => {
+  const out = (product.maxStockPossible ?? 0) <= 0;
+
+  const handleAdd = () => {
     if (!showQty) setShowQty(true);
-    onAddToCart?.(product.id, qty); // ready for future wiring
+    onAddToCart?.(product.id, qty);
   };
-
 
   const handleQty = (next: number) => {
     setQty(next);
     onQuantityChange?.(product.id, next);
-
     if (next === 0) {
-      // hide the stepper and reset the "ready" value back to 1
       setShowQty(false);
       setQty(1);
-      // this onQuantityChange(0) already signaled that the product should be removed from the cart.
     }
   };
 
-  // Used to renderize a "Currently Unavailable" badge
-  const out = isOutOfStock(product);
-
-  // If product stocks changes, adjust quantity selected to new available stock
   useEffect(() => {
     if (typeof product.maxStockPossible === "number") {
       setQty((q) => Math.min(q, Math.max(0, product.maxStockPossible)));
@@ -50,40 +38,48 @@ export function ProductCard({ product, onClick, onAddToCart, onQuantityChange }:
   }, [product.maxStockPossible]);
 
   return (
-    <article
-      className={styles.card}
-      role="button"
-      tabIndex={0}
-      onClick={() => onClick?.(product.id)}
-      onKeyDown={(e) => e.key === "Enter" && onClick?.(product.id)}
-      aria-disabled={out || undefined}
-
+    <Card
+      onClick={() => !out && onClick?.(product.id)}
+      sx={{
+        maxWidth: 345,
+        cursor: out ? "default" : "pointer",
+        position: "relative",
+        "&:hover": { transform: !out ? "translateY(-2px)" : "none", boxShadow: !out ? 3 : 1 },
+        transition: "all 0.12s ease",
+      }}
     >
-      <div className={styles.imageWrap}>
-        <img src={product.urlImage} alt={product.name} />
+      <CardMedia
+        component="img"
+        image={product.urlImage}
+        alt={product.name}
+        sx={{
+          aspectRatio: "4/3",
+          objectFit: "cover",
+          filter: out ? "grayscale(100%) brightness(0.85) contrast(0.95)" : "none",
+        }}
+      />
 
-        {/* actions: top-left */}
-        <div className={styles.actions}>
-          {out ? (
-            <UnavailableBadge />
-          ) : !showQty ? (
-            <AddToCartButton label={`Add ${product.name} to cart`} size={40} onClick={handleAdd} />
-          ) : (
-            <QuantityStepper value={qty} onChange={handleQty} min={0} max={product.maxStockPossible} size={32} />
-          )}
-        </div>
-      </div>
+      <CardContent>
+        <Typography variant="h6">{product.name}</Typography>
+        <Typography variant="body2" color="text.secondary">
+          {product.description ?? "—"}
+        </Typography>
+        <Typography variant="subtitle1" fontWeight="bold">
+          {new Intl.NumberFormat(undefined, { style: "currency", currency: "ARS" }).format(product.price)}
+        </Typography>
+      </CardContent>
 
-      <div className={styles.body}>
-        <p className={styles.productDesc}>{product.description ?? "—"}</p>
-        <div className={styles.row}>
-          <p className={styles.price}>
-            {new Intl.NumberFormat(undefined, { style: "currency", currency: "ARS" }).format(product.price)}
-          </p>
-          <h3 className={styles.title}>{product.name}</h3>
-        </div>
-      </div>
-
-    </article>
+      <CardActions sx={{ justifyContent: "space-between" }}>
+        {out ? (
+          <Chip label="Currently Unavailable" color="error" />
+        ) : !showQty ? (
+          <Button variant="contained" color="success" onClick={handleAdd}>
+            Add to cart
+          </Button>
+        ) : (
+          <QuantityStepper value={qty} onChange={handleQty} min={0} max={product.maxStockPossible} size={32} />
+        )}
+      </CardActions>
+    </Card>
   );
 }
