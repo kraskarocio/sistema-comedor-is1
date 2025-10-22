@@ -1,6 +1,5 @@
-package com.example.backend;
+package ar.uba.fi.ingsoft1.product_example;
 
-import ar.uba.fi.ingsoft1.product_example.ProductExampleApplication;
 import ar.uba.fi.ingsoft1.product_example.user.User;
 import ar.uba.fi.ingsoft1.product_example.user.UserRepository;
 import org.junit.jupiter.api.BeforeEach;

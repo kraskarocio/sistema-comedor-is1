@@ -1,24 +1,25 @@
-import { IngredientAdd } from './Ingredients';
+export interface ProductIngredient {
+  id: number;
+  name: string;
+  quantity: number;
+}
 
 export interface Product {
   id: number;
   name: string;
-  category?: string;
-  price: number;
   description: string;
-  stock: number;
-  imageUrl?: string;
-  createdAt?: string;
-  ingredients?: IngredientAdd[];
+  price: number;
+  urlImage?: string;
+  ingredients: ProductIngredient[];
+  maxStockPossible: number;
 }
 
 export type ProductFilters = {
-  q?: string;
-  category?: string;
-  page?: number; // 1-based
-  pageSize?: number; // default 12
-  sort?: 'name' | '-name' | 'price' | '-price';
-  onPageChange?: (nextPage: number) => void;
+  q?: string;          // filtrar por nombre
+  page?: number;
+  pageSize?: number;
+  sort?: "name" | "-name" | "price" | "-price";
+  onPageChange?: (nextPage: number) => void; // UI callback
 };
 
 export interface PagedResult<T> {

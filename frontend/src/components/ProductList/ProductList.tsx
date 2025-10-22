@@ -1,25 +1,16 @@
-import { useQuery } from "@tanstack/react-query";
-
-import type { ProductFilters } from "../../models/Product";
-import { listProducts } from "../../services/ProductServices";
 import { ProductCard } from "../ProductCard/ProductCard";
+import { useMenuList } from "@/services/MenuService";
+import type { Product, ProductFilters } from "@/models/Product";
+import { Grid } from "@mui/material";
 import styles from "./ProductList.module.css";
 
 type Props = {
-  filters: ProductFilters;
+  filters: ProductFilters & { onPageChange: (page: number) => void };
   onOpenDetail?: (id: number) => void;
 };
 
 export function ProductList({ filters, onOpenDetail }: Props) {
-  // strip the callback from the key
-  const { ...keyFilters } = filters;
-
-  const { data, isLoading, isError, error } = useQuery({
-    queryKey: ["products", keyFilters], // ← only serializable fields
-    queryFn: () => listProducts(filters),
-    staleTime: 30_000,
-    gcTime: 5 * 60_000,
-  });
+  const { data, isLoading, isError, error } = useMenuList(filters);
 
   if (isLoading) return <p className={styles.state}>Loading menu…</p>;
   if (isError) return <p className={styles.state}>Error: {(error as Error).message}</p>;
@@ -27,16 +18,19 @@ export function ProductList({ filters, onOpenDetail }: Props) {
 
   return (
     <>
-      <div className={styles.grid}>
-        {data.items.map((p) => (
-          <ProductCard key={p.id} product={p} onClick={onOpenDetail} />
+      <Grid container spacing={2}>
+        {data.items.map((p: Product) => (
+          <Grid size={{ xs: 6, md:6}}  key={p.id}>
+            <ProductCard product={p} onClick={onOpenDetail} />
+          </Grid>
         ))}
-      </div>
+      </Grid>
+
       <Pagination
         page={data.page}
         pageSize={data.pageSize}
         total={data.total}
-        onChange={(page) => filters.onPageChange?.(page)}
+        onChange={filters.onPageChange}
       />
     </>
   );

@@ -1,73 +1,30 @@
-import { Redirect, Route, Switch } from 'wouter';
-
-import { BrandCreateScreen } from '@/screens/BrandCreateScreen';
-import { BrandDetailScreen } from '@/screens/BrandDetailScreen';
-import { BrandListScreen } from '@/screens/BrandListScreen';
-import { LoginScreen } from '@/screens/LoginScreen';
-import { MainScreen } from '@/screens/MainScreen';
-import { ProductListScreen } from '@/screens/ProductListScreen';
-import { SignupScreen } from '@/screens/SignupScreen';
-import { useToken } from '@/services/TokenContext';
-
-import { ProductAddAdminScreen } from './screens/ProductAddAdminScreen';
-import { ProductAdminScreen } from './screens/ProductAdminScreen';
+import { Redirect, Route, Switch } from "wouter";
+import { DecodedToken, useToken, useDecodedToken } from "@/services/TokenContext";
+import { getRoutesForState } from "@/routes";
 
 export const Navigation = () => {
   const [tokenState] = useToken();
-  switch (tokenState.state) {
-    case 'LOGGED_IN':
-    case 'REFRESHING':
-      return (
-        <Switch>
-          <Route path="/brands">
-            <BrandListScreen />
-          </Route>
-          <Route path="/brands/new">
-            <BrandCreateScreen />
-          </Route>
-          <Route path="/brands/:id">{({ id }) => <BrandDetailScreen id={id} />}</Route>
-          <Route path="/">
-            <MainScreen />
-          </Route>
-          <Route path="/products">
-            <ProductListScreen />
-          </Route>
-          <Route path="/admin-products">
-            <ProductAdminScreen />
-          </Route>
-          <Route path="/products/:category">
-            <ProductListScreen />
-          </Route>
-          <Route path="/admin-products-add">
-            <ProductAddAdminScreen />
-          </Route>
-          <Route>
-            <Redirect href="/" />
-          </Route>
-        </Switch>
-      );
-    case 'LOGGED_OUT':
-      return (
-        <Switch>
-          <Route path="/login">
-            <LoginScreen />
-          </Route>
-          <Route path="/signup">
-            <SignupScreen />
-          </Route>
-          <Route path="/admin-products">
-            <ProductAdminScreen />
-          </Route>
-          <Route path="/admin-products-add">
-            <ProductAddAdminScreen />
-          </Route>
-          <Route>
-            <Redirect href="/login" />
-          </Route>
-        </Switch>
-      );
-    default:
-      // Make the compiler check this is unreachable
-      return tokenState satisfies never;
+
+	let decodedToken: DecodedToken | undefined;
+  if (tokenState.state === "LOGGED_IN") {
+    decodedToken = useDecodedToken() ?? undefined;
   }
+
+  const routes = getRoutesForState(tokenState, decodedToken);
+
+  return (
+    <Switch>
+      {routes.map((route) =>
+        route.redirectIfNotAllowed ? (
+          <Route key={route.path} path={route.path}>
+            <Redirect href={route.redirectIfNotAllowed} />
+          </Route>
+        ) : (
+          <Route key={route.path} path={route.path}>
+            {route.component}
+          </Route>
+        )
+      )}
+    </Switch>
+  );
 };
