@@ -19,3 +19,9 @@ dist/
 *.log
 
 ./idea
+
+# docs
+./docs/*.png
+./docs/*.jpg
+.pdf
+
