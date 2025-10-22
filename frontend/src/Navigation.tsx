@@ -8,6 +8,8 @@ import { MainScreen } from "@/screens/MainScreen";
 import { ProductListScreen } from "@/screens/ProductListScreen";
 import { SignupScreen } from "@/screens/SignupScreen";
 import { useToken } from "@/services/TokenContext";
+import { IngredientTable } from '@/components/IngredientTable/IngredientTable.tsx';
+import { IngredientAdminScreen } from "./screens/IngredientAdminScreen.tsx"
 
 export const Navigation = () => {
   const [tokenState] = useToken();
@@ -25,6 +27,9 @@ export const Navigation = () => {
           <Route path="/brands/:id">{({ id }) => <BrandDetailScreen id={id} />}</Route>
           <Route path="/">
             <MainScreen />
+          </Route>
+          <Route path="/admin-ingredients">
+            <IngredientAdminScreen />
           </Route>
           <Route>
             <Redirect href="/" />
@@ -45,6 +50,9 @@ export const Navigation = () => {
           </Route>
           <Route path="/products/:category">
             <ProductListScreen />
+          </Route>
+          <Route path="/admin-ingredients">
+            <IngredientAdminScreen />
           </Route>
           <Route>
             <Redirect href="/login" />
