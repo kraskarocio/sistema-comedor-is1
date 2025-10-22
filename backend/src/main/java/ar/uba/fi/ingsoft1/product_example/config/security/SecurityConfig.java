@@ -62,7 +62,7 @@ public class SecurityConfig {
 												.requestMatchers(HttpMethod.GET, "/combos/**").permitAll()
                         .requestMatchers(HttpMethod.POST, "/brands", "/api/brands").hasRole("ADMIN")
                         .requestMatchers("/brands/**", "/api/brands/**").authenticated()
-                        .requestMatchers(HttpMethod.GET,"/products/**", "/api/products/**").authenticated()
+                        .requestMatchers(HttpMethod.GET,"/products/**", "/api/products/**").permitAll()
                         .anyRequest().denyAll())
                 .sessionManagement(sessionManager -> sessionManager
                         .sessionCreationPolicy(SessionCreationPolicy.STATELESS))

@@ -62,8 +62,14 @@ public class ComboService {
 
     public Optional<ComboDTO> updateCombo(Long id, ComboUpdateDTO update) {
         return comboRepository.findById(id)
-                .map(update::applyTo)
-                .map(comboRepository::save)
+                .map( combo -> {
+									update.applyTo(combo);
+									update.products().ifPresent( products -> {
+										combo.getComboProducts().clear();
+										addProductToCombo(combo, products);
+									});
+									return comboRepository.save(combo);
+								})
                 .map(ComboDTO::new);
     }
 
