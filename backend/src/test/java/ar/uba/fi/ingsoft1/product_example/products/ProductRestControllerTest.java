@@ -259,3 +259,4 @@ class ProductRestControllerTest {
         );
     }
 }
+>>>>>>> f1ef0788fce3f178093539b54a6b03019dd83fed
