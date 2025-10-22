@@ -39,6 +39,7 @@ export const ROUTES: Routes = {
   LOGGED_IN: {
     ROLE_ADMIN: [
       { path: "/", component: <MainScreen /> },
+			{ path: "/products", component: <ProductListScreen /> },
 			{ path: "/signup", component: <SignupScreen /> },
       { path: "*", redirectIfNotAllowed: "/" },
     ],

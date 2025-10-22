@@ -8,30 +8,27 @@ export function useMenuList(filters: ProductFilters = {}) {
     pageSize = 10,
     sort = "name",
     q,
-    category,
-    diet,
-    spicyMax,
   } = filters;
 
   return useQuery<PagedResult<Product>>({
-    queryKey: ["products", page, pageSize, sort, q, category, diet, spicyMax],
+    queryKey: ["products", page, pageSize, sort, q],
     queryFn: async (): Promise<PagedResult<Product>> => {
       const params = new URLSearchParams({
-        page: String(page - 1),
+        page: String(page - 1), // backend usa base 0
         size: String(pageSize),
-        sortBy: sort.replace("-", ""),
+        sortBy: sort.replace("-", ""), // ej. "-price" → "price"
         sortDir: sort.startsWith("-") ? "desc" : "asc",
       });
 
-      if (q) params.append("name", q);
-      if (category) params.append("category", category);
-      if (diet) params.append("diet", diet);
-      if (spicyMax !== undefined) params.append("spicyMax", String(spicyMax));
+      if (q) params.append("name", q); // el único filtro soportado
 
-      const response = await fetch(`${BASE_API_URL}/products/pageable?${params.toString()}`, {
-        method: "GET",
-        headers: { Accept: "application/json" },
-      });
+      const response = await fetch(
+        `${BASE_API_URL}/products/pageable?${params.toString()}`,
+        {
+          method: "GET",
+          headers: { Accept: "application/json" },
+        }
+      );
 
       if (!response.ok) {
         throw new Error("Error al obtener los productos paginados");
