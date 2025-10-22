@@ -1,19 +1,20 @@
-export type FoodCategory = 'burger' | 'pizza' | 'coffee' | 'drink' | 'salad' | 'dessert' | 'side';
+import { IngredientAdd } from './Ingredients';
 
 export interface Product {
   id: number;
   name: string;
-  category: FoodCategory;
-  price: number; // currency units
-  description: string; // short marketing copy / details
-  stock: number; // integer >= 0 (units available)
+  category?: string;
+  price: number;
+  description: string;
+  stock: number;
   imageUrl?: string;
-  createdAt: string; // ISO string
+  createdAt?: string;
+  ingredients?: IngredientAdd[];
 }
 
 export type ProductFilters = {
   q?: string;
-  category?: FoodCategory;
+  category?: string;
   page?: number; // 1-based
   pageSize?: number; // default 12
   sort?: 'name' | '-name' | 'price' | '-price';
@@ -26,9 +27,3 @@ export interface PagedResult<T> {
   page: number;
   pageSize: number;
 }
-
-export type IngredientProps = {
-  name: string;
-  quantity: number;
-  id: number;
-};

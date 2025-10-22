@@ -3,3 +3,9 @@ export interface Ingredient {
   name: string;
   stock: number;
 }
+
+export interface IngredientAdd {
+  name: string;
+  quantity: number;
+  id: number;
+}

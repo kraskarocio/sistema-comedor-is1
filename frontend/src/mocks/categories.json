@@ -1,0 +1,9 @@
+[
+  { "id": 1, "name": "burger" },
+  { "id": 2, "name": "pizza" },
+  { "id": 3, "name": "coffee" },
+  { "id": 4, "name": "drink" },
+  { "id": 5, "name": "salad" },
+  { "id": 6, "name": "dessert" },
+  { "id": 7, "name": "side" }
+]

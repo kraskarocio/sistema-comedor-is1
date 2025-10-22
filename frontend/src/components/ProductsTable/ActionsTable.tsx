@@ -3,11 +3,11 @@ import ModeEditIcon from '@mui/icons-material/ModeEdit';
 import { Button, Modal, TableCell } from '@mui/material';
 import { useState } from 'react';
 
-import { ProductForTable } from '@/models/ProductsAdmin';
 import { ProductEditAdminScreen } from '@/screens/ProductEditAdminScreen';
+import { Product } from '@/models/Product';
 
 interface ActionsTableProps {
-  row: ProductForTable;
+  row: Product;
 }
 
 export function ActionsTable({ row }: ActionsTableProps) {

@@ -7,7 +7,8 @@ import TableContainer from '@mui/material/TableContainer';
 import TableRow from '@mui/material/TableRow';
 import { useMemo, useState } from 'react';
 
-import { ProductForTable } from '@/models/ProductsAdmin';
+import { Product } from '@/models/Product';
+import { formatPrice } from '@/utils/formatter';
 
 import product_admin_mocks from '../../mocks/products_admin.json';
 import { ActionsTable } from './ActionsTable';
@@ -44,7 +45,7 @@ export function ProductsTable() {
           <Table sx={{ minWidth: 750 }} aria-labelledby="tableTitle">
             <TableHeader orderBy={orderBy} orderMode={orderMode} setOrderMode={setOrderMode} setOrderBy={setOrderBy} />
             <TableBody>
-              {visibleRows.map((row: ProductForTable) => {
+              {visibleRows.map((row: Product) => {
                 return (
                   <TableRow hover key={row.id} sx={{ cursor: 'pointer' }}>
                     <TableCell component="th" scope="row" sx={{ width: 250 }}>
@@ -53,7 +54,7 @@ export function ProductsTable() {
                     <TableCell align="right" sx={{ width: 300 }}>
                       {row.description}
                     </TableCell>
-                    <TableCell align="right">{row.price}</TableCell>
+                    <TableCell align="right">{formatPrice(row.price)}</TableCell>
                     <TableCell align="right">{row.stock}</TableCell>
                     <ActionsTable row={row} />
                   </TableRow>

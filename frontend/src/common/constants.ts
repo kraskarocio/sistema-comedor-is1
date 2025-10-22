@@ -1,3 +1,9 @@
+export enum SignCurrency {
+  Pesos = '$',
+  Dollars = 'US$',
+  Euros = '€',
+}
+
 export interface GenderOption {
   label: string;
   value: string;

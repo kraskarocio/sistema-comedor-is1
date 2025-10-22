@@ -8,7 +8,8 @@ export const SubmitButton = () => {
   return (
     <form.Subscribe
       selector={(state) => [state.canSubmit, state.isSubmitting, state.values, state.errors]}
-      children={([canSubmit, isSubmitting]) => {
+      children={([canSubmit, isSubmitting, values, errors]) => {
+        console.log({ canSubmit, isSubmitting, values, errors });
         return (
           <Button
             type="submit"

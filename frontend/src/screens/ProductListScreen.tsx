@@ -1,42 +1,42 @@
-import { useEffect, useMemo, useState } from "react";
-import { useLocation, useRoute } from "wouter";
+import { useEffect, useMemo, useState } from 'react';
+import { useLocation, useRoute } from 'wouter';
 
-import { CartFab } from "../components/CartFab/CartFab";
-import { CommonLayout } from "../components/CommonLayout/CommonLayout";
-import { ProductList } from "../components/ProductList/ProductList";
-import type { FoodCategory, ProductFilters } from "../models/Product";
+import { CartFab } from '../components/CartFab/CartFab';
+import { CommonLayout } from '../components/CommonLayout/CommonLayout';
+import { ProductList } from '../components/ProductList/ProductList';
+import type { ProductFilters } from '../models/Product';
 
-type Sort = NonNullable<ProductFilters["sort"]>;
+type Sort = NonNullable<ProductFilters['sort']>;
 type Spice = 0 | 1 | 2 | 3;
 
-const CATEGORIES: Array<{ id: FoodCategory; name: string }> = [
-  { id: "burger", name: "Burgers" },
-  { id: "pizza", name: "Pizza" },
-  { id: "coffee", name: "Coffee" },
-  { id: "drink", name: "Drinks" },
-  { id: "salad", name: "Salads" },
-  { id: "dessert", name: "Desserts" },
-  { id: "side", name: "Sides" },
+const CATEGORIES: Array<{ id: string; name: string }> = [
+  { id: 'burger', name: 'Burgers' },
+  { id: 'pizza', name: 'Pizza' },
+  { id: 'coffee', name: 'Coffee' },
+  { id: 'drink', name: 'Drinks' },
+  { id: 'salad', name: 'Salads' },
+  { id: 'dessert', name: 'Desserts' },
+  { id: 'side', name: 'Sides' },
 ];
 
 // Accept singular/plural/aliases
-const CATEGORY_ALIASES: Record<string, FoodCategory> = {
-  burger: "burger",
-  burgers: "burger",
-  pizza: "pizza",
-  pizzas: "pizza",
-  coffee: "coffee",
-  coffees: "coffee",
-  drink: "drink",
-  drinks: "drink",
-  salad: "salad",
-  salads: "salad",
-  dessert: "dessert",
-  desserts: "dessert",
-  side: "side",
-  sides: "side",
+const CATEGORY_ALIASES: Record<string, string> = {
+  burger: 'burger',
+  burgers: 'burger',
+  pizza: 'pizza',
+  pizzas: 'pizza',
+  coffee: 'coffee',
+  coffees: 'coffee',
+  drink: 'drink',
+  drinks: 'drink',
+  salad: 'salad',
+  salads: 'salad',
+  dessert: 'dessert',
+  desserts: 'dessert',
+  side: 'side',
+  sides: 'side',
 };
-function normalizeCategory(s: string | null | undefined): FoodCategory | undefined {
+function normalizeCategory(s: string | null | undefined): string | undefined {
   if (!s) return undefined;
   return CATEGORY_ALIASES[s.toLowerCase()];
 }
@@ -46,23 +46,23 @@ export function ProductListScreen() {
   const [location, setLocation] = useLocation();
 
   // Match /products/:category and extract the param
-  const [match, params] = useRoute("/products/:category");
+  const [match, params] = useRoute('/products/:category');
   const categoryFromPath = match ? params.category : undefined;
 
   // Also support ?category=... (parse from current location)
   const categoryFromQuery = useMemo(() => {
-    const qs = location.split("?")[1] ?? "";
-    return new URLSearchParams(qs).get("category") ?? undefined;
+    const qs = location.split('?')[1] ?? '';
+    return new URLSearchParams(qs).get('category') ?? undefined;
   }, [location]);
 
-  const category = useMemo<FoodCategory | undefined>(
+  const category = useMemo<string | undefined>(
     () => normalizeCategory(categoryFromPath ?? categoryFromQuery),
     [categoryFromPath, categoryFromQuery],
   );
 
-  const [q, setQ] = useState("");
+  const [q, setQ] = useState('');
   const [spicyMax, setSpicyMax] = useState<0 | 1 | 2 | 3 | undefined>(undefined);
-  const [sort, setSort] = useState<ProductFilters["sort"]>("name");
+  const [sort, setSort] = useState<ProductFilters['sort']>('name');
   const [page, setPage] = useState(1);
 
   // Reset pagination when URL-driven category changes
@@ -78,18 +78,18 @@ export function ProductListScreen() {
   const [cartCount] = useState(0);
 
   function openDetail(id: number) {
-    console.log("open menu item", id);
+    console.log('open menu item', id);
   }
   function openCart() {
-    console.log("open cart");
+    console.log('open cart');
   }
 
   // Update the URL (wouter) when the user changes the category select
   function handleCategoryChange(next: string) {
     if (!next) {
-      setLocation("/products"); // clear filter
+      setLocation('/products'); // clear filter
     } else {
-      const normalized = normalizeCategory(next) ?? (next as FoodCategory);
+      const normalized = normalizeCategory(next) ?? (next as string);
       setLocation(`/products/${normalized}`);
     }
     setPage(1);
@@ -97,7 +97,7 @@ export function ProductListScreen() {
 
   return (
     <CommonLayout>
-      <section style={{ display: "flex", gap: 12, flexWrap: "wrap", alignItems: "center", height: "100%" }}>
+      <section style={{ display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'center', height: '100%' }}>
         <input
           value={q}
           onChange={(e) => {
@@ -106,14 +106,14 @@ export function ProductListScreen() {
           }}
           placeholder="Search menu… (e.g., pizza, burger, coffee)"
           aria-label="Search"
-          style={{ padding: "10px 12px", borderRadius: 10, border: "1px solid #ccc", minWidth: 240 }}
+          style={{ padding: '10px 12px', borderRadius: 10, border: '1px solid #ccc', minWidth: 240 }}
         />
 
         <select
-          value={category ?? ""}
+          value={category ?? ''}
           onChange={(e) => handleCategoryChange(e.target.value)}
           aria-label="Filter by category"
-          style={{ padding: "10px 12px", borderRadius: 10, border: "1px solid #ccc" }}
+          style={{ padding: '10px 12px', borderRadius: 10, border: '1px solid #ccc' }}
         >
           <option value="">All categories</option>
           {CATEGORIES.map((c) => (
@@ -123,15 +123,15 @@ export function ProductListScreen() {
           ))}
         </select>
         <select
-          value={spicyMax ?? ""}
+          value={spicyMax ?? ''}
           onChange={(e: React.ChangeEvent<HTMLSelectElement>) => {
             const v = e.currentTarget.value;
-            const next = v === "" ? undefined : (Number(v) as Spice);
+            const next = v === '' ? undefined : (Number(v) as Spice);
             setSpicyMax(next);
             setPage(1);
           }}
           aria-label="Max spicy"
-          style={{ padding: "10px 12px", borderRadius: 10, border: "1px solid #ccc" }}
+          style={{ padding: '10px 12px', borderRadius: 10, border: '1px solid #ccc' }}
         >
           <option value="">Any spice</option>
           <option value={0}>No spice</option>
@@ -147,7 +147,7 @@ export function ProductListScreen() {
             setPage(1);
           }}
           aria-label="Sort"
-          style={{ padding: "10px 12px", borderRadius: 10, border: "1px solid #ccc" }}
+          style={{ padding: '10px 12px', borderRadius: 10, border: '1px solid #ccc' }}
         >
           <option value="name">Sort: Name (A→Z)</option>
           <option value="-name">Sort: Name (Z→A)</option>

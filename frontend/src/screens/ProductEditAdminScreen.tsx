@@ -1,10 +1,10 @@
 import { AddProduct } from '@/components/AddProduct/AddProduct';
-import { ProductForTable } from '@/models/ProductsAdmin';
+import { Product } from '@/models/Product';
 import { useEditProduct } from '@/services/ProductServices';
 
 import { CardBox } from './Styles';
 
-export function ProductEditAdminScreen({ product }: { product: ProductForTable }) {
+export function ProductEditAdminScreen({ product }: { product: Product }) {
   const { mutate, error } = useEditProduct();
 
   return (

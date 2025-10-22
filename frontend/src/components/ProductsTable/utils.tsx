@@ -1,4 +1,4 @@
-import { ProductForTable } from '@/models/ProductsAdmin';
+import { Product } from '@/models/Product';
 
 import { Order, SortableKeys } from './constants';
 
@@ -12,7 +12,7 @@ export function descendingComparator<T>(a: T, b: T, orderBy: keyof T) {
   return 0;
 }
 
-export function getComparator(order: Order, orderBy: SortableKeys): (a: ProductForTable, b: ProductForTable) => number {
+export function getComparator(order: Order, orderBy: SortableKeys): (a: Product, b: Product) => number {
   return order === 'desc'
     ? (a, b) => descendingComparator(a, b, orderBy)
     : (a, b) => -descendingComparator(a, b, orderBy);

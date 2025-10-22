@@ -1,6 +1,6 @@
-import { ProductForTable } from '@/models/ProductsAdmin';
+import { Product } from "@/models/Product";
 
-export type ProductKeys = keyof ProductForTable | 'actions';
+export type ProductKeys = keyof Product | 'actions';
 export type Order = 'asc' | 'desc';
 export type SortableKeys = Exclude<ProductKeys, 'actions'>;
 

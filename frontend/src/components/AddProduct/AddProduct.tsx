@@ -6,11 +6,10 @@ import { Box, Button, Grid, IconButton, List, ListItem, MenuItem, TextField, Typ
 import { useEffect, useState } from 'react';
 
 import { useAppForm } from '@/config/use-app-form';
-import { Ingredient } from '@/models/Ingredients';
+import { Ingredient, IngredientAdd } from '@/models/Ingredients';
 import { AddProductRequest, AddProductRequestSchema } from '@/models/ProductsAdmin';
 
 import ingredients_admin_mock from '../../mocks/ingredients_admin.json';
-import { IngredientProps } from '@/models/Product';
 
 type Props = {
   onSubmit: (value: AddProductRequest) => void;
@@ -18,17 +17,16 @@ type Props = {
   initialData?: Partial<AddProductRequest>;
 };
 
-
 export const AddProduct = ({ onSubmit, submitError, initialData }: Props) => {
   const [selectedIngredient, setSelectedIngredient] = useState<string>('');
-  const [ingredients, setIngredients] = useState<IngredientProps[]>([]);
+  const [ingredients, setIngredients] = useState<IngredientAdd[]>([]);
 
   const formData = useAppForm({
     defaultValues: {
       name: initialData?.name ?? '',
       description: initialData?.description ?? '',
       imageUrl: initialData?.imageUrl ?? '',
-      price: initialData?.price ?? '',
+      price: initialData?.price ?? 0,
       ingredients: initialData?.ingredients ?? [],
     },
     validators: {
