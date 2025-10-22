@@ -12,7 +12,7 @@ export class HttpError extends Error {
 
 export function useAuthedFetch() {
   const getAccessToken = useAccessTokenGetter();
-  const handleResponse = useHandleResponse(); // already treats 401/403 as "Attempting token refresh"
+  const handleResponse = useHandleResponse();
 
   async function doFetchJSON<T>(input: RequestInfo, init?: RequestInit): Promise<T> {
     const attach = (t: string): RequestInit => ({
