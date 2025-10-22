@@ -1,6 +1,7 @@
 package ar.uba.fi.ingsoft1.product_example.products;
 
 import ar.uba.fi.ingsoft1.product_example.productingredient.dto.ProductIngredientDTOForProduct;
+import ar.uba.fi.ingsoft1.product_example.common.StockCalculator;
 import java.util.List;
 
 record ProductDTO(
@@ -22,23 +23,7 @@ record ProductDTO(
             product.getProductIngredients().stream()
                 .map(ProductIngredientDTOForProduct::new)
                 .toList(),
-            calculateMaxStockPossible(product)
+            StockCalculator.calculateProductStock(product)
         );
-    }
-
-    private static Integer calculateMaxStockPossible(Product product) {
-        if (product.getProductIngredients().isEmpty()) {
-            return null; 
-        }
-
-        return product.getProductIngredients().stream()
-            .mapToInt(ingredient -> {
-                var ingredientStock = ingredient.getIngredient().getStock();
-                var needed = ingredient.getQuantity();
-                if (needed == 0) return Integer.MAX_VALUE; 
-                return (int) Math.floor(ingredientStock / needed);
-            })
-            .min()
-            .orElse(0);
     }
 }

@@ -4,6 +4,7 @@ import java.util.HashSet;
 import java.util.Set;
 
 import ar.uba.fi.ingsoft1.product_example.productingredient.domain.ProductIngredient;
+import ar.uba.fi.ingsoft1.product_example.comboproduct.domain.ComboProduct;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -24,8 +25,8 @@ import lombok.ToString;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-@EqualsAndHashCode(exclude = "productIngredients")
-@ToString(exclude = "productIngredients")
+@EqualsAndHashCode(exclude = {"productIngredients", "comboProducts"})
+@ToString(exclude = {"productIngredients", "comboProducts"})
 public class Product {
 
         @Id
@@ -47,6 +48,9 @@ public class Product {
 
         @OneToMany(mappedBy = "product", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
         private Set<ProductIngredient> productIngredients = new HashSet<>();
+
+        @OneToMany(mappedBy = "product", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
+        private Set<ComboProduct> comboProducts = new HashSet<>();
         
         public Product(String name, String description, String urlImage, Double price) {
                 this.name = name;
