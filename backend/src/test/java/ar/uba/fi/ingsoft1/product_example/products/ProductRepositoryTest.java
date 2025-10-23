@@ -4,6 +4,8 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
 
+import ar.uba.fi.ingsoft1.product_example.products.domain.Product;
+
 import java.util.List;
 import java.util.Set;
 

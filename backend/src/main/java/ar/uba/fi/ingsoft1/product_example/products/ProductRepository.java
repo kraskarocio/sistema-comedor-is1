@@ -1,6 +1,9 @@
 package ar.uba.fi.ingsoft1.product_example.products;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+
+import ar.uba.fi.ingsoft1.product_example.products.domain.Product;
+
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import java.util.List;

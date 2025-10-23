@@ -4,6 +4,10 @@ import ar.uba.fi.ingsoft1.product_example.brands.Brand;
 import ar.uba.fi.ingsoft1.product_example.brands.BrandRepository;
 import ar.uba.fi.ingsoft1.product_example.ingredient.IngredientRepository;
 import ar.uba.fi.ingsoft1.product_example.ingredient.domain.Ingredient;
+import ar.uba.fi.ingsoft1.product_example.products.DTO.ProductCreateDTO;
+import ar.uba.fi.ingsoft1.product_example.products.DTO.ProductDTO;
+import ar.uba.fi.ingsoft1.product_example.products.domain.Product;
+import ar.uba.fi.ingsoft1.product_example.products.service.ProductService;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

@@ -1,6 +1,9 @@
 package ar.uba.fi.ingsoft1.product_example.products;
 import ar.uba.fi.ingsoft1.product_example.ingredient.IngredientRepository;
 import ar.uba.fi.ingsoft1.product_example.ingredient.domain.Ingredient;
+import ar.uba.fi.ingsoft1.product_example.products.DTO.ProductCreateDTO;
+import ar.uba.fi.ingsoft1.product_example.products.DTO.ProductUpdateDTO;
+import ar.uba.fi.ingsoft1.product_example.products.service.ProductService;
 import lombok.experimental.var;
 import ar.uba.fi.ingsoft1.product_example.brands.Brand;
 import ar.uba.fi.ingsoft1.product_example.brands.BrandRepository;

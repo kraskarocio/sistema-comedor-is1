@@ -1,4 +1,4 @@
-package ar.uba.fi.ingsoft1.product_example.products;
+package ar.uba.fi.ingsoft1.product_example.products.controller;
 
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.NonNull;
@@ -16,6 +16,10 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
+
+import ar.uba.fi.ingsoft1.product_example.products.DTO.*;
+import ar.uba.fi.ingsoft1.product_example.products.service.ProductService;
+
 import org.springframework.data.domain.Page;
 import java.util.Optional;
 import java.util.List;

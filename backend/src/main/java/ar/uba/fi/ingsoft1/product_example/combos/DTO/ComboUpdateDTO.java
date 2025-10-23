@@ -9,7 +9,7 @@ public record ComboUpdateDTO(
         Optional<String> description,
         Optional<String> urlImage,
         Optional<Double> price,
-        Optional<List<ComboCreateDTO.ComboProductCreateRequest>> products
+        Optional<List<ComboProductCreateRequestDTO>> products
 ) {
     public Combo applyTo(Combo combo) {
         name.ifPresent(combo::setName);

@@ -1,4 +1,4 @@
-package ar.uba.fi.ingsoft1.product_example.productingredient.repository;
+package ar.uba.fi.ingsoft1.product_example.productingredient;
 
 import ar.uba.fi.ingsoft1.product_example.productingredient.domain.ProductIngredient;
 import ar.uba.fi.ingsoft1.product_example.productingredient.domain.ProductIngredientId;

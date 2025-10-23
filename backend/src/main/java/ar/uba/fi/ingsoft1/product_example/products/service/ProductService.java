@@ -1,11 +1,19 @@
-package ar.uba.fi.ingsoft1.product_example.products;
+package ar.uba.fi.ingsoft1.product_example.products.service;
 
 import ar.uba.fi.ingsoft1.product_example.common.exception.DuplicatedIngredientException;
 import ar.uba.fi.ingsoft1.product_example.ingredient.IngredientRepository;
 import ar.uba.fi.ingsoft1.product_example.productingredient.domain.ProductIngredient;
+import ar.uba.fi.ingsoft1.product_example.products.ProductRepository;
+import ar.uba.fi.ingsoft1.product_example.products.DTO.ProductCreateDTO;
+import ar.uba.fi.ingsoft1.product_example.products.DTO.ProductDTO;
+import ar.uba.fi.ingsoft1.product_example.products.DTO.ProductIngredientCreateRequestDTO;
+import ar.uba.fi.ingsoft1.product_example.products.DTO.ProductSearchDTO;
+import ar.uba.fi.ingsoft1.product_example.products.DTO.ProductUpdateDTO;
+import ar.uba.fi.ingsoft1.product_example.products.domain.Product;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -19,7 +27,7 @@ import java.util.Optional;
 @Service
 @Transactional
 @RequiredArgsConstructor
-class ProductService {
+public class ProductService {
 
     private final ProductRepository productRepository;
     private final IngredientRepository ingredientRepository;
@@ -50,15 +58,15 @@ class ProductService {
 
     public ProductDTO createProduct(ProductCreateDTO data) throws DuplicatedIngredientException {
         var product = productRepository.save(data.asProduct());
-        productRepository.flush();
-        List<ProductCreateDTO.ProductIngredientCreateRequest> ingredients = data.ingredients();
+        productRepository.flush(); 
+        List<ProductIngredientCreateRequestDTO> ingredients = data.ingredients();
         addIngredientsToProduct(product, ingredients);
         productRepository.flush();
         return new ProductDTO(product);
     }
-    
-    private void addIngredientsToProduct(Product product, List<ProductCreateDTO.ProductIngredientCreateRequest> ingredients) 
-        throws DuplicatedIngredientException {
+
+    private void addIngredientsToProduct(Product product, List<ProductIngredientCreateRequestDTO> ingredients)
+            throws DuplicatedIngredientException {
         if (ingredients == null || ingredients.isEmpty()) return;
 
         Set<Long> seenIngredientIds = new HashSet<>();

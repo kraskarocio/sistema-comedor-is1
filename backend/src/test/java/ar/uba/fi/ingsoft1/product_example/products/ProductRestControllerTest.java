@@ -2,6 +2,13 @@ package ar.uba.fi.ingsoft1.product_example.products;
 
 import ar.uba.fi.ingsoft1.product_example.config.security.JwtService;
 import ar.uba.fi.ingsoft1.product_example.config.security.SecurityConfig;
+import ar.uba.fi.ingsoft1.product_example.products.controller.ProductRestController;
+import ar.uba.fi.ingsoft1.product_example.products.dto.ProductCreateDTO;
+import ar.uba.fi.ingsoft1.product_example.products.dto.ProductDTO;
+import ar.uba.fi.ingsoft1.product_example.products.dto.ProductSearchDTO;
+import ar.uba.fi.ingsoft1.product_example.products.dto.ProductUpdateDTO;
+import ar.uba.fi.ingsoft1.product_example.products.service.ProductService;
+
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;

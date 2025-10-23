@@ -1,5 +1,6 @@
 package ar.uba.fi.ingsoft1.product_example.combos.service;
 
+import ar.uba.fi.ingsoft1.product_example.common.exception.DuplicatedProductException;
 import ar.uba.fi.ingsoft1.product_example.combos.DTO.*;
 import ar.uba.fi.ingsoft1.product_example.combos.domain.Combo;
 import ar.uba.fi.ingsoft1.product_example.comboproduct.domain.ComboProduct;
@@ -15,8 +16,11 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+
+import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 @Service
 @Transactional
@@ -51,34 +55,40 @@ public class ComboService {
     }
 
 
-    public ComboDTO createCombo(ComboCreateDTO data) {
+    public ComboDTO createCombo(ComboCreateDTO data) throws DuplicatedProductException {
         var combo = comboRepository.save(data.asCombo());
         comboRepository.flush();
-        List<ComboCreateDTO.ComboProductCreateRequest> products = data.products();
+        List<ComboProductCreateRequestDTO> products = data.products();
 				addProductToCombo(combo, products);
         comboRepository.flush();
         return new ComboDTO(combo);
     }
 
-    private void addProductToCombo(Combo combo, List<ComboCreateDTO.ComboProductCreateRequest> products) {
+    private void addProductToCombo(Combo combo, List<ComboProductCreateRequestDTO> products) throws DuplicatedProductException {
         if (products == null || products.isEmpty()) return;
+        Set<Long> seenProductIds = new HashSet<>();
+
         for (var productRequest : products) {
-            if (productRequest != null && productRequest.productId() != null) {
-                productRepository.findById(productRequest.productId())
-                        .ifPresent(product -> {
-                            var comboProduct = new ComboProduct(
-                                    combo,
-                                    product,
+
+            if (productRequest == null || productRequest.productId() == null) continue;
+            Long productId = productRequest.productId();
+            if (!seenProductIds.add(productId)) {
+                throw new DuplicatedProductException(productId);
+            }
+            productRepository.findById(productRequest.productId())
+                    .ifPresent(product -> {
+                        var comboProduct = new ComboProduct(
+                                combo,
+                                product,
                                     productRequest.quantity()
                             );
                             combo.getComboProducts().add(comboProduct);
                         });
             }            
         }
-    }
 
 
-    public Optional<ComboDTO> updateCombo(Long id, ComboUpdateDTO update) {
+    public Optional<ComboDTO> updateCombo(Long id, ComboUpdateDTO update) throws DuplicatedProductException {
         return comboRepository.findById(id)
                 .map( combo -> {
 									update.applyTo(combo);
