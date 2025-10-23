@@ -9,13 +9,10 @@ import ar.uba.fi.ingsoft1.product_example.combos.ComboRepository;
 import ar.uba.fi.ingsoft1.product_example.common.*;
 import lombok.RequiredArgsConstructor;
 
-import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Sort;
 
 import java.util.HashSet;
 import java.util.List;
@@ -58,10 +55,7 @@ public class ComboService {
 
     public ComboDTO createCombo(ComboCreateDTO data) throws DuplicatedProductException {
         var combo = comboRepository.save(data.asCombo());
-        comboRepository.flush();
-        List<ComboProductCreateRequestDTO> products = data.products();
-				addProductToCombo(combo, products);
-        comboRepository.flush();
+        addProductToCombo(combo, data.products());
         return new ComboDTO(combo);
     }
 

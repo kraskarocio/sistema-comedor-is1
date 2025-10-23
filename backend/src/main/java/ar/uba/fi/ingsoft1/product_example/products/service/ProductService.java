@@ -59,12 +59,10 @@ public class ProductService {
 
     public ProductDTO createProduct(ProductCreateDTO data) throws DuplicatedIngredientException {
         var product = productRepository.save(data.asProduct());
-        productRepository.flush(); 
-        List<ProductIngredientCreateRequestDTO> ingredients = data.ingredients();
-        addIngredientsToProduct(product, ingredients);
-        productRepository.flush();
+        addIngredientsToProduct(product, data.ingredients());
         return new ProductDTO(product);
     }
+
 
     private void addIngredientsToProduct(Product product, List<ProductIngredientCreateRequestDTO> ingredients)
             throws DuplicatedIngredientException {
