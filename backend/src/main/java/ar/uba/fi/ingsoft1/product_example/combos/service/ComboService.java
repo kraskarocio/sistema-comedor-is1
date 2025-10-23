@@ -6,7 +6,7 @@ import ar.uba.fi.ingsoft1.product_example.combos.domain.Combo;
 import ar.uba.fi.ingsoft1.product_example.comboproduct.domain.ComboProduct;
 import ar.uba.fi.ingsoft1.product_example.products.ProductRepository;
 import ar.uba.fi.ingsoft1.product_example.combos.ComboRepository;
-
+import ar.uba.fi.ingsoft1.product_example.common.*;
 import lombok.RequiredArgsConstructor;
 
 import org.springframework.data.domain.PageRequest;
@@ -43,15 +43,16 @@ public class ComboService {
     }
 
     public Page<ComboDTO> getCombosPaginated(int page, int size, String sortBy, String sortDir, Optional<String> name) {
-        Sort sort = sortDir.equalsIgnoreCase("asc")
-                ? Sort.by(sortBy).ascending()
-                : Sort.by(sortBy).descending();
-
-        Pageable pageable = PageRequest.of(page, size, sort);
-        String nameFilter = name.orElse("");
-
-        return comboRepository.findByNameContainingIgnoreCase(nameFilter, pageable)
-                .map(ComboDTO::new);
+        SearchCriteriaDTO searchCriteria = new SearchCriteriaDTO(name);
+        return PaginationUtils.getPaginatedResults(
+                comboRepository,
+                ComboDTO::new,
+                page,
+                size,
+                sortBy,
+                sortDir,
+                searchCriteria
+        );
     }
 
 

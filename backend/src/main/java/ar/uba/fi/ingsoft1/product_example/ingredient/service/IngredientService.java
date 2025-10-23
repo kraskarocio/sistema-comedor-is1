@@ -5,9 +5,12 @@ import ar.uba.fi.ingsoft1.product_example.ingredient.DTO.IngredientDTO;
 import ar.uba.fi.ingsoft1.product_example.ingredient.DTO.IngredientSearchDTO;
 import ar.uba.fi.ingsoft1.product_example.ingredient.DTO.IngredientUpdateDTO;
 import ar.uba.fi.ingsoft1.product_example.ingredient.IngredientRepository;
+import ar.uba.fi.ingsoft1.product_example.common.*;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
 
 import java.util.List;
 import java.util.Optional;
@@ -24,6 +27,19 @@ public class IngredientService {
                 .stream()
                 .map(IngredientDTO::new)
                 .toList();
+    }
+
+    public Page<IngredientDTO> getIngredientsPaginated(int page, int size, String sortBy, String sortDir, Optional<String> name) {
+        SearchCriteriaDTO searchCriteria = new SearchCriteriaDTO(name);
+        return PaginationUtils.getPaginatedResults(
+                ingredientRepository,
+                IngredientDTO::new,
+                page,
+                size,
+                sortBy,
+                sortDir,
+                searchCriteria
+        );
     }
 
     public Optional<IngredientDTO> getIngredientById(long id) {

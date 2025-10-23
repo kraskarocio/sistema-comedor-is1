@@ -12,6 +12,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.data.domain.Page;
 
 import java.util.List;
 import java.util.Optional;
@@ -27,6 +28,17 @@ public class IngredientRestController {
     @GetMapping
     public List<IngredientDTO> getIngredients(IngredientSearchDTO filter) {
         return ingredientService.getIngredients(filter);
+    }
+
+    @GetMapping("/paginable")
+    public Page<IngredientDTO> getIngredientsPaginated(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "name") String sortBy,
+            @RequestParam(defaultValue = "asc") String sortDir,
+            @RequestParam Optional<String> name
+    ) {
+        return ingredientService.getIngredientsPaginated(page, size, sortBy, sortDir, name);
     }
 
     @GetMapping("/{id}")

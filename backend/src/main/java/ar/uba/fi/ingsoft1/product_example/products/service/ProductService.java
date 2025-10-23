@@ -10,14 +10,14 @@ import ar.uba.fi.ingsoft1.product_example.products.DTO.ProductIngredientCreateRe
 import ar.uba.fi.ingsoft1.product_example.products.DTO.ProductSearchDTO;
 import ar.uba.fi.ingsoft1.product_example.products.DTO.ProductUpdateDTO;
 import ar.uba.fi.ingsoft1.product_example.products.domain.Product;
+import ar.uba.fi.ingsoft1.product_example.common.PaginationUtils;
+import ar.uba.fi.ingsoft1.product_example.common.SearchCriteriaDTO;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Sort;
+
 
 import java.util.HashSet;
 import java.util.Set;
@@ -41,15 +41,16 @@ public class ProductService {
     }
 
     public Page<ProductDTO> getProductsPaginated(int page, int size, String sortBy, String sortDir, Optional<String> name) {
-        Sort sort = sortDir.equalsIgnoreCase("asc")
-                ? Sort.by(sortBy).ascending()
-                : Sort.by(sortBy).descending();
-
-        Pageable pageable = PageRequest.of(page, size, sort);
-        String nameFilter = name.orElse("");
-
-        return productRepository.findByNameContainingIgnoreCase(nameFilter, pageable)
-                .map(ProductDTO::new);
+        SearchCriteriaDTO searchCriteria = new SearchCriteriaDTO(name);
+        return PaginationUtils.getPaginatedResults(
+                productRepository,
+                ProductDTO::new,
+                page,
+                size,
+                sortBy,
+                sortDir,
+                searchCriteria
+        );
     }
 
     public Optional<ProductDTO> getProductById(long id) {
