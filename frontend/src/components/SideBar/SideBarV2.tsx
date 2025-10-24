@@ -1,4 +1,3 @@
-// src/components/SideBar/SideBar.tsx
 import { Box, Divider, Drawer, List, ListItemButton, ListItemIcon, ListItemText, Toolbar } from "@mui/material";
 import * as React from "react";
 import { useLocation, useRoute } from "wouter";
@@ -23,40 +22,22 @@ type SideBarProps = {
   anchor?: "left" | "right";
 };
 
-const DEFAULT_WIDTH = 280;
-
 function NavRow({ item, onClose }: { item: NavItem; onClose: () => void }) {
   const [pathname] = useLocation();
   const [routeMatch] = useRoute(item.match ?? item.to);
-
   const active = !!routeMatch || pathname === item.to || pathname.startsWith(item.to + "/");
 
   return (
-    <ListItemButton
-      component={WouterLinkAdapter}
-      to={item.to}
-      selected={active}
-      onClick={onClose} // always close on navigation
-      sx={{ "&.Mui-selected": { bgcolor: "action.selected" } }}
-    >
-      <ListItemIcon>{item.icon}</ListItemIcon>
+    <ListItemButton component={WouterLinkAdapter} to={item.to} selected={active} onClick={onClose}>
+      <ListItemIcon sx={{ color: "inherit", minWidth: 40 }}>{item.icon}</ListItemIcon>
       <ListItemText primary={item.label} />
     </ListItemButton>
   );
 }
 
-export function SideBar({
-  open,
-  onClose,
-  items,
-  header,
-  footer,
-  width = DEFAULT_WIDTH,
-  anchor = "left",
-}: SideBarProps) {
+export function SideBar({ open, onClose, items, header, footer, width = 280, anchor = "left" }: SideBarProps) {
   const content = (
     <Box sx={{ width }} role="navigation">
-      {/* space under the fixed AppBar */}
       <Toolbar />
       {header}
       <List>
@@ -76,10 +57,9 @@ export function SideBar({
   return (
     <Drawer
       anchor={anchor}
-      variant="temporary" // <-- always temporary (overlay), even on desktop
+      variant="temporary"
       open={open}
       onClose={onClose}
-      ModalProps={{ keepMounted: true }}
       sx={{ "& .MuiDrawer-paper": { width, boxSizing: "border-box" } }}
     >
       {content}
