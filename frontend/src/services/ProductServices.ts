@@ -13,6 +13,7 @@ import {
 import { useAccessTokenGetter, useHandleResponse } from './TokenContext';
 
 const NUMBER_PRODUCTS_PER_PAGE = 10;
+const PRODUCT_ENDPOINT = '/products';
 type ApiMethod = 'GET' | 'POST' | 'PATCH' | 'DELETE';
 interface ApiOptions {
   method: ApiMethod;
@@ -74,7 +75,7 @@ export function usePaginatedProducts(
     queryFn: async () => {
       const response = await api({
         method: 'GET',
-        endpoint: '/products/pageable',
+        endpoint: `${PRODUCT_ENDPOINT}/pageable`,
         queryParams: { page, size, sortBy, sortDir, name },
       });
 
@@ -103,7 +104,7 @@ export function useProductSearchByName(name: string): UseQueryResult<Product[]> 
     queryFn: async () => {
       const response = await api({
         method: 'GET',
-        endpoint: '/products',
+        endpoint: PRODUCT_ENDPOINT,
         queryParams: { name },
       });
 
@@ -125,7 +126,7 @@ export function useProductCreate(): UseMutationResult<Product, Error, ProductCre
     mutationFn: async (data) => {
       const response = await api({
         method: 'POST',
-        endpoint: '/products',
+        endpoint: PRODUCT_ENDPOINT,
         body: data,
       });
 
@@ -146,7 +147,7 @@ export function useProductUpdate(): UseMutationResult<Product, Error, ProductUpd
     mutationFn: async (data) => {
       const response = await api({
         method: 'PATCH',
-        endpoint: `/products/${data.id}`,
+        endpoint: `${PRODUCT_ENDPOINT}/${data.id}`,
         body: data,
       });
 
@@ -167,7 +168,7 @@ export function useProductDelete(): UseMutationResult<void, Error, ProductDelete
     mutationFn: async (data) => {
       const response = await api({
         method: 'DELETE',
-        endpoint: `/products/${data.id}`,
+        endpoint: `${PRODUCT_ENDPOINT}/${data.id}`,
       });
 
       return handleResponse(response, () => undefined);
