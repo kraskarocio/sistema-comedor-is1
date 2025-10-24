@@ -1,8 +1,8 @@
+import { Button, Card, CardActions, CardContent, CardMedia, Chip, Typography } from "@mui/material";
 import { useEffect, useState } from "react";
-import { Card, CardMedia, CardContent, CardActions, Typography, Button, Chip } from "@mui/material";
 
-import type { Product } from "../../models/Product"; // actualizar tipo si quieres
-import { QuantityStepper } from "../QuantityStepper/QuantityStepper"; // mantenemos tu stepper actual
+import type { Product } from "../../models/Product";
+import { QuantityStepper } from "../QuantityStepper/QuantityStepper";
 
 type Props = {
   product: Product;
@@ -41,11 +41,15 @@ export function ProductCard({ product, onClick, onAddToCart, onQuantityChange }:
     <Card
       onClick={() => !out && onClick?.(product.id)}
       sx={{
-        maxWidth: 345,
+        // Fill grid cell and stabilize internal layout
+        height: "100%",
+        display: "flex",
+        flexDirection: "column",
+        width: "100%", // don’t constrain with maxWidth inside a grid
         cursor: out ? "default" : "pointer",
         position: "relative",
         "&:hover": { transform: !out ? "translateY(-2px)" : "none", boxShadow: !out ? 3 : 1 },
-        transition: "all 0.12s ease",
+        transition: "transform 120ms ease, box-shadow 120ms ease",
       }}
     >
       <CardMedia
@@ -59,19 +63,42 @@ export function ProductCard({ product, onClick, onAddToCart, onQuantityChange }:
         }}
       />
 
-      <CardContent>
-        <Typography variant="h6">{product.name}</Typography>
-        <Typography variant="body2" color="text.secondary">
+      <CardContent sx={{ flexGrow: 1 }}>
+        <Typography variant="h6" noWrap>
+          {product.name}
+        </Typography>
+
+        <Typography
+          variant="body2"
+          color="text.secondary"
+          sx={{
+            mt: 0.5,
+            display: "-webkit-box",
+            WebkitLineClamp: 2, // clamp to 2 lines
+            WebkitBoxOrient: "vertical",
+            overflow: "hidden",
+          }}
+        >
           {product.description ?? "—"}
         </Typography>
-        <Typography variant="subtitle1" fontWeight="bold">
+
+        <Typography variant="subtitle1" fontWeight="bold" sx={{ mt: 1 }}>
           {new Intl.NumberFormat(undefined, { style: "currency", currency: "ARS" }).format(product.price)}
         </Typography>
       </CardContent>
 
-      <CardActions sx={{ justifyContent: "space-between" }}>
+      <CardActions
+        sx={{
+          mt: "auto",
+          alignItems: "center",
+          // normalize the row height regardless of control used
+          minHeight: 52, // tweak 52–60 to your taste
+          px: 2,
+          py: 1,
+        }}
+      >
         {out ? (
-          <Chip label="Currently Unavailable" color="error" />
+          <Chip label="Currently Unavailable" color="error" size="medium" />
         ) : !showQty ? (
           <Button variant="contained" color="success" onClick={handleAdd}>
             Add to cart

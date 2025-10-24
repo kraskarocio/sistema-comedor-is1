@@ -2,8 +2,6 @@ import { useEffect, useMemo, useState } from "react";
 
 import { CommonClientLayout } from "@/layouts/CommonClientLayout/CommonClientLayout";
 
-//import { useLocation } from "wouter";
-
 import { CartFab } from "../components/CartFab/CartFab";
 import { ProductList } from "../components/ProductList/ProductList";
 import type { ProductFilters } from "../models/Product";
@@ -31,7 +29,7 @@ export function ProductListScreen() {
   }
 
   return (
-    <CommonClientLayout>
+    <CommonClientLayout title="Products">
       <section style={{ display: "flex", gap: 12, flexWrap: "wrap", alignItems: "center", height: "100%" }}>
         <input
           value={q}

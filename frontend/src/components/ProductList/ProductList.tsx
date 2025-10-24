@@ -1,8 +1,9 @@
-import { ProductCard } from "../ProductCard/ProductCard";
-import { useMenuList } from "@/services/MenuService";
+import { Alert, Box, Container, Grid, Pagination as MuiPagination, Skeleton, Stack, Typography } from "@mui/material";
+
 import type { Product, ProductFilters } from "@/models/Product";
-import { Grid } from "@mui/material";
-import styles from "./ProductList.module.css";
+import { useMenuList } from "@/services/MenuService";
+
+import { ProductCard } from "../ProductCard/ProductCard";
 
 type Props = {
   filters: ProductFilters & { onPageChange: (page: number) => void };
@@ -12,55 +13,79 @@ type Props = {
 export function ProductList({ filters, onOpenDetail }: Props) {
   const { data, isLoading, isError, error } = useMenuList(filters);
 
-  if (isLoading) return <p className={styles.state}>Loading menu…</p>;
-  if (isError) return <p className={styles.state}>Error: {(error as Error).message}</p>;
-  if (!data || data.items.length === 0) return <p className={styles.state}>No items match your filters.</p>;
+  // Loading — skeleton cards instead of a text line
+  if (isLoading) {
+    return (
+      <Container maxWidth="lg" sx={{ py: 3 }}>
+        <Grid container spacing={2}>
+          {Array.from({ length: 8 }).map((_, i) => (
+            <Grid key={i} size={{ xs: 6, sm: 4, md: 3 }}>
+              <Skeleton variant="rectangular" height={220} sx={{ borderRadius: 2 }} />
+              <Skeleton sx={{ mt: 1, width: "80%" }} />
+            </Grid>
+          ))}
+        </Grid>
+      </Container>
+    );
+  }
+
+  // Error — MUI Alert
+  if (isError) {
+    return (
+      <Container maxWidth="lg" sx={{ py: 4 }}>
+        <Alert severity="error">{error instanceof Error ? error.message : "Oops, something went wrong"}</Alert>
+      </Container>
+    );
+  }
+
+  // Empty state — Typography + centered Box
+  if (!data || data.items.length === 0) {
+    return (
+      <Container maxWidth="lg" sx={{ py: 6 }}>
+        <Box sx={{ textAlign: "center" }}>
+          <Typography variant="h6" gutterBottom>
+            No items match your filters.
+          </Typography>
+          <Typography variant="body2" color="text.secondary">
+            Try adjusting the filters or search.
+          </Typography>
+        </Box>
+      </Container>
+    );
+  }
+
+  const pages = Math.ceil(data.total / data.pageSize) || 1;
 
   return (
-    <>
-      <Grid container spacing={2}>
-        {data.items.map((p: Product) => (
-          <Grid size={{ xs: 6, md:6}}  key={p.id}>
-            <ProductCard product={p} onClick={onOpenDetail} />
-          </Grid>
-        ))}
-      </Grid>
+    <Container maxWidth="lg" sx={{ py: 3 }}>
+      <Stack spacing={3}>
+        {/* Cards grid */}
+        <Grid container spacing={2}>
+          {data.items.map((p: Product) => (
+            <Grid key={p.id} size={{ xs: 6, sm: 4, md: 3 }}>
+              <Box sx={{ height: "100%" }}>
+                <ProductCard product={p} onClick={() => onOpenDetail?.(p.id)} />
+              </Box>
+            </Grid>
+          ))}
+        </Grid>
 
-      <Pagination
-        page={data.page}
-        pageSize={data.pageSize}
-        total={data.total}
-        onChange={filters.onPageChange}
-      />
-    </>
-  );
-}
-
-// --- Pagination local ---
-function Pagination({
-  page,
-  pageSize,
-  total,
-  onChange,
-}: {
-  page: number;
-  pageSize: number;
-  total: number;
-  onChange: (p: number) => void;
-}) {
-  const pages = Math.ceil(total / pageSize) || 1;
-  if (pages <= 1) return null;
-  return (
-    <nav className={styles.pagination} aria-label="pagination">
-      <button disabled={page <= 1} onClick={() => onChange(page - 1)}>
-        Prev
-      </button>
-      <span>
-        Page {page} / {pages}
-      </span>
-      <button disabled={page >= pages} onClick={() => onChange(page + 1)}>
-        Next
-      </button>
-    </nav>
+        {/* Pagination */}
+        {pages > 1 && (
+          <Box sx={{ display: "flex", justifyContent: "center" }}>
+            <MuiPagination
+              page={data.page}
+              count={pages}
+              onChange={(_, page) => filters.onPageChange(page)}
+              showFirstButton
+              showLastButton
+              variant="outlined"
+              shape="rounded"
+              aria-label="pagination"
+            />
+          </Box>
+        )}
+      </Stack>
+    </Container>
   );
 }
