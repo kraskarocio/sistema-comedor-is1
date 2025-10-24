@@ -3,7 +3,6 @@ type IngredientOfProduct = {
 	ingredientName: string;
 	quantity: number;
 }
-
 export interface ProductDTO {
   id: number;
   name: string;
@@ -15,4 +14,4 @@ export interface ProductDTO {
 }
 
 export const isProductDTO = (x: unknown): x is ProductDTO =>
-  typeof x === 'object' && x !== null && 'ingredients' in x && Array.isArray((x as object & {ingredients?: unknown}).ingredients);
+  !!x && Array.isArray((x as any).ingredients);

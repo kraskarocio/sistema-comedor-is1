@@ -1,7 +1,7 @@
 import { Container, Typography, Box, CircularProgress, Alert, Card, CardMedia, Chip } from "@mui/material";
 import { CommonClientLayout } from "@/layouts/CommonClientLayout/CommonClientLayout";
 import { AddToCartButton } from "@/components/AddToCartButton/AddToCartButton";
-import { useMarketeable } from "@/services/MenuService";
+import { getMarketeable } from "@/services/MenuService";
 
 type Props = {
   id: string;
@@ -9,7 +9,7 @@ type Props = {
 
 export function ProductDetailScreen({ id }: Props) {
 
-  const { data: product, isLoading: loading, error } = useMarketeable("products", Number(id));
+  const { data: product, isLoading: loading, error } = getMarketeable("products", Number(id));
 
   if (loading) {
     return (

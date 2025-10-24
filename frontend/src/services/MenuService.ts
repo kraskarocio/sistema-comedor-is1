@@ -32,7 +32,7 @@ export function useMarketeableList<T extends Endpoint>(
         headers: { Accept: 'application/json' },
       });
 
-      if (!res.ok) throw new Error("Couldn't fetch the list");
+      if (!res.ok) throw new Error('Error al obtener items');
 
       const json = await res.json();
 
@@ -47,7 +47,7 @@ export function useMarketeableList<T extends Endpoint>(
   });
 };
 
-export function useMarketeable<T extends Endpoint>(endpoint: T, id: number) {
+export function getMarketeable<T extends Endpoint>(endpoint: T, id: number) {
   return useQuery<Marketeable | null, Error>({
     queryKey: [endpoint, id],
     queryFn: async (): Promise<Marketeable | null> => {
@@ -56,10 +56,10 @@ export function useMarketeable<T extends Endpoint>(endpoint: T, id: number) {
       });
 
       if (res.status === 404) return null;
-      if (!res.ok) throw new Error("Couldn't fetch the item");
+      if (!res.ok) throw new Error('Error al obtener item');
 
       const json: EndpointMap[T] = await res.json();
-      return toMarketeable(json);
+      return toMarketeable(json); // <-- transforma DTO a Marketeable
     },
   });
 }
