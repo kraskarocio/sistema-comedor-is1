@@ -1,4 +1,4 @@
-import { FormProduct } from '@/components/AddProduct/AddProduct';
+import { FormProduct } from '@/components/FormProduct/FormProduct';
 import { CommonLayout } from '@/components/CommonLayout/CommonLayout';
 import { TopBar } from '@/components/TopBar/TopBar';
 import { useAddProducts } from '@/services/ProductServices';

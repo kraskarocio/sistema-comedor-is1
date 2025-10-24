@@ -6,7 +6,7 @@ import { Box, Button, Grid, IconButton, List, ListItem, MenuItem, TextField, Typ
 import { useEffect, useState } from 'react';
 
 import { useAppForm } from '@/config/use-app-form';
-import { AddProductRequest, AddProductRequestSchema } from '@/models/ProductsAdmin';
+import { AddProductRequest, AddProductRequestSchema } from '@/models/Product';
 
 import ingredients_admin_mock from '../../mocks/ingredients_admin.json';
 

@@ -1,30 +1,47 @@
-export interface ProductIngredient {
-  ingredientId: number;
-  ingredientName: string;
-  quantity: number;
-}
+import { z } from 'zod';
 
-export interface Product {
-  id: number;
-  name: string;
-  description: string;
-  price: number;
-  urlImage?: string;
-  ingredients: ProductIngredient[];
-  maxStockPossible: number;
-}
+export const ProductSchema = z.object({
+  id: z.number().int().positive(),
+  name: z.string().nonempty('Required field').max(100, 'Name must not exceed 100 characters'),
+  description: z.string().nonempty('Required field').max(500, 'Description must not exceed 500 characters'),
+  urlImage: z.url({ message: 'Must be a valid URL' }),
+  price: z.any().refine((val): val is number => typeof val === 'number', {
+    message: 'Price must be a number',
+  }),
+  ingredients: z
+    .array(
+      z.object({
+        ingredientId: z.number(),
+        name: z.string().nonempty('Ingredient name is required'),
+        quantity: z.number().min(1, 'Quantity must be at least 1'),
+      }),
+    )
+    .min(1, 'At least one ingredient is required'),
+  maxStockPossible: z.number().int().min(0, 'The stock cannot be negative'),
+});
 
-export type ProductFilters = {
-  q?: string; // filtrar por keyboard
-  page?: number;
-  pageSize?: number;
-  sort?: 'name' | '-name' | 'price' | '-price';
-  onPageChange?: (nextPage: number) => void; // UI callback
-};
+export const ProductCreateSchema = ProductSchema.omit({
+  id: true,
+  maxStockPossible: true,
+});
 
-export interface PagedResult<T> {
-  items: T[];
-  total: number;
-  page: number;
-  pageSize: number;
+export const ProductUpdateSchema = ProductSchema.partial().extend({
+  id: z.number().int().positive(),
+});
+
+export const ProductDeleteSchema = z.object({
+  id: z.number().int().positive(),
+});
+
+export type ProductDelete = z.infer<typeof ProductDeleteSchema>;
+export type Product = z.infer<typeof ProductSchema>;
+export type ProductCreate = z.infer<typeof ProductCreateSchema>;
+export type ProductUpdate = z.infer<typeof ProductUpdateSchema>;
+
+export interface ProductPagedResult {
+  content: Product[];
+  totalProducts: number;
+  totalPages: number;
+  number: number;
+  size: number;
 }

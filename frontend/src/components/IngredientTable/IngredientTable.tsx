@@ -7,11 +7,13 @@ import TableContainer from '@mui/material/TableContainer';
 import TableHead from '@mui/material/TableHead';
 import TableRow from '@mui/material/TableRow';
 
-import { Ingredient } from "@/models/Ingredients.ts";
-import { ingredientList } from "@/services/IngredientService.ts";
+import { Ingredient } from '@/models/Ingredients.ts';
+import { usePaginatedIngredients } from '@/services/IngredientService';
 
 export function IngredientTable() {
-  const { data: ingredients = [], isLoading } = ingredientList();
+  const { data, isLoading } = usePaginatedIngredients();
+  const ingredients = data?.content ?? [];
+
   return (
     <Box sx={{ width: '100%' }}>
       <Paper sx={{ width: '100%', mb: 2 }}>
@@ -24,9 +26,11 @@ export function IngredientTable() {
               </TableRow>
             </TableHead>
             <TableBody>
-              {isLoading? (
+              {isLoading ? (
                 <TableRow>
-                  <TableCell colSpan={3} align="center">Loading...</TableCell>
+                  <TableCell colSpan={3} align="center">
+                    Loading...
+                  </TableCell>
                 </TableRow>
               ) : ingredients.length > 0 ? (
                 ingredients.map((ingredient: Ingredient) => (
@@ -34,10 +38,13 @@ export function IngredientTable() {
                     <TableCell>{ingredient.name}</TableCell>
                     <TableCell>{ingredient.stock}</TableCell>
                   </TableRow>
-                ))) : (
-                  <TableRow>
-                    <TableCell colSpan={3} align="center">No ingredients found</TableCell>
-                  </TableRow>
+                ))
+              ) : (
+                <TableRow>
+                  <TableCell colSpan={3} align="center">
+                    No ingredients found
+                  </TableCell>
+                </TableRow>
               )}
             </TableBody>
           </Table>

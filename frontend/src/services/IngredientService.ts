@@ -1,16 +1,18 @@
-import { useQuery, useMutation, UseMutationResult, UseQueryResult } from "@tanstack/react-query";
-import { useAccessTokenGetter, useHandleResponse } from "./TokenContext";
-import { BASE_API_URL } from "@/config/app-query-client";
+import { UseMutationResult, UseQueryResult, useMutation, useQuery } from '@tanstack/react-query';
+
+import { BASE_API_URL } from '@/config/app-query-client';
 import {
   Ingredient,
-  IngredientPagedResult,
   IngredientCreate,
-  IngredientUpdate,
   IngredientDelete,
+  IngredientPagedResult,
   IngredientSchema,
-} from "@/models/Ingredients.ts";
+  IngredientUpdate,
+} from '@/models/Ingredients.ts';
 
-const numbIngredientsPerPage = 10;
+import { useAccessTokenGetter, useHandleResponse } from './TokenContext';
+
+const NUMB_INGREDIENTS_PER_PAGE = 10;
 
 /**
  * Hook to fetch paginated and sorted ingredients.
@@ -24,16 +26,16 @@ const numbIngredientsPerPage = 10;
  */
 export function usePaginatedIngredients(
   page: number = 0,
-  size: number = numbIngredientsPerPage,
-  sortBy: string = "name",
-  sortDir: "asc" | "desc" = "asc",
-  name?: string
+  size: number = NUMB_INGREDIENTS_PER_PAGE,
+  sortBy: string = 'name',
+  sortDir: 'asc' | 'desc' = 'asc',
+  name?: string,
 ): UseQueryResult<IngredientPagedResult> {
   const getAccessToken = useAccessTokenGetter();
   const handleResponse = useHandleResponse();
 
   return useQuery<IngredientPagedResult>({
-    queryKey: ["ingredients", page, size, sortBy, sortDir, name ?? null],
+    queryKey: ['ingredients', page, size, sortBy, sortDir, name ?? null],
     queryFn: async (): Promise<IngredientPagedResult> => {
       const queryParams = new URLSearchParams({
         page: String(page),
@@ -41,11 +43,11 @@ export function usePaginatedIngredients(
         sortBy,
         sortDir,
       });
-      if (name) queryParams.append("name", name);
+      if (name) queryParams.append('name', name);
 
       const response = await fetch(`${BASE_API_URL}/ingredients/paginable?${queryParams.toString()}`, {
         headers: {
-          Accept: "application/json",
+          Accept: 'application/json',
           Authorization: `Bearer ${await getAccessToken()}`,
         },
       });
@@ -67,20 +69,20 @@ export function usePaginatedIngredients(
  * @param name Name of the ingredient to search for.
  * @returns React Query result with the list of matching ingredients.
  */
-export function useIngredientSearch(name: string): UseQueryResult<Ingredient[]> {
+export function useIngredientSearchByName(name: string): UseQueryResult<Ingredient[]> {
   const getAccessToken = useAccessTokenGetter();
   const handleResponse = useHandleResponse();
 
   return useQuery<Ingredient[]>({
-    queryKey: ["ingredients-search", name],
+    queryKey: ['ingredients-search', name],
     queryFn: async (): Promise<Ingredient[]> => {
       const token = await getAccessToken();
       const queryParams = new URLSearchParams();
-      if (name) queryParams.append("name", name);
+      if (name) queryParams.append('name', name);
 
       const response = await fetch(`${BASE_API_URL}/ingredients?${queryParams.toString()}`, {
         headers: {
-          Accept: "application/json",
+          Accept: 'application/json',
           Authorization: `Bearer ${token}`,
         },
       });
@@ -104,11 +106,11 @@ export function useIngredientCreate(): UseMutationResult<Ingredient, Error, Ingr
     mutationFn: async (data: IngredientCreate) => {
       const token = await getAccessToken();
       const response = await fetch(`${BASE_API_URL}/ingredients`, {
-        method: "POST",
+        method: 'POST',
         headers: {
-          Accept: "application/json",
+          Accept: 'application/json',
           Authorization: `Bearer ${token}`,
-          "Content-Type": "application/json",
+          'Content-Type': 'application/json',
         },
         body: JSON.stringify(data),
       });
@@ -131,11 +133,11 @@ export function useIngredientUpdate(): UseMutationResult<Ingredient, Error, Ingr
     mutationFn: async (data: IngredientUpdate) => {
       const token = await getAccessToken();
       const response = await fetch(`${BASE_API_URL}/ingredients/${data.id}`, {
-        method: "PATCH",
+        method: 'PATCH',
         headers: {
-          Accept: "application/json",
+          Accept: 'application/json',
           Authorization: `Bearer ${token}`,
-          "Content-Type": "application/json",
+          'Content-Type': 'application/json',
         },
         body: JSON.stringify(data),
       });
@@ -158,9 +160,9 @@ export function useIngredientDelete(): UseMutationResult<void, Error, Ingredient
     mutationFn: async (data: IngredientDelete) => {
       const token = await getAccessToken();
       const response = await fetch(`${BASE_API_URL}/ingredients/${data.id}`, {
-        method: "DELETE",
+        method: 'DELETE',
         headers: {
-          Accept: "application/json",
+          Accept: 'application/json',
           Authorization: `Bearer ${token}`,
         },
       });

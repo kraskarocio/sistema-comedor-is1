@@ -1,4 +1,4 @@
-import { FormProduct } from '@/components/AddProduct/AddProduct';
+import { FormProduct } from '@/components/FormProduct/FormProduct';
 import { ProductDTO } from '@/models/ProductDTO';
 import { useEditProduct } from '@/services/ProductServices';
 
