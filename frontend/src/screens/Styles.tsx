@@ -9,21 +9,7 @@ export const CommonBox = styled(Box)`
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  @media (min-width: 600px) {
-    width: 80%;
-  }
-
-  @media (min-width: 900px) {
-    width: 70%;
-  }
-
-  @media (min-width: 1200px) {
-    width: 50%;
-  }
-
-  @media (min-width: 1536px) {
-    width: 40%;
-  }
+	width:100%;
 `;
 export const CardBox = styled(Box)`
   display: flex;

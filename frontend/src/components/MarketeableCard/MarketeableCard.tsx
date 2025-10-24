@@ -1,30 +1,30 @@
 import { Button, Card, CardActions, CardContent, CardMedia, Chip, Typography } from "@mui/material";
 import { useEffect, useState } from "react";
 
-import type { Product } from "../../models/Product";
+import type { Marketeable } from "../../models/Marketeable";
 import { QuantityStepper } from "../QuantityStepper/QuantityStepper";
 
 type Props = {
-  product: Product;
+  marketeable: Marketeable;
   onClick?: (id: number) => void;
   onAddToCart?: (id: number, qty: number) => void;
   onQuantityChange?: (id: number, qty: number) => void;
 };
 
-export function ProductCard({ product, onClick, onAddToCart, onQuantityChange }: Props) {
+export function MarketeableCard({ marketeable, onClick, onAddToCart, onQuantityChange }: Props) {
   const [showQty, setShowQty] = useState(false);
   const [qty, setQty] = useState(1);
 
-  const out = (product.maxStockPossible ?? 0) <= 0;
+  const out = (marketeable.stock ?? 0) <= 0;
 
   const handleAdd = () => {
     if (!showQty) setShowQty(true);
-    onAddToCart?.(product.id, qty);
+    onAddToCart?.(marketeable.id, qty);
   };
 
   const handleQty = (next: number) => {
     setQty(next);
-    onQuantityChange?.(product.id, next);
+    onQuantityChange?.(marketeable.id, next);
     if (next === 0) {
       setShowQty(false);
       setQty(1);
@@ -32,14 +32,14 @@ export function ProductCard({ product, onClick, onAddToCart, onQuantityChange }:
   };
 
   useEffect(() => {
-    if (typeof product.maxStockPossible === "number") {
-      setQty((q) => Math.min(q, Math.max(0, product.maxStockPossible)));
+    if (typeof marketeable.stock === "number") {
+      setQty((q) => Math.min(q, Math.max(0, marketeable.stock)));
     }
-  }, [product.maxStockPossible]);
+  }, [marketeable.stock]);
 
   return (
     <Card
-      onClick={() => !out && onClick?.(product.id)}
+      onClick={() => !out && onClick?.(marketeable.id)}
       sx={{
         // Fill grid cell and stabilize internal layout
         height: "100%",
@@ -54,8 +54,8 @@ export function ProductCard({ product, onClick, onAddToCart, onQuantityChange }:
     >
       <CardMedia
         component="img"
-        image={product.urlImage}
-        alt={product.name}
+        image={marketeable.urlImage}
+        alt={marketeable.name}
         sx={{
           aspectRatio: "4/3",
           objectFit: "cover",
@@ -65,7 +65,7 @@ export function ProductCard({ product, onClick, onAddToCart, onQuantityChange }:
 
       <CardContent sx={{ flexGrow: 1 }}>
         <Typography variant="h6" noWrap>
-          {product.name}
+          {marketeable.name}
         </Typography>
 
         <Typography
@@ -79,11 +79,11 @@ export function ProductCard({ product, onClick, onAddToCart, onQuantityChange }:
             overflow: "hidden",
           }}
         >
-          {product.description ?? "—"}
+          {marketeable.description ?? "—"}
         </Typography>
 
         <Typography variant="subtitle1" fontWeight="bold" sx={{ mt: 1 }}>
-          {new Intl.NumberFormat(undefined, { style: "currency", currency: "ARS" }).format(product.price)}
+          {new Intl.NumberFormat(undefined, { style: "currency", currency: "ARS" }).format(marketeable.price)}
         </Typography>
       </CardContent>
 
@@ -104,7 +104,7 @@ export function ProductCard({ product, onClick, onAddToCart, onQuantityChange }:
             Add to cart
           </Button>
         ) : (
-          <QuantityStepper value={qty} onChange={handleQty} min={0} max={product.maxStockPossible} size={32} />
+          <QuantityStepper value={qty} onChange={handleQty} min={0} max={marketeable.stock} size={32} />
         )}
       </CardActions>
     </Card>

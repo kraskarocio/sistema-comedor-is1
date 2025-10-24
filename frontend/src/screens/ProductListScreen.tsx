@@ -3,18 +3,18 @@ import { useEffect, useMemo, useState } from 'react';
 import { CommonClientLayout } from '@/layouts/CommonClientLayout/CommonClientLayout';
 
 import { CartFab } from '../components/CartFab/CartFab';
-import { ProductList } from '../components/ProductList/ProductList';
-import type { ProductFilters } from '../models/Product';
+import { MarketeableList } from '../components/MarketeableList/MarketeableList';
+import type { MarketeableFilters } from '../models/Marketeable';
 
 export function ProductListScreen() {
   //const [location] = useLocation();
   const [q, setQ] = useState('');
-  const [sort, setSort] = useState<ProductFilters['sort']>('name');
+  const [sort, setSort] = useState<MarketeableFilters['sort']>('name');
   const [page, setPage] = useState(1);
 
   useEffect(() => setPage(1), [q, sort]);
 
-  const filters = useMemo<ProductFilters & { onPageChange: (p: number) => void }>(() => {
+  const filters = useMemo<MarketeableFilters & { onPageChange: (p: number) => void }>(() => {
     return { q, sort, page, pageSize: 12, onPageChange: setPage };
   }, [q, sort, page]);
 
@@ -41,7 +41,7 @@ export function ProductListScreen() {
 
         <select
           value={sort}
-          onChange={(e) => setSort(e.currentTarget.value as ProductFilters['sort'])}
+          onChange={(e) => setSort(e.currentTarget.value as MarketeableFilters['sort'])}
           aria-label="Sort"
           style={{ padding: '10px 12px', borderRadius: 10, border: '1px solid #ccc' }}
         >
@@ -51,7 +51,7 @@ export function ProductListScreen() {
           <option value="-price">Price high→low</option>
         </select>
       </section>
-      <ProductList filters={filters} onOpenDetail={openDetail} />
+      <MarketeableList endpoint="products" filters={filters} onOpenDetail={openDetail} />
       <CartFab count={cartCount} onClick={openCart} />
     </CommonClientLayout>
   );

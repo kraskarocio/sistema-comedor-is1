@@ -6,8 +6,6 @@ import { App } from "@/App";
 import type {} from "@/WindowEnv";
 import { theme } from "@/config/theme";
 
-import "./index.css";
-
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <ThemeProvider theme={theme}>
