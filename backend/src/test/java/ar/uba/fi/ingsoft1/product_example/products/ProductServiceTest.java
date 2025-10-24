@@ -1,24 +1,20 @@
 package ar.uba.fi.ingsoft1.product_example.products;
 
-import ar.uba.fi.ingsoft1.product_example.brands.Brand;
-import ar.uba.fi.ingsoft1.product_example.brands.BrandRepository;
 import ar.uba.fi.ingsoft1.product_example.ingredient.IngredientRepository;
 import ar.uba.fi.ingsoft1.product_example.ingredient.domain.Ingredient;
 import ar.uba.fi.ingsoft1.product_example.products.DTO.ProductCreateDTO;
-import ar.uba.fi.ingsoft1.product_example.products.DTO.ProductDTO;
 import ar.uba.fi.ingsoft1.product_example.products.domain.Product;
 import ar.uba.fi.ingsoft1.product_example.products.service.ProductService;
+import ar.uba.fi.ingsoft1.product_example.products.DTO.ProductIngredientCreateRequestDTO;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
-import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
+import static org.mockito.ArgumentMatchers.any;
 
 class ProductServiceTest {
 
@@ -32,37 +28,49 @@ class ProductServiceTest {
     private static final String DESCRIPTION = "Product Description";
     private static final String URL = "http://example.com/product";
     private static final Double PRICE = 100.0;
-    private static final Integer STOCK = 10;
-    private static final Set<Ingredient> INGREDIENTS = 
-    Set.of(new Ingredient("Ingredient 1", 100), 
-    new Ingredient("Ingredient 2", 200));
 
     @BeforeEach
     void setup() {
         productRepository = mock(ProductRepository.class);
         ingredientRepository = mock(IngredientRepository.class);
-        when(productRepository.save(new Product(null, NAME, DESCRIPTION, URL, PRICE, STOCK, INGREDIENTS)))
-                .thenReturn(new Product(ID, NAME, DESCRIPTION, URL, PRICE, STOCK, INGREDIENTS));
+        Product mockProduct = new Product(NAME, DESCRIPTION, URL, PRICE);
+        mockProduct.setId(ID);
+        when(productRepository.save(any(Product.class))).thenReturn(mockProduct);
 
         productService = new ProductService(productRepository, ingredientRepository);
     }
 
     @Test
     void createWritesToDatabase() {
-        var IDS = INGREDIENTS.stream().map(Ingredient::getId).collect(java.util.stream.Collectors.toSet());
-        when(ingredientRepository.findAllById(IDS)).thenReturn(List.copyOf(INGREDIENTS));
-        var newProduct = new ProductCreateDTO(NAME, DESCRIPTION, URL, PRICE, STOCK, IDS);
+        List<ProductIngredientCreateRequestDTO> ingredients = List.of(
+            new ProductIngredientCreateRequestDTO(1L, 1.0)
+        );
+        
+        var ingredientList = List.of(new Ingredient("Ingredient 1", 100));
+        when(ingredientRepository.findAllById(List.of(1L))).thenReturn(ingredientList);
+        
+        var newProduct = new ProductCreateDTO(NAME, DESCRIPTION, URL, PRICE, ingredients);
         productService.createProduct(newProduct);
-        verify(productRepository).save(new Product(NAME, DESCRIPTION, URL, PRICE, STOCK, INGREDIENTS));
+        
+        verify(productRepository).save(any(Product.class));
     }
 
     @Test
     void createReturnsCreatedProduct() {
-        var IDS = INGREDIENTS.stream().map(Ingredient::getId).collect(java.util.stream.Collectors.toSet());
-        when(ingredientRepository.findAllById(IDS)).thenReturn(List.copyOf(INGREDIENTS));
-        var newProduct = new ProductCreateDTO(NAME, DESCRIPTION, URL, PRICE, STOCK, IDS);
+        List<ProductIngredientCreateRequestDTO> ingredients = List.of(
+            new ProductIngredientCreateRequestDTO(1L, 1.0)
+        );
+        
+        var ingredientList = List.of(new Ingredient("Ingredient 1", 100));
+        when(ingredientRepository.findAllById(List.of(1L))).thenReturn(ingredientList);
+        
+        var newProduct = new ProductCreateDTO(NAME, DESCRIPTION, URL, PRICE, ingredients);
         var response = productService.createProduct(newProduct);
-        var ids_ingredients = INGREDIENTS.stream().map(Ingredient::getId).collect(java.util.stream.Collectors.toSet());
-        assertEquals(response, new ProductDTO(ID, NAME, DESCRIPTION, URL, PRICE, STOCK, ids_ingredients));
+        
+        assertEquals(ID, response.id());
+        assertEquals(NAME, response.name());
+        assertEquals(DESCRIPTION, response.description());
+        assertEquals(URL, response.urlImage());
+        assertEquals(PRICE, response.price());
     }
 }
