@@ -5,9 +5,10 @@ import TableBody from '@mui/material/TableBody';
 import TableCell from '@mui/material/TableCell';
 import TableContainer from '@mui/material/TableContainer';
 import TableRow from '@mui/material/TableRow';
+import TextField from '@mui/material/TextField';
 import { useState } from 'react';
 
-import { useProducts } from '@/services/ProductServices';
+import { usePaginatedProducts } from '@/services/ProductServices';
 import { formatPrice } from '@/utils/formatter';
 
 import { ActionsTable } from './ActionsTable';
@@ -16,45 +17,38 @@ import { TableHeader } from './TableHeader';
 import { Order, SortableKeys } from './constants';
 
 export function ProductsTable() {
+  const FIRST_PAGE = 0;
   const [orderMode, setOrderMode] = useState<Order>('asc');
   const [orderBy, setOrderBy] = useState<SortableKeys>('name');
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(5);
+  const [search, setSearch] = useState('');
 
-  // Sort string para el backend
-  const sort = (orderMode === 'desc' ? `-${orderBy}` : orderBy) as 'name' | 'price' | '-name' | '-price';
+  const { data, isLoading, error } = usePaginatedProducts(
+    page,
+    rowsPerPage,
+    orderBy,
+    orderMode,
+    search.trim() || undefined,
+  );
 
-  // Llamar al servicio
-  const { data, isLoading, error } = useProducts({
-    q: '',
-    page: page + 1,
-    pageSize: rowsPerPage,
-    sort,
-  });
-
-  const rows = data?.items ?? [];
-  const total = data?.total ?? 0;
+  const rows = data?.content ?? [];
+  const total = data?.totalProducts ?? 0;
   const emptyRows = rowsPerPage - rows.length;
-
-  const renderedRows = rows.map((row: any) => {
-    return (
-      <TableRow hover key={row.id} sx={{ cursor: 'pointer' }}>
-        <TableCell component="th" scope="row" sx={{ width: 250 }}>
-          {row.name}
-        </TableCell>
-        <TableCell align="right" sx={{ width: 300 }}>
-          {row.description}
-        </TableCell>
-        <TableCell align="right">{formatPrice(row.price)}</TableCell>
-        <TableCell align="right">{row.maxStockPossible}</TableCell>
-        <ActionsTable row={row} />
-      </TableRow>
-    );
-  });
 
   return (
     <Box sx={{ width: '100%' }}>
-      <Paper sx={{ width: '100%', mb: 2 }}>
+      <Paper sx={{ width: '100%', mb: 2, p: 2 }}>
+        <TextField
+          label="Search Product"
+          value={search}
+          onChange={(e) => {
+            setSearch(e.target.value);
+            setPage(FIRST_PAGE);
+          }}
+          fullWidth
+          sx={{ mb: 2 }}
+        />
         <TableContainer>
           <Table sx={{ minWidth: 750 }} aria-labelledby="tableTitle">
             <TableHeader orderBy={orderBy} orderMode={orderMode} setOrderMode={setOrderMode} setOrderBy={setOrderBy} />
@@ -67,8 +61,24 @@ export function ProductsTable() {
                 <TableRow>
                   <TableCell colSpan={6}>Error al cargar productos</TableCell>
                 </TableRow>
+              ) : rows.length > 0 ? (
+                rows.map((row) => (
+                  <TableRow hover key={row.id} sx={{ cursor: 'pointer' }}>
+                    <TableCell component="th" scope="row" sx={{ width: 250 }}>
+                      {row.name}
+                    </TableCell>
+                    <TableCell align="right" sx={{ width: 300 }}>
+                      {row.description}
+                    </TableCell>
+                    <TableCell align="right">{formatPrice(row.price)}</TableCell>
+                    <TableCell align="right">{row.maxStockPossible}</TableCell>
+                    <ActionsTable row={row} />
+                  </TableRow>
+                ))
               ) : (
-                renderedRows
+                <TableRow>
+                  <TableCell colSpan={6}>No se encontraron productos</TableCell>
+                </TableRow>
               )}
               {emptyRows > 0 && (
                 <TableRow style={{ height: 53 * emptyRows }}>
