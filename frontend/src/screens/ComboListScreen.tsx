@@ -1,15 +1,15 @@
 import { useEffect, useMemo, useState } from 'react';
-
 import { CommonClientLayout } from '@/layouts/CommonClientLayout/CommonClientLayout';
-
+import { useLocation } from "wouter";
 import { CartFab } from '../components/CartFab/CartFab';
 import { MarketeableList } from '../components/MarketeableList/MarketeableList';
 import type { MarketeableFilters } from '../models/Marketeable';
 
 export function ComboListScreen() {
-  //const [location] = useLocation();
+  const [, navigate] = useLocation();
   const [q, setQ] = useState('');
   const [sort, setSort] = useState<MarketeableFilters['sort']>('name');
+
   const [page, setPage] = useState(1);
 
   useEffect(() => setPage(1), [q, sort]);
@@ -21,7 +21,7 @@ export function ComboListScreen() {
   const [cartCount] = useState(0);
 
   function openDetail(id: number) {
-    console.log('open menu item', id);
+    navigate(`/combos/${id}`);
   }
 
   function openCart() {
@@ -29,12 +29,12 @@ export function ComboListScreen() {
   }
 
   return (
-    <CommonClientLayout title="Products">
-      <section style={{ display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'center', height: '100%' }}>
+    <CommonClientLayout title="Combos">
+      <section style={{ display: "flex", gap: 12, flexWrap: "wrap", alignItems: "center", height: "100%" }}>
         <input
           value={q}
           onChange={(e) => setQ(e.target.value)}
-          placeholder="Search menu…"
+          placeholder="Search combos…"
           aria-label="Search"
           style={{ padding: '10px 12px', borderRadius: 10, border: '1px solid #ccc', minWidth: 240 }}
         />

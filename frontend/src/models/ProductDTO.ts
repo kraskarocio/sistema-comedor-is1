@@ -1,6 +1,6 @@
 type IngredientOfProduct = {
 	ingredientId: number;
-	/*ingredientName: string;*/
+	ingredientName: string;
 	quantity: number;
 }
 export interface ProductDTO {

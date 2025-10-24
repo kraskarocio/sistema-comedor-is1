@@ -1,6 +1,6 @@
 type ProductsOfCombo = {
 	productId: number;
-	/*productName: string;*/
+	productName: string;
 	quantity: number;
 }
 export interface ComboDTO {

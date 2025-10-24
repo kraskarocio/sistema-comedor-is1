@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import type { Marketeable } from "../../models/Marketeable";
 import { QuantityStepper } from "../QuantityStepper/QuantityStepper";
 
+
 type Props = {
   marketeable: Marketeable;
   onClick?: (id: number) => void;
@@ -45,7 +46,7 @@ export function MarketeableCard({ marketeable, onClick, onAddToCart, onQuantityC
         height: "100%",
         display: "flex",
         flexDirection: "column",
-        width: "100%", // don’t constrain with maxWidth inside a grid
+        width: "100%",
         cursor: out ? "default" : "pointer",
         position: "relative",
         "&:hover": { transform: !out ? "translateY(-2px)" : "none", boxShadow: !out ? 3 : 1 },
@@ -106,7 +107,7 @@ export function MarketeableCard({ marketeable, onClick, onAddToCart, onQuantityC
         ) : (
           <QuantityStepper value={qty} onChange={handleQty} min={0} max={marketeable.stock} size={32} />
         )}
-      </CardActions>
+      </CardActions >
     </Card>
   );
 }

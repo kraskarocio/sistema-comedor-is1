@@ -5,7 +5,9 @@ import { BrandListScreen } from "@/screens/BrandListScreen";
 import { LoginScreen } from "@/screens/LoginScreen";
 import { MainScreen } from "@/screens/MainScreen";
 import { ProductListScreen } from "@/screens/ProductListScreen";
+import { ProductDetailScreen } from "@/screens/ProductDetailScreen";
 import { ComboListScreen } from "@/screens/ComboListScreen";
+import { ComboDetailScreen } from "@/screens/ComboDetailScreen";
 import { SignupScreen } from "@/screens/SignupScreen";
 import { DecodedToken, TokenContextData } from "@/services/TokenContext";
 
@@ -27,7 +29,9 @@ export const ROUTES: Routes = {
   LOGGED_OUT: [
     { path: "/login", component: <LoginScreen /> },
     { path: "/products", component: <ProductListScreen /> },
+    { path: "/products/:id", component: (params: Record<string,string>) => <ProductDetailScreen id={params.id!} /> },
     { path: "/combos", component: <ComboListScreen /> },
+    { path: "/combos/:id", component: (params: Record<string,string>) => <ComboDetailScreen id={params.id!} /> },
     { path: "/products/:category", component: (_params: Record<string,string>) => <ProductListScreen /> },
     { path: "*", redirectIfNotAllowed: "/login" },
   ],
@@ -41,14 +45,20 @@ export const ROUTES: Routes = {
   LOGGED_IN: {
     ROLE_ADMIN: [
       { path: "/", component: <MainScreen /> },
-			{ path: "/products", component: <ProductListScreen /> },
-			{ path: "/signup", component: <SignupScreen /> },
+      { path: "/products", component: <ProductListScreen /> },
+      { path: "/products/:id", component: (params: Record<string,string>) => <ProductDetailScreen id={params.id!} /> },
+      { path: "/combos", component: <ComboListScreen /> },
+      { path: "/combos/:id", component: (params: Record<string,string>) => <ComboDetailScreen id={params.id!} /> },
+      { path: "/signup", component: <SignupScreen /> },
       { path: "*", redirectIfNotAllowed: "/" },
     ],
     ROLE_USER: [
       { path: "/", component: <MainScreen /> },
       { path: "/products", component: <ProductListScreen /> },
+      { path: "/products/:id", component: (params: Record<string,string>) => <ProductDetailScreen id={params.id!} /> },
       { path: "/products/:category", component: (_params: Record<string,string>) => <ProductListScreen /> },
+      { path: "/combos", component: <ComboListScreen /> },
+      { path: "/combos/:id", component: (params: Record<string,string>) => <ComboDetailScreen id={params.id!} /> },
       { path: "*", redirectIfNotAllowed: "/" },
     ],
   },

@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from "react";
+import { useLocation } from "wouter";
 
 import { CommonClientLayout } from '@/layouts/CommonClientLayout/CommonClientLayout';
 
@@ -7,9 +8,9 @@ import { MarketeableList } from '../components/MarketeableList/MarketeableList';
 import type { MarketeableFilters } from '../models/Marketeable';
 
 export function ProductListScreen() {
-  //const [location] = useLocation();
   const [q, setQ] = useState('');
   const [sort, setSort] = useState<MarketeableFilters['sort']>('name');
+  const [, navigate] = useLocation();
   const [page, setPage] = useState(1);
 
   useEffect(() => setPage(1), [q, sort]);
@@ -21,7 +22,7 @@ export function ProductListScreen() {
   const [cartCount] = useState(0);
 
   function openDetail(id: number) {
-    console.log('open menu item', id);
+    navigate(`/products/${id}`);
   }
 
   function openCart() {
