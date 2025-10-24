@@ -11,7 +11,8 @@ vi.mock("@/config/app-query-client", () => ({
   BASE_API_URL: "http://localhost:3000",
 }));
 
-import { useLogin } from "./UserServices";
+// ✅ Cambié el import para que apunte correctamente a src/services
+import { useLogin } from "@/services/UserServices";
 
 describe("UserServices - useLogin / auth error handling", () => {
   let globalFetch: typeof global.fetch;
@@ -97,8 +98,8 @@ describe("UserServices - useLogin / auth error handling", () => {
       Promise.resolve({ ok: true, json: () => Promise.resolve(fakeTokens) })
     );
 
-		const setTokenMock = vi.fn();
-		(TokenContext.useToken as jest.Mock).mockReturnValue([{ state: "LOGGED_OUT" }, setTokenMock]);
+    const setTokenMock = vi.fn();
+    (TokenContext.useToken as jest.Mock).mockReturnValue([{ state: "LOGGED_OUT" }, setTokenMock]);
 
     const { result } = renderUseLogin();
     await result.current.mutateAsync({ email: "test@test.com", password: "1234" });
