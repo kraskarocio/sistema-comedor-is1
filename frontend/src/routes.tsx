@@ -28,6 +28,7 @@ export type Routes = {
 export const ROUTES: Routes = {
   LOGGED_OUT: [
     { path: "/login", component: <LoginScreen /> },
+		{ path: "/signup", component: <SignupScreen /> },
     { path: "/products", component: <ProductListScreen /> },
     { path: "/products/:id", component: (params: Record<string,string>) => <ProductDetailScreen id={params.id!} /> },
     { path: "/combos", component: <ComboListScreen /> },
@@ -48,7 +49,6 @@ export const ROUTES: Routes = {
       { path: "/products/:id", component: (params: Record<string,string>) => <ProductDetailScreen id={params.id!} /> },
       { path: "/combos", component: <ComboListScreen /> },
       { path: "/combos/:id", component: (params: Record<string,string>) => <ComboDetailScreen id={params.id!} /> },
-      { path: "/signup", component: <SignupScreen /> },
       { path: "*", redirectIfNotAllowed: "/" },
     ],
     ROLE_USER: [
