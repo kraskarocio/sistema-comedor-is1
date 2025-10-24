@@ -1,5 +1,10 @@
 package ar.uba.fi.ingsoft1.product_example.products;
-
+import ar.uba.fi.ingsoft1.product_example.ingredient.IngredientRepository;
+import ar.uba.fi.ingsoft1.product_example.ingredient.domain.Ingredient;
+import ar.uba.fi.ingsoft1.product_example.products.DTO.ProductCreateDTO;
+import ar.uba.fi.ingsoft1.product_example.products.DTO.ProductUpdateDTO;
+import ar.uba.fi.ingsoft1.product_example.products.service.ProductService;
+import lombok.experimental.var;
 import ar.uba.fi.ingsoft1.product_example.brands.Brand;
 import ar.uba.fi.ingsoft1.product_example.brands.BrandRepository;
 import org.junit.jupiter.api.AfterEach;
@@ -15,6 +20,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 import java.util.List;
+import java.util.Set;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -24,30 +30,19 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 class ProductIntegrationTest {
 
     @Autowired
-    private BrandRepository brandRepository;
-
-    @Autowired
     private ProductService productService;
 
     @Autowired
     private MockMvc mockMvc;
-
-    Brand brand;
-
-    @BeforeEach
-    void setup() {
-        brand = brandRepository.save(new Brand(null, "Brand", List.of()));
-    }
 
     @Test
     @WithMockUser(username = "user")
     void getAllReturnsCreatedProduct() throws Exception {
         var name1 = "Name";
         var description = "Description";
-
-        productService.createProduct(
-                new ProductCreateDTO(name1, description, brand.getId())
-        );
+        var ingredient = new Ingredient("Ingredient", 100);
+        var ids_ingredient = ingredient.getId();
+        productService.createProduct(new ProductCreateDTO(name1, description, "", 100.0, 10, Set.of(ids_ingredient)));
         var request = get("/products").contentType(MediaType.APPLICATION_JSON);
         mockMvc.perform(request).andExpectAll(
                 status().isOk(),
@@ -62,13 +57,23 @@ class ProductIntegrationTest {
         var name1 = "First Name";
         var name2 = "Second Name";
         var description = "Description";
+        var url = "http://example.com/product2";
+        var price = 200.0;
+        var stock = 20;
 
         var id = productService.createProduct(
-                new ProductCreateDTO(name1, description, brand.getId())
+                new ProductCreateDTO(name1, description, url, price, stock, Set.of())
         ).id();
         productService.updateProduct(
                 id,
-                new ProductUpdateDTO(Optional.of(name2), Optional.empty())
+                new ProductUpdateDTO(
+                    Optional.of(name2), 
+                    Optional.of(description), 
+                    Optional.of(url), 
+                    Optional.of(price), 
+                    Optional.of(stock), 
+                    Optional.of(Set.of(1L))
+                )
         );
         var response = productService.getProductById(id);
 
