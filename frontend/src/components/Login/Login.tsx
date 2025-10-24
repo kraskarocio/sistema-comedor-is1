@@ -23,10 +23,10 @@ export function Login({ onSubmit, submitError }: Props) {
 
   return (
     <>
-      <Typography style={{ color: 'black' }} fontWeight="bold" variant="h3">
+      <Typography style={{ color: 'brand' }} fontWeight="bold" variant="h3">
         Welcome back!
       </Typography>
-      <Typography style={{ color: 'grey' }} variant="h6">
+      <Typography style={{ color: 'brand' }} variant="h6">
         Sign in to continue
       </Typography>
 
