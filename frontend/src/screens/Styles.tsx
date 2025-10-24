@@ -6,24 +6,10 @@ import { theme } from '@/config/theme';
 export const CommonBox = styled(Box)`
   min-height: 100vh;
   display: flex;
+  width: 100%;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  @media (min-width: 600px) {
-    width: 80%;
-  }
-
-  @media (min-width: 900px) {
-    width: 70%;
-  }
-
-  @media (min-width: 1200px) {
-    width: 50%;
-  }
-
-  @media (min-width: 1536px) {
-    width: 40%;
-  }
 `;
 export const CardBox = styled(Box)`
   display: flex;
