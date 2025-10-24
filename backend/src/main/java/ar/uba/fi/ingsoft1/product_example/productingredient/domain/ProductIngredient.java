@@ -1,7 +1,7 @@
 package ar.uba.fi.ingsoft1.product_example.productingredient.domain;
 
 import ar.uba.fi.ingsoft1.product_example.ingredient.domain.Ingredient;
-import ar.uba.fi.ingsoft1.product_example.products.Product;
+import ar.uba.fi.ingsoft1.product_example.products.domain.Product;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;

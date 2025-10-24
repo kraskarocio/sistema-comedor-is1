@@ -6,16 +6,13 @@ import ar.uba.fi.ingsoft1.product_example.combos.domain.Combo;
 import ar.uba.fi.ingsoft1.product_example.comboproduct.domain.ComboProduct;
 import ar.uba.fi.ingsoft1.product_example.products.ProductRepository;
 import ar.uba.fi.ingsoft1.product_example.combos.ComboRepository;
-
+import ar.uba.fi.ingsoft1.product_example.common.*;
 import lombok.RequiredArgsConstructor;
 
-import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Sort;
 
 import java.util.HashSet;
 import java.util.List;
@@ -43,28 +40,26 @@ public class ComboService {
     }
 
     public Page<ComboDTO> getCombosPaginated(int page, int size, String sortBy, String sortDir, Optional<String> name) {
-        Sort sort = sortDir.equalsIgnoreCase("asc")
-                ? Sort.by(sortBy).ascending()
-                : Sort.by(sortBy).descending();
-
-        Pageable pageable = PageRequest.of(page, size, sort);
-        String nameFilter = name.orElse("");
-
-        return comboRepository.findByNameContainingIgnoreCase(nameFilter, pageable)
-                .map(ComboDTO::new);
+        SearchCriteriaDTO searchCriteria = new SearchCriteriaDTO(name);
+        return PaginationUtils.getPaginatedResults(
+                comboRepository,
+                ComboDTO::new,
+                page,
+                size,
+                sortBy,
+                sortDir,
+                searchCriteria
+        );
     }
 
 
     public ComboDTO createCombo(ComboCreateDTO data) throws DuplicatedProductException {
         var combo = comboRepository.save(data.asCombo());
-        comboRepository.flush();
-        List<ComboCreateDTO.ComboProductCreateRequest> products = data.products();
-				addProductToCombo(combo, products);
-        comboRepository.flush();
+        addProductToCombo(combo, data.products());
         return new ComboDTO(combo);
     }
 
-    private void addProductToCombo(Combo combo, List<ComboCreateDTO.ComboProductCreateRequest> products) throws DuplicatedProductException {
+    private void addProductToCombo(Combo combo, List<ComboProductCreateRequestDTO> products) throws DuplicatedProductException {
         if (products == null || products.isEmpty()) return;
         Set<Long> seenProductIds = new HashSet<>();
 

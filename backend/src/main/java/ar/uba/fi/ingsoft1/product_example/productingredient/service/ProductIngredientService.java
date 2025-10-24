@@ -1,12 +1,12 @@
 package ar.uba.fi.ingsoft1.product_example.productingredient.service;
 
 import ar.uba.fi.ingsoft1.product_example.ingredient.IngredientRepository;
+import ar.uba.fi.ingsoft1.product_example.productingredient.ProductIngredientRepository;
+import ar.uba.fi.ingsoft1.product_example.productingredient.DTO.ProductIngredientCreateDTO;
+import ar.uba.fi.ingsoft1.product_example.productingredient.DTO.ProductIngredientDTO;
+import ar.uba.fi.ingsoft1.product_example.productingredient.DTO.ProductIngredientUpdateDTO;
 import ar.uba.fi.ingsoft1.product_example.productingredient.domain.ProductIngredient;
 import ar.uba.fi.ingsoft1.product_example.productingredient.domain.ProductIngredientId;
-import ar.uba.fi.ingsoft1.product_example.productingredient.dto.ProductIngredientCreateDTO;
-import ar.uba.fi.ingsoft1.product_example.productingredient.dto.ProductIngredientDTO;
-import ar.uba.fi.ingsoft1.product_example.productingredient.dto.ProductIngredientUpdateDTO;
-import ar.uba.fi.ingsoft1.product_example.productingredient.repository.ProductIngredientRepository;
 import ar.uba.fi.ingsoft1.product_example.products.ProductRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;

@@ -1,8 +1,8 @@
 package ar.uba.fi.ingsoft1.product_example.productingredient.controller;
 
-import ar.uba.fi.ingsoft1.product_example.productingredient.dto.ProductIngredientCreateDTO;
-import ar.uba.fi.ingsoft1.product_example.productingredient.dto.ProductIngredientDTO;
-import ar.uba.fi.ingsoft1.product_example.productingredient.dto.ProductIngredientUpdateDTO;
+import ar.uba.fi.ingsoft1.product_example.productingredient.DTO.ProductIngredientCreateDTO;
+import ar.uba.fi.ingsoft1.product_example.productingredient.DTO.ProductIngredientDTO;
+import ar.uba.fi.ingsoft1.product_example.productingredient.DTO.ProductIngredientUpdateDTO;
 import ar.uba.fi.ingsoft1.product_example.productingredient.service.ProductIngredientService;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;

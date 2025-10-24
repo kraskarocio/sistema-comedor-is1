@@ -1,14 +1,16 @@
-package ar.uba.fi.ingsoft1.product_example.products;
+package ar.uba.fi.ingsoft1.product_example.products.DTO;
 
 import java.util.List;
 import java.util.Optional;
 
-record ProductUpdateDTO(
+import ar.uba.fi.ingsoft1.product_example.products.domain.Product;
+
+public record ProductUpdateDTO(
         Optional<String> name,
         Optional<String> description,
         Optional<String> urlImage,
         Optional<Double> price,
-        Optional<List<ProductCreateDTO.ProductIngredientCreateRequest>> ingredients
+        Optional<List<ProductIngredientCreateRequestDTO>> ingredients
 ) {
     public Product applyTo(Product product) {
         name.ifPresent(product::setName);
