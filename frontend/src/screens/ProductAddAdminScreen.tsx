@@ -1,4 +1,4 @@
-import { AddProduct } from '@/components/AddProduct/AddProduct';
+/*import { AddProduct } from '@/components/AddProduct/AddProduct';
 import { CommonLayout } from '@/components/CommonLayout/CommonLayout';
 import { TopBar } from '@/components/TopBar/TopBar';
 import { useAddProducts } from '@/services/ProductServices';
@@ -19,4 +19,4 @@ export function ProductAddAdminScreen() {
       </CommonBox>
     </CommonLayout>
   );
-}
+}*/

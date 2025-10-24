@@ -1,4 +1,4 @@
-import { Container, Grid } from '@mui/material';
+/*import { Container, Grid } from '@mui/material';
 
 import { CommonLayout } from '@/components/CommonLayout/CommonLayout';
 import { ProductsTable } from '@/components/ProductsTable/ProductsTable';
@@ -15,4 +15,4 @@ export function ProductAdminScreen() {
       </Grid>
     </CommonLayout>
   );
-}
+}*/

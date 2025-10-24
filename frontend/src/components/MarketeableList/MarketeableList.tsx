@@ -1,7 +1,7 @@
 import { Alert, Box, Container, Grid, Pagination as MuiPagination, Skeleton, Stack, Typography } from "@mui/material";
 
 import type { Marketeable, MarketeableFilters } from "@/models/Marketeable";
-import { Endpoint, useTypedMarketeables } from "@/services/MenuService";
+import { Endpoint, useMarketeableList } from "@/services/MenuService";
 
 import { MarketeableCard } from "../MarketeableCard/MarketeableCard";
 
@@ -12,7 +12,7 @@ type Props = {
 };
 
 export function MarketeableList({ endpoint, filters, onOpenDetail }: Props) {
-  const { data, isLoading, isError, error } = useTypedMarketeables(endpoint, filters);
+  const { data, isLoading, isError, error } = useMarketeableList(endpoint, filters);
 
   if (isLoading) {
     return (
