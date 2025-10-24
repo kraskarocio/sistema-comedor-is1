@@ -4,6 +4,7 @@ export type MarketeableKind = 'product' | 'combo';
 
 export interface Relation {
   id: number;
+	/*name: string;*/
   quantity: number;
 }
 
@@ -43,6 +44,7 @@ export function toMarketeable(raw: ProductDTO | ComboDTO): Marketeable {
       urlImage: raw.urlImage,
       composedBy: raw.ingredients.map(r => ({
         id: r.ingredientId,
+				/*name: r.ingredientName,*/
         quantity: r.quantity,
       })),
       stock: raw.maxStockPossible,
@@ -58,6 +60,7 @@ export function toMarketeable(raw: ProductDTO | ComboDTO): Marketeable {
     urlImage: raw.urlImage,
     composedBy: raw.products.map(r => ({
       id: r.productId,
+			/*name: r.productName,*/
       quantity: r.quantity,
     })),
     stock: raw.maxStockPossible,

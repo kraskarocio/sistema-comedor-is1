@@ -1,10 +1,15 @@
+type ProductsOfCombo = {
+	productId: number;
+	/*productName: string;*/
+	quantity: number;
+}
 export interface ComboDTO {
   id: number;
   name: string;
   description: string;
   urlImage?: string;
   price: number;
-  products: { productId: number; quantity: number }[];
+  products: ProductsOfCombo[];
   maxStockPossible: number;
 }
 
