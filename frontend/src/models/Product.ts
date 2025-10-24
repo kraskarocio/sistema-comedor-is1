@@ -15,10 +15,10 @@ export interface Product {
 }
 
 export type ProductFilters = {
-  q?: string;          // filtrar por nombre
+  q?: string; // filtrar por nombre
   page?: number;
   pageSize?: number;
-  sort?: "name" | "-name" | "price" | "-price";
+  sort?: 'name' | '-name' | 'price' | '-price';
   onPageChange?: (nextPage: number) => void; // UI callback
 };
 

@@ -1,33 +1,34 @@
-import { BASE_API_URL } from "@/config/app-query-client";
-import type { PagedResult, Product, ProductFilters } from "@/models/Product.ts";
+import { useMutation } from '@tanstack/react-query';
 
-export async function listProducts(
-  filters: ProductFilters = {}
-): Promise<PagedResult<Product>> {
+import { BASE_API_URL } from '@/config/app-query-client';
+import type { PagedResult, Product, ProductFilters } from '@/models/Product.ts';
+import { AddProductRequest, ApiResponseSchema } from '@/models/ProductsAdmin';
+
+export async function listProducts(filters: ProductFilters = {}): Promise<PagedResult<Product>> {
   const {
     q,
-    sort = "name",
+    sort = 'name',
     page = 1,
     pageSize = 12,
-		/*category*/
+    /*category*/
   } = filters;
 
   const params = new URLSearchParams({
     page: String(page - 1),
     size: String(pageSize),
-    sortBy: sort.replace("-", ""),
-    sortDir: sort.startsWith("-") ? "desc" : "asc",
+    sortBy: sort.replace('-', ''),
+    sortDir: sort.startsWith('-') ? 'desc' : 'asc',
   });
 
-  if (q) params.append("name", q);
+  if (q) params.append('name', q);
 
   const response = await fetch(`${BASE_API_URL}/products/pageable?${params.toString()}`, {
-    method: "GET",
-    headers: { Accept: "application/json" },
+    method: 'GET',
+    headers: { Accept: 'application/json' },
   });
 
   if (!response.ok) {
-    throw new Error("Error al obtener los productos paginados");
+    throw new Error('Error al obtener los productos paginados');
   }
 
   const json = await response.json();
@@ -45,12 +46,39 @@ export async function listProducts(
  */
 export async function getProduct(id: number): Promise<Product | null> {
   const response = await fetch(`${BASE_API_URL}/products/${id}`, {
-    method: "GET",
-    headers: { Accept: "application/json" },
+    method: 'GET',
+    headers: { Accept: 'application/json' },
   });
 
   if (response.status === 404) return null;
-  if (!response.ok) throw new Error("Error al obtener el producto");
+  if (!response.ok) throw new Error('Error al obtener el producto');
 
   return await response.json();
+}
+
+export function useAddProducts() {
+  return useMutation({
+    mutationFn: async (req: AddProductRequest) => {
+      const response = await api('POST', '/products', req);
+      return response;
+    },
+  });
+}
+
+async function api(method: 'PUT' | 'POST', endpoint: string, data: object) {
+  const response = await fetch(BASE_API_URL + endpoint, {
+    method,
+    headers: {
+      Accept: 'application/json',
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(data),
+  });
+
+  if (response.ok) {
+    return ApiResponseSchema.parse(await response.json());
+  } else {
+    const errorText = await response.text();
+    throw new Error(`Error add product with status ${response.status}: ${errorText}`);
+  }
 }

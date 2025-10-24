@@ -1,15 +1,15 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from 'react';
 
-import { CommonClientLayout } from "@/layouts/CommonClientLayout/CommonClientLayout";
+import { CommonClientLayout } from '@/layouts/CommonClientLayout/CommonClientLayout';
 
-import { CartFab } from "../components/CartFab/CartFab";
-import { ProductList } from "../components/ProductList/ProductList";
-import type { ProductFilters } from "../models/Product";
+import { CartFab } from '../components/CartFab/CartFab';
+import { ProductList } from '../components/ProductList/ProductList';
+import type { ProductFilters } from '../models/Product';
 
 export function ProductListScreen() {
   //const [location] = useLocation();
-  const [q, setQ] = useState("");
-  const [sort, setSort] = useState<ProductFilters["sort"]>("name");
+  const [q, setQ] = useState('');
+  const [sort, setSort] = useState<ProductFilters['sort']>('name');
   const [page, setPage] = useState(1);
 
   useEffect(() => setPage(1), [q, sort]);
@@ -21,29 +21,29 @@ export function ProductListScreen() {
   const [cartCount] = useState(0);
 
   function openDetail(id: number) {
-    console.log("open menu item", id);
+    console.log('open menu item', id);
   }
 
   function openCart() {
-    console.log("open cart");
+    console.log('open cart');
   }
 
   return (
     <CommonClientLayout title="Products">
-      <section style={{ display: "flex", gap: 12, flexWrap: "wrap", alignItems: "center", height: "100%" }}>
+      <section style={{ display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'center', height: '100%' }}>
         <input
           value={q}
           onChange={(e) => setQ(e.target.value)}
           placeholder="Search menu…"
           aria-label="Search"
-          style={{ padding: "10px 12px", borderRadius: 10, border: "1px solid #ccc", minWidth: 240 }}
+          style={{ padding: '10px 12px', borderRadius: 10, border: '1px solid #ccc', minWidth: 240 }}
         />
 
         <select
           value={sort}
-          onChange={(e) => setSort(e.currentTarget.value as ProductFilters["sort"])}
+          onChange={(e) => setSort(e.currentTarget.value as ProductFilters['sort'])}
           aria-label="Sort"
-          style={{ padding: "10px 12px", borderRadius: 10, border: "1px solid #ccc" }}
+          style={{ padding: '10px 12px', borderRadius: 10, border: '1px solid #ccc' }}
         >
           <option value="name">Name A→Z</option>
           <option value="-name">Name Z→A</option>

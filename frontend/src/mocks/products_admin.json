@@ -1,0 +1,209 @@
+[
+    {
+        "id": 1,
+        "name": "Classic Burger",
+        "category": "burger",
+        "price": 6.99,
+        "imageUrl": "https://picsum.photos/seed/classic-burger/640/480",
+        "description": "Beef patty with cheese, lettuce, and tomato.",
+        "stock": 10
+    },
+    {
+        "id": 2,
+        "name": "Veggie Burger",
+        "category": "burger",
+        "price": 7.49,
+        "imageUrl": "https://picsum.photos/seed/veggie-burger/640/480",
+        "description": "Grilled veggie patty with lettuce and tomato.",
+        "stock": 0
+    },
+    {
+        "id": 3,
+        "name": "Chicken Wrap",
+        "category": "wrap",
+        "price": 5.99,
+        "imageUrl": "https://picsum.photos/seed/chicken-wrap/640/480",
+        "description": "Grilled chicken with fresh veggies in a tortilla.",
+        "stock": 15
+    },
+    {
+        "id": 4,
+        "name": "Caesar Salad",
+        "category": "salad",
+        "price": 4.99,
+        "imageUrl": "https://picsum.photos/seed/caesar-salad/640/480",
+        "description": "Romaine lettuce with Caesar dressing and croutons.",
+        "stock": 8
+    },
+    {
+        "id": 5,
+        "name": "Fries",
+        "category": "side",
+        "price": 2.99,
+        "imageUrl": "https://picsum.photos/seed/fries/640/480",
+        "description": "Golden crispy french fries.",
+        "stock": 25
+    },
+    {
+        "id": 6,
+        "name": "Onion Rings",
+        "category": "side",
+        "price": 3.49,
+        "imageUrl": "https://picsum.photos/seed/onion-rings/640/480",
+        "description": "Battered and fried onion rings.",
+        "stock": 12
+    },
+    {
+        "id": 7,
+        "name": "Chocolate Shake",
+        "category": "drink",
+        "price": 3.99,
+        "imageUrl": "https://picsum.photos/seed/chocolate-shake/640/480",
+        "description": "Creamy chocolate milkshake.",
+        "stock": 20
+    },
+    {
+        "id": 8,
+        "name": "Vanilla Shake",
+        "category": "drink",
+        "price": 3.99,
+        "imageUrl": "https://picsum.photos/seed/vanilla-shake/640/480",
+        "description": "Classic vanilla milkshake.",
+        "stock": 18
+    },
+    {
+        "id": 9,
+        "name": "Strawberry Shake",
+        "category": "drink",
+        "price": 3.99,
+        "imageUrl": "https://picsum.photos/seed/strawberry-shake/640/480",
+        "description": "Fresh strawberry milkshake.",
+        "stock": 10
+    },
+    {
+        "id": 10,
+        "name": "Grilled Chicken Sandwich",
+        "category": "sandwich",
+        "price": 6.49,
+        "imageUrl": "https://picsum.photos/seed/grilled-chicken/640/480",
+        "description": "Grilled chicken breast with lettuce and mayo.",
+        "stock": 14
+    },
+    {
+        "id": 11,
+        "name": "Fish Tacos",
+        "category": "taco",
+        "price": 5.99,
+        "imageUrl": "https://picsum.photos/seed/fish-tacos/640/480",
+        "description": "Crispy fish with slaw and spicy mayo.",
+        "stock": 9
+    },
+    {
+        "id": 12,
+        "name": "Beef Tacos",
+        "category": "taco",
+        "price": 5.49,
+        "imageUrl": "https://picsum.photos/seed/beef-tacos/640/480",
+        "description": "Ground beef with cheese and salsa.",
+        "stock": 16
+    },
+    {
+        "id": 13,
+        "name": "Nachos",
+        "category": "side",
+        "price": 4.99,
+        "imageUrl": "https://picsum.photos/seed/nachos/640/480",
+        "description": "Tortilla chips with cheese and jalapeños.",
+        "stock": 11
+    },
+    {
+        "id": 14,
+        "name": "Mozzarella Sticks",
+        "category": "side",
+        "price": 4.49,
+        "imageUrl": "https://picsum.photos/seed/mozzarella-sticks/640/480",
+        "description": "Fried mozzarella with marinara sauce.",
+        "stock": 7
+    },
+    {
+        "id": 15,
+        "name": "BBQ Burger",
+        "category": "burger",
+        "price": 7.99,
+        "imageUrl": "https://picsum.photos/seed/bbq-burger/640/480",
+        "description": "Beef patty with BBQ sauce and crispy onions.",
+        "stock": 13
+    },
+    {
+        "id": 16,
+        "name": "Spicy Chicken Burger",
+        "category": "burger",
+        "price": 7.49,
+        "imageUrl": "https://picsum.photos/seed/spicy-chicken/640/480",
+        "description": "Spicy fried chicken with pickles.",
+        "stock": 6
+    },
+    {
+        "id": 17,
+        "name": "Club Sandwich",
+        "category": "sandwich",
+        "price": 6.99,
+        "imageUrl": "https://picsum.photos/seed/club-sandwich/640/480",
+        "description": "Triple layer sandwich with bacon and turkey.",
+        "stock": 10
+    },
+    {
+        "id": 18,
+        "name": "Greek Salad",
+        "category": "salad",
+        "price": 5.49,
+        "imageUrl": "https://picsum.photos/seed/greek-salad/640/480",
+        "description": "Fresh veggies with feta and olives.",
+        "stock": 5
+    },
+    {
+        "id": 19,
+        "name": "Lemonade",
+        "category": "drink",
+        "price": 2.49,
+        "imageUrl": "https://picsum.photos/seed/lemonade/640/480",
+        "description": "Refreshing homemade lemonade.",
+        "stock": 22
+    },
+    {
+        "id": 20,
+        "name": "Iced Tea",
+        "category": "drink",
+        "price": 2.49,
+        "imageUrl": "https://picsum.photos/seed/iced-tea/640/480",
+        "description": "Chilled black tea with lemon.",
+        "stock": 19
+    },
+    {
+        "id": 21,
+        "name": "Cheesecake",
+        "category": "dessert",
+        "price": 4.99,
+        "imageUrl": "https://picsum.photos/seed/cheesecake/640/480",
+        "description": "Creamy cheesecake with strawberry topping.",
+        "stock": 4
+    },
+    {
+        "id": 22,
+        "name": "Brownie",
+        "category": "dessert",
+        "price": 3.49,
+        "imageUrl": "https://picsum.photos/seed/brownie/640/480",
+        "description": "Rich chocolate brownie.",
+        "stock": 6
+    },
+    {
+        "id": 23,
+        "name": "Ice Cream Cup",
+        "category": "dessert",
+        "price": 2.99,
+        "imageUrl": "https://picsum.photos/seed/ice-cream/640/480",
+        "description": "Vanilla ice cream with chocolate syrup.",
+        "stock": 10
+    }
+]
