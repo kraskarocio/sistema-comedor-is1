@@ -13,6 +13,42 @@ import {
 import { useAccessTokenGetter, useHandleResponse } from './TokenContext';
 
 const NUMBER_PRODUCTS_PER_PAGE = 10;
+type ApiMethod = 'GET' | 'POST' | 'PATCH' | 'DELETE';
+interface ApiOptions {
+  method: ApiMethod;
+  endpoint: string;
+  body?: unknown;
+  queryParams?: Record<string, string | number | undefined>;
+  contentType?: string;
+}
+
+async function api({
+  method,
+  endpoint,
+  body,
+  queryParams,
+  contentType = 'application/json',
+}: ApiOptions): Promise<Response> {
+  const getAccessToken = useAccessTokenGetter();
+  const token = await getAccessToken();
+
+  const url = new URL(BASE_API_URL + endpoint);
+  if (queryParams) {
+    Object.entries(queryParams).forEach(([key, value]) => {
+      if (value !== undefined) url.searchParams.append(key, String(value));
+    });
+  }
+
+  return fetch(url.toString(), {
+    method,
+    headers: {
+      Accept: 'application/json',
+      Authorization: `Bearer ${token}`,
+      ...(body ? { 'Content-Type': contentType } : {}),
+    },
+    ...(body ? { body: JSON.stringify(body) } : {}),
+  });
+}
 
 /**
  * Hook to fetch paginated and sorted products.
@@ -24,32 +60,22 @@ const NUMBER_PRODUCTS_PER_PAGE = 10;
  * @param name Optional ingredient name to filter by.
  * @returns React Query result with paginated ingredients.
  */
-export function usePaginatedIngredients(
-  page: number = 0,
-  size: number = NUMBER_PRODUCTS_PER_PAGE,
-  sortBy: string = 'name',
+export function usePaginatedProducts(
+  page = 0,
+  size = NUMBER_PRODUCTS_PER_PAGE,
+  sortBy = 'name',
   sortDir: 'asc' | 'desc' = 'asc',
   name?: string,
 ): UseQueryResult<ProductPagedResult> {
-  const getAccessToken = useAccessTokenGetter();
   const handleResponse = useHandleResponse();
 
   return useQuery<ProductPagedResult>({
     queryKey: ['products', page, size, sortBy, sortDir, name ?? null],
-    queryFn: async (): Promise<ProductPagedResult> => {
-      const queryParams = new URLSearchParams({
-        page: String(page),
-        size: String(size),
-        sortBy,
-        sortDir,
-      });
-      if (name) queryParams.append('name', name);
-
-      const response = await fetch(`${BASE_API_URL}/products/pageable?${queryParams.toString()}`, {
-        headers: {
-          Accept: 'application/json',
-          Authorization: `Bearer ${await getAccessToken()}`,
-        },
+    queryFn: async () => {
+      const response = await api({
+        method: 'GET',
+        endpoint: '/products/pageable',
+        queryParams: { page, size, sortBy, sortDir, name },
       });
 
       return handleResponse(response, (json: any) => ({
@@ -70,21 +96,15 @@ export function usePaginatedIngredients(
  * @returns React Query result with the list of matching ingredients.
  */
 export function useProductSearchByName(name: string): UseQueryResult<Product[]> {
-  const getAccessToken = useAccessTokenGetter();
   const handleResponse = useHandleResponse();
 
   return useQuery<Product[]>({
     queryKey: ['products-search', name],
-    queryFn: async (): Promise<Product[]> => {
-      const token = await getAccessToken();
-      const queryParams = new URLSearchParams();
-      if (name) queryParams.append('name', name);
-
-      const response = await fetch(`${BASE_API_URL}/products?${queryParams.toString()}`, {
-        headers: {
-          Accept: 'application/json',
-          Authorization: `Bearer ${token}`,
-        },
+    queryFn: async () => {
+      const response = await api({
+        method: 'GET',
+        endpoint: '/products',
+        queryParams: { name },
       });
 
       return handleResponse(response, (json) => ProductSchema.array().parse(json));
@@ -99,20 +119,14 @@ export function useProductSearchByName(name: string): UseQueryResult<Product[]> 
  * @returns React Query mutation to create a product.
  */
 export function useProductCreate(): UseMutationResult<Product, Error, ProductCreate> {
-  const getAccessToken = useAccessTokenGetter();
   const handleResponse = useHandleResponse();
 
   return useMutation<Product, Error, ProductCreate>({
-    mutationFn: async (data: ProductCreate) => {
-      const token = await getAccessToken();
-      const response = await fetch(`${BASE_API_URL}/products`, {
+    mutationFn: async (data) => {
+      const response = await api({
         method: 'POST',
-        headers: {
-          Accept: 'application/json',
-          Authorization: `Bearer ${token}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(data),
+        endpoint: '/products',
+        body: data,
       });
 
       return handleResponse(response, (json) => ProductSchema.parse(json));
@@ -126,20 +140,14 @@ export function useProductCreate(): UseMutationResult<Product, Error, ProductCre
  * @returns React Query mutation to update a product.
  */
 export function useProductUpdate(): UseMutationResult<Product, Error, ProductUpdate> {
-  const getAccessToken = useAccessTokenGetter();
   const handleResponse = useHandleResponse();
 
   return useMutation<Product, Error, ProductUpdate>({
-    mutationFn: async (data: ProductUpdate) => {
-      const token = await getAccessToken();
-      const response = await fetch(`${BASE_API_URL}/products/${data.id}`, {
+    mutationFn: async (data) => {
+      const response = await api({
         method: 'PATCH',
-        headers: {
-          Accept: 'application/json',
-          Authorization: `Bearer ${token}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(data),
+        endpoint: `/products/${data.id}`,
+        body: data,
       });
 
       return handleResponse(response, (json) => ProductSchema.parse(json));
@@ -153,35 +161,16 @@ export function useProductUpdate(): UseMutationResult<Product, Error, ProductUpd
  * @returns React Query mutation to delete a product.
  */
 export function useProductDelete(): UseMutationResult<void, Error, ProductDelete> {
-  const getAccessToken = useAccessTokenGetter();
   const handleResponse = useHandleResponse();
 
   return useMutation<void, Error, ProductDelete>({
-    mutationFn: async (data: ProductDelete) => {
-      const token = await getAccessToken();
-      const response = await fetch(`${BASE_API_URL}/products/${data.id}`, {
+    mutationFn: async (data) => {
+      const response = await api({
         method: 'DELETE',
-        headers: {
-          Accept: 'application/json',
-          Authorization: `Bearer ${token}`,
-        },
+        endpoint: `/products/${data.id}`,
       });
 
       return handleResponse(response, () => undefined);
     },
   });
-}
-
-async function api(method: 'PUT' | 'POST', endpoint: string) {
-  const getAccessToken = useAccessTokenGetter();
-  const token = await getAccessToken();
-  const response = await fetch(BASE_API_URL + endpoint, {
-    method,
-    headers: {
-      Accept: 'application/json',
-      Authorization: `Bearer ${token}`,
-    },
-  });
-
-  return response;
 }
