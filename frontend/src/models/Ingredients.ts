@@ -18,11 +18,12 @@ export const IngredientDeleteSchema = z.object({
   id: z.number().int().positive(),
 });
 
-export interface IngredientPagedResult<Ingredient> {
-  items: Ingredient[];
-  total: number;
-  page: number;
-  pageSize: number;
+export interface IngredientPagedResult {
+  content: Ingredient[];
+  totalIngredients: number;
+  totalPages: number;
+  number: number;
+  size: number;
 }
 
 export type IngredientDelete = z.infer<typeof IngredientDeleteSchema>;
