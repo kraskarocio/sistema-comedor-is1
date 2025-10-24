@@ -32,8 +32,6 @@ export function ProductsTable() {
     sort,
   });
 
-  console.log('data', data);
-
   const rows = data?.items ?? [];
   const total = data?.total ?? 0;
   const emptyRows = rowsPerPage - rows.length;

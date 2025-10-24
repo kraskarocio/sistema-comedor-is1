@@ -6,6 +6,7 @@ import type { PagedResult, Product, ProductFilters } from '@/models/Product.ts';
 import { AddProductRequest, ApiResponseSchema } from '@/models/ProductsAdmin';
 
 export async function listProducts(filters: ProductFilters = {}): Promise<PagedResult<Product>> {
+  // TODO: add token
   const {
     q,
     sort = 'name',

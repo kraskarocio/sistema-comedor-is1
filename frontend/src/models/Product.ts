@@ -27,7 +27,7 @@ export interface ProductAdmin {
 }
 
 export type ProductFilters = {
-  q?: string;          // filtrar por nombre
+  q?: string;          // filtrar por keyboard
   page?: number;
   pageSize?: number;
   sort?: "name" | "-name" | "price" | "-price";
