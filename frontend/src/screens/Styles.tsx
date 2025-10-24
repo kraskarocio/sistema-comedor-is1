@@ -25,7 +25,6 @@ export const CommonBox = styled(Box)`
     width: 40%;
   }
 `;
-const dark = theme.palette.brand.light;
 export const CardBox = styled(Box)`
   display: flex;
   flex-direction: column;
