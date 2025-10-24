@@ -1,6 +1,6 @@
 export interface ComboProduct {
-  id: number;
-  name: string;
+  productId: number;
+  productName: string;
   quantity: number;
 }
 

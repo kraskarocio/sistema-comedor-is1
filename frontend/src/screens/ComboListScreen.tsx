@@ -1,49 +1,49 @@
-import { useEffect, useMemo, useState } from "react";
-//import { useLocation } from "wouter";
-
-import { CartFab } from "../components/CartFab/CartFab";
-import { CommonLayout } from "../components/CommonLayout/CommonLayout";
-import { ComboList } from "../components/ComboList/ComboList";
-import type { ComboFilters } from "../models/Combo";
+import { useEffect, useMemo, useState } from 'react';
+import { CommonClientLayout } from '@/layouts/CommonClientLayout/CommonClientLayout';
+import { useLocation } from "wouter";
+import { CartFab } from '../components/CartFab/CartFab';
+import { MarketeableList } from '../components/MarketeableList/MarketeableList';
+import type { MarketeableFilters } from '../models/Marketeable';
 
 export function ComboListScreen() {
-  //const [location] = useLocation();
-  const [q, setQ] = useState("");
-  const [sort, setSort] = useState<ComboFilters["sort"]>("name");
+  const [, navigate] = useLocation();
+  const [q, setQ] = useState('');
+  const [sort, setSort] = useState<MarketeableFilters['sort']>('name');
+
   const [page, setPage] = useState(1);
 
   useEffect(() => setPage(1), [q, sort]);
 
-  const filters = useMemo<ComboFilters & { onPageChange: (p: number) => void }>(() => {
+  const filters = useMemo<MarketeableFilters & { onPageChange: (p: number) => void }>(() => {
     return { q, sort, page, pageSize: 12, onPageChange: setPage };
   }, [q, sort, page]);
 
   const [cartCount] = useState(0);
 
   function openDetail(id: number) {
-    console.log("open menu item", id);
+    navigate(`/combos/${id}`);
   }
 
   function openCart() {
-    console.log("open cart");
+    console.log('open cart');
   }
 
   return (
-    <CommonLayout>
+    <CommonClientLayout title="Combos">
       <section style={{ display: "flex", gap: 12, flexWrap: "wrap", alignItems: "center", height: "100%" }}>
         <input
           value={q}
           onChange={(e) => setQ(e.target.value)}
-          placeholder="Search menu…"
+          placeholder="Search combos…"
           aria-label="Search"
-          style={{ padding: "10px 12px", borderRadius: 10, border: "1px solid #ccc", minWidth: 240 }}
+          style={{ padding: '10px 12px', borderRadius: 10, border: '1px solid #ccc', minWidth: 240 }}
         />
 
         <select
           value={sort}
-          onChange={(e) => setSort(e.currentTarget.value as ComboFilters["sort"])}
+          onChange={(e) => setSort(e.currentTarget.value as MarketeableFilters['sort'])}
           aria-label="Sort"
-          style={{ padding: "10px 12px", borderRadius: 10, border: "1px solid #ccc" }}
+          style={{ padding: '10px 12px', borderRadius: 10, border: '1px solid #ccc' }}
         >
           <option value="name">Name A→Z</option>
           <option value="-name">Name Z→A</option>
@@ -51,9 +51,8 @@ export function ComboListScreen() {
           <option value="-price">Price high→low</option>
         </select>
       </section>
-
-      <ComboList filters={filters} onOpenDetail={openDetail} />
+      <MarketeableList endpoint="combos" filters={filters} onOpenDetail={openDetail} />
       <CartFab count={cartCount} onClick={openCart} />
-    </CommonLayout>
+    </CommonClientLayout>
   );
 }

@@ -1,19 +1,22 @@
-import { Box } from '@mui/material';
+import { Box, alpha } from '@mui/material';
 import styled from 'styled-components';
+
+import { theme } from '@/config/theme';
 
 export const CommonBox = styled(Box)`
   min-height: 100vh;
   display: flex;
+  width: 100%;
   flex-direction: column;
   align-items: center;
   justify-content: center;
+	width:100%;
 `;
-
 export const CardBox = styled(Box)`
   display: flex;
   flex-direction: column;
+  background-color: ${alpha(theme.palette.brand.light, 0.15)};
   gap: 1.5rem;
-  background-color: white;
   border-radius: 20px;
   padding: 30px;
   width: 100%; /* xs */
