@@ -14,4 +14,4 @@ export interface ComboDTO {
 }
 
 export const isComboDTO = (x: unknown): x is ComboDTO =>
-  !!x && Array.isArray((x as any).products);
+  typeof x === 'object' && x !== null && 'products' in x && Array.isArray((x as object & { products?: unknown }).products);

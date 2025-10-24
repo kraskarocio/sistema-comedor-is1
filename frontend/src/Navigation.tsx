@@ -6,10 +6,8 @@ import { DecodedToken, useDecodedToken, useToken } from '@/services/TokenContext
 export const Navigation = () => {
   const [tokenState] = useToken();
 
-  let decodedToken: DecodedToken | undefined;
-  if (tokenState.state === 'LOGGED_IN') {
-    decodedToken = useDecodedToken() ?? undefined;
-  }
+  const maybeDecodedToken = useDecodedToken();
+	const decodedToken: DecodedToken | undefined = tokenState.state === 'LOGGED_IN' ? maybeDecodedToken ?? undefined:undefined;
 
   const routes = getRoutesForState(tokenState, decodedToken);
 

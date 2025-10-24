@@ -1,6 +1,6 @@
 import { Box, MenuItem, TextField, Typography } from '@mui/material';
 
-import { CommonLayout } from '@/components/CommonLayout/CommonLayout';
+import { CommonClientLayout } from '@/layouts/CommonClientLayout/CommonClientLayout';
 import { useAppForm } from '@/config/use-app-form';
 import { SignupRequestSchema } from '@/models/Login';
 import { useSignup } from '@/services/UserServices';
@@ -33,13 +33,13 @@ export const SignupScreen = () => {
   });
 
   return (
-    <CommonLayout>
-      <CommonBox style={{ padding: '2rem 0' }}>
+    <CommonClientLayout title="Sign Up">
+      <CommonBox style={{ padding: '1rem 0' }}>
         <CardBox>
-          <Typography style={{ color: 'black' }} fontWeight="bold" variant="h3">
+          <Typography style={{ color: 'brand' }} fontWeight="bold" variant="h3">
             Sign Up
           </Typography>
-          <Typography style={{ color: 'grey' }} variant="h6">
+          <Typography style={{ color: 'brand' }} variant="h6">
             Please, enter your details
           </Typography>
           <formData.AppForm>
@@ -107,6 +107,6 @@ export const SignupScreen = () => {
           </formData.AppForm>
         </CardBox>
       </CommonBox>
-    </CommonLayout>
+    </CommonClientLayout>
   );
 };
