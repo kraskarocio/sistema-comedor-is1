@@ -1,3 +1,4 @@
+import { TablePagination } from '@mui/material';
 import Box from '@mui/material/Box';
 import Paper from '@mui/material/Paper';
 import Table from '@mui/material/Table';
@@ -6,12 +7,18 @@ import TableCell from '@mui/material/TableCell';
 import TableContainer from '@mui/material/TableContainer';
 import TableHead from '@mui/material/TableHead';
 import TableRow from '@mui/material/TableRow';
+import { useState } from 'react';
 
 import { Ingredient } from '@/models/Ingredients.ts';
 import { usePaginatedIngredients } from '@/services/IngredientService';
 
 export function IngredientTable() {
-  const { data, isLoading } = usePaginatedIngredients();
+  const FIRST_PAGE = 0;
+  const [page, setPage] = useState(0);
+  const [rowsPerPage, setRowsPerPage] = useState(10);
+  // const [searchName, setSearchName] = useState('');
+
+  const { data, isLoading } = usePaginatedIngredients(page, rowsPerPage, 'name', 'asc');
   const ingredients = data?.content ?? [];
 
   return (
@@ -49,6 +56,18 @@ export function IngredientTable() {
             </TableBody>
           </Table>
         </TableContainer>
+        <TablePagination
+          rowsPerPageOptions={[10]}
+          component="div"
+          count={data?.totalIngredients ?? 0}
+          rowsPerPage={rowsPerPage}
+          page={page}
+          onPageChange={(_, newPage) => setPage(newPage)}
+          onRowsPerPageChange={(e) => {
+            setRowsPerPage(parseInt(e.target.value, 10));
+            setPage(FIRST_PAGE);
+          }}
+        />
       </Paper>
     </Box>
   );
