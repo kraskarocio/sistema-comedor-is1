@@ -17,8 +17,8 @@ type Props = React.PropsWithChildren<{
   topbarItems?: TopBarItem[];
   sidebarHeader?: React.ReactNode;
   sidebarFooter?: React.ReactNode;
-  anchor?: "left" | "right";
-  width?: number;
+  sidebarAnchor?: "left" | "right";
+  sidebarWidth?: number;
   persistOpenKey?: string | null;
 }>;
 
@@ -29,8 +29,8 @@ export function CommonClientLayout({
   topbarItems: extraTopbarItems,
   sidebarHeader,
   sidebarFooter,
-  anchor = "left",
-  width,
+  sidebarAnchor: anchor = "left",
+  sidebarWidth: width,
   persistOpenKey = null,
 }: Props) {
   const [open, setOpen] = React.useState(false);
@@ -71,7 +71,6 @@ export function CommonClientLayout({
 
   return (
     <Box sx={{ minHeight: "100vh", display: "flex", flexDirection: "column" }}>
-      <CssBaseline />
       <TopBar title={title} color="brand" onMenuClick={toggle} topbarItems={mergedTopbarItems} />
       <SideBar
         open={open}
