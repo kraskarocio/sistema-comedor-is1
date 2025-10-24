@@ -21,6 +21,12 @@ import java.util.Optional;
 public class IngredientService {
     final private IngredientRepository ingredientRepository;
 
+    /**
+     * Obtiene todos los ingredientes, opcionalmente filtrando por nombre.
+     *
+     * @param filter DTO que puede contener un nombre para filtrar.
+     * @return Lista de IngredientDTO que cumplen el filtro.
+     */
     public List<IngredientDTO> getIngredients(IngredientSearchDTO filter) {
         return ingredientRepository
                 .findByNameContaining(filter.name().orElse(""))
@@ -29,6 +35,16 @@ public class IngredientService {
                 .toList();
     }
 
+    /**
+     * Obtiene ingredientes paginados y ordenados según los parámetros.
+     *
+     * @param page Número de página (0-indexed).
+     * @param size Cantidad de elementos por página.
+     * @param sortBy Campo por el cual ordenar.
+     * @param sortDir Dirección del orden ("asc" o "desc").
+     * @param name Nombre opcional para filtrar los ingredientes.
+     * @return Página de IngredientDTO con contenido y metadatos de paginación.
+     */
     public Page<IngredientDTO> getIngredientsPaginated(int page, int size, String sortBy, String sortDir, Optional<String> name) {
         SearchCriteriaDTO searchCriteria = new SearchCriteriaDTO(name);
         return PaginationUtils.getPaginatedResults(
@@ -42,15 +58,36 @@ public class IngredientService {
         );
     }
 
+
+    /**
+     * Obtiene un ingrediente por su ID.
+     *
+     * @param id ID del ingrediente a buscar.
+     * @return Optional con IngredientDTO si se encuentra, vacío si no existe.
+     */
     public Optional<IngredientDTO> getIngredientById(long id) {
         return ingredientRepository.findById(id).map(IngredientDTO::new);
     }
 
+    /**
+     * Crea un nuevo ingrediente en la base de datos.
+     *
+     * @param data DTO con los datos del ingrediente a crear.
+     * @return IngredientDTO del ingrediente creado.
+     */
     public IngredientDTO createIngredient(IngredientCreateDTO data) {
         var product = data.asIngredient();
         return new IngredientDTO(ingredientRepository.save(product));
     }
 
+
+    /**
+     * Actualiza un ingrediente existente.
+     *
+     * @param id ID del ingrediente a actualizar.
+     * @param update DTO con los datos a actualizar.
+     * @return Optional con IngredientDTO actualizado, vacío si el ingrediente no existe.
+     */
     public Optional<IngredientDTO> updateIngredient(Long id, IngredientUpdateDTO update) {
         return ingredientRepository.findById(id)
                 .map(update::applyTo)
@@ -58,6 +95,14 @@ public class IngredientService {
                 .map(IngredientDTO::new);
     }
 
+
+
+    /**
+     * Elimina un ingrediente por su ID.
+     *
+     * @param id ID del ingrediente a eliminar.
+     * @return Optional con IngredientDTO del ingrediente eliminado, vacío si no existe.
+     */
     public Optional<IngredientDTO> deleteIngredient(Long id) {
         return ingredientRepository.findById(id)
                 .map(ingredient -> {
