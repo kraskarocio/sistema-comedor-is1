@@ -22,9 +22,9 @@
 - A client “general view” (combos in a **carousel** and products as cards) was treated as a **nice-to-have** and **deferred** as it was not part of the core goal.
 
 ## Metrics Snapshot
-- **Planned vs Completed:** **18 / 20 SP** (**90%**)
+- **Planned vs Completed:** **25 / 29 SP** 
 - **Burndown/Burnup:**  
-  ![Burndown chart](https://i.imgur.com/IOlTpty.png)
+  ![Burndown chart]()
 
 ## Stakeholder Feedback & Decisions
 - **Performance:** Priority. Too many database round-trips were identified. **Decision:** move filtering to the backend and **apply all filters in a single query** to improve performance.
@@ -57,5 +57,5 @@
 ## Links
 - **Jira Board:** [Scrum Jira Board](https://ids1-team.atlassian.net/jira/software/projects/TPIDS/boards/1?atlOrigin=eyJpIjoiNTkzNjI3ZTk0ODk1NGY5MmJmYjhhNzY2MDYzNzEyZDgiLCJwIjoiaiJ9)
 - **Drive Folder (Sprint 2):** [Sprint 2 Drive Folder](https://drive.google.com/drive/folders/1VhsqMeCXDHvkwckwGpWugrPVL5lZIgvz?usp=drive_link)
-- **Recording / Demo:** [Product Listing Demo](https://www.youtube.com/watch?v=15KFKDrrUAI&list=PLHAWzKWGD0V_z5cRtxU5ABsqk5-m0d20T)
+- **Demo:** [Demo Link](https://youtu.be/aKoXsWIKvwA)
 
