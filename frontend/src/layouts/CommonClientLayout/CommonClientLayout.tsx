@@ -1,5 +1,4 @@
-// src/layout/CommonClientLayout.tsx
-import { Box, CssBaseline, Toolbar } from "@mui/material";
+import { Box, Toolbar } from "@mui/material";
 import * as React from "react";
 
 import { ErrorBoundary } from "@/components/ErrorBoundary/ErrorBoundary";
