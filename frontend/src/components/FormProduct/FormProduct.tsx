@@ -6,18 +6,27 @@ import { Box, Button, Grid, IconButton, List, ListItem, MenuItem, TextField, Typ
 import { useEffect, useState } from 'react';
 
 import { useAppForm } from '@/config/use-app-form';
-import { ProductCreate, ProductCreateSchema } from '@/models/Product';
+import { ProductCreate, ProductCreateSchema, ProductUpdate } from '@/models/Product';
 
 import ingredients_admin_mock from '../../mocks/ingredients_admin.json';
 
-type Props = {
-  title: string;
-  onSubmit: (value: ProductCreate) => void;
-  submitError: Error | null;
-  initialData?: Partial<ProductCreate>;
-};
+type FormProductProps =
+  | {
+      mode: 'create';
+      title: string;
+      onSubmit: (value: ProductCreate) => void;
+      submitError: Error | null;
+      initialData?: Partial<ProductCreate>;
+    }
+  | {
+      mode: 'edit';
+      title: string;
+      onSubmit: (value: ProductUpdate) => void;
+      submitError: Error | null;
+      initialData: ProductUpdate;
+    };
 
-export const FormProduct = ({ title, onSubmit, submitError, initialData }: Props) => {
+export const FormProduct = ({ title, mode, onSubmit, submitError, initialData }: FormProductProps) => {
   const [selectedIngredient, setSelectedIngredient] = useState<string>('');
   const [ingredients, setIngredients] = useState<any[]>([]);
 
@@ -32,7 +41,13 @@ export const FormProduct = ({ title, onSubmit, submitError, initialData }: Props
     validators: {
       onChange: ProductCreateSchema,
     },
-    onSubmit: async ({ value }) => onSubmit(value),
+    onSubmit: async ({ value }) => {
+      if (mode === 'edit') {
+        onSubmit({ ...value, id: initialData.id });
+      } else {
+        onSubmit(value);
+      }
+    },
   });
 
   useEffect(() => {
@@ -42,7 +57,7 @@ export const FormProduct = ({ title, onSubmit, submitError, initialData }: Props
       'ingredients',
       ingredients.map((i) => ({
         ingredientId: i.ingredientId,
-        name: i.name ?? 'Name default',
+        ingredientName: i.ingredientName ?? 'Name default',
         quantity: i.quantity,
       })),
     );

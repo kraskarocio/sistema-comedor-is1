@@ -13,7 +13,7 @@ export function ProductAddAdminScreen() {
       <TopBar />
       <CommonBox style={{ padding: '2rem 0' }}>
         <CardBox>
-          <FormProduct title={'Add product'} onSubmit={mutate} submitError={error} />
+          <FormProduct mode="create" title={'Add product'} onSubmit={mutate} submitError={error} />
         </CardBox>
       </CommonBox>
     </CommonLayout>

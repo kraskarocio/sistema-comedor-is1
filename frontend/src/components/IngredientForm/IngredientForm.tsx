@@ -1,16 +1,25 @@
 import { Paper, Typography } from '@mui/material';
 
 import { useAppForm } from '@/config/use-app-form';
-import { IngredientCreate, IngredientCreateSchema } from '@/models/Ingredients';
+import { IngredientCreate, IngredientCreateSchema, IngredientUpdate } from '@/models/Ingredients';
 
-type IngredientFormProps = {
-  title: string;
-  onSubmit: (value: IngredientCreate) => void;
-  submitError: Error | null;
-  initialData?: Partial<IngredientCreate>;
-};
+type IngredientFormProps =
+  | {
+      mode: 'create';
+      title: string;
+      onSubmit: (value: IngredientCreate) => void;
+      submitError: Error | null;
+      initialData?: Partial<IngredientCreate>;
+    }
+  | {
+      mode: 'edit';
+      title: string;
+      onSubmit: (value: IngredientUpdate) => void;
+      submitError: Error | null;
+      initialData: IngredientUpdate;
+    };
 
-export default function IngredientForm({ title, onSubmit, submitError, initialData }: IngredientFormProps) {
+export default function IngredientForm({ title, mode, onSubmit, submitError, initialData }: IngredientFormProps) {
   const formData = useAppForm({
     defaultValues: {
       name: initialData?.name ?? '',
@@ -19,7 +28,13 @@ export default function IngredientForm({ title, onSubmit, submitError, initialDa
     validators: {
       onChange: IngredientCreateSchema,
     },
-    onSubmit: async ({ value }) => onSubmit(value),
+    onSubmit: async ({ value }) => {
+      if (mode === 'edit') {
+        onSubmit({ ...value, id: initialData.id });
+      } else {
+        onSubmit(value);
+      }
+    },
   });
 
   return (

@@ -12,7 +12,7 @@ export const ProductSchema = z.object({
     .array(
       z.object({
         ingredientId: z.number(),
-        name: z.string().nonempty('Ingredient name is required'),
+        ingredientName: z.string().nonempty('Ingredient name is required'),
         quantity: z.number().min(1, 'Quantity must be at least 1'),
       }),
     )

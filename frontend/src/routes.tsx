@@ -15,6 +15,7 @@ import { DecodedToken, TokenContextData } from '@/services/TokenContext';
 import AdminIngredientAddScreen from './screens/admin/IngredientAddAdminScreen';
 import { IngredientAdminScreen } from './screens/admin/IngredientAdminScreen';
 import { ProductAddAdminScreen } from './screens/admin/ProductAddAdminScreen';
+import { ProductAdminScreen } from './screens/admin/ProductAdminScreen';
 
 export interface RouteConfig {
   path: string;
@@ -54,7 +55,8 @@ export const ROUTES: Routes = {
       { path: '/', component: <MainScreen /> },
       { path: '/admin-products-add', component: <ProductAddAdminScreen /> },
       { path: '/admin-ingredients-add', component: <AdminIngredientAddScreen /> },
-      /* { path: '/products', component: <ProductAdminScreen /> }, */
+      { path: '/admin-products', component: <ProductAdminScreen /> },
+      { path: '/admin-ingredients', component: <IngredientAdminScreen /> },
       { path: '/products/:id', component: (params: Record<string, string>) => <ProductDetailScreen id={params.id!} /> },
       { path: '/combos', component: <ComboListScreen /> },
       { path: '/combos/:id', component: (params: Record<string, string>) => <ComboDetailScreen id={params.id!} /> },
