@@ -1,15 +1,15 @@
-import { AddProduct } from '@/components/AddProduct/AddProduct';
-import { ProductAdmin } from '@/models/Product';
+import { FormProduct } from '@/components/AddProduct/AddProduct';
+import { ProductDTO } from '@/models/ProductDTO';
 import { useEditProduct } from '@/services/ProductServices';
 
-import { CardBox } from './Styles';
+import { CardBox } from '../Styles';
 
-export function ProductEditAdminScreen({ product }: { product: ProductAdmin }) {
+export function ProductEditAdminScreen({ product }: { product: ProductDTO }) {
   const { mutate, error } = useEditProduct();
 
   return (
     <CardBox>
-      <AddProduct
+      <FormProduct
         onSubmit={mutate}
         submitError={error}
         initialData={{
@@ -19,7 +19,7 @@ export function ProductEditAdminScreen({ product }: { product: ProductAdmin }) {
           price: product.price,
           ingredients: product.ingredients.map((ing) => ({
             ingredientId: ing.ingredientId,
-            name: ing.name ?? '', // asegurás que sea string
+            name: ing.ingredientName ?? '',
             quantity: ing.quantity,
           })),
         }}

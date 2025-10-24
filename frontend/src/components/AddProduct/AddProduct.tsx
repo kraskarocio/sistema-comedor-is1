@@ -6,7 +6,6 @@ import { Box, Button, Grid, IconButton, List, ListItem, MenuItem, TextField, Typ
 import { useEffect, useState } from 'react';
 
 import { useAppForm } from '@/config/use-app-form';
-import { IngredientAdd } from '@/models/Ingredients';
 import { AddProductRequest, AddProductRequestSchema } from '@/models/ProductsAdmin';
 
 import ingredients_admin_mock from '../../mocks/ingredients_admin.json';
@@ -17,9 +16,9 @@ type Props = {
   initialData?: Partial<AddProductRequest>;
 };
 
-export const AddProduct = ({ onSubmit, submitError, initialData }: Props) => {
+export const FormProduct = ({ onSubmit, submitError, initialData }: Props) => {
   const [selectedIngredient, setSelectedIngredient] = useState<string>('');
-  const [ingredients, setIngredients] = useState<IngredientAdd[]>([]);
+  const [ingredients, setIngredients] = useState<any[]>([]);
 
   const formData = useAppForm({
     defaultValues: {
@@ -132,7 +131,7 @@ export const AddProduct = ({ onSubmit, submitError, initialData }: Props) => {
                     error={field.state.meta.errors?.length > 0}
                     helperText={field.state.meta.errors?.[0]?.message ?? ''}
                   >
-                    {ingredients_admin_mock.map((ing: IngredientAdd) => (
+                    {ingredients_admin_mock.map((ing: any) => (
                       <MenuItem key={ing.ingredientId} value={JSON.stringify(ing)}>
                         {ing.name}
                       </MenuItem>

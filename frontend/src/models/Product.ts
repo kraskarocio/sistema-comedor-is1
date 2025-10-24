@@ -1,5 +1,3 @@
-import { IngredientAdd } from "./Ingredients";
-
 export interface ProductIngredient {
   ingredientId: number;
   ingredientName: string;
@@ -17,10 +15,10 @@ export interface Product {
 }
 
 export type ProductFilters = {
-  q?: string;          // filtrar por keyboard
+  q?: string; // filtrar por keyboard
   page?: number;
   pageSize?: number;
-  sort?: "name" | "-name" | "price" | "-price";
+  sort?: 'name' | '-name' | 'price' | '-price';
   onPageChange?: (nextPage: number) => void; // UI callback
 };
 

@@ -50,7 +50,7 @@ export function usePaginatedIngredients(
         },
       });
 
-      return handleResponse(response, (json) => ({
+      return handleResponse(response, (json: any) => ({
         content: IngredientSchema.array().parse(json.content),
         totalIngredients: json.totalIngredients,
         totalPages: json.totalPages,
