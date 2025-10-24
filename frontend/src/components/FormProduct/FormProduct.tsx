@@ -6,17 +6,18 @@ import { Box, Button, Grid, IconButton, List, ListItem, MenuItem, TextField, Typ
 import { useEffect, useState } from 'react';
 
 import { useAppForm } from '@/config/use-app-form';
-import { AddProductRequest, AddProductRequestSchema } from '@/models/Product';
+import { ProductCreate, ProductCreateSchema } from '@/models/Product';
 
 import ingredients_admin_mock from '../../mocks/ingredients_admin.json';
 
 type Props = {
-  onSubmit: (value: AddProductRequest) => void;
+  title: string;
+  onSubmit: (value: ProductCreate) => void;
   submitError: Error | null;
-  initialData?: Partial<AddProductRequest>;
+  initialData?: Partial<ProductCreate>;
 };
 
-export const FormProduct = ({ onSubmit, submitError, initialData }: Props) => {
+export const FormProduct = ({ title, onSubmit, submitError, initialData }: Props) => {
   const [selectedIngredient, setSelectedIngredient] = useState<string>('');
   const [ingredients, setIngredients] = useState<any[]>([]);
 
@@ -24,12 +25,12 @@ export const FormProduct = ({ onSubmit, submitError, initialData }: Props) => {
     defaultValues: {
       name: initialData?.name ?? '',
       description: initialData?.description ?? '',
-      imageUrl: initialData?.imageUrl ?? '',
+      urlImage: initialData?.urlImage ?? '',
       price: initialData?.price ?? 0,
       ingredients: initialData?.ingredients ?? [],
     },
     validators: {
-      onChange: AddProductRequestSchema,
+      onChange: ProductCreateSchema,
     },
     onSubmit: async ({ value }) => onSubmit(value),
   });
@@ -37,7 +38,6 @@ export const FormProduct = ({ onSubmit, submitError, initialData }: Props) => {
   useEffect(() => {
     if (ingredients.length === 0) return;
 
-    // TODO: use interfaces
     formData.setFieldValue(
       'ingredients',
       ingredients.map((i) => ({
@@ -81,7 +81,7 @@ export const FormProduct = ({ onSubmit, submitError, initialData }: Props) => {
   return (
     <>
       <Typography style={{ color: 'black' }} fontWeight="bold" variant="h3">
-        Add Products
+        {title}
       </Typography>
       <Typography style={{ color: 'grey' }} variant="h6">
         Please, complete this form
@@ -91,7 +91,7 @@ export const FormProduct = ({ onSubmit, submitError, initialData }: Props) => {
         <formData.FormContainer extraError={submitError}>
           <Box display="flex" flexDirection="column" alignItems="center" gap={1}>
             <formData.AppField
-              name="imageUrl"
+              name="urlImage"
               children={(field) => (
                 <field.ImageField
                   screen="ADD_PRODUCT"

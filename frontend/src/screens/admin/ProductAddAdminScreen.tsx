@@ -1,19 +1,19 @@
-import { FormProduct } from '@/components/FormProduct/FormProduct';
 import { CommonLayout } from '@/components/CommonLayout/CommonLayout';
+import { FormProduct } from '@/components/FormProduct/FormProduct';
 import { TopBar } from '@/components/TopBar/TopBar';
-import { useAddProducts } from '@/services/ProductServices';
+import { useProductCreate } from '@/services/ProductServices';
+
 import { CardBox, CommonBox } from '../Styles';
 
-
 export function ProductAddAdminScreen() {
-  const { mutate, error } = useAddProducts();
+  const { mutate, error } = useProductCreate();
 
   return (
     <CommonLayout>
       <TopBar />
       <CommonBox style={{ padding: '2rem 0' }}>
         <CardBox>
-          <FormProduct onSubmit={mutate} submitError={error} />
+          <FormProduct title={'Add product'} onSubmit={mutate} submitError={error} />
         </CardBox>
       </CommonBox>
     </CommonLayout>

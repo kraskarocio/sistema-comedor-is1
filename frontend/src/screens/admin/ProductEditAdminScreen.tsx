@@ -1,4 +1,4 @@
-import { FormProduct } from '@/components/FormProduct/FormProduct';
+/* import { FormProduct } from '@/components/FormProduct/FormProduct';
 import { ProductDTO } from '@/models/ProductDTO';
 import { useEditProduct } from '@/services/ProductServices';
 
@@ -27,3 +27,4 @@ export function ProductEditAdminScreen({ product }: { product: ProductDTO }) {
     </CardBox>
   );
 }
+ */

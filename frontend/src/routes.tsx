@@ -11,7 +11,10 @@ import { ProductDetailScreen } from '@/screens/ProductDetailScreen';
 import { ProductListScreen } from '@/screens/ProductListScreen';
 import { SignupScreen } from '@/screens/SignupScreen';
 import { DecodedToken, TokenContextData } from '@/services/TokenContext';
-import { ProductAdminScreen } from './screens/admin/ProductAdminScreen';
+
+import AdminIngredientAddScreen from './screens/admin/IngredientAddAdminScreen';
+import { IngredientAdminScreen } from './screens/admin/IngredientAdminScreen';
+import { ProductAddAdminScreen } from './screens/admin/ProductAddAdminScreen';
 
 export interface RouteConfig {
   path: string;
@@ -29,10 +32,12 @@ export type Routes = {
 
 export const ROUTES: Routes = {
   LOGGED_OUT: [
+    { path: '/signup', component: <SignupScreen /> },
     { path: '/login', component: <LoginScreen /> },
     { path: '/products', component: <ProductListScreen /> },
     { path: '/products/:id', component: (params: Record<string, string>) => <ProductDetailScreen id={params.id!} /> },
     { path: '/combos', component: <ComboListScreen /> },
+    { path: '/ingredients', component: <IngredientAdminScreen /> },
     { path: '/combos/:id', component: (params: Record<string, string>) => <ComboDetailScreen id={params.id!} /> },
     { path: '/products/:category', component: (_params: Record<string, string>) => <ProductListScreen /> },
     { path: '*', redirectIfNotAllowed: '/login' },
@@ -47,11 +52,12 @@ export const ROUTES: Routes = {
   LOGGED_IN: {
     ROLE_ADMIN: [
       { path: '/', component: <MainScreen /> },
-      { path: '/products', component: <ProductAdminScreen /> },
+      { path: '/admin-products-add', component: <ProductAddAdminScreen /> },
+      { path: '/admin-ingredients-add', component: <AdminIngredientAddScreen /> },
+      /* { path: '/products', component: <ProductAdminScreen /> }, */
       { path: '/products/:id', component: (params: Record<string, string>) => <ProductDetailScreen id={params.id!} /> },
       { path: '/combos', component: <ComboListScreen /> },
       { path: '/combos/:id', component: (params: Record<string, string>) => <ComboDetailScreen id={params.id!} /> },
-      { path: '/signup', component: <SignupScreen /> },
       { path: '*', redirectIfNotAllowed: '/' },
     ],
     ROLE_USER: [
