@@ -7,7 +7,7 @@ import { CardBox, CommonBox } from './Styles';
 export const LoginScreen = () => {
   const { mutate, error } = useLogin();
   return (
-    <CommonClientLayout>
+    <CommonClientLayout title="Log in">
       <CommonBox>
         <CardBox>
           <Login onSubmit={mutate} submitError={error} />

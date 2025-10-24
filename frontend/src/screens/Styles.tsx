@@ -6,6 +6,7 @@ import { theme } from '@/config/theme';
 export const CommonBox = styled(Box)`
   min-height: 100vh;
   display: flex;
+  width: 100%;
   flex-direction: column;
   align-items: center;
   justify-content: center;
