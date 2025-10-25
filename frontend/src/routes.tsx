@@ -12,6 +12,8 @@ import { ProductListScreen } from '@/screens/ProductListScreen';
 import { SignupScreen } from '@/screens/SignupScreen';
 import { DecodedToken, TokenContextData } from '@/services/TokenContext';
 
+import { ComboAddAdminScreen } from './screens/admin/ComboAddAdminScreen';
+import { ComboAdminScreen } from './screens/admin/ComboAdminScreen';
 import AdminIngredientAddScreen from './screens/admin/IngredientAddAdminScreen';
 import { IngredientAdminScreen } from './screens/admin/IngredientAdminScreen';
 import { ProductAddAdminScreen } from './screens/admin/ProductAddAdminScreen';
@@ -35,7 +37,9 @@ export const ROUTES: Routes = {
   LOGGED_OUT: [
     { path: '/admin/products', component: <ProductAdminScreen /> },
     { path: '/admin/products/add', component: <ProductAddAdminScreen /> },
-
+    { path: '/admin/products', component: <ProductAdminScreen /> },
+    { path: '/admin/combos', component: <ComboAdminScreen /> },
+    { path: '/admin/combos/add', component: <ComboAddAdminScreen /> },
     { path: '/signup', component: <SignupScreen /> },
     { path: '/login', component: <LoginScreen /> },
     { path: '/products', component: <ProductListScreen /> },
@@ -60,6 +64,8 @@ export const ROUTES: Routes = {
       { path: '/admin/ingredients/add', component: <AdminIngredientAddScreen /> },
       { path: '/admin/products', component: <ProductAdminScreen /> },
       { path: '/admin/products/add', component: <ProductAddAdminScreen /> },
+      { path: '/admin/combos', component: <ComboAdminScreen /> },
+      { path: '/admin/combos/add', component: <ComboAdminScreen /> },
       { path: '/products/:id', component: (params: Record<string, string>) => <ProductDetailScreen id={params.id!} /> },
       { path: '/combos', component: <ComboListScreen /> },
       { path: '/combos/:id', component: (params: Record<string, string>) => <ComboDetailScreen id={params.id!} /> },

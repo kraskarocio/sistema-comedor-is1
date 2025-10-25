@@ -7,8 +7,7 @@ import { useEffect, useState } from 'react';
 
 import { useAppForm } from '@/config/use-app-form';
 import { ComboCreate, ComboCreateSchema, ComboUpdate } from '@/models/Combo';
-
-import products_admin_mock from '../../mocks/products_admin.json';
+import { useAllProducts } from '@/services/ProductServices';
 
 type FormComboProps =
   | {
@@ -29,6 +28,7 @@ type FormComboProps =
 export const FormCombo = ({ title, mode, onSubmit, submitError, initialData }: FormComboProps) => {
   const [selectedProduct, setSelectedProduct] = useState<string>('');
   const [products, setProducts] = useState<any[]>([]);
+  const { data: availableProducts = [], isLoading } = useAllProducts();
 
   const formData = useAppForm({
     defaultValues: {
@@ -141,8 +141,9 @@ export const FormCombo = ({ title, mode, onSubmit, submitError, initialData }: F
                     error={field.state.meta.errors?.length > 0}
                     helperText={field.state.meta.errors?.[0]?.message ?? ''}
                   >
-                    {products_admin_mock.map((prod: any) => (
-                      <MenuItem key={prod.productId} value={JSON.stringify(prod)}>
+                    {isLoading && <MenuItem disabled>Cargando productos...</MenuItem>}
+                    {availableProducts.map((prod) => (
+                      <MenuItem key={prod.id} value={JSON.stringify(prod)}>
                         {prod.name}
                       </MenuItem>
                     ))}
