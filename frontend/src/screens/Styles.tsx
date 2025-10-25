@@ -10,7 +10,7 @@ export const CommonBox = styled(Box)`
   flex-direction: column;
   align-items: center;
   justify-content: center;
-	width:100%;
+  width: 100%;
 `;
 export const CardBox = styled(Box)`
   display: flex;
@@ -30,10 +30,10 @@ export const CardBox = styled(Box)`
   }
 
   @media (min-width: 1200px) {
-    width: 50%;
+    width: 70%;
   }
 
   @media (min-width: 1536px) {
-    width: 40%;
+    width: 70%;
   }
 `;

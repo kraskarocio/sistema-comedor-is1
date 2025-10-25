@@ -1,5 +1,4 @@
-import { CommonLayout } from '@/components/CommonLayout/CommonLayout';
-import { TopBar } from '@/components/TopBar/TopBarV2';
+import { CommonAdminLayout } from '@/layouts/CommonAdminLayout/CommonAdminLayout';
 import { useIngredientCreate } from '@/services/IngredientService';
 
 import IngredientForm from '../../components/IngredientForm/IngredientForm';
@@ -9,13 +8,12 @@ export default function AdminIngredientAddScreen() {
   const { mutate, error } = useIngredientCreate();
 
   return (
-    <CommonLayout>
-      <TopBar />
+    <CommonAdminLayout>
       <CommonBox style={{ padding: '2rem 0' }}>
         <CardBox>
           <IngredientForm mode="create" title="Add ingredient" onSubmit={mutate} submitError={error} />
         </CardBox>
       </CommonBox>
-    </CommonLayout>
+    </CommonAdminLayout>
   );
 }
