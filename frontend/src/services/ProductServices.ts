@@ -16,6 +16,27 @@ const NUMBER_PRODUCTS_PER_PAGE = 10;
 const PRODUCT_ENDPOINT = '/products';
 
 /**
+ * Hook to fetch all products (no pagination).
+ *
+ * @returns React Query result with the full list of products.
+ */
+export function useAllProducts(): UseQueryResult<Product[]> {
+  const handleResponse = useHandleResponse();
+
+  return useQuery<Product[]>({
+    queryKey: ['products-all'],
+    queryFn: async () => {
+      const response = await api({
+        method: 'GET',
+        endpoint: PRODUCT_ENDPOINT,
+      });
+
+      return handleResponse(response, (json) => ProductSchema.array().parse(json));
+    },
+  });
+}
+
+/**
  * Hook to fetch paginated and sorted products.
  *
  * @param page Page number (0-indexed).
