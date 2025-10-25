@@ -1,17 +1,8 @@
 import { Ingredient } from '@/models/Ingredients.ts';
 
 export type IngredientKeys = keyof Ingredient | 'actions';
-export type Order = 'asc' | 'desc';
-export type SortableKeys = Exclude<IngredientKeys, 'actions'>;
 
-export interface EnhancedTableProps {
-  numSelected: number;
-  onRequestSort: (event: React.MouseEvent<unknown>, property: IngredientKeys) => void;
-  onSelectAllClick: (event: React.ChangeEvent<HTMLInputElement>) => void;
-  order: Order;
-  orderBy: string;
-  rowCount: number;
-}
+export type SortableKeys = Exclude<IngredientKeys, 'actions'>;
 
 export interface HeadCell {
   id: IngredientKeys;

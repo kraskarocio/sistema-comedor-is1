@@ -1,0 +1,1 @@
+export type SortableKeys = 'name';

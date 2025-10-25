@@ -1,6 +1,8 @@
 import { TableCell, TableHead, TableRow, TableSortLabel } from '@mui/material';
 
-import { HeadCell, Order, ProductKeys, headCells } from './constants';
+import { Order } from '@/common/constants';
+
+import { HeadCell, ProductKeys, headCells } from './constants';
 
 interface TableHeaderProps {
   orderBy: ProductKeys;

@@ -1,17 +1,8 @@
-import {  ProductAdmin } from '@/models/Product';
+import { ProductDTO } from '@/models/ProductDTO';
 
-export type ProductKeys = keyof ProductAdmin | 'actions';
-export type Order = 'asc' | 'desc';
+export type ProductKeys = keyof ProductDTO | 'actions';
+
 export type SortableKeys = 'name' | 'price';
-
-export interface EnhancedTableProps {
-  numSelected: number;
-  onRequestSort: (event: React.MouseEvent<unknown>, property: ProductKeys) => void;
-  onSelectAllClick: (event: React.ChangeEvent<HTMLInputElement>) => void;
-  order: Order;
-  orderBy: string;
-  rowCount: number;
-}
 
 export interface HeadCell {
   id: ProductKeys;
