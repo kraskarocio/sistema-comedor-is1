@@ -3,23 +3,14 @@ import ModeEditIcon from '@mui/icons-material/ModeEdit';
 import { Button, Modal, TableCell } from '@mui/material';
 import { useState } from 'react';
 
-import { ProductEditAdminScreen } from '@/screens/admin/ProductEditAdminScreen';
-import { ProductDTO } from '@/models/ProductDTO';
-
-interface ActionsTableProps {
-  row: ProductDTO;
+interface ActionsTableProps<T> {
+  row: T;
+  EditComponent: React.ComponentType<{ item: T; onClose: () => void }>;
+  onDelete: (item: T) => void;
 }
 
-export function ActionsTable({ row }: ActionsTableProps) {
+export function ActionsTable<T>({ row, EditComponent, onDelete }: ActionsTableProps<T>) {
   const [open, setOpen] = useState(false);
-
-  const handleEdit = () => {
-    handleOpen();
-  };
-
-  const handleDelete = () => {
-    console.log('eliminar', row);
-  };
 
   const handleOpen = () => setOpen(true);
   const handleClose = () => setOpen(false);
@@ -32,28 +23,17 @@ export function ActionsTable({ row }: ActionsTableProps) {
           startIcon={<ModeEditIcon />}
           size="small"
           color="primary"
-          onClick={() => handleEdit()}
+          onClick={handleOpen}
           sx={{ mr: 1 }}
         >
           Edit
         </Button>
-        <Button variant="outlined" startIcon={<DeleteIcon />} size="small" color="error" onClick={() => handleDelete()}>
+        <Button variant="outlined" startIcon={<DeleteIcon />} size="small" color="error" onClick={() => onDelete(row)}>
           Delete
         </Button>
       </TableCell>
-      <Modal
-        aria-labelledby="transition-modal-title"
-        aria-describedby="transition-modal-description"
-        open={open}
-        onClose={handleClose}
-        closeAfterTransition
-        slotProps={{
-          backdrop: {
-            timeout: 500,
-          },
-        }}
-      >
-        <ProductEditAdminScreen product={row} />
+      <Modal open={open} onClose={handleClose} closeAfterTransition>
+        <EditComponent item={row} onClose={handleClose} />
       </Modal>
     </>
   );

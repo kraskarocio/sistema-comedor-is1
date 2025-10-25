@@ -10,7 +10,10 @@ import TableRow from '@mui/material/TableRow';
 import { useState } from 'react';
 
 import { Ingredient } from '@/models/Ingredients.ts';
+import { IngredientEditAdminScreen } from '@/screens/admin/IngredientEditAdminScreen';
 import { usePaginatedIngredients } from '@/services/IngredientService';
+
+import { ActionsTable } from '../ProductsTable/ActionsTable';
 
 export function IngredientTable() {
   const FIRST_PAGE = 0;
@@ -44,6 +47,11 @@ export function IngredientTable() {
                   <TableRow key={ingredient.id}>
                     <TableCell>{ingredient.name}</TableCell>
                     <TableCell>{ingredient.stock}</TableCell>
+                    <ActionsTable
+                      row={ingredient}
+                      EditComponent={IngredientEditAdminScreen}
+                      onDelete={(ingredient) => console.log('Delete ingredient', ingredient)}
+                    />
                   </TableRow>
                 ))
               ) : (

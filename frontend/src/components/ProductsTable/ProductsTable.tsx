@@ -8,6 +8,7 @@ import TableRow from '@mui/material/TableRow';
 import TextField from '@mui/material/TextField';
 import { useState } from 'react';
 
+import { ProductEditAdminScreen } from '@/screens/admin/ProductEditAdminScreen';
 import { usePaginatedProducts } from '@/services/ProductServices';
 import { formatPrice } from '@/utils/formatter';
 
@@ -72,7 +73,11 @@ export function ProductsTable() {
                     </TableCell>
                     <TableCell align="right">{formatPrice(row.price)}</TableCell>
                     <TableCell align="right">{row.maxStockPossible}</TableCell>
-                    <ActionsTable row={row} />
+                    <ActionsTable
+                      row={row}
+                      EditComponent={ProductEditAdminScreen}
+                      onDelete={(item) => console.log('Eliminar producto', item)}
+                    />
                   </TableRow>
                 ))
               ) : (

@@ -1,0 +1,25 @@
+import { Alert, Snackbar } from '@mui/material';
+
+interface FeedbackSnackbarProps {
+  open: boolean;
+  message: string;
+  severity?: 'success' | 'error' | 'info' | 'warning';
+  onClose: () => void;
+  duration?: number;
+}
+
+export const FeedbackSnackbar = ({
+  open,
+  message,
+  severity = 'info',
+  onClose,
+  duration = 3000,
+}: FeedbackSnackbarProps) => {
+  return (
+    <Snackbar open={open} autoHideDuration={duration} onClose={onClose}>
+      <Alert severity={severity} sx={{ width: '100%' }} onClose={onClose}>
+        {message}
+      </Alert>
+    </Snackbar>
+  );
+};

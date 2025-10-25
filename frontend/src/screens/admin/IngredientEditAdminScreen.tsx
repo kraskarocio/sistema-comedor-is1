@@ -1,21 +1,56 @@
+import { useState } from 'react';
+
+import { FeedbackSnackbar } from '@/components/FeedbackSnackbar/FeedbackSnackbar';
 import IngredientForm from '@/components/IngredientForm/IngredientForm';
 import { Ingredient } from '@/models/Ingredients';
 import { useIngredientUpdate } from '@/services/IngredientService';
 
 import { CardBox } from '../Styles';
 
-export function IngredientEditAdminScreen(ingredient: Ingredient) {
+export function IngredientEditAdminScreen({ item, onClose }: { item: Ingredient; onClose: () => void }) {
   const { mutate, error } = useIngredientUpdate();
+  const [showSuccess, setShowSuccess] = useState(false);
+  const [showError, setShowError] = useState(false);
+  const SNACKBAR_DURATION_MS = 5000;
 
   return (
-    <CardBox>
-      <IngredientForm
-        mode="edit"
-        title="Edit ingredient"
-        onSubmit={mutate}
-        submitError={error}
-        initialData={ingredient}
+    <>
+      <CardBox>
+        <IngredientForm
+          mode="edit"
+          title="Edit ingredient"
+          onSubmit={(data) => {
+            mutate(data, {
+              onSuccess: () => {
+                setShowSuccess(true);
+                setTimeout(() => {
+                  setShowSuccess(false);
+                  onClose();
+                }, SNACKBAR_DURATION_MS);
+              },
+              onError: () => {
+                setShowError(true);
+                setTimeout(() => setShowError(false), SNACKBAR_DURATION_MS);
+              },
+            });
+          }}
+          submitError={error}
+          initialData={item}
+        />
+      </CardBox>
+      <FeedbackSnackbar
+        open={showSuccess}
+        message="Ingredient updated successfully."
+        severity="success"
+        onClose={() => setShowSuccess(false)}
       />
-    </CardBox>
+
+      <FeedbackSnackbar
+        open={showError}
+        message="Something went wrong. Please try again."
+        severity="error"
+        onClose={() => setShowError(false)}
+      />
+    </>
   );
 }
