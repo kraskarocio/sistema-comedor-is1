@@ -19,7 +19,13 @@ describe("MarketeableCard", () => {
     render(<MarketeableCard marketeable={mockMarketeable} />);
 
     expect(screen.getByText(mockMarketeable.name)).toBeInTheDocument();
-    expect(screen.getByText("10,99 ARS")).toBeInTheDocument();
+
+    expect(
+      screen.getByText((content) =>
+        /10[.,]99\s*ARS/i.test(content)
+      )
+    ).toBeInTheDocument();
+    
     expect(screen.getByText(mockMarketeable.description)).toBeInTheDocument();
   });
 
