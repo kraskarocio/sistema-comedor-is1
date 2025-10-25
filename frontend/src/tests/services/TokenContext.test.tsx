@@ -6,7 +6,6 @@ import {
   useAccessTokenGetter,
   useDecodedToken,
   useHandleResponse,
-  TokenContextData,
 } from "../../services/TokenContext";
 import { useRefresh } from "../../services/UserServices";
 import { jwtDecode } from "jwt-decode";
@@ -30,6 +29,10 @@ vi.mock("jwt-decode");
 const mockUseRefresh = useRefresh as ReturnType<typeof vi.fn>;
 const mockJwtDecode = jwtDecode as ReturnType<typeof vi.fn>;
 
+type MockUseRefreshReturn = {
+  mutate: ReturnType<typeof vi.fn>;
+};
+
 describe("TokenContext", () => {
   const mockTokens = {
     accessToken: "mock-access-token",
@@ -48,7 +51,7 @@ describe("TokenContext", () => {
     vi.clearAllMocks();
     mockUseRefresh.mockReturnValue({
       mutate: vi.fn(),
-    } as any);
+    } as MockUseRefreshReturn);
     mockJwtDecode.mockReturnValue(mockDecodedToken);
   });
 
@@ -237,7 +240,7 @@ describe("TokenContext", () => {
     beforeEach(() => {
       mockUseRefresh.mockReturnValue({
         mutate: mockMutate,
-      } as any);
+      } as MockUseRefreshReturn);
       mockParse.mockClear();
       mockMutate.mockClear();
     });

@@ -1,8 +1,9 @@
 type ProductsOfCombo = {
-	productId: number;
-	productName: string;
-	quantity: number;
-}
+  productId: number;
+  productName: string;
+  quantity: number;
+};
+
 export interface ComboDTO {
   id: number;
   name: string;
@@ -14,4 +15,7 @@ export interface ComboDTO {
 }
 
 export const isComboDTO = (x: unknown): x is ComboDTO =>
-  !!x && Array.isArray((x as any).products);
+  !!x &&
+  typeof x === "object" &&
+  "products" in x &&
+  Array.isArray(x.products);

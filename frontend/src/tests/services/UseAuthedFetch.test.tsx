@@ -8,6 +8,13 @@ vi.mock('@/services/TokenContext', () => ({
   useHandleResponse: vi.fn(),
 }));
 
+type MockResponse = Partial<Response> & {
+  ok: boolean;
+  status: number;
+  json?: () => Promise<unknown>;
+  text?: () => Promise<string>;
+};
+
 describe('HttpError', () => {
   it('debe crear un error con status y body', () => {
     const error = new HttpError(404, 'Not Found');
@@ -50,11 +57,12 @@ describe('useAuthedFetch', () => {
     it('debe realizar un fetch exitoso con token', async () => {
       const mockToken = 'test-token-123';
       const mockData = { id: 1, name: 'Test' };
-      const mockResponse = {
+      const mockResponse: MockResponse = {
         ok: true,
+        status: 200,
         json: vi.fn().mockResolvedValue(mockData),
-        text: vi.fn(),
-      } as any;
+        text: vi.fn().mockResolvedValue(''),
+      };
 
       mockGetAccessToken.mockResolvedValue(mockToken);
       mockFetch.mockResolvedValue(mockResponse);
@@ -76,10 +84,11 @@ describe('useAuthedFetch', () => {
     it('debe incluir headers personalizados', async () => {
       const mockToken = 'test-token';
       const mockData = { success: true };
-      const mockResponse = {
+      const mockResponse: MockResponse = {
         ok: true,
+        status: 200,
         json: vi.fn().mockResolvedValue(mockData),
-      } as any;
+      };
 
       mockGetAccessToken.mockResolvedValue(mockToken);
       mockFetch.mockResolvedValue(mockResponse);
@@ -104,10 +113,11 @@ describe('useAuthedFetch', () => {
     it('debe incluir opciones de RequestInit (method, body, etc)', async () => {
       const mockToken = 'test-token';
       const mockData = { created: true };
-      const mockResponse = {
+      const mockResponse: MockResponse = {
         ok: true,
+        status: 200,
         json: vi.fn().mockResolvedValue(mockData),
-      } as any;
+      };
       const requestBody = { name: 'New Item' };
 
       mockGetAccessToken.mockResolvedValue(mockToken);
@@ -132,11 +142,11 @@ describe('useAuthedFetch', () => {
 
     it('debe lanzar HttpError cuando handleResponse falla sin ser refresh', async () => {
       const mockToken = 'test-token';
-      const mockResponse = {
+      const mockResponse: MockResponse = {
         ok: false,
         status: 404,
         text: vi.fn().mockResolvedValue('Not Found'),
-      } as any;
+      };
 
       mockGetAccessToken.mockResolvedValue(mockToken);
       mockFetch.mockResolvedValue(mockResponse);
@@ -156,17 +166,17 @@ describe('useAuthedFetch', () => {
       const mockToken2 = 'new-token';
       const mockData = { id: 1, refreshed: true };
       
-      const mockResponse1 = {
+      const mockResponse1: MockResponse = {
         ok: false,
         status: 401,
         text: vi.fn().mockResolvedValue('Unauthorized'),
-      } as any;
+      };
       
-      const mockResponse2 = {
+      const mockResponse2: MockResponse = {
         ok: true,
         status: 200,
         json: vi.fn().mockResolvedValue(mockData),
-      } as any;
+      };
 
       mockGetAccessToken
         .mockResolvedValueOnce(mockToken1)
@@ -207,17 +217,17 @@ describe('useAuthedFetch', () => {
       const mockToken1 = 'old-token';
       const mockToken2 = 'new-token';
       
-      const mockResponse1 = {
+      const mockResponse1: MockResponse = {
         ok: false,
         status: 401,
         text: vi.fn().mockResolvedValue('Unauthorized'),
-      } as any;
+      };
       
-      const mockResponse2 = {
+      const mockResponse2: MockResponse = {
         ok: false,
         status: 403,
         text: vi.fn().mockResolvedValue('Forbidden'),
-      } as any;
+      };
 
       mockGetAccessToken
         .mockResolvedValueOnce(mockToken1)
@@ -240,11 +250,11 @@ describe('useAuthedFetch', () => {
 
     it('debe manejar error cuando response.text() falla', async () => {
       const mockToken = 'test-token';
-      const mockResponse = {
+      const mockResponse: MockResponse = {
         ok: false,
         status: 500,
         text: vi.fn().mockRejectedValue(new Error('Cannot read body')),
-      } as any;
+      };
 
       mockGetAccessToken.mockResolvedValue(mockToken);
       mockFetch.mockResolvedValue(mockResponse);
@@ -260,10 +270,11 @@ describe('useAuthedFetch', () => {
 
     it('debe manejar respuestas vacías correctamente', async () => {
       const mockToken = 'test-token';
-      const mockResponse = {
+      const mockResponse: MockResponse = {
         ok: true,
+        status: 200,
         json: vi.fn().mockResolvedValue(null),
-      } as any;
+      };
 
       mockGetAccessToken.mockResolvedValue(mockToken);
       mockFetch.mockResolvedValue(mockResponse);
@@ -283,10 +294,11 @@ describe('useAuthedFetch', () => {
 
       const mockToken = 'test-token';
       const mockData: TestData = { id: 1, name: 'Test' };
-      const mockResponse = {
+      const mockResponse: MockResponse = {
         ok: true,
+        status: 200,
         json: vi.fn().mockResolvedValue(mockData),
-      } as any;
+      };
 
       mockGetAccessToken.mockResolvedValue(mockToken);
       mockFetch.mockResolvedValue(mockResponse);

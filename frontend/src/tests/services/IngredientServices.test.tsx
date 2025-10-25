@@ -2,8 +2,10 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { createIngredientReq } from "@/services/IngredientServices";
 
+type MockFetch = ReturnType<typeof vi.fn>;
+
 describe("IngredientServices", () => {
-  let fetchSpy: ReturnType<typeof vi.fn>;
+  let fetchSpy: MockFetch;
 
   beforeEach(() => {
     fetchSpy = vi.fn(() =>
@@ -13,7 +15,7 @@ describe("IngredientServices", () => {
         json: () => Promise.resolve({ success: true }),
       })
     );
-    global.fetch = fetchSpy as any;
+    global.fetch = fetchSpy as unknown as typeof fetch;
   });
 
   afterEach(() => {
@@ -21,9 +23,8 @@ describe("IngredientServices", () => {
   });
 
   it("llama a fetch con los datos correctos", async () => {
-    const input = { name: "  Tomate  ", stock: 10 };
+    const input = { name: " Tomate ", stock: 10 };
     const token = "mocked-token";
-
     await createIngredientReq(input, token);
 
     expect(fetchSpy).toHaveBeenCalledWith("/api/ingredients", {
@@ -38,9 +39,8 @@ describe("IngredientServices", () => {
   });
 
   it("envía correctamente nombres sin espacios al inicio y fin", async () => {
-    const input = { name: "  Lechuga ", stock: 5 };
+    const input = { name: " Lechuga ", stock: 5 };
     const token = "test-token";
-
     await createIngredientReq(input, token);
 
     const calledBody = JSON.parse(fetchSpy.mock.calls[0][1]?.body as string);

@@ -26,6 +26,7 @@ export function useMarketeableList<T extends Endpoint>(
         sortBy: sort.replace('-', ''),
         sortDir: sort.startsWith('-') ? 'desc' : 'asc',
       });
+
       if (q) params.append('name', q);
 
       const res = await fetch(`${BASE_API_URL}/${endpoint}/pageable?${params}`, {
@@ -45,9 +46,9 @@ export function useMarketeableList<T extends Endpoint>(
     },
     select: (data) => mapPaged(data, toMarketeable),
   });
-};
+}
 
-export function getMarketeable<T extends Endpoint>(endpoint: T, id: number) {
+export function useGetMarketeable<T extends Endpoint>(endpoint: T, id: number) {
   return useQuery<Marketeable | null, Error>({
     queryKey: [endpoint, id],
     queryFn: async (): Promise<Marketeable | null> => {
