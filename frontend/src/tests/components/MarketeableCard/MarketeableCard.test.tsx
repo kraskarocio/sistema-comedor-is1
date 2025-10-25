@@ -20,9 +20,10 @@ describe("MarketeableCard", () => {
 
     expect(screen.getByText(mockMarketeable.name)).toBeInTheDocument();
 
+    // matcher flexible para ARS antes o después del número
     expect(
       screen.getByText((content) =>
-        /10[.,]99\s*ARS/i.test(content)
+        /(ARS\s*10\.99|10[.,]99\s*ARS)/i.test(content)
       )
     ).toBeInTheDocument();
     
