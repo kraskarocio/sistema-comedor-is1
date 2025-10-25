@@ -15,6 +15,32 @@ import { useAccessTokenGetter, useHandleResponse } from './TokenContext';
 const NUMB_INGREDIENTS_PER_PAGE = 10;
 
 /**
+ * Hook to fetch all ingredients (no pagination).
+ *
+ * @returns React Query result with the full list of ingredients.
+ */
+export function useAllIngredients(): UseQueryResult<Ingredient[]> {
+  const getAccessToken = useAccessTokenGetter();
+  const handleResponse = useHandleResponse();
+
+  return useQuery<Ingredient[]>({
+    queryKey: ['ingredients-all'],
+    queryFn: async (): Promise<Ingredient[]> => {
+      const token = await getAccessToken();
+
+      const response = await fetch(`${BASE_API_URL}/ingredients`, {
+        headers: {
+          Accept: 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      return handleResponse(response, (json) => IngredientSchema.array().parse(json));
+    },
+  });
+}
+
+/**
  * Hook to fetch paginated and sorted ingredients.
  *
  * @param page Page number (0-indexed).
