@@ -1,4 +1,4 @@
-import { Product } from "../models/Product.ts";
+/*import { Product } from "../models/Product.ts";
 
 const NOW = new Date().toISOString();
 
@@ -243,4 +243,4 @@ export const P: Product[] = [
     diets: [DIETS[i % 3]] as ("vegan" | "vegetarian" | "gluten-free")[],
     createdAt: NOW,
   })),
-];
+];*/

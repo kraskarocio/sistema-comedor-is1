@@ -1,11 +1,29 @@
 package ar.uba.fi.ingsoft1.product_example.products;
 
+import ar.uba.fi.ingsoft1.product_example.productingredient.dto.ProductIngredientDTOForProduct;
+import ar.uba.fi.ingsoft1.product_example.common.StockCalculator;
+import java.util.List;
+
 record ProductDTO(
         long id,
         String name,
-        String description
+        String description,
+        String urlImage,
+        Double price,
+        List<ProductIngredientDTOForProduct> ingredients,
+        Integer maxStockPossible
 ) {
     public ProductDTO(Product product) {
-        this(product.getId(), product.getName(), product.getDescription());
+        this(
+            product.getId(),
+            product.getName(),
+            product.getDescription(),
+            product.getUrlImage(),
+            product.getPrice(),
+            product.getProductIngredients().stream()
+                .map(ProductIngredientDTOForProduct::new)
+                .toList(),
+            StockCalculator.calculateProductStock(product)
+        );
     }
 }

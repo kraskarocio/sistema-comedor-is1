@@ -4,9 +4,18 @@ import React, { Dispatch, useCallback, useContext, useState } from "react";
 import { AuthResponse, AuthResponseSchema } from "@/models/Login";
 import { useRefresh } from "@/services/UserServices";
 
+import { jwtDecode } from "jwt-decode";
+
 const TOKEN_STORAGE_KEY = "tokens";
 
-type TokenContextData =
+export interface DecodedToken {
+	sub: string;
+	iat: number;
+	exp: number;
+	role: string;
+}
+
+export type TokenContextData =
   | {
       state: "LOGGED_OUT";
     }
@@ -30,7 +39,7 @@ export const TokenProvider = ({ children }: React.PropsWithChildren) => {
       } else {
         localStorage.removeItem(TOKEN_STORAGE_KEY);
       }
-      setInternalState(state);
+			setInternalState(state);
     },
     [setInternalState],
   );
@@ -63,6 +72,15 @@ export function useAccessTokenGetter() {
   };
 }
 
+export function useDecodedToken() {
+  const [tokenState] = useToken();
+
+  if (tokenState.state === "LOGGED_IN") {
+    return jwtDecode<DecodedToken>(tokenState.tokens.accessToken);
+  }
+  return null;
+}
+
 export function useHandleResponse() {
   const { mutate } = useRefresh();
 
@@ -78,6 +96,7 @@ export function useHandleResponse() {
   };
 }
 
+// Verificas si ya estás logueado previamente
 const getInitialTokenState = (): TokenContextData => {
   const storedData = localStorage.getItem(TOKEN_STORAGE_KEY);
   if (storedData) {

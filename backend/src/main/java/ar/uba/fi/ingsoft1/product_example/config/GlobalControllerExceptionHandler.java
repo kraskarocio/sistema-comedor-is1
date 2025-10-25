@@ -1,6 +1,7 @@
 package ar.uba.fi.ingsoft1.product_example.config;
 
 import ar.uba.fi.ingsoft1.product_example.common.exception.ItemNotFoundException;
+import ar.uba.fi.ingsoft1.product_example.common.exception.DuplicatedIngredientException;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -10,6 +11,7 @@ import org.springframework.security.access.AccessDeniedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+
 
 @RestControllerAdvice
 public class GlobalControllerExceptionHandler {
@@ -44,5 +46,11 @@ public class GlobalControllerExceptionHandler {
     @ApiResponse(responseCode = "403", description = "Invalid jwt access token supplied", content = @Content)
     public ResponseEntity<String> handleAccessDenied(AccessDeniedException ex) {
         return new ResponseEntity<>(ex.getMessage(), HttpStatus.FORBIDDEN);
+    }
+
+    @ExceptionHandler(DuplicatedIngredientException.class)
+    @ApiResponse(responseCode = "409", description = "Ingredient duplication error", content = @Content)
+    public ResponseEntity<String> handleDuplicatedIngredient(DuplicatedIngredientException ex) {
+        return new ResponseEntity<>(ex.getMessage(), HttpStatus.CONFLICT);
     }
 }
