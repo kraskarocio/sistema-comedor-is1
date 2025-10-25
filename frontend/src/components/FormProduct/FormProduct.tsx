@@ -7,8 +7,7 @@ import { useEffect, useState } from 'react';
 
 import { useAppForm } from '@/config/use-app-form';
 import { ProductCreate, ProductCreateSchema, ProductUpdate } from '@/models/Product';
-
-import ingredients_admin_mock from '../../mocks/ingredients_admin.json';
+import { useAllIngredients } from '@/services/IngredientService';
 
 type FormProductProps =
   | {
@@ -29,6 +28,7 @@ type FormProductProps =
 export const FormProduct = ({ title, mode, onSubmit, submitError, initialData }: FormProductProps) => {
   const [selectedIngredient, setSelectedIngredient] = useState<string>('');
   const [ingredients, setIngredients] = useState<any[]>([]);
+  const { data: availableIngredients = [], isLoading } = useAllIngredients();
 
   const formData = useAppForm({
     defaultValues: {
@@ -146,8 +146,9 @@ export const FormProduct = ({ title, mode, onSubmit, submitError, initialData }:
                     error={field.state.meta.errors?.length > 0}
                     helperText={field.state.meta.errors?.[0]?.message ?? ''}
                   >
-                    {ingredients_admin_mock.map((ing: any) => (
-                      <MenuItem key={ing.ingredientId} value={JSON.stringify(ing)}>
+                    {isLoading && <MenuItem disabled>Cargando ingredientes...</MenuItem>}
+                    {availableIngredients.map((ing) => (
+                      <MenuItem key={ing.id} value={JSON.stringify(ing)}>
                         {ing.name}
                       </MenuItem>
                     ))}
