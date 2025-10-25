@@ -9,7 +9,7 @@ import TextField from '@mui/material/TextField';
 import { useState } from 'react';
 
 import { ProductEditAdminScreen } from '@/screens/admin/ProductEditAdminScreen';
-import { usePaginatedProducts } from '@/services/ProductServices';
+import { usePaginatedProducts, useProductDelete } from '@/services/ProductServices';
 import { formatPrice } from '@/utils/formatter';
 
 import { ActionsTable } from './ActionsTable';
@@ -24,6 +24,7 @@ export function ProductsTable() {
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(5);
   const [search, setSearch] = useState('');
+  const { mutate: deleteProduct } = useProductDelete();
 
   const { data, isLoading, error } = usePaginatedProducts(
     page,
@@ -74,9 +75,12 @@ export function ProductsTable() {
                     <TableCell align="right">{formatPrice(row.price)}</TableCell>
                     <TableCell align="right">{row.maxStockPossible}</TableCell>
                     <ActionsTable
+                      typeItem={'product'}
                       row={row}
                       EditComponent={ProductEditAdminScreen}
-                      onDelete={(item) => console.log('Eliminar producto', item)}
+                      onDelete={(item) => {
+                        deleteProduct({ id: item.id });
+                      }}
                     />
                   </TableRow>
                 ))

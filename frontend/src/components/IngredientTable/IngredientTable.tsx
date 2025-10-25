@@ -11,7 +11,7 @@ import { useState } from 'react';
 
 import { Ingredient } from '@/models/Ingredients.ts';
 import { IngredientEditAdminScreen } from '@/screens/admin/IngredientEditAdminScreen';
-import { usePaginatedIngredients } from '@/services/IngredientService';
+import { useIngredientDelete, usePaginatedIngredients } from '@/services/IngredientService';
 
 import { ActionsTable } from '../ProductsTable/ActionsTable';
 
@@ -20,6 +20,7 @@ export function IngredientTable() {
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(10);
   // const [searchName, setSearchName] = useState('');
+  const { mutate: deleteIngredient } = useIngredientDelete();
 
   const { data, isLoading } = usePaginatedIngredients(page, rowsPerPage, 'name', 'asc');
   const ingredients = data?.content ?? [];
@@ -48,9 +49,10 @@ export function IngredientTable() {
                     <TableCell>{ingredient.name}</TableCell>
                     <TableCell>{ingredient.stock}</TableCell>
                     <ActionsTable
+                      typeItem={'ingredient'}
                       row={ingredient}
                       EditComponent={IngredientEditAdminScreen}
-                      onDelete={(ingredient) => console.log('Delete ingredient', ingredient)}
+                      onDelete={(item) => deleteIngredient({ id: item.id })}
                     />
                   </TableRow>
                 ))

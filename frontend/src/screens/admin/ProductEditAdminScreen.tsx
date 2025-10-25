@@ -40,7 +40,7 @@ export function ProductEditAdminScreen({ item, onClose }: { item: Product; onClo
       </CardBox>
       <FeedbackSnackbar
         open={showSuccess}
-        message="Ingredient updated successfully."
+        message="Product updated successfully."
         severity="success"
         onClose={() => setShowSuccess(false)}
       />
