@@ -1,6 +1,6 @@
 import { Redirect, Route, Switch } from 'wouter';
-
 import { getRoutesForState } from '@/routes';
+
 import { useDecodedToken, useToken } from '@/services/TokenContext';
 
 export const Navigation = () => {
@@ -9,7 +9,7 @@ export const Navigation = () => {
 
   const decodedToken = tokenState.state === 'LOGGED_IN' ? (maybeDecodedToken ?? undefined) : undefined;
 
-  const routes = getRoutesForState(tokenState, decodedToken);
+  const routes = getRoutesForState(tokenState, decodedToken ?? undefined);
 
   return (
     <Switch>
