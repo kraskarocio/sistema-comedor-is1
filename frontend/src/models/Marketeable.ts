@@ -1,10 +1,12 @@
-import { ProductDTO, isProductDTO } from './ProductDTO';
-import type { ComboDTO } from './ComboDTO';
+import { Combo } from './Combo';
+import { Product } from './Product';
+import { isProduct } from './ProductDTO';
+
 export type MarketeableKind = 'product' | 'combo';
 
 export interface Relation {
   id: number;
-	name: string;
+  name: string;
   quantity: number;
 }
 
@@ -16,7 +18,7 @@ export interface Marketeable {
   urlImage?: string;
   composedBy: Relation[];
   stock: number;
-	kind: MarketeableKind;
+  kind: MarketeableKind;
 }
 
 export type MarketeableFilters = {
@@ -24,7 +26,7 @@ export type MarketeableFilters = {
   page?: number;
   pageSize?: number;
   sort?: 'name' | '-name' | 'price' | '-price';
-  onPageChange?: (nextPage: number) => void; // UI callback
+  onPageChange?: (nextPage: number) => void;
 };
 
 export interface PagedResult<T> {
@@ -34,33 +36,33 @@ export interface PagedResult<T> {
   pageSize: number;
 }
 
-export function toMarketeable(raw: ProductDTO | ComboDTO): Marketeable {
-  if (isProductDTO(raw)) {
+export function toMarketeable(raw: Product | Combo): Marketeable {
+  if (isProduct(raw)) {
     return {
       id: raw.id,
       name: raw.name,
       description: raw.description,
       price: raw.price,
       urlImage: raw.urlImage,
-      composedBy: raw.ingredients.map(r => ({
+      composedBy: raw.ingredients.map((r) => ({
         id: r.ingredientId,
-				name: r.ingredientName,
+        name: r.ingredientName,
         quantity: r.quantity,
       })),
       stock: raw.maxStockPossible,
       kind: 'product',
     };
   }
-  // combo
+
   return {
     id: raw.id,
     name: raw.name,
     description: raw.description,
     price: raw.price,
     urlImage: raw.urlImage,
-    composedBy: raw.products.map(r => ({
+    composedBy: raw.products.map((r) => ({
       id: r.productId,
-			name: r.productName,
+      name: r.productName,
       quantity: r.quantity,
     })),
     stock: raw.maxStockPossible,

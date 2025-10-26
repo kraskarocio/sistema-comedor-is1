@@ -1,9 +1,16 @@
 import { UseMutationResult, UseQueryResult, useMutation, useQuery } from '@tanstack/react-query';
 
-import { Combo, ComboCreate, ComboDelete, ComboPagedResult, ComboSchema, ComboUpdate } from '@/models/Combo';
+import {
+  Combo,
+  ComboCreate,
+  ComboDelete,
+  ComboPagedResultSchema,
+  ComboSchema,
+  ComboUpdate,
+} from '@/models/Combo';
 
+import useApi from '../hooks/useApi';
 import { useHandleResponse } from './TokenContext';
-import { api } from './apiAdmin';
 
 const NUMBER_COMBOS_PER_PAGE = 10;
 const COMBO_ENDPOINT = '/combos';
@@ -17,25 +24,20 @@ export function usePaginatedCombos(
   sortBy = 'name',
   sortDir: 'asc' | 'desc' = 'asc',
   name?: string,
-): UseQueryResult<ComboPagedResult> {
+): UseQueryResult {
   const handleResponse = useHandleResponse();
+  const { callApi } = useApi();
 
-  return useQuery<ComboPagedResult>({
+  return useQuery({
     queryKey: ['combos', page, size, sortBy, sortDir, name ?? null],
     queryFn: async () => {
-      const response = await api({
+      const response = await callApi({
         method: 'GET',
         endpoint: `${COMBO_ENDPOINT}/pageable`,
         queryParams: { page, size, sortBy, sortDir, name },
       });
 
-      return handleResponse(response, (json: any) => ({
-        content: ComboSchema.array().parse(json.content),
-        totalCombos: json.totalCombos,
-        totalPages: json.totalPages,
-        number: json.number,
-        size: json.size,
-      }));
+      return handleResponse(response, (json: unknown) => ComboPagedResultSchema.parse(json));
     },
   });
 }
@@ -45,11 +47,12 @@ export function usePaginatedCombos(
  */
 export function useComboSearchByName(name: string): UseQueryResult<Combo[]> {
   const handleResponse = useHandleResponse();
+  const { callApi } = useApi();
 
   return useQuery<Combo[]>({
     queryKey: ['combos-search', name],
     queryFn: async () => {
-      const response = await api({
+      const response = await callApi({
         method: 'GET',
         endpoint: COMBO_ENDPOINT,
         queryParams: { name },
@@ -66,10 +69,11 @@ export function useComboSearchByName(name: string): UseQueryResult<Combo[]> {
  */
 export function useComboCreate(): UseMutationResult<Combo, Error, ComboCreate> {
   const handleResponse = useHandleResponse();
+  const { callApi } = useApi();
 
   return useMutation<Combo, Error, ComboCreate>({
     mutationFn: async (data) => {
-      const response = await api({
+      const response = await callApi({
         method: 'POST',
         endpoint: COMBO_ENDPOINT,
         body: data,
@@ -85,10 +89,11 @@ export function useComboCreate(): UseMutationResult<Combo, Error, ComboCreate> {
  */
 export function useComboUpdate(): UseMutationResult<Combo, Error, ComboUpdate> {
   const handleResponse = useHandleResponse();
+  const { callApi } = useApi();
 
   return useMutation<Combo, Error, ComboUpdate>({
     mutationFn: async (data) => {
-      const response = await api({
+      const response = await callApi({
         method: 'PATCH',
         endpoint: `${COMBO_ENDPOINT}/${data.id}`,
         body: data,
@@ -104,10 +109,11 @@ export function useComboUpdate(): UseMutationResult<Combo, Error, ComboUpdate> {
  */
 export function useComboDelete(): UseMutationResult<void, Error, ComboDelete> {
   const handleResponse = useHandleResponse();
+  const { callApi } = useApi();
 
   return useMutation<void, Error, ComboDelete>({
     mutationFn: async (data) => {
-      const response = await api({
+      const response = await callApi({
         method: 'DELETE',
         endpoint: `${COMBO_ENDPOINT}/${data.id}`,
       });

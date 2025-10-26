@@ -6,7 +6,7 @@ import { Box, Button, Grid, IconButton, List, ListItem, MenuItem, TextField, Typ
 import { useEffect, useState } from 'react';
 
 import { useAppForm } from '@/config/use-app-form';
-import { ComboCreate, ComboCreateSchema, ComboUpdate } from '@/models/Combo';
+import { ComboCreate, ComboCreateSchema, ComboProduct, ComboUpdate } from '@/models/Combo';
 import { useAllProducts } from '@/services/ProductServices';
 
 type FormComboProps =
@@ -27,7 +27,7 @@ type FormComboProps =
 
 export const FormCombo = ({ title, mode, onSubmit, submitError, initialData }: FormComboProps) => {
   const [selectedProduct, setSelectedProduct] = useState<string>('');
-  const [products, setProducts] = useState<any[]>([]);
+  const [products, setProducts] = useState<ComboProduct[]>(initialData?.products ?? []);
   const { data: availableProducts = [], isLoading } = useAllProducts();
 
   const formData = useAppForm({
@@ -61,13 +61,7 @@ export const FormCombo = ({ title, mode, onSubmit, submitError, initialData }: F
         quantity: p.quantity,
       })),
     );
-  }, [products]);
-
-  useEffect(() => {
-    if (initialData?.products) {
-      setProducts(initialData.products);
-    }
-  }, []);
+  }, [products, formData]);
 
   const handleAddProduct = () => {
     const selectedProductObject = JSON.parse(selectedProduct);
@@ -77,14 +71,16 @@ export const FormCombo = ({ title, mode, onSubmit, submitError, initialData }: F
   };
 
   const handleQuantityChange = (name: string, delta: number) => {
-    setProducts((prev) => prev.map((p) => (p.name === name ? { ...p, quantity: Math.max(1, p.quantity + delta) } : p)));
+    setProducts((prev) =>
+      prev.map((p) => (p.productName === name ? { ...p, quantity: Math.max(1, p.quantity + delta) } : p)),
+    );
   };
 
   const handleRemove = (name: string) => {
-    setProducts((prev) => prev.filter((p) => p.name !== name));
+    setProducts((prev) => prev.filter((p) => p.productName !== name));
   };
 
-  const handleChangeDropdownOption = (value: any) => {
+  const handleChangeDropdownOption = (value: string) => {
     setSelectedProduct(value);
   };
 
@@ -164,15 +160,15 @@ export const FormCombo = ({ title, mode, onSubmit, submitError, initialData }: F
           </Grid>
 
           <List>
-            {products.map(({ name, quantity }) => (
-              <ListItem key={name} style={{ borderBottom: '1px solid #d6d6d6ff' }}>
+            {products.map(({ productName, quantity }) => (
+              <ListItem key={productName} style={{ borderBottom: '1px solid #d6d6d6ff' }}>
                 <Box display="flex" justifyContent="space-between" alignItems="center" width="100%">
                   <Box display="flex" justifyContent={'normal'} gap={'1rem'} alignItems={'center'}>
-                    <IconButton onClick={() => handleRemove(name || '')}>
+                    <IconButton onClick={() => handleRemove(productName || '')}>
                       <DeleteIcon />
                     </IconButton>
                     <Typography variant="h6" style={{ color: 'black' }}>
-                      {name}
+                      {productName}
                     </Typography>
                   </Box>
                   <Box display="flex" alignItems="center" gap={1}>
@@ -186,7 +182,7 @@ export const FormCombo = ({ title, mode, onSubmit, submitError, initialData }: F
                       }}
                     >
                       <IconButton
-                        onClick={() => handleQuantityChange(name || '', -1)}
+                        onClick={() => handleQuantityChange(productName || '', -1)}
                         sx={{
                           backgroundColor: 'turquoise',
                           color: 'white',
@@ -214,7 +210,7 @@ export const FormCombo = ({ title, mode, onSubmit, submitError, initialData }: F
                       </Box>
 
                       <IconButton
-                        onClick={() => handleQuantityChange(name || '', 1)}
+                        onClick={() => handleQuantityChange(productName || '', 1)}
                         sx={{
                           backgroundColor: 'turquoise',
                           color: 'white',

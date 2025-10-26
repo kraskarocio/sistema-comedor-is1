@@ -6,6 +6,7 @@ import {
   IngredientCreate,
   IngredientDelete,
   IngredientPagedResult,
+  IngredientPagedResultSchema,
   IngredientSchema,
   IngredientUpdate,
 } from '@/models/Ingredients.ts';
@@ -56,11 +57,11 @@ export function usePaginatedIngredients(
   sortBy: string = 'name',
   sortDir: 'asc' | 'desc' = 'asc',
   name?: string,
-): UseQueryResult<IngredientPagedResult> {
+): UseQueryResult {
   const getAccessToken = useAccessTokenGetter();
   const handleResponse = useHandleResponse();
 
-  return useQuery<IngredientPagedResult>({
+  return useQuery({
     queryKey: ['ingredients', page, size, sortBy, sortDir, name ?? null],
     queryFn: async (): Promise<IngredientPagedResult> => {
       const queryParams = new URLSearchParams({
@@ -78,13 +79,7 @@ export function usePaginatedIngredients(
         },
       });
 
-      return handleResponse(response, (json: any) => ({
-        content: IngredientSchema.array().parse(json.content),
-        totalIngredients: json.totalIngredients,
-        totalPages: json.totalPages,
-        number: json.number,
-        size: json.size,
-      }));
+      return handleResponse(response, (json: unknown) => IngredientPagedResultSchema.parse(json));
     },
   });
 }

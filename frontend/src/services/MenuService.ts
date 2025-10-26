@@ -1,14 +1,14 @@
 import { useQuery } from "@tanstack/react-query";
 import { BASE_API_URL } from "@/config/app-query-client";
 import { Marketeable, PagedResult, MarketeableFilters, mapPaged, toMarketeable } from "@/models/Marketeable";
-import { ProductDTO } from '@/models/ProductDTO';
-import type { ComboDTO } from '@/models/ComboDTO';
+import { Product } from "@/models/Product";
+import { Combo } from "@/models/Combo";
 
 export type Endpoint = 'products' | 'combos';
 
 type EndpointMap = {
-  products: ProductDTO;
-  combos: ComboDTO;
+  products: Product;
+  combos: Combo;
 };
 
 export function useMarketeableList<T extends Endpoint>(

@@ -12,6 +12,7 @@ export const CommonBox = styled(Box)`
   justify-content: center;
   width: 100%;
 `;
+
 export const CardBox = styled(Box)`
   display: flex;
   flex-direction: column;

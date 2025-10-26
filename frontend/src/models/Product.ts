@@ -1,5 +1,11 @@
 import { z } from 'zod';
 
+export const IngredientForProductSchema = z.object({
+  ingredientId: z.number(),
+  ingredientName: z.string().nonempty('Ingredient name is required'),
+  quantity: z.number().min(1, 'Quantity must be at least 1'),
+});
+
 export const ProductSchema = z.object({
   id: z.number().int().positive(),
   name: z.string().nonempty('Required field').max(100, 'Name must not exceed 100 characters'),
@@ -8,15 +14,7 @@ export const ProductSchema = z.object({
   price: z.any().refine((val): val is number => typeof val === 'number', {
     message: 'Price must be a number',
   }),
-  ingredients: z
-    .array(
-      z.object({
-        ingredientId: z.number(),
-        ingredientName: z.string().nonempty('Ingredient name is required'),
-        quantity: z.number().min(1, 'Quantity must be at least 1'),
-      }),
-    )
-    .min(1, 'At least one ingredient is required'),
+  ingredients: z.array(IngredientForProductSchema).min(1, 'At least one ingredient is required'),
   maxStockPossible: z.number().int().min(0, 'The stock cannot be negative'),
 });
 
@@ -37,11 +35,12 @@ export type ProductDelete = z.infer<typeof ProductDeleteSchema>;
 export type Product = z.infer<typeof ProductSchema>;
 export type ProductCreate = z.infer<typeof ProductCreateSchema>;
 export type ProductUpdate = z.infer<typeof ProductUpdateSchema>;
+export type IngredientForProduct = z.infer<typeof IngredientForProductSchema>;
 
-export interface ProductPagedResult {
-  content: Product[];
-  totalProducts: number;
-  totalPages: number;
-  number: number;
-  size: number;
-}
+export const ProductPagedResultSchema = z.object({
+  content: ProductSchema.array(),
+  totalProducts: z.number(),
+  totalPages: z.number(),
+  number: z.number(),
+  size: z.number(),
+});

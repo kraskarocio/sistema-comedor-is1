@@ -4,13 +4,13 @@ import {
   Product,
   ProductCreate,
   ProductDelete,
-  ProductPagedResult,
+  ProductPagedResultSchema,
   ProductSchema,
   ProductUpdate,
 } from '@/models/Product';
 
+import useApi from '../hooks/useApi';
 import { useHandleResponse } from './TokenContext';
-import { api } from './apiAdmin';
 
 const NUMBER_PRODUCTS_PER_PAGE = 10;
 const PRODUCT_ENDPOINT = '/products';
@@ -22,11 +22,12 @@ const PRODUCT_ENDPOINT = '/products';
  */
 export function useAllProducts(): UseQueryResult<Product[]> {
   const handleResponse = useHandleResponse();
+  const { callApi } = useApi();
 
   return useQuery<Product[]>({
     queryKey: ['products-all'],
     queryFn: async () => {
-      const response = await api({
+      const response = await callApi({
         method: 'GET',
         endpoint: PRODUCT_ENDPOINT,
       });
@@ -52,25 +53,20 @@ export function usePaginatedProducts(
   sortBy = 'name',
   sortDir: 'asc' | 'desc' = 'asc',
   name?: string,
-): UseQueryResult<ProductPagedResult> {
+): UseQueryResult {
   const handleResponse = useHandleResponse();
+  const { callApi } = useApi();
 
-  return useQuery<ProductPagedResult>({
+  return useQuery({
     queryKey: ['products', page, size, sortBy, sortDir, name ?? null],
     queryFn: async () => {
-      const response = await api({
+      const response = await callApi({
         method: 'GET',
         endpoint: `${PRODUCT_ENDPOINT}/pageable`,
         queryParams: { page, size, sortBy, sortDir, name },
       });
 
-      return handleResponse(response, (json: any) => ({
-        content: ProductSchema.array().parse(json.content),
-        totalProducts: json.totalIngredients,
-        totalPages: json.totalPages,
-        number: json.number,
-        size: json.size,
-      }));
+      return handleResponse(response, (json: unknown) => ProductPagedResultSchema.parse(json));
     },
   });
 }
@@ -83,11 +79,12 @@ export function usePaginatedProducts(
  */
 export function useProductSearchByName(name: string): UseQueryResult<Product[]> {
   const handleResponse = useHandleResponse();
+  const { callApi } = useApi();
 
-  return useQuery<Product[]>({
+  return useQuery({
     queryKey: ['products-search', name],
     queryFn: async () => {
-      const response = await api({
+      const response = await callApi({
         method: 'GET',
         endpoint: PRODUCT_ENDPOINT,
         queryParams: { name },
@@ -106,10 +103,11 @@ export function useProductSearchByName(name: string): UseQueryResult<Product[]> 
  */
 export function useProductCreate(): UseMutationResult<Product, Error, ProductCreate> {
   const handleResponse = useHandleResponse();
+  const { callApi } = useApi();
 
   return useMutation<Product, Error, ProductCreate>({
     mutationFn: async (data) => {
-      const response = await api({
+      const response = await callApi({
         method: 'POST',
         endpoint: PRODUCT_ENDPOINT,
         body: data,
@@ -127,10 +125,11 @@ export function useProductCreate(): UseMutationResult<Product, Error, ProductCre
  */
 export function useProductUpdate(): UseMutationResult<Product, Error, ProductUpdate> {
   const handleResponse = useHandleResponse();
+  const { callApi } = useApi();
 
   return useMutation<Product, Error, ProductUpdate>({
     mutationFn: async (data) => {
-      const response = await api({
+      const response = await callApi({
         method: 'PATCH',
         endpoint: `${PRODUCT_ENDPOINT}/${data.id}`,
         body: data,
@@ -148,10 +147,11 @@ export function useProductUpdate(): UseMutationResult<Product, Error, ProductUpd
  */
 export function useProductDelete(): UseMutationResult<void, Error, ProductDelete> {
   const handleResponse = useHandleResponse();
+  const { callApi } = useApi();
 
   return useMutation<void, Error, ProductDelete>({
     mutationFn: async (data) => {
-      const response = await api({
+      const response = await callApi({
         method: 'DELETE',
         endpoint: `${PRODUCT_ENDPOINT}/${data.id}`,
       });

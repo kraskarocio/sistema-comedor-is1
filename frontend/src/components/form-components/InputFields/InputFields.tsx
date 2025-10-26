@@ -1,9 +1,11 @@
 import { PhotoCamera, Visibility, VisibilityOff } from '@mui/icons-material';
-import { Avatar, Box, IconButton, InputAdornment, Typography } from '@mui/material';
+import { Avatar, IconButton, InputAdornment, Typography } from '@mui/material';
 import TextFieldMUI from '@mui/material/TextField';
 import { useEffect, useId, useState } from 'react';
 
 import { useFieldContext } from '@/config/form-context';
+
+import { BoxIcon } from './inputFields.styles';
 
 type FieldImageProps = {
   screen: string;
@@ -98,20 +100,7 @@ const FieldImage = ({ label, testId, fallbackIcon, screen }: FieldImageProps) =>
       {screen === 'SIGN_UP' || photoPreview ? (
         <Avatar src={photoPreview || undefined} sx={{ width: 100, height: 100 }} data-testid="photo-preview" />
       ) : (
-        <Box
-          sx={{
-            width: 100,
-            height: 100,
-            borderRadius: '50%',
-            backgroundColor: '#f0f0f0',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}
-          data-testid="photo-placeholder"
-        >
-          {fallbackIcon}
-        </Box>
+        <BoxIcon data-testid="photo-placeholder">{fallbackIcon}</BoxIcon>
       )}
       <input
         accept="image/jpeg,image/png,image/jpg"
@@ -175,7 +164,7 @@ export const PriceField = ({ label, testId }: { label: string; testId?: string }
       const formatted = formatPriceInput(raw);
       setDisplayValue(formatted);
     }
-  }, []);
+  }, [field.state.value]);
 
   return (
     <TextFieldMUI
@@ -183,7 +172,6 @@ export const PriceField = ({ label, testId }: { label: string; testId?: string }
       id={id}
       label={label}
       fullWidth
-      // value={field.state.value ?? ''}
       value={displayValue}
       onChange={(e) => handleChange(e.target.value)}
       onBlur={field.handleBlur}
