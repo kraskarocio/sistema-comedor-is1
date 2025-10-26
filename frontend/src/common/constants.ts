@@ -21,3 +21,5 @@ export type EntityType = 'product' | 'ingredient' | 'combo';
 export type Order = 'asc' | 'desc';
 
 export type SortableKeys = 'name' | 'price';
+
+export const SIZE_CELL = 53;

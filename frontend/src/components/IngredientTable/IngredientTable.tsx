@@ -1,4 +1,4 @@
-import { TablePagination } from '@mui/material';
+import { TablePagination, TableSortLabel } from '@mui/material';
 import Box from '@mui/material/Box';
 import Paper from '@mui/material/Paper';
 import Table from '@mui/material/Table';
@@ -10,37 +10,49 @@ import TableRow from '@mui/material/TableRow';
 import TextField from '@mui/material/TextField';
 import { useState } from 'react';
 
+import { Order, SIZE_CELL } from '@/common/constants';
 import { Ingredient } from '@/models/Ingredients.ts';
 import { IngredientEditAdminScreen } from '@/screens/admin/IngredientEditAdminScreen';
-import { useIngredientDelete, useIngredientSearchByName, usePaginatedIngredients } from '@/services/IngredientService';
+import { useIngredientDelete, usePaginatedIngredients } from '@/services/IngredientService';
 
 import { ActionsTable } from '../ProductsTable/ActionsTable';
+import { HeadCell, SortableKeys, headCells } from './constants';
 
 export function IngredientTable() {
   const FIRST_PAGE = 0;
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(10);
-  const [searchName, setSearchName] = useState('');
+  const [searchByName, setSearchByName] = useState('');
   const { mutate: deleteIngredient } = useIngredientDelete();
+  const [orderMode, setOrderMode] = useState<Order>('asc');
+  const [orderBy, setOrderBy] = useState<SortableKeys>('name');
 
-  const trimmedSearch = searchName.trim();
-  const isSearching = trimmedSearch.length > 0;
+  const { data, isLoading, error } = usePaginatedIngredients(
+    page,
+    rowsPerPage,
+    orderBy,
+    orderMode,
+    searchByName.trim() || undefined,
+  );
 
-  const paginated = usePaginatedIngredients(page, rowsPerPage, 'name', 'asc');
-  const searched = useIngredientSearchByName(trimmedSearch);
+  const ingredients = data?.content ?? [];
+  const total = data?.totalElements ?? 0;
+  const emptyRows = rowsPerPage - ingredients.length;
 
-  const ingredients = isSearching ? (searched.data ?? []) : (paginated.data?.content ?? []);
-  const isLoading = isSearching ? searched.isLoading : paginated.isLoading;
-  const total = isSearching ? (searched.data?.length ?? 0) : (paginated.data?.totalElements ?? 0);
+  const createSortHandler = (property: SortableKeys) => () => {
+    const isAsc = orderBy === property && orderMode === 'asc';
+    setOrderMode(isAsc ? 'desc' : 'asc');
+    setOrderBy(property);
+  };
 
   return (
     <Box sx={{ width: '100%' }}>
       <Paper sx={{ width: '100%', mb: 2, p: 2 }}>
         <TextField
           label="Search Ingredient"
-          value={searchName}
+          value={searchByName}
           onChange={(e) => {
-            setSearchName(e.target.value);
+            setSearchByName(e.target.value);
             setPage(FIRST_PAGE);
           }}
           fullWidth
@@ -50,9 +62,30 @@ export function IngredientTable() {
           <Table sx={{ minWidth: 750 }} aria-labelledby="tableTitle">
             <TableHead>
               <TableRow>
-                <TableCell>Name</TableCell>
-                <TableCell>Stock</TableCell>
-                <TableCell>Actions</TableCell>
+                {headCells.map((headCell: HeadCell) => {
+                  const isSortable = ['name', 'price'].includes(headCell.id);
+
+                  return (
+                    <TableCell
+                      key={headCell.id}
+                      align={headCell.numeric ? 'right' : 'left'}
+                      padding="normal"
+                      sortDirection={orderBy === headCell.id ? orderMode : false}
+                    >
+                      {isSortable ? (
+                        <TableSortLabel
+                          active={orderBy === headCell.id}
+                          direction={orderBy === headCell.id ? orderMode : 'asc'}
+                          onClick={createSortHandler(headCell.id as SortableKeys)}
+                        >
+                          {headCell.label}
+                        </TableSortLabel>
+                      ) : (
+                        headCell.label
+                      )}
+                    </TableCell>
+                  );
+                })}
               </TableRow>
             </TableHead>
             <TableBody>
@@ -61,6 +94,10 @@ export function IngredientTable() {
                   <TableCell colSpan={3} align="center">
                     Loading...
                   </TableCell>
+                </TableRow>
+              ) : error ? (
+                <TableRow>
+                  <TableCell colSpan={6}>Error al cargar productos</TableCell>
                 </TableRow>
               ) : ingredients.length > 0 ? (
                 ingredients.map((ingredient: Ingredient) => (
@@ -82,23 +119,26 @@ export function IngredientTable() {
                   </TableCell>
                 </TableRow>
               )}
+              {emptyRows > 0 && (
+                <TableRow style={{ height: SIZE_CELL * emptyRows }}>
+                  <TableCell colSpan={6} />
+                </TableRow>
+              )}
             </TableBody>
           </Table>
         </TableContainer>
-        {!isSearching && (
-          <TablePagination
-            rowsPerPageOptions={[10]}
-            component="div"
-            count={total}
-            rowsPerPage={rowsPerPage}
-            page={page}
-            onPageChange={(_, newPage) => setPage(newPage)}
-            onRowsPerPageChange={(e) => {
-              setRowsPerPage(parseInt(e.target.value, 10));
-              setPage(FIRST_PAGE);
-            }}
-          />
-        )}
+        <TablePagination
+          rowsPerPageOptions={[10]}
+          component="div"
+          count={total}
+          rowsPerPage={rowsPerPage}
+          page={page}
+          onPageChange={(_, newPage) => setPage(newPage)}
+          onRowsPerPageChange={(e) => {
+            setRowsPerPage(parseInt(e.target.value, 10));
+            setPage(FIRST_PAGE);
+          }}
+        />
       </Paper>
     </Box>
   );

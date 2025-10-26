@@ -2,7 +2,7 @@ import { Ingredient } from '@/models/Ingredients.ts';
 
 export type IngredientKeys = keyof Ingredient | 'actions';
 
-export type SortableKeys = Exclude<IngredientKeys, 'actions'>;
+export type SortableKeys = 'name' | 'stock';
 
 export interface HeadCell {
   id: IngredientKeys;
@@ -23,7 +23,7 @@ export const headCells: readonly HeadCell[] = [
   },
   {
     id: 'actions',
-    numeric: true,
+    numeric: false,
     label: 'Actions',
   },
 ];

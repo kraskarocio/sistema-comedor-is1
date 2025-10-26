@@ -9,7 +9,7 @@ import TableRow from '@mui/material/TableRow';
 import TextField from '@mui/material/TextField';
 import { useState } from 'react';
 
-import { Order, SortableKeys } from '@/common/constants';
+import { Order, SIZE_CELL, SortableKeys } from '@/common/constants';
 import { ComboEditAdminScreen } from '@/screens/admin/ComboEditAdminScreen';
 import { useComboDelete, usePaginatedCombos } from '@/services/ComboServices';
 import { formatPrice } from '@/utils/formatter';
@@ -89,7 +89,7 @@ export function CombosTable() {
                 </TableRow>
               )}
               {emptyRows > 0 && (
-                <TableRow style={{ height: 53 * emptyRows }}>
+                <TableRow style={{ height: SIZE_CELL * emptyRows }}>
                   <TableCell colSpan={6} />
                 </TableRow>
               )}

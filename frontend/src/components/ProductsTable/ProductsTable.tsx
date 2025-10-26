@@ -8,6 +8,7 @@ import TableRow from '@mui/material/TableRow';
 import TextField from '@mui/material/TextField';
 import { useState } from 'react';
 
+import { Order, SIZE_CELL, SortableKeys } from '@/common/constants';
 import { ProductEditAdminScreen } from '@/screens/admin/ProductEditAdminScreen';
 import { usePaginatedProducts, useProductDelete } from '@/services/ProductServices';
 import { formatPrice } from '@/utils/formatter';
@@ -15,7 +16,6 @@ import { formatPrice } from '@/utils/formatter';
 import { ActionsTable } from './ActionsTable';
 import { Pagination } from './Pagination';
 import { TableHeader } from './TableHeader';
-import { Order, SortableKeys } from '@/common/constants';
 
 export function ProductsTable() {
   const FIRST_PAGE = 0;
@@ -90,7 +90,7 @@ export function ProductsTable() {
                 </TableRow>
               )}
               {emptyRows > 0 && (
-                <TableRow style={{ height: 53 * emptyRows }}>
+                <TableRow style={{ height: SIZE_CELL * emptyRows }}>
                   <TableCell colSpan={6} />
                 </TableRow>
               )}
