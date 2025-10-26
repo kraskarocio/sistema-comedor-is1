@@ -1,8 +1,9 @@
-import { useQuery } from "@tanstack/react-query";
-import { BASE_API_URL } from "@/config/app-query-client";
-import { Marketeable, PagedResult, MarketeableFilters, mapPaged, toMarketeable } from "@/models/Marketeable";
-import { Product } from "@/models/Product";
-import { Combo } from "@/models/Combo";
+import { useQuery } from '@tanstack/react-query';
+
+import { BASE_API_URL } from '@/config/app-query-client';
+import { Combo } from '@/models/Combo';
+import { Marketeable, MarketeableFilters, PagedResult, mapPaged, toMarketeable } from '@/models/Marketeable';
+import { Product } from '@/models/Product';
 
 export type Endpoint = 'products' | 'combos';
 
@@ -11,10 +12,7 @@ type EndpointMap = {
   combos: Combo;
 };
 
-export function useMarketeableList<T extends Endpoint>(
-  endpoint: T,
-  filters: MarketeableFilters = {}
-) {
+export function useMarketeableList<T extends Endpoint>(endpoint: T, filters: MarketeableFilters = {}) {
   const { page = 1, pageSize = 10, sort = 'name', q } = filters;
 
   return useQuery<PagedResult<EndpointMap[T]>, Error, PagedResult<Marketeable>>({
@@ -45,9 +43,9 @@ export function useMarketeableList<T extends Endpoint>(
     },
     select: (data) => mapPaged(data, toMarketeable),
   });
-};
+}
 
-export function getMarketeable<T extends Endpoint>(endpoint: T, id: number) {
+export function useMarketeable<T extends Endpoint>(endpoint: T, id: number) {
   return useQuery<Marketeable | null, Error>({
     queryKey: [endpoint, id],
     queryFn: async (): Promise<Marketeable | null> => {
@@ -59,7 +57,7 @@ export function getMarketeable<T extends Endpoint>(endpoint: T, id: number) {
       if (!res.ok) throw new Error('Error al obtener item');
 
       const json: EndpointMap[T] = await res.json();
-      return toMarketeable(json); // <-- transforma DTO a Marketeable
+      return toMarketeable(json);
     },
   });
 }
