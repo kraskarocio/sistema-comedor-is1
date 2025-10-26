@@ -45,7 +45,6 @@ export function useMarketeableList<T extends Endpoint>(endpoint: T, filters: Mar
     select: (data) => mapPaged(data, toMarketeable),
   });
 }
-}
 
 export function useMarketeable<T extends Endpoint>(endpoint: T, id: number) {
   return useQuery<Marketeable | null, Error>({
