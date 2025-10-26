@@ -52,6 +52,7 @@ export function IngredientTable() {
               <TableRow>
                 <TableCell>Name</TableCell>
                 <TableCell>Stock</TableCell>
+                <TableCell>Actions</TableCell>
               </TableRow>
             </TableHead>
             <TableBody>
