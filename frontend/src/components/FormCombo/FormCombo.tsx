@@ -86,7 +86,7 @@ export const FormCombo = ({ title, mode, onSubmit, submitError, initialData }: F
 
   return (
     <>
-      <Typography style={{ color: 'black' }} fontWeight="bold" variant="h3">
+      <Typography fontWeight="bold" variant="h3">
         {title}
       </Typography>
       <Typography style={{ color: 'grey' }} variant="h6">

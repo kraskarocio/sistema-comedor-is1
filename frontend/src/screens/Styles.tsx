@@ -16,7 +16,7 @@ export const CommonBox = styled(Box)`
 export const CardBox = styled(Box)`
   display: flex;
   flex-direction: column;
-  background-color: ${alpha(theme.palette.brand.light, 0.15)};
+  background-color: ${alpha(theme.palette.brand.dark, 0.80)};
   gap: 1.5rem;
   border-radius: 20px;
   padding: 30px;

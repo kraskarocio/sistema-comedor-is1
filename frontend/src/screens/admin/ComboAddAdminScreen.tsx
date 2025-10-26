@@ -9,7 +9,7 @@ export function ComboAddAdminScreen() {
 
   return (
     <CommonAdminLayout>
-      <CommonBox style={{ padding: '1rem 0' }}>
+      <CommonBox style={{ padding: '1rem 0', minHeight: 'auto' }}>
         <CardBox>
           <FormCombo mode="create" title="Add combo" onSubmit={mutate} submitError={error} />
         </CardBox>

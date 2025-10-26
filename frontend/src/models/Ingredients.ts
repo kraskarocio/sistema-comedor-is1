@@ -31,5 +31,4 @@ export const IngredientPagedResultSchema = z.object({
   size: z.number(),
 });
 
-
 export type IngredientPagedResult = z.infer<typeof IngredientPagedResultSchema>;

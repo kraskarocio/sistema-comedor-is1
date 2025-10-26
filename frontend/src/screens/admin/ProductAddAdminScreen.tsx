@@ -9,7 +9,7 @@ export function ProductAddAdminScreen() {
 
   return (
     <CommonAdminLayout>
-      <CommonBox style={{ padding: '1rem 0' }}>
+      <CommonBox style={{ padding: '1rem 0', minHeight: 'auto' }}>
         <CardBox>
           <FormProduct mode="create" title={'Add product'} onSubmit={mutate} submitError={error} />
         </CardBox>

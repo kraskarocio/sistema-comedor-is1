@@ -90,7 +90,7 @@ export const FormProduct = ({ title, mode, onSubmit, submitError, initialData }:
 
   return (
     <>
-      <Typography style={{ color: 'black' }} fontWeight="bold" variant="h3">
+      <Typography fontWeight="bold" variant="h3">
         {title}
       </Typography>
       <Typography style={{ color: 'grey' }} variant="h6">

@@ -1,4 +1,4 @@
-import { Paper, Typography } from '@mui/material';
+import { Typography } from '@mui/material';
 
 import { useAppForm } from '@/config/use-app-form';
 import { IngredientCreate, IngredientCreateSchema, IngredientUpdate } from '@/models/Ingredients';
@@ -38,11 +38,13 @@ export default function IngredientForm({ title, mode, onSubmit, submitError, ini
   });
 
   return (
-    <Paper elevation={2} sx={{ p: 3, maxWidth: 720, mx: 'auto' }}>
-      <Typography variant="h5" sx={{ mb: 2 }}>
+    <>
+      <Typography fontWeight="bold" variant="h3">
         {title}
       </Typography>
-
+      <Typography style={{ color: 'grey' }} variant="h6">
+        Please, complete this form
+      </Typography>
       <formData.AppForm>
         <formData.FormContainer extraError={submitError}>
           <formData.AppField name="name" children={(field) => <field.TextField label="Name" testId="name-input" />} />
@@ -52,6 +54,6 @@ export default function IngredientForm({ title, mode, onSubmit, submitError, ini
           />
         </formData.FormContainer>
       </formData.AppForm>
-    </Paper>
+    </>
   );
 }

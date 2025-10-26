@@ -35,6 +35,8 @@ export type Routes = {
 
 export const ROUTES: Routes = {
   LOGGED_OUT: [
+    { path: '/admin/ingredients', component: <IngredientAdminScreen /> },
+    { path: '/admin/ingredients/add', component: <AdminIngredientAddScreen /> },
     { path: '/admin/products', component: <ProductAdminScreen /> },
     { path: '/admin/products/add', component: <ProductAddAdminScreen /> },
     { path: '/admin/products', component: <ProductAdminScreen /> },

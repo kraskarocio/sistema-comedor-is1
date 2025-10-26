@@ -23,10 +23,6 @@ export const TextField = ({ label, testId }: FieldProps) => {
   return <FieldWithType type="text" label={label} testId={testId} />;
 };
 
-export const NumberField = ({ label, testId }: FieldProps) => {
-  return <FieldWithType type="number" label={label} testId={testId} />;
-};
-
 export const PasswordField = ({ label }: FieldProps) => {
   return <FieldWithType type="password" label={label} testId="password-input" />;
 };
@@ -72,6 +68,36 @@ const FieldWithType = ({ label, type, testId }: { label: string; type: string; t
               ),
             }
           : undefined,
+      }}
+    />
+  );
+};
+
+export const NumberField = ({ label, testId }: FieldProps) => {
+  const id = useId();
+  const field = useFieldContext<number>();
+  const errorMessage = field.state.meta.errors[0]?.message || '';
+
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = e.target.value;
+    const parsed = value === '' ? 0 : parseInt(value, 10);
+    field.handleChange(parsed);
+  };
+
+  return (
+    <TextFieldMUI
+      type="number"
+      id={id}
+      label={label}
+      fullWidth
+      value={field.state.value ?? ''}
+      onChange={handleChange}
+      onBlur={field.handleBlur}
+      error={!!errorMessage}
+      helperText={errorMessage || ' '}
+      data-testid={testId}
+      slotProps={{
+        formHelperText: { sx: { minHeight: '1rem' } },
       }}
     />
   );

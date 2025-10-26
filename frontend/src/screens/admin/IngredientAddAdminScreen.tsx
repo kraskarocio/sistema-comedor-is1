@@ -9,7 +9,7 @@ export default function AdminIngredientAddScreen() {
 
   return (
     <CommonAdminLayout>
-      <CommonBox style={{ padding: '2rem 0' }}>
+      <CommonBox style={{ padding: '2rem 0', minHeight: 'auto' }}>
         <CardBox>
           <IngredientForm mode="create" title="Add ingredient" onSubmit={mutate} submitError={error} />
         </CardBox>
