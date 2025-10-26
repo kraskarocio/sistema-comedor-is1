@@ -9,14 +9,13 @@ import TableRow from '@mui/material/TableRow';
 import TextField from '@mui/material/TextField';
 import { useState } from 'react';
 
-import { Order } from '@/common/constants';
+import { Order, SortableKeys } from '@/common/constants';
+import { ComboEditAdminScreen } from '@/screens/admin/ComboEditAdminScreen';
 import { useComboDelete, usePaginatedCombos } from '@/services/ComboServices';
 import { formatPrice } from '@/utils/formatter';
 
 import { ActionsTable } from '../ProductsTable/ActionsTable';
 import { TableHeader } from '../ProductsTable/TableHeader';
-import { SortableKeys } from './constants';
-import { ComboEditAdminScreen } from '@/screens/admin/ComboEditAdminScreen';
 
 export function CombosTable() {
   const FIRST_PAGE = 0;

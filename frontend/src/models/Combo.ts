@@ -44,3 +44,5 @@ export const ComboPagedResultSchema = z.object({
   number: z.number(),
   size: z.number(),
 });
+
+export type ComboPagedResult = z.infer<typeof ComboPagedResultSchema>;

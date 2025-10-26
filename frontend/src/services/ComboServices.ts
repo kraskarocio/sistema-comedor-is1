@@ -4,6 +4,7 @@ import {
   Combo,
   ComboCreate,
   ComboDelete,
+  ComboPagedResult,
   ComboPagedResultSchema,
   ComboSchema,
   ComboUpdate,
@@ -24,11 +25,11 @@ export function usePaginatedCombos(
   sortBy = 'name',
   sortDir: 'asc' | 'desc' = 'asc',
   name?: string,
-): UseQueryResult {
+): UseQueryResult<ComboPagedResult> {
   const handleResponse = useHandleResponse();
   const { callApi } = useApi();
 
-  return useQuery({
+  return useQuery<ComboPagedResult>({
     queryKey: ['combos', page, size, sortBy, sortDir, name ?? null],
     queryFn: async () => {
       const response = await callApi({

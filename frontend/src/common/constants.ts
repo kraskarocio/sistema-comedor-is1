@@ -19,3 +19,5 @@ export const genderOptions: GenderOption[] = [
 export type EntityType = 'product' | 'ingredient' | 'combo';
 
 export type Order = 'asc' | 'desc';
+
+export type SortableKeys = 'name' | 'price';

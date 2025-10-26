@@ -18,14 +18,6 @@ export const IngredientDeleteSchema = z.object({
   id: z.number().int().positive(),
 });
 
-export interface IngredientPagedResult {
-  content: Ingredient[];
-  totalIngredients: number;
-  totalPages: number;
-  number: number;
-  size: number;
-}
-
 export type IngredientDelete = z.infer<typeof IngredientDeleteSchema>;
 export type Ingredient = z.infer<typeof IngredientSchema>;
 export type IngredientCreate = z.infer<typeof IngredientCreateSchema>;
@@ -38,3 +30,6 @@ export const IngredientPagedResultSchema = z.object({
   number: z.number(),
   size: z.number(),
 });
+
+
+export type IngredientPagedResult = z.infer<typeof IngredientPagedResultSchema>;

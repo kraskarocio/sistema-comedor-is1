@@ -44,3 +44,5 @@ export const ProductPagedResultSchema = z.object({
   number: z.number(),
   size: z.number(),
 });
+
+export type ProductPagedResult = z.infer<typeof ProductPagedResultSchema>;

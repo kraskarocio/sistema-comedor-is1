@@ -4,6 +4,7 @@ import {
   Product,
   ProductCreate,
   ProductDelete,
+  ProductPagedResult,
   ProductPagedResultSchema,
   ProductSchema,
   ProductUpdate,
@@ -53,11 +54,11 @@ export function usePaginatedProducts(
   sortBy = 'name',
   sortDir: 'asc' | 'desc' = 'asc',
   name?: string,
-): UseQueryResult {
+): UseQueryResult<ProductPagedResult> {
   const handleResponse = useHandleResponse();
   const { callApi } = useApi();
 
-  return useQuery({
+  return useQuery<ProductPagedResult>({
     queryKey: ['products', page, size, sortBy, sortDir, name ?? null],
     queryFn: async () => {
       const response = await callApi({

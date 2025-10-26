@@ -15,7 +15,7 @@ import { formatPrice } from '@/utils/formatter';
 import { ActionsTable } from './ActionsTable';
 import { Pagination } from './Pagination';
 import { TableHeader } from './TableHeader';
-import { Order, SortableKeys } from './constants';
+import { Order, SortableKeys } from '@/common/constants';
 
 export function ProductsTable() {
   const FIRST_PAGE = 0;

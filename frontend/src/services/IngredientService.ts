@@ -57,11 +57,11 @@ export function usePaginatedIngredients(
   sortBy: string = 'name',
   sortDir: 'asc' | 'desc' = 'asc',
   name?: string,
-): UseQueryResult {
+): UseQueryResult<IngredientPagedResult> {
   const getAccessToken = useAccessTokenGetter();
   const handleResponse = useHandleResponse();
 
-  return useQuery({
+  return useQuery<IngredientPagedResult>({
     queryKey: ['ingredients', page, size, sortBy, sortDir, name ?? null],
     queryFn: async (): Promise<IngredientPagedResult> => {
       const queryParams = new URLSearchParams({

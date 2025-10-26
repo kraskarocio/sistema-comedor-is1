@@ -1,11 +1,12 @@
-import { ProductDTO } from '@/models/ProductDTO';
+import { Combo } from '@/models/Combo';
+import { Product } from '@/models/Product';
 
-export type ProductKeys = keyof ProductDTO | 'actions';
+export type Keys = keyof Product | keyof Combo | 'actions';
 
 export type SortableKeys = 'name' | 'price';
 
 export interface HeadCell {
-  id: ProductKeys;
+  id: Keys;
   label: string;
   numeric: boolean;
 }
