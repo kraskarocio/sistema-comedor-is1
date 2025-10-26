@@ -37,12 +37,14 @@ export type ProductCreate = z.infer<typeof ProductCreateSchema>;
 export type ProductUpdate = z.infer<typeof ProductUpdateSchema>;
 export type IngredientForProduct = z.infer<typeof IngredientForProductSchema>;
 
-export const ProductPagedResultSchema = z.object({
-  content: ProductSchema.array(),
-  totalProducts: z.number(),
-  totalPages: z.number(),
-  number: z.number(),
-  size: z.number(),
-});
+export const ProductPagedResultSchema = z
+  .object({
+    content: ProductSchema.array(),
+    totalElements: z.number(),
+    totalPages: z.number(),
+    number: z.number(),
+    size: z.number(),
+  })
+  .loose();
 
 export type ProductPagedResult = z.infer<typeof ProductPagedResultSchema>;

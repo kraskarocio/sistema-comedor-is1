@@ -37,12 +37,14 @@ export type ComboUpdate = z.infer<typeof ComboUpdateSchema>;
 export type ComboDelete = z.infer<typeof ComboDeleteSchema>;
 export type ComboProduct = z.infer<typeof ComboProductForComboSchema>;
 
-export const ComboPagedResultSchema = z.object({
-  content: ComboSchema.array(),
-  totalCombos: z.number(),
-  totalPages: z.number(),
-  number: z.number(),
-  size: z.number(),
-});
+export const ComboPagedResultSchema = z
+  .object({
+    content: ComboSchema.array(),
+    totalElements: z.number(),
+    totalPages: z.number(),
+    number: z.number(),
+    size: z.number(),
+  })
+  .loose();
 
 export type ComboPagedResult = z.infer<typeof ComboPagedResultSchema>;

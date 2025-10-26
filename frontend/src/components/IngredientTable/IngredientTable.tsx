@@ -7,11 +7,12 @@ import TableCell from '@mui/material/TableCell';
 import TableContainer from '@mui/material/TableContainer';
 import TableHead from '@mui/material/TableHead';
 import TableRow from '@mui/material/TableRow';
+import TextField from '@mui/material/TextField';
 import { useState } from 'react';
 
 import { Ingredient } from '@/models/Ingredients.ts';
 import { IngredientEditAdminScreen } from '@/screens/admin/IngredientEditAdminScreen';
-import { useIngredientDelete, usePaginatedIngredients } from '@/services/IngredientService';
+import { useIngredientDelete, useIngredientSearchByName, usePaginatedIngredients } from '@/services/IngredientService';
 
 import { ActionsTable } from '../ProductsTable/ActionsTable';
 
@@ -19,15 +20,32 @@ export function IngredientTable() {
   const FIRST_PAGE = 0;
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(10);
-  // const [searchName, setSearchName] = useState('');
+  const [searchName, setSearchName] = useState('');
   const { mutate: deleteIngredient } = useIngredientDelete();
 
-  const { data, isLoading } = usePaginatedIngredients(page, rowsPerPage, 'name', 'asc');
-  const ingredients = data?.content ?? [];
+  const trimmedSearch = searchName.trim();
+  const isSearching = trimmedSearch.length > 0;
+
+  const paginated = usePaginatedIngredients(page, rowsPerPage, 'name', 'asc');
+  const searched = useIngredientSearchByName(trimmedSearch);
+
+  const ingredients = isSearching ? (searched.data ?? []) : (paginated.data?.content ?? []);
+  const isLoading = isSearching ? searched.isLoading : paginated.isLoading;
+  const total = isSearching ? (searched.data?.length ?? 0) : (paginated.data?.totalElements ?? 0);
 
   return (
     <Box sx={{ width: '100%' }}>
-      <Paper sx={{ width: '100%', mb: 2 }}>
+      <Paper sx={{ width: '100%', mb: 2, p: 2 }}>
+        <TextField
+          label="Search Ingredient"
+          value={searchName}
+          onChange={(e) => {
+            setSearchName(e.target.value);
+            setPage(FIRST_PAGE);
+          }}
+          fullWidth
+          sx={{ mb: 2 }}
+        />
         <TableContainer>
           <Table sx={{ minWidth: 750 }} aria-labelledby="tableTitle">
             <TableHead>
@@ -66,18 +84,20 @@ export function IngredientTable() {
             </TableBody>
           </Table>
         </TableContainer>
-        <TablePagination
-          rowsPerPageOptions={[10]}
-          component="div"
-          count={data?.totalIngredients ?? 0}
-          rowsPerPage={rowsPerPage}
-          page={page}
-          onPageChange={(_, newPage) => setPage(newPage)}
-          onRowsPerPageChange={(e) => {
-            setRowsPerPage(parseInt(e.target.value, 10));
-            setPage(FIRST_PAGE);
-          }}
-        />
+        {!isSearching && (
+          <TablePagination
+            rowsPerPageOptions={[10]}
+            component="div"
+            count={total}
+            rowsPerPage={rowsPerPage}
+            page={page}
+            onPageChange={(_, newPage) => setPage(newPage)}
+            onRowsPerPageChange={(e) => {
+              setRowsPerPage(parseInt(e.target.value, 10));
+              setPage(FIRST_PAGE);
+            }}
+          />
+        )}
       </Paper>
     </Box>
   );

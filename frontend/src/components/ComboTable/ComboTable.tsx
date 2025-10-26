@@ -99,7 +99,7 @@ export function CombosTable() {
         <TablePagination
           rowsPerPageOptions={[10]}
           component="div"
-          count={data?.totalCombos ?? 0}
+          count={data?.totalElements ?? 0}
           rowsPerPage={rowsPerPage}
           page={page}
           onPageChange={(_, newPage) => setPage(newPage)}

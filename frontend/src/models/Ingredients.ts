@@ -23,12 +23,14 @@ export type Ingredient = z.infer<typeof IngredientSchema>;
 export type IngredientCreate = z.infer<typeof IngredientCreateSchema>;
 export type IngredientUpdate = z.infer<typeof IngredientUpdateSchema>;
 
-export const IngredientPagedResultSchema = z.object({
-  content: IngredientSchema.array(),
-  totalIngredients: z.number(),
-  totalPages: z.number(),
-  number: z.number(),
-  size: z.number(),
-});
+export const IngredientPagedResultSchema = z
+  .object({
+    content: IngredientSchema.array(),
+    totalElements: z.number(),
+    totalPages: z.number(),
+    number: z.number(),
+    size: z.number(),
+  })
+  .loose();
 
 export type IngredientPagedResult = z.infer<typeof IngredientPagedResultSchema>;
