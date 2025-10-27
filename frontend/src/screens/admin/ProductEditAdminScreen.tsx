@@ -1,11 +1,10 @@
 import { useState } from 'react';
 
+import { BoxForModal } from '@/common/styles';
 import { FeedbackSnackbar } from '@/components/FeedbackSnackbar/FeedbackSnackbar';
 import { FormProduct } from '@/components/FormProduct/FormProduct';
 import { Product } from '@/models/Product';
 import { useProductUpdate } from '@/services/ProductServices';
-
-import { CardBox } from '../Styles';
 
 export function ProductEditAdminScreen({ item, onClose }: { item: Product; onClose: () => void }) {
   const { mutate, error } = useProductUpdate();
@@ -15,7 +14,7 @@ export function ProductEditAdminScreen({ item, onClose }: { item: Product; onClo
 
   return (
     <>
-      <CardBox>
+      <BoxForModal>
         <FormProduct
           title="product"
           mode="edit"
@@ -37,7 +36,7 @@ export function ProductEditAdminScreen({ item, onClose }: { item: Product; onClo
           submitError={error}
           initialData={item}
         />
-      </CardBox>
+      </BoxForModal>
       <FeedbackSnackbar
         open={showSuccess}
         message="Product updated successfully."

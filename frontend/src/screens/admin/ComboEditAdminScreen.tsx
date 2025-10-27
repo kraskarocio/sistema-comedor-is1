@@ -5,7 +5,7 @@ import { FormCombo } from '@/components/FormCombo/FormCombo';
 import { Combo } from '@/models/Combo';
 import { useComboUpdate } from '@/services/ComboServices';
 
-import { CardBox } from '../Styles';
+import { BoxForModal } from '@/common/styles';
 
 export function ComboEditAdminScreen({ item, onClose }: { item: Combo; onClose: () => void }) {
   const { mutate, error } = useComboUpdate();
@@ -15,7 +15,7 @@ export function ComboEditAdminScreen({ item, onClose }: { item: Combo; onClose: 
 
   return (
     <>
-      <CardBox>
+      <BoxForModal>
         <FormCombo
           title="Edit combo"
           mode="edit"
@@ -37,7 +37,7 @@ export function ComboEditAdminScreen({ item, onClose }: { item: Combo; onClose: 
           submitError={error}
           initialData={item}
         />
-      </CardBox>
+      </BoxForModal>
 
       <FeedbackSnackbar
         open={showSuccess}
