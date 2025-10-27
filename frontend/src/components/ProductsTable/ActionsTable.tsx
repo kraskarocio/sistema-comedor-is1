@@ -21,14 +21,7 @@ export function ActionsTable<T>({ typeItem, row, EditComponent, onDelete }: Acti
   return (
     <>
       <TableCell align="right">
-        <Grid
-          justifySelf={'end'}
-          display={'flex'}
-          flexDirection={'row'}
-          rowGap={'1rem'}
-          data-testid="hola"
-          gap={'1rem'}
-        >
+        <Grid display="flex" flexDirection="row" justifyContent="flex-end" gap="1rem">
           <Button
             variant="outlined"
             startIcon={<ModeEditIcon />}
