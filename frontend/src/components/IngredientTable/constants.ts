@@ -23,7 +23,7 @@ export const headCells: readonly HeadCell[] = [
   },
   {
     id: 'actions',
-    numeric: false,
+    numeric: true,
     label: 'Actions',
   },
 ];

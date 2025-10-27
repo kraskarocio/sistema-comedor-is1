@@ -1,4 +1,4 @@
-import { Box, alpha } from '@mui/material';
+import { Box } from '@mui/material';
 import styled from 'styled-components';
 
 import { theme } from '@/config/theme';
@@ -16,7 +16,7 @@ export const CommonBox = styled(Box)`
 export const CardBox = styled(Box)`
   display: flex;
   flex-direction: column;
-  background-color: ${alpha(theme.palette.brand.dark, 0.80)};
+  background-color: ${theme.palette.brand.dark};
   gap: 1.5rem;
   border-radius: 20px;
   padding: 30px;

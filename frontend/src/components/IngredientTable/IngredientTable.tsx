@@ -46,7 +46,7 @@ export function IngredientTable() {
   };
 
   return (
-    <Box sx={{ width: '100%' }}>
+    <Box sx={{ width: '90%' }}>
       <Paper sx={{ width: '100%', mb: 2, p: 2 }}>
         <TextField
           label="Search Ingredient"
@@ -63,7 +63,7 @@ export function IngredientTable() {
             <TableHead>
               <TableRow>
                 {headCells.map((headCell: HeadCell) => {
-                  const isSortable = ['name', 'price'].includes(headCell.id);
+                  const isSortable = ['name', 'stock'].includes(headCell.id);
 
                   return (
                     <TableCell
@@ -103,7 +103,7 @@ export function IngredientTable() {
                 ingredients.map((ingredient: Ingredient) => (
                   <TableRow key={ingredient.id}>
                     <TableCell>{ingredient.name}</TableCell>
-                    <TableCell>{ingredient.stock}</TableCell>
+                    <TableCell align={'right'}>{ingredient.stock}</TableCell>
                     <ActionsTable
                       typeItem={'ingredient'}
                       row={ingredient}

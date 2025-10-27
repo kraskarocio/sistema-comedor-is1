@@ -1,11 +1,10 @@
 import { useState } from 'react';
 
+import { BoxForModal } from '@/common/styles';
 import { FeedbackSnackbar } from '@/components/FeedbackSnackbar/FeedbackSnackbar';
 import IngredientForm from '@/components/IngredientForm/IngredientForm';
 import { Ingredient } from '@/models/Ingredients';
 import { useIngredientUpdate } from '@/services/IngredientService';
-
-import { CardBox } from '../Styles';
 
 export function IngredientEditAdminScreen({ item, onClose }: { item: Ingredient; onClose: () => void }) {
   const { mutate, error } = useIngredientUpdate();
@@ -15,7 +14,7 @@ export function IngredientEditAdminScreen({ item, onClose }: { item: Ingredient;
 
   return (
     <>
-      <CardBox>
+      <BoxForModal>
         <IngredientForm
           mode="edit"
           title="Edit ingredient"
@@ -37,7 +36,7 @@ export function IngredientEditAdminScreen({ item, onClose }: { item: Ingredient;
           submitError={error}
           initialData={item}
         />
-      </CardBox>
+      </BoxForModal>
       <FeedbackSnackbar
         open={showSuccess}
         message="Ingredient updated successfully."

@@ -1,6 +1,6 @@
 import DeleteIcon from '@mui/icons-material/Delete';
 import ModeEditIcon from '@mui/icons-material/ModeEdit';
-import { Button, Modal, TableCell } from '@mui/material';
+import { Button, Grid, Modal, TableCell } from '@mui/material';
 import { useState } from 'react';
 
 import { EntityType } from '@/common/constants';
@@ -21,33 +21,41 @@ export function ActionsTable<T>({ typeItem, row, EditComponent, onDelete }: Acti
   return (
     <>
       <TableCell align="right">
-        <Button
-          variant="outlined"
-          startIcon={<ModeEditIcon />}
-          size="small"
-          color="primary"
-          onClick={() => {
-            setOpenModalEdit(true);
-          }}
+        <Grid
+          justifySelf={'end'}
+          display={'flex'}
+          flexDirection={'row'}
+          rowGap={'1rem'}
+          data-testid="hola"
+          gap={'1rem'}
         >
-          Edit
-        </Button>
-        <Button
-          variant="outlined"
-          startIcon={<DeleteIcon />}
-          size="small"
-          color="error"
-          onClick={() => setOpenModalDelete(true)}
-        >
-          Delete
-        </Button>
+          <Button
+            variant="outlined"
+            startIcon={<ModeEditIcon />}
+            size="small"
+            color="primary"
+            onClick={() => {
+              setOpenModalEdit(true);
+            }}
+          >
+            Edit
+          </Button>
+          <Button
+            variant="outlined"
+            startIcon={<DeleteIcon />}
+            size="small"
+            color="error"
+            onClick={() => setOpenModalDelete(true)}
+          >
+            Delete
+          </Button>
+        </Grid>
       </TableCell>
       <Modal
         open={openModalEdit}
         onClose={() => {
           setOpenModalEdit(false);
         }}
-        closeAfterTransition
       >
         <EditComponent
           item={row}
@@ -56,7 +64,7 @@ export function ActionsTable<T>({ typeItem, row, EditComponent, onDelete }: Acti
           }}
         />
       </Modal>
-      <Modal open={openModalDelete} onClose={() => setOpenModalDelete(false)} closeAfterTransition>
+      <Modal open={openModalDelete} onClose={() => setOpenModalDelete(false)}>
         <ConfirmDelete
           onClose={() => setOpenModalDelete(false)}
           typeItem={typeItem}

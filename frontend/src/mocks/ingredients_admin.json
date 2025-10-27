@@ -1,26 +1,26 @@
 [
   {
-    "ingredientId": 1,
+    "id": 1,
     "name": "Tomato",
     "stock": 2
   },
   {
-    "ingredientId": 2,
+    "id": 2,
     "name": "Mozzarella",
     "stock": 1
   },
   {
-    "ingredientId": 3,
+    "id": 3,
     "name": "Basil",
     "stock": 5
   },
   {
-    "ingredientId": 4,
+    "id": 4,
     "name": "Olive Oil",
     "stock": 1
   },
   {
-    "ingredientId": 5,
+    "id": 5,
     "name": "Garlic",
     "stock": 3
   }
