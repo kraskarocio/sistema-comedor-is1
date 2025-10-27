@@ -1,6 +1,8 @@
-import { Box, Button, Stack, Typography } from '@mui/material';
+import { Button, Stack, Typography } from '@mui/material';
 
 import { EntityType } from '@/common/constants';
+
+import { BoxForModal } from './ConfirmDelete.styles';
 
 interface ConfirmDeleteProps {
   onClose: () => void;
@@ -8,22 +10,9 @@ interface ConfirmDeleteProps {
   typeItem: EntityType;
 }
 
-export const ConfirmDelete = ({ onClose, typeItem }: ConfirmDeleteProps) => {
-  const onConfirm = () => {};
+export const ConfirmDelete = ({ onClose, typeItem, onConfirm }: ConfirmDeleteProps) => {
   return (
-    <Box
-      sx={{
-        position: 'absolute',
-        top: '50%',
-        left: '50%',
-        transform: 'translate(-50%, -50%)',
-        bgcolor: 'background.paper',
-        boxShadow: 24,
-        p: 4,
-        borderRadius: 2,
-        minWidth: 300,
-      }}
-    >
+    <BoxForModal>
       <Typography variant="h6" component="h2" gutterBottom>
         Are you sure you want to delete this {typeItem}?
       </Typography>
@@ -35,6 +24,6 @@ export const ConfirmDelete = ({ onClose, typeItem }: ConfirmDeleteProps) => {
           Confirm
         </Button>
       </Stack>
-    </Box>
+    </BoxForModal>
   );
 };
