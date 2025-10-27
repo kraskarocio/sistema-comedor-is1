@@ -1,4 +1,4 @@
-import { Box } from '@mui/material';
+import { Box, Button } from '@mui/material';
 import styled from 'styled-components';
 
 import { theme } from '@/config/theme';
@@ -17,4 +17,16 @@ export const BoxForModal = styled(Box)`
   gap: 1.5rem;
   display: flex;
   flex-direction: column;
+`;
+
+export const ButtonStyled = styled(Button)`
+  && {
+    color: #ffffff;
+    font-weight: bold;
+    background-color: #29c4b5;
+
+    &:hover {
+      background-color: #25b1a5;
+    }
+  }
 `;

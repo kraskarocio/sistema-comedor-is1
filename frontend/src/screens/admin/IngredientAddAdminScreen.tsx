@@ -1,11 +1,12 @@
 import { useState } from 'react';
 
+import { ButtonBack } from '@/components/ButtonBack/ButtonBack';
+import { FeedbackSnackbar } from '@/components/FeedbackSnackbar/FeedbackSnackbar';
 import { CommonAdminLayout } from '@/layouts/CommonAdminLayout/CommonAdminLayout';
 import { useIngredientCreate } from '@/services/IngredientService';
 
 import IngredientForm from '../../components/IngredientForm/IngredientForm';
 import { CardBox, CommonBox } from '../Styles';
-import { FeedbackSnackbar } from '@/components/FeedbackSnackbar/FeedbackSnackbar';
 
 export default function AdminIngredientAddScreen() {
   const { mutate, error } = useIngredientCreate();
@@ -14,6 +15,7 @@ export default function AdminIngredientAddScreen() {
 
   return (
     <CommonAdminLayout>
+      <ButtonBack to="/admin/ingredients" />
       <CommonBox style={{ padding: '2rem 0', minHeight: 'auto' }}>
         <CardBox>
           <IngredientForm
