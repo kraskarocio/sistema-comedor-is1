@@ -74,7 +74,10 @@ export const FormCombo = forwardRef<FormRef, FormComboProps>(
     const handleAddProduct = () => {
       const selectedProductObject = JSON.parse(selectedProduct);
       if (selectedProductObject && !products.find((p) => p.productId === selectedProductObject.id)) {
-        setProducts([...products, { ...selectedProductObject, productName: selectedProductObject.name, quantity: 1 }]);
+        setProducts([
+          ...products,
+          { productId: selectedProductObject.id, productName: selectedProductObject.name, quantity: 1 },
+        ]);
       }
     };
 

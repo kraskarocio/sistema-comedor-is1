@@ -8,9 +8,10 @@
     "ingredients": [
       {
         "ingredientId": 302,
+        "ingredientName": "tomates",
         "quantity": 800.0
       }
     ],
-    "maxStockPossible": 0
+    "maxStockPossible": 10
   }
 ]
