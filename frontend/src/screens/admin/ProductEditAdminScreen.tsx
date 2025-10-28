@@ -16,7 +16,7 @@ export function ProductEditAdminScreen({ item, onClose }: { item: Product; onClo
     <>
       <BoxForModal>
         <FormProduct
-          title="product"
+          title="Edit product"
           mode="edit"
           onSubmit={(data) => {
             mutate(data, {

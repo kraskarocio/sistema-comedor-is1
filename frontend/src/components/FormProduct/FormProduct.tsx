@@ -6,7 +6,13 @@ import { Box, Button, Grid, IconButton, List, ListItem, MenuItem, TextField, Typ
 import { useEffect, useState } from 'react';
 
 import { useAppForm } from '@/config/use-app-form';
-import { IngredientForProduct, ProductCreate, ProductCreateSchema, ProductUpdate } from '@/models/Product';
+import {
+  IngredientForProduct,
+  ProductCreate,
+  ProductCreateSchema,
+  ProductFormInitialSchema,
+  ProductUpdate,
+} from '@/models/Product';
 import { useAllIngredients } from '@/services/IngredientService';
 
 type FormProductProps =
@@ -22,12 +28,15 @@ type FormProductProps =
       title: string;
       onSubmit: (value: ProductUpdate) => void;
       submitError: Error | null;
-      initialData: ProductUpdate;
+      initialData: ProductFormInitialSchema;
     };
 
 export const FormProduct = ({ title, mode, onSubmit, submitError, initialData }: FormProductProps) => {
   const [selectedIngredient, setSelectedIngredient] = useState<string>('');
-  const [ingredients, setIngredients] = useState<IngredientForProduct[]>(initialData?.ingredients ?? []);
+
+  const [ingredients, setIngredients] = useState<IngredientForProduct[]>(
+    ((mode === 'edit' ? initialData.ingredients : initialData?.ingredients) as IngredientForProduct[]) ?? [],
+  );
 
   const { data: availableIngredients = [], isLoading } = useAllIngredients();
 
@@ -58,7 +67,6 @@ export const FormProduct = ({ title, mode, onSubmit, submitError, initialData }:
       'ingredients',
       ingredients.map((i) => ({
         ingredientId: i.ingredientId,
-        ingredientName: i.ingredientName ?? 'Name default',
         quantity: i.quantity,
       })),
     );
@@ -74,14 +82,14 @@ export const FormProduct = ({ title, mode, onSubmit, submitError, initialData }:
     }
   };
 
-  const handleQuantityChange = (name: string, delta: number) => {
+  const handleQuantityChange = (id: number, delta: number) => {
     setIngredients((prev) =>
-      prev.map((i) => (i.ingredientName === name ? { ...i, quantity: Math.max(1, i.quantity + delta) } : i)),
+      prev.map((i) => (i.ingredientId === id ? { ...i, quantity: Math.max(1, i.quantity + delta) } : i)),
     );
   };
 
-  const handleRemove = (name: string) => {
-    setIngredients((prev) => prev.filter((i) => i.ingredientName !== name));
+  const handleRemove = (id: number) => {
+    setIngredients((prev) => prev.filter((i) => i.ingredientId !== id));
   };
 
   const handleChangeDropdownOption = (value: string) => {
@@ -164,11 +172,11 @@ export const FormProduct = ({ title, mode, onSubmit, submitError, initialData }:
           </Grid>
 
           <List>
-            {ingredients.map(({ ingredientName, quantity }) => (
+            {ingredients.map(({ ingredientName, quantity, ingredientId }) => (
               <ListItem key={ingredientName} style={{ borderBottom: '1px solid #d6d6d6ff' }}>
                 <Box display="flex" justifyContent="space-between" alignItems="center" width="100%">
                   <Box display="flex" justifyContent={'normal'} gap={'1rem'} alignItems={'center'}>
-                    <IconButton onClick={() => handleRemove(ingredientName || '')}>
+                    <IconButton onClick={() => handleRemove(ingredientId)}>
                       <DeleteIcon />
                     </IconButton>
                     <Typography variant="h6">{ingredientName}</Typography>
@@ -184,7 +192,7 @@ export const FormProduct = ({ title, mode, onSubmit, submitError, initialData }:
                       }}
                     >
                       <IconButton
-                        onClick={() => handleQuantityChange(ingredientName || '', -1)}
+                        onClick={() => handleQuantityChange(ingredientId, -1)}
                         sx={{
                           backgroundColor: 'turquoise',
                           color: 'white',
@@ -212,7 +220,7 @@ export const FormProduct = ({ title, mode, onSubmit, submitError, initialData }:
                       </Box>
 
                       <IconButton
-                        onClick={() => handleQuantityChange(ingredientName || '', 1)}
+                        onClick={() => handleQuantityChange(ingredientId, 1)}
                         sx={{
                           backgroundColor: 'turquoise',
                           color: 'white',
