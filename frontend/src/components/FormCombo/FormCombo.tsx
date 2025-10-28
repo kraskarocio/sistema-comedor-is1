@@ -7,7 +7,7 @@ import { forwardRef, useEffect, useImperativeHandle, useState } from 'react';
 
 import { FormRef } from '@/common/constants';
 import { useAppForm } from '@/config/use-app-form';
-import { ComboCreate, ComboCreateSchema, ComboProduct, ComboUpdate } from '@/models/Combo';
+import { ComboCreate, ComboCreateSchema, ComboFormInitial, ComboUpdate, ProductForCombo } from '@/models/Combo';
 import { useAllProducts } from '@/services/ProductServices';
 
 type FormComboProps =
@@ -23,13 +23,16 @@ type FormComboProps =
       title: string;
       onSubmit: (value: ComboUpdate) => void;
       submitError: Error | null;
-      initialData: ComboUpdate;
+      initialData: ComboFormInitial;
     };
 
 export const FormCombo = forwardRef<FormRef, FormComboProps>(
   ({ title, mode, onSubmit, submitError, initialData }, ref) => {
     const [selectedProduct, setSelectedProduct] = useState<string>('');
-    const [products, setProducts] = useState<ComboProduct[]>(initialData?.products ?? []);
+    const [products, setProducts] = useState<ProductForCombo[]>(
+      ((mode === 'edit' ? initialData.products : initialData?.products) as ProductForCombo[]) ?? [],
+    );
+
     const { data: availableProducts = [], isLoading } = useAllProducts();
 
     const formData = useAppForm({
@@ -63,7 +66,6 @@ export const FormCombo = forwardRef<FormRef, FormComboProps>(
         'products',
         products.map((p) => ({
           productId: p.productId,
-          productName: p.productName ?? 'Default name',
           quantity: p.quantity,
         })),
       );
@@ -76,14 +78,14 @@ export const FormCombo = forwardRef<FormRef, FormComboProps>(
       }
     };
 
-    const handleQuantityChange = (name: string, delta: number) => {
+    const handleQuantityChange = (id: number, delta: number) => {
       setProducts((prev) =>
-        prev.map((p) => (p.productName === name ? { ...p, quantity: Math.max(1, p.quantity + delta) } : p)),
+        prev.map((p) => (p.productId === id ? { ...p, quantity: Math.max(1, p.quantity + delta) } : p)),
       );
     };
 
-    const handleRemove = (name: string) => {
-      setProducts((prev) => prev.filter((p) => p.productName !== name));
+    const handleRemove = (id: number) => {
+      setProducts((prev) => prev.filter((p) => p.productId !== id));
     };
 
     const handleChangeDropdownOption = (value: string) => {
@@ -164,16 +166,14 @@ export const FormCombo = forwardRef<FormRef, FormComboProps>(
             </Grid>
 
             <List>
-              {products.map(({ productName, quantity }) => (
+              {products.map(({ productId, productName, quantity }) => (
                 <ListItem key={productName} style={{ borderBottom: '1px solid #d6d6d6ff' }}>
                   <Box display="flex" justifyContent="space-between" alignItems="center" width="100%">
                     <Box display="flex" justifyContent={'normal'} gap={'1rem'} alignItems={'center'}>
-                      <IconButton onClick={() => handleRemove(productName || '')}>
+                      <IconButton onClick={() => handleRemove(productId)}>
                         <DeleteIcon />
                       </IconButton>
-                      <Typography variant="h6" style={{ color: 'black' }}>
-                        {productName}
-                      </Typography>
+                      <Typography variant="h6">{productName}</Typography>
                     </Box>
                     <Box display="flex" alignItems="center" gap={1}>
                       <Box
@@ -186,7 +186,7 @@ export const FormCombo = forwardRef<FormRef, FormComboProps>(
                         }}
                       >
                         <IconButton
-                          onClick={() => handleQuantityChange(productName || '', -1)}
+                          onClick={() => handleQuantityChange(productId, -1)}
                           sx={{
                             backgroundColor: 'turquoise',
                             color: 'white',
@@ -202,7 +202,7 @@ export const FormCombo = forwardRef<FormRef, FormComboProps>(
                           </Typography>
                         </Box>
                         <IconButton
-                          onClick={() => handleQuantityChange(productName || '', 1)}
+                          onClick={() => handleQuantityChange(productId, 1)}
                           sx={{
                             backgroundColor: 'turquoise',
                             color: 'white',

@@ -68,7 +68,7 @@ export const ROUTES: Routes = {
       { path: '/admin/products', component: <ProductAdminScreen /> },
       { path: '/admin/products/add', component: <ProductAddAdminScreen /> },
       { path: '/admin/combos', component: <ComboAdminScreen /> },
-      { path: '/admin/combos/add', component: <ComboAdminScreen /> },
+      { path: '/admin/combos/add', component: <ComboAddAdminScreen /> },
       { path: '/products/:id', component: (params: Record<string, string>) => <ProductDetailScreen id={params.id!} /> },
       { path: '/combos', component: <ComboListScreen /> },
       { path: '/combos/:id', component: (params: Record<string, string>) => <ComboDetailScreen id={params.id!} /> },

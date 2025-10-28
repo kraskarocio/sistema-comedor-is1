@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-export const ComboProductForComboSchema = z.object({
+export const ProductForComboSchema = z.object({
   productId: z.number().int().positive(),
   productName: z.string().nonempty('Product name is required'),
   quantity: z.number().int().min(1, 'Quantity must be at least 1'),
@@ -10,22 +10,38 @@ export const ComboSchema = z.object({
   id: z.number().int().positive(),
   name: z.string().nonempty('Required field').max(100, 'Name must not exceed 100 characters'),
   description: z.string().nonempty('Required field').max(500, 'Description must not exceed 500 characters'),
-  urlImage: z.url({ message: 'Must be a valid URL' }),
+  // urlImage: z.url({ message: 'Must be a valid URL' }),
+  urlImage: z.string(),
   price: z.any().refine((val): val is number => typeof val === 'number', {
     message: 'Price must be a number',
   }),
-  products: z.array(ComboProductForComboSchema).min(1, 'At least one product is required'),
+  products: z.array(ProductForComboSchema).min(1, 'At least one product is required'),
   maxStockPossible: z.number().int().min(0, 'The stock cannot be negative'),
+});
+
+export const ComboFormInitialSchema = ComboSchema.partial().extend({
+  id: z.number().int().positive(),
+});
+
+export const ProductForComboCreateSchema = z.object({
+  productId: z.number().int().positive(),
+  quantity: z.number().min(1, 'Quantity must be at least 1'),
 });
 
 export const ComboCreateSchema = ComboSchema.omit({
   id: true,
   maxStockPossible: true,
+}).extend({
+  products: z.array(ProductForComboCreateSchema).min(1, 'At least one ingredient is required'),
 });
 
-export const ComboUpdateSchema = ComboSchema.partial().extend({
-  id: z.number().int().positive(),
-});
+export const ComboUpdateSchema = ComboSchema.partial()
+  .extend({
+    id: z.number().int().positive(),
+  })
+  .extend({
+    products: z.array(ProductForComboCreateSchema).min(1, 'At least one ingredient is required'),
+  });
 
 export const ComboDeleteSchema = z.object({
   id: z.number().int().positive(),
@@ -35,7 +51,8 @@ export type Combo = z.infer<typeof ComboSchema>;
 export type ComboCreate = z.infer<typeof ComboCreateSchema>;
 export type ComboUpdate = z.infer<typeof ComboUpdateSchema>;
 export type ComboDelete = z.infer<typeof ComboDeleteSchema>;
-export type ComboProduct = z.infer<typeof ComboProductForComboSchema>;
+export type ProductForCombo = z.infer<typeof ProductForComboSchema>;
+export type ComboFormInitial = z.infer<typeof ComboFormInitialSchema>;
 
 export const ComboPagedResultSchema = z
   .object({
