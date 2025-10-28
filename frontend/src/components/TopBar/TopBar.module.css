@@ -4,11 +4,12 @@
   align-items: center;
   padding: 1.15rem 1rem;
   border-bottom: 1px solid #474747;
+  background-color: black;
 }
 
 .menu {
   display: flex;
-  gap: 1rem;
+  gap: 2rem;
   list-style: none;
   margin-right: 0.5rem;
   padding: 0;

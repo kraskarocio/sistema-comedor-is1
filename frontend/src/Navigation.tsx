@@ -1,58 +1,26 @@
-import { Redirect, Route, Switch } from "wouter";
-
-import { BrandCreateScreen } from "@/screens/BrandCreateScreen";
-import { BrandDetailScreen } from "@/screens/BrandDetailScreen";
-import { BrandListScreen } from "@/screens/BrandListScreen";
-import { LoginScreen } from "@/screens/LoginScreen";
-import { MainScreen } from "@/screens/MainScreen";
-import { ProductListScreen } from "@/screens/ProductListScreen";
-import { SignupScreen } from "@/screens/SignupScreen";
-import { useToken } from "@/services/TokenContext";
+import { Redirect, Route, Switch } from 'wouter';
+import { getRoutesForState } from '@/routes';
+import { useDecodedToken, useToken } from '@/services/TokenContext';
 
 export const Navigation = () => {
   const [tokenState] = useToken();
-  switch (tokenState.state) {
-    case "LOGGED_IN":
-    case "REFRESHING":
-      return (
-        <Switch>
-          <Route path="/brands">
-            <BrandListScreen />
+  const decodedToken = useDecodedToken();
+
+  const routes = getRoutesForState(tokenState, decodedToken ?? undefined);
+
+  return (
+    <Switch>
+      {routes.map((route) =>
+        route.redirectIfNotAllowed ? (
+          <Route key={route.path} path={route.path}>
+            <Redirect href={route.redirectIfNotAllowed} />
           </Route>
-          <Route path="/brands/new">
-            <BrandCreateScreen />
+        ) : (
+          <Route key={route.path} path={route.path}>
+            {route.component}
           </Route>
-          <Route path="/brands/:id">{({ id }) => <BrandDetailScreen id={id} />}</Route>
-          <Route path="/">
-            <MainScreen />
-          </Route>
-          <Route>
-            <Redirect href="/" />
-          </Route>
-        </Switch>
-      );
-    case "LOGGED_OUT":
-      return (
-        <Switch>
-          <Route path="/login">
-            <LoginScreen />
-          </Route>
-          <Route path="/signup">
-            <SignupScreen />
-          </Route>
-          <Route path="/products">
-            <ProductListScreen />
-          </Route>
-          <Route path="/products/:category">
-            <ProductListScreen />
-          </Route>
-          <Route>
-            <Redirect href="/login" />
-          </Route>
-        </Switch>
-      );
-    default:
-      // Make the compiler check this is unreachable
-      return tokenState satisfies never;
-  }
+        ),
+      )}
+    </Switch>
+  );
 };

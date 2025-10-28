@@ -1,21 +1,13 @@
-import React from "react";
+import React from 'react';
 
-import { ErrorBoundary } from "@/components/ErrorBoundary/ErrorBoundary";
-import { SideBar } from "@/components/SideBar/SideBar";
-import { TopBar } from "@/components/TopBar/TopBar";
+import { ErrorBoundary } from '@/components/ErrorBoundary/ErrorBoundary';
 
-import styles from "./CommonLayout.module.css";
+import { ContainerBox } from './CommonLayout.styles';
 
 export const CommonLayout = ({ children }: React.PropsWithChildren) => {
   return (
-    <div className={styles.mainLayout}>
-      <TopBar />
-      <div className={styles.contentRow}>
-        <SideBar />
-        <div className={styles.body}>
-          <ErrorBoundary>{children}</ErrorBoundary>
-				</div>
-      </div>
-    </div>
+    <ContainerBox>
+      <ErrorBoundary>{children}</ErrorBoundary>
+    </ContainerBox>
   );
 };

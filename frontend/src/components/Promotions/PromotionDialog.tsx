@@ -1,0 +1,141 @@
+import {
+  Button,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
+  FormControlLabel,
+  Grid,
+  Switch,
+  TextField,
+  ToggleButton,
+  ToggleButtonGroup,
+} from '@mui/material';
+import * as React from 'react';
+
+// << keep this
+import { JsonField } from '@/components/Promotions/JsonField';
+import type { PromotionUpsertDTO } from '@/models/Promotion';
+
+type Props = {
+  open: boolean;
+  initial: PromotionUpsertDTO;
+  onClose: () => void;
+  onSaved: (dto: PromotionUpsertDTO) => void | Promise<void>;
+};
+
+export default function PromotionDialog({ open, initial, onClose, onSaved }: Props) {
+  const [dto, setDto] = React.useState<PromotionUpsertDTO>(initial);
+  const [saving, setSaving] = React.useState(false);
+  const [jsonError, setJsonError] = React.useState<string | null>(null);
+
+  const hasJsonError = !!jsonError;
+
+  return (
+    <Dialog open={open} onClose={saving ? undefined : onClose} maxWidth="md" fullWidth>
+      <DialogTitle>{initial.name ? 'Edit promotion' : 'New promotion'}</DialogTitle>
+      <DialogContent dividers sx={{ pt: 2 }}>
+        <Grid container spacing={2}>
+          <Grid size={{ xs: 12, md: 6 }}>
+            <TextField
+              label="Name"
+              fullWidth
+              value={dto.name}
+              onChange={(e) => setDto({ ...dto, name: e.target.value })}
+            />
+          </Grid>
+          <Grid size={{ xs: 6, md: 3 }}>
+            <TextField
+              label="Priority"
+              type="number"
+              fullWidth
+              value={dto.priority}
+              onChange={(e) => setDto({ ...dto, priority: parseInt(e.target.value || '0', 10) })}
+            />
+          </Grid>
+          <Grid size={{ xs: 6, md: 3 }}>
+            <FormControlLabel
+              control={<Switch checked={dto.active} onChange={(e) => setDto({ ...dto, active: e.target.checked })} />}
+              label="Active"
+            />
+          </Grid>
+          <Grid size={{ xs: 12, md: 6 }}>
+            <div style={{ display: 'grid', gap: 8 }}>
+              <span style={{ fontSize: 12, color: '#666' }}>Combining mode</span>
+              <ToggleButtonGroup
+                exclusive
+                value={dto.combiningMode}
+                onChange={(_, val: 'EXCLUSIVE' | 'NORMAL' | 'STACKABLE' | null) => {
+                  if (val) setDto({ ...dto, combiningMode: val });
+                }}
+                size="small"
+              >
+                <ToggleButton value="EXCLUSIVE">Exclusive</ToggleButton>
+                <ToggleButton value="NORMAL">Normal</ToggleButton>
+                <ToggleButton value="STACKABLE">Stackable</ToggleButton>
+              </ToggleButtonGroup>
+            </div>
+          </Grid>
+          <Grid size={{ xs: 12, md: 3 }}>
+            <TextField
+              label="Start At (ISO)"
+              placeholder="2025-02-01T00:00:00Z"
+              fullWidth
+              value={dto.startAt ?? ''}
+              onChange={(e) => setDto({ ...dto, startAt: e.target.value || null })}
+            />
+          </Grid>
+          <Grid size={{ xs: 12, md: 3 }}>
+            <TextField
+              label="End At (ISO)"
+              placeholder="2025-03-01T00:00:00Z"
+              fullWidth
+              value={dto.endAt ?? ''}
+              onChange={(e) => setDto({ ...dto, endAt: e.target.value || null })}
+            />
+          </Grid>
+          <Grid size={{ xs: 12, md: 6 }}>
+            <JsonField
+              label="When (Expr DSL)"
+              value={dto.when}
+              onChange={(j) => setDto({ ...dto, when: j ?? {} })}
+              errorText={null}
+            />
+          </Grid>
+          <Grid size={{ xs: 12, md: 6 }}>
+            <JsonField
+              label="Action (Action DSL)"
+              value={dto.action}
+              onChange={(j) => setDto({ ...dto, action: j ?? {} })}
+              errorText={null}
+            />
+          </Grid>
+        </Grid>
+      </DialogContent>
+      <DialogActions>
+        <Button onClick={onClose} disabled={saving}>
+          Cancel
+        </Button>
+        <Button
+          variant="contained"
+          onClick={async () => {
+            if (dto.when == null || dto.action == null) {
+              setJsonError('WHEN and ACTION must be valid JSON.');
+              setTimeout(() => setJsonError(null), 2500);
+              return;
+            }
+            setSaving(true);
+            try {
+              await onSaved(dto);
+            } finally {
+              setSaving(false);
+            }
+          }}
+          disabled={saving || hasJsonError || !dto.name.trim()}
+        >
+          {saving ? 'Saving...' : 'Save'}
+        </Button>
+      </DialogActions>
+    </Dialog>
+  );
+}

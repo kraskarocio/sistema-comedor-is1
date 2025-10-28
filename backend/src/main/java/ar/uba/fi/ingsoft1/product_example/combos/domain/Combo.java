@@ -38,6 +38,7 @@ public class Combo {
 
         private String description;
 
+				@Column(columnDefinition = "TEXT")
         private String urlImage;
 
         @NotNull(message = "Price cannot be null")
