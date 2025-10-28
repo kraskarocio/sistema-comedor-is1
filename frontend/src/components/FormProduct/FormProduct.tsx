@@ -69,7 +69,7 @@ export const FormProduct = ({ title, mode, onSubmit, submitError, initialData }:
     if (selectedIngredientObject && !ingredients.find((i) => i.ingredientId === selectedIngredientObject.id)) {
       setIngredients([
         ...ingredients,
-        { ...selectedIngredientObject, name: selectedIngredientObject.name, quantity: 1 },
+        { ingredientName: selectedIngredientObject.name, ingredientId: selectedIngredientObject.id, quantity: 1 },
       ]);
     }
   };
@@ -171,9 +171,7 @@ export const FormProduct = ({ title, mode, onSubmit, submitError, initialData }:
                     <IconButton onClick={() => handleRemove(ingredientName || '')}>
                       <DeleteIcon />
                     </IconButton>
-                    <Typography variant="h6" style={{ color: 'black' }}>
-                      {ingredientName}
-                    </Typography>
+                    <Typography variant="h6">{ingredientName}</Typography>
                   </Box>
                   <Box display="flex" alignItems="center" gap={1}>
                     <Box
