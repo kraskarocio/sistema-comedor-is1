@@ -23,7 +23,7 @@ export default function IngredientForm({ title, mode, onSubmit, submitError, ini
   const formData = useAppForm({
     defaultValues: {
       name: initialData?.name ?? '',
-      stock: initialData?.stock ?? 0,
+      stock: mode === 'edit' ? initialData.stock : undefined,
     },
     validators: {
       onChange: IngredientCreateSchema,
@@ -32,7 +32,7 @@ export default function IngredientForm({ title, mode, onSubmit, submitError, ini
       if (mode === 'edit') {
         onSubmit({ ...value, id: initialData.id });
       } else {
-        onSubmit(value);
+        onSubmit(value as IngredientCreate);
       }
     },
   });

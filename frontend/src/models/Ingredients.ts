@@ -3,7 +3,12 @@ import { z } from 'zod';
 export const IngredientSchema = z.object({
   id: z.number().int().positive(),
   name: z.string().nonempty('Required field').max(100, 'Name must not exceed 100 characters'),
-  stock: z.number().int().min(0, 'The stock cannot be negative'),
+  stock: z
+    .number({
+      message: 'Required field',
+    })
+    .int('Stock must be an integer (no decimals)')
+    .min(0, 'The stock cannot be negative'),
 });
 
 export const IngredientCreateSchema = IngredientSchema.omit({

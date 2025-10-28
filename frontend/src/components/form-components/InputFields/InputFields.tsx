@@ -4,6 +4,7 @@ import TextFieldMUI from '@mui/material/TextField';
 import { useEffect, useId, useState } from 'react';
 
 import { useFieldContext } from '@/config/form-context';
+import { formatPriceInput } from '@/utils/formatter';
 
 import { BoxIcon } from './inputFields.styles';
 
@@ -25,10 +26,6 @@ export const TextField = ({ label, testId }: FieldProps) => {
 
 export const PasswordField = ({ label }: FieldProps) => {
   return <FieldWithType type="password" label={label} testId="password-input" />;
-};
-
-export const ImageField = ({ label, testId, fallbackIcon, screen }: FieldImageProps) => {
-  return <FieldImage screen={screen} label={label} testId={testId} fallbackIcon={fallbackIcon} />;
 };
 
 const FieldWithType = ({ label, type, testId }: { label: string; type: string; testId?: string }) => {
@@ -75,22 +72,29 @@ const FieldWithType = ({ label, type, testId }: { label: string; type: string; t
 
 export const NumberField = ({ label, testId }: FieldProps) => {
   const id = useId();
-  const field = useFieldContext<number>();
+  const field = useFieldContext<number | undefined>();
   const errorMessage = field.state.meta.errors[0]?.message || '';
+  const displayValue = field.state.value !== undefined ? String(field.state.value) : '';
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value;
-    const parsed = value === '' ? 0 : parseInt(value, 10);
-    field.handleChange(parsed);
+    const cleaned = value.replace(/[^\d]/g, '');
+
+    if (cleaned === '') {
+      field.handleChange(undefined);
+    } else {
+      const parsed = parseInt(cleaned, 10);
+      field.handleChange(parsed);
+    }
   };
 
   return (
     <TextFieldMUI
-      type="number"
+      type="text"
       id={id}
       label={label}
       fullWidth
-      value={field.state.value ?? ''}
+      value={displayValue}
       onChange={handleChange}
       onBlur={field.handleBlur}
       error={!!errorMessage}
@@ -103,7 +107,7 @@ export const NumberField = ({ label, testId }: FieldProps) => {
   );
 };
 
-const FieldImage = ({ label, testId, fallbackIcon, screen }: FieldImageProps) => {
+export const ImageField = ({ label, testId, fallbackIcon, screen }: FieldImageProps) => {
   const [photoPreview, setPhotoPreview] = useState<string | null>(null);
   const id = useId();
   const field = useFieldContext<string>();
@@ -153,28 +157,6 @@ export const PriceField = ({ label, testId }: { label: string; testId?: string }
   const field = useFieldContext<number>();
   const errorMessage = field.state.meta.errors[0]?.message || '';
   const [displayValue, setDisplayValue] = useState('');
-
-  const formatPriceInput = (value: string) => {
-    // Allow only digits and a single comma
-    const cleaned = value.replace(/[^\d,]/g, '');
-
-    // If there's more than one comma, discard the extras
-    const parts = cleaned.split(',');
-    const integerPart = parts[0];
-    const decimalPart = parts[1] ?? '';
-
-    // Format thousands using dot separators
-    const formattedInteger = integerPart.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
-
-    const formatted =
-      decimalPart !== ''
-        ? `${formattedInteger},${decimalPart}`
-        : cleaned.includes(',')
-          ? `${formattedInteger},`
-          : formattedInteger;
-
-    return formatted;
-  };
 
   const handleChange = (value: string) => {
     const formatted = formatPriceInput(value);
