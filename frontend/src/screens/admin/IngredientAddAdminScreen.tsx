@@ -1,20 +1,27 @@
+import { useRef } from 'react';
+
 import { ButtonBack } from '@/components/ButtonBack/ButtonBack';
 import { FeedbackSnackbar } from '@/components/FeedbackSnackbar/FeedbackSnackbar';
 import { useFeedbackSnackbar } from '@/hooks/useFeedbackSnackbar';
 import { CommonAdminLayout } from '@/layouts/CommonAdminLayout/CommonAdminLayout';
+import { IngredientCreate } from '@/models/Ingredients';
 import { useIngredientCreate } from '@/services/IngredientService';
 
 import IngredientForm from '../../components/IngredientForm/IngredientForm';
 import { CardBox, CommonBox } from '../Styles';
-import { IngredientCreate } from '@/models/Ingredients';
+import { FormRef } from '@/common/constants';
 
 export default function AdminIngredientAddScreen() {
   const { mutate, error } = useIngredientCreate();
   const { snackbar, showSnackbar, handleClose } = useFeedbackSnackbar();
+  const formRef = useRef<FormRef>(null);
 
   const handleSubmit = (data: IngredientCreate) => {
     mutate(data, {
-      onSuccess: () => showSnackbar('Ingredient created successfully.', 'success'),
+      onSuccess: () => {
+        showSnackbar('Ingredient created successfully.', 'success');
+        formRef.current?.reset();
+      },
       onError: () => showSnackbar('Something went wrong. Please try again.', 'error'),
     });
   };
@@ -24,7 +31,13 @@ export default function AdminIngredientAddScreen() {
       <ButtonBack to="/admin/ingredients" />
       <CommonBox style={{ padding: '2rem 0', minHeight: 'auto' }}>
         <CardBox>
-          <IngredientForm mode="create" title="Add ingredient" onSubmit={handleSubmit} submitError={error} />
+          <IngredientForm
+            ref={formRef}
+            mode="create"
+            title="Add ingredient"
+            onSubmit={handleSubmit}
+            submitError={error}
+          />
         </CardBox>
       </CommonBox>
 

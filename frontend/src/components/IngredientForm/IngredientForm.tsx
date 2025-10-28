@@ -1,7 +1,9 @@
 import { Typography } from '@mui/material';
+import { forwardRef, useImperativeHandle } from 'react';
 
 import { useAppForm } from '@/config/use-app-form';
 import { IngredientCreate, IngredientCreateSchema, IngredientUpdate } from '@/models/Ingredients';
+import { FormRef } from '@/common/constants';
 
 type IngredientFormProps =
   | {
@@ -19,41 +21,51 @@ type IngredientFormProps =
       initialData: IngredientUpdate;
     };
 
-export default function IngredientForm({ title, mode, onSubmit, submitError, initialData }: IngredientFormProps) {
-  const formData = useAppForm({
-    defaultValues: {
-      name: initialData?.name ?? '',
-      stock: mode === 'edit' ? initialData.stock : undefined,
-    },
-    validators: {
-      onChange: IngredientCreateSchema,
-    },
-    onSubmit: async ({ value }) => {
-      if (mode === 'edit') {
-        onSubmit({ ...value, id: initialData.id });
-      } else {
-        onSubmit(value as IngredientCreate);
-      }
-    },
-  });
 
-  return (
-    <>
-      <Typography fontWeight="bold" variant="h3">
-        {title}
-      </Typography>
-      <Typography style={{ color: 'grey' }} variant="h6">
-        Please, complete this form
-      </Typography>
-      <formData.AppForm>
-        <formData.FormContainer extraError={submitError}>
-          <formData.AppField name="name" children={(field) => <field.TextField label="Name" testId="name-input" />} />
-          <formData.AppField
-            name="stock"
-            children={(field) => <field.NumberField label="Stock" testId="stock-input" />}
-          />
-        </formData.FormContainer>
-      </formData.AppForm>
-    </>
-  );
-}
+const IngredientForm = forwardRef<FormRef, IngredientFormProps>(
+  ({ title, mode, onSubmit, submitError, initialData }, ref) => {
+    const formData = useAppForm({
+      defaultValues: {
+        name: initialData?.name ?? '',
+        stock: mode === 'edit' ? initialData.stock : undefined,
+      },
+      validators: {
+        onChange: IngredientCreateSchema,
+      },
+      onSubmit: async ({ value }) => {
+        if (mode === 'edit') {
+          onSubmit({ ...value, id: initialData.id });
+        } else {
+          onSubmit(value as IngredientCreate);
+        }
+      },
+    });
+
+    useImperativeHandle(ref, () => ({
+      reset: () => formData.reset(),
+    }));
+
+    return (
+      <>
+        <Typography fontWeight="bold" variant="h3">
+          {title}
+        </Typography>
+        <Typography style={{ color: 'grey' }} variant="h6">
+          Please, complete this form
+        </Typography>
+        <formData.AppForm>
+          <formData.FormContainer extraError={submitError}>
+            <formData.AppField name="name">
+              {(field) => <field.TextField label="Name" testId="name-input" />}
+            </formData.AppField>
+            <formData.AppField name="stock">
+              {(field) => <field.NumberField label="Stock" testId="stock-input" />}
+            </formData.AppField>
+          </formData.FormContainer>
+        </formData.AppForm>
+      </>
+    );
+  },
+);
+
+export default IngredientForm;
