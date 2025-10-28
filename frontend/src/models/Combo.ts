@@ -32,7 +32,7 @@ export const ComboCreateSchema = ComboSchema.omit({
   id: true,
   maxStockPossible: true,
 }).extend({
-  products: z.array(ProductForComboCreateSchema).min(1, 'At least one ingredient is required'),
+  products: z.array(ProductForComboCreateSchema).min(1, 'At least one product is required'),
 });
 
 export const ComboUpdateSchema = ComboSchema.partial()
@@ -40,7 +40,7 @@ export const ComboUpdateSchema = ComboSchema.partial()
     id: z.number().int().positive(),
   })
   .extend({
-    products: z.array(ProductForComboCreateSchema).min(1, 'At least one ingredient is required'),
+    products: z.array(ProductForComboCreateSchema).min(1, 'At least one product is required'),
   });
 
 export const ComboDeleteSchema = z.object({
