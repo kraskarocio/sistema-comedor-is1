@@ -23,3 +23,5 @@ export type Order = 'asc' | 'desc';
 export type SortableKeys = 'name' | 'price';
 
 export const SIZE_CELL = 53;
+
+export const SNACKBAR_DURATION_MS = 5000;

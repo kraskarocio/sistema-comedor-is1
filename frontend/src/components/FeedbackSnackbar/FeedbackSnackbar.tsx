@@ -1,3 +1,4 @@
+import { SNACKBAR_DURATION_MS } from '@/common/constants';
 import { Alert, Snackbar } from '@mui/material';
 
 interface FeedbackSnackbarProps {
@@ -13,7 +14,7 @@ export const FeedbackSnackbar = ({
   message,
   severity = 'info',
   onClose,
-  duration = 3000,
+  duration = SNACKBAR_DURATION_MS,
 }: FeedbackSnackbarProps) => {
   return (
     <Snackbar open={open} autoHideDuration={duration} onClose={onClose}>
