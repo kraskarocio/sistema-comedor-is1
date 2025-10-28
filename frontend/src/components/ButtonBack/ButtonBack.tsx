@@ -9,7 +9,7 @@ interface ButtonBackProps {
 }
 
 export function ButtonBack({ to, label = 'Back' }: ButtonBackProps) {
-  const [_, setLocation] = useLocation();
+  const [, setLocation] = useLocation();
 
   return (
     <ButtonStyled variant="contained" onClick={() => setLocation(to)} startIcon={<ArrowBackIosIcon />}>
