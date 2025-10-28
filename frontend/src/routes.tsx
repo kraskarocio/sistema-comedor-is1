@@ -16,6 +16,7 @@ import { ComboAddAdminScreen } from './screens/admin/ComboAddAdminScreen';
 import { ComboAdminScreen } from './screens/admin/ComboAdminScreen';
 import AdminIngredientAddScreen from './screens/admin/IngredientAddAdminScreen';
 import { IngredientAdminScreen } from './screens/admin/IngredientAdminScreen';
+import { MainAdminScreen } from './screens/admin/MainAdminScreen';
 import { ProductAddAdminScreen } from './screens/admin/ProductAddAdminScreen';
 import { ProductAdminScreen } from './screens/admin/ProductAdminScreen';
 
@@ -35,9 +36,9 @@ export type Routes = {
 
 export const ROUTES: Routes = {
   LOGGED_OUT: [
+    { path: '/', component: <MainAdminScreen /> },
     { path: '/admin/ingredients', component: <IngredientAdminScreen /> },
     { path: '/admin/ingredients/add', component: <AdminIngredientAddScreen /> },
-    { path: '/admin/products', component: <ProductAdminScreen /> },
     { path: '/admin/products/add', component: <ProductAddAdminScreen /> },
     { path: '/admin/products', component: <ProductAdminScreen /> },
     { path: '/admin/combos', component: <ComboAdminScreen /> },
@@ -61,7 +62,7 @@ export const ROUTES: Routes = {
   ],
   LOGGED_IN: {
     ROLE_ADMIN: [
-      { path: '/', component: <MainScreen /> },
+      { path: '/', component: <MainAdminScreen /> },
       { path: '/admin/ingredients', component: <IngredientAdminScreen /> },
       { path: '/admin/ingredients/add', component: <AdminIngredientAddScreen /> },
       { path: '/admin/products', component: <ProductAdminScreen /> },
@@ -71,7 +72,7 @@ export const ROUTES: Routes = {
       { path: '/products/:id', component: (params: Record<string, string>) => <ProductDetailScreen id={params.id!} /> },
       { path: '/combos', component: <ComboListScreen /> },
       { path: '/combos/:id', component: (params: Record<string, string>) => <ComboDetailScreen id={params.id!} /> },
-      { path: '*', redirectIfNotAllowed: '/' },
+      { path: '*', redirectIfNotAllowed: '/login' },
     ],
     ROLE_USER: [
       { path: '/', component: <MainScreen /> },

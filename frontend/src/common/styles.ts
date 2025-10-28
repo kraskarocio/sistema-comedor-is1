@@ -30,3 +30,9 @@ export const ButtonStyled = styled(Button)`
     }
   }
 `;
+
+export const BoxContainer = styled(Box)`
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+`;
