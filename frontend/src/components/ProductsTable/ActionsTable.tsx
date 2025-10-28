@@ -4,19 +4,40 @@ import { Button, Grid, Modal, TableCell } from '@mui/material';
 import { useState } from 'react';
 
 import { EntityType } from '@/common/constants';
+import { FeedbackSnackbar } from '@/components/FeedbackSnackbar/FeedbackSnackbar';
+import { useFeedbackSnackbar } from '@/hooks/useFeedbackSnackbar';
 
 import { ConfirmDelete } from '../ConfirmDelete/ConfirmDelete';
 
 interface ActionsTableProps<T> {
   typeItem: EntityType;
   row: T;
-  EditComponent: React.ComponentType<{ item: T; onClose: () => void }>;
-  onDelete: (item: T) => void;
+  EditComponent: React.ComponentType<{
+    item: T;
+    onClose: () => void;
+    onSuccess?: () => void;
+    onError?: () => void;
+  }>;
+  onDelete: (item: T, options?: { onSuccess?: () => void; onError?: (err: Error) => void }) => void;
 }
 
 export function ActionsTable<T>({ typeItem, row, EditComponent, onDelete }: ActionsTableProps<T>) {
   const [openModalEdit, setOpenModalEdit] = useState(false);
   const [openModalDelete, setOpenModalDelete] = useState(false);
+  const { snackbar, showSnackbar, handleClose } = useFeedbackSnackbar();
+
+  const handleDelete = () => {
+    onDelete(row, {
+      onSuccess: () => {
+        showSnackbar(`${typeItem} deleted successfully.`, 'success');
+        setOpenModalDelete(false);
+      },
+      onError: () => {
+        showSnackbar('Something went wrong. Please try again.', 'error');
+        // showSnackbar(`Failed to delete ${typeItem}. ${error.message}`, 'error');
+      },
+    });
+  };
 
   return (
     <>
@@ -27,9 +48,7 @@ export function ActionsTable<T>({ typeItem, row, EditComponent, onDelete }: Acti
             startIcon={<ModeEditIcon />}
             size="small"
             color="primary"
-            onClick={() => {
-              setOpenModalEdit(true);
-            }}
+            onClick={() => setOpenModalEdit(true)}
           >
             Edit
           </Button>
@@ -44,29 +63,26 @@ export function ActionsTable<T>({ typeItem, row, EditComponent, onDelete }: Acti
           </Button>
         </Grid>
       </TableCell>
-      <Modal
-        open={openModalEdit}
-        onClose={() => {
-          setOpenModalEdit(false);
-        }}
-      >
+
+      <Modal open={openModalEdit} onClose={() => setOpenModalEdit(false)}>
         <EditComponent
           item={row}
-          onClose={() => {
-            setOpenModalEdit(false);
-          }}
+          onClose={() => setOpenModalEdit(false)}
+          onSuccess={() => showSnackbar('Ingredient updated successfully.', 'success')}
+          onError={() => showSnackbar('Something went wrong. Please try again.', 'error')}
         />
       </Modal>
+
       <Modal open={openModalDelete} onClose={() => setOpenModalDelete(false)}>
-        <ConfirmDelete
-          onClose={() => setOpenModalDelete(false)}
-          typeItem={typeItem}
-          onConfirm={() => {
-            onDelete(row);
-            setOpenModalDelete(false);
-          }}
-        />
+        <ConfirmDelete onClose={() => setOpenModalDelete(false)} typeItem={typeItem} onConfirm={handleDelete} />
       </Modal>
+
+      <FeedbackSnackbar
+        open={snackbar.open}
+        message={snackbar.message}
+        severity={snackbar.severity}
+        onClose={handleClose}
+      />
     </>
   );
 }
