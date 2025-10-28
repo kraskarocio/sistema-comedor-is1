@@ -77,9 +77,7 @@ export function CombosTable() {
                       typeItem="combo"
                       row={row}
                       EditComponent={ComboEditAdminScreen}
-                      onDelete={(item) => {
-                        deleteCombo({ id: item.id });
-                      }}
+                      onDelete={(item, options = {}) => deleteCombo({ id: item.id }, options)}
                     />
                   </TableRow>
                 ))

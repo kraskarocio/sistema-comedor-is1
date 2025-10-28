@@ -1,57 +1,36 @@
-import { useState } from 'react';
-
-import { FeedbackSnackbar } from '@/components/FeedbackSnackbar/FeedbackSnackbar';
+import { BoxForModal } from '@/common/styles';
 import { FormCombo } from '@/components/FormCombo/FormCombo';
-import { Combo } from '@/models/Combo';
+import { Combo, ComboUpdate } from '@/models/Combo';
 import { useComboUpdate } from '@/services/ComboServices';
 
-import { BoxForModal } from '@/common/styles';
-
-export function ComboEditAdminScreen({ item, onClose }: { item: Combo; onClose: () => void }) {
+export function ComboEditAdminScreen({
+  item,
+  onClose,
+  onSuccess,
+  onError,
+}: {
+  item: Combo;
+  onClose: () => void;
+  onSuccess?: () => void;
+  onError?: () => void;
+}) {
   const { mutate, error } = useComboUpdate();
-  const [showSuccess, setShowSuccess] = useState(false);
-  const [showError, setShowError] = useState(false);
-  const SNACKBAR_DURATION_MS = 5000;
+
+  const handleSubmit = (data: ComboUpdate) => {
+    mutate(data, {
+      onSuccess: () => {
+        onSuccess?.();
+        onClose();
+      },
+      onError: () => {
+        onError?.();
+      },
+    });
+  };
 
   return (
-    <>
-      <BoxForModal>
-        <FormCombo
-          title="Edit combo"
-          mode="edit"
-          onSubmit={(data) => {
-            mutate(data, {
-              onSuccess: () => {
-                setShowSuccess(true);
-                setTimeout(() => {
-                  setShowSuccess(false);
-                  onClose();
-                }, SNACKBAR_DURATION_MS);
-              },
-              onError: () => {
-                setShowError(true);
-                setTimeout(() => setShowError(false), SNACKBAR_DURATION_MS);
-              },
-            });
-          }}
-          submitError={error}
-          initialData={item}
-        />
-      </BoxForModal>
-
-      <FeedbackSnackbar
-        open={showSuccess}
-        message="Combo updated successfully."
-        severity="success"
-        onClose={() => setShowSuccess(false)}
-      />
-
-      <FeedbackSnackbar
-        open={showError}
-        message="Something went wrong. Please try again."
-        severity="error"
-        onClose={() => setShowError(false)}
-      />
-    </>
+    <BoxForModal>
+      <FormCombo mode="edit" title="Edit combo" initialData={item} submitError={error} onSubmit={handleSubmit} />
+    </BoxForModal>
   );
 }

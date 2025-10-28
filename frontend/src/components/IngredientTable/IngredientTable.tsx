@@ -108,7 +108,7 @@ export function IngredientTable() {
                       typeItem={'ingredient'}
                       row={ingredient}
                       EditComponent={IngredientEditAdminScreen}
-                      onDelete={(item) => deleteIngredient({ id: item.id })}
+                      onDelete={(item, options = {}) => deleteIngredient({ id: item.id }, options)}
                     />
                   </TableRow>
                 ))

@@ -78,9 +78,7 @@ export function ProductsTable() {
                       typeItem={'product'}
                       row={row}
                       EditComponent={ProductEditAdminScreen}
-                      onDelete={(item) => {
-                        deleteProduct({ id: item.id });
-                      }}
+                      onDelete={(item, options = {}) => deleteProduct({ id: item.id }, options)}
                     />
                   </TableRow>
                 ))
