@@ -40,7 +40,7 @@ export const FormCombo = forwardRef<FormRef, FormComboProps>(
         name: initialData?.name ?? '',
         description: initialData?.description ?? '',
         urlImage: initialData?.urlImage ?? '',
-        price: initialData?.price ?? 0,
+        price: mode === 'edit' ? initialData.price : undefined,
         products: initialData?.products ?? [],
       },
       validators: {
@@ -50,7 +50,7 @@ export const FormCombo = forwardRef<FormRef, FormComboProps>(
         if (mode === 'edit') {
           onSubmit({ ...value, id: initialData.id });
         } else {
-          onSubmit(value);
+          onSubmit(value as ComboCreate);
         }
       },
     });

@@ -11,12 +11,26 @@ export const IngredientSchema = z.object({
     .min(0, 'The stock cannot be negative'),
 });
 
-export const IngredientCreateSchema = IngredientSchema.omit({
+const _IngredientCreateSchema = IngredientSchema.omit({
   id: true,
 });
 
-export const IngredientUpdateSchema = IngredientSchema.partial().extend({
+export const IngredientCreateSchema = _IngredientCreateSchema.extend({
+  stock: z
+    .number({ message: 'Required field' })
+    .int('Stock must be an integer (no decimals)')
+    .min(1, 'Stock must be at least 1 to proceed'),
+});
+
+const _IngredientUpdateSchema = IngredientSchema.partial().extend({
   id: z.number().int().positive(),
+});
+
+export const IngredientUpdateSchema = _IngredientUpdateSchema.extend({
+  stock: z
+    .number({ message: 'Required field' })
+    .int('Stock must be an integer (no decimals)')
+    .min(1, 'Stock must be at least 1 to proceed'),
 });
 
 export const IngredientDeleteSchema = z.object({

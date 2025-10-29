@@ -12,9 +12,11 @@ export const ComboSchema = z.object({
   description: z.string().nonempty('Required field').max(500, 'Description must not exceed 500 characters'),
   // urlImage: z.url({ message: 'Must be a valid URL' }),
   urlImage: z.string(),
-  price: z.any().refine((val): val is number => typeof val === 'number', {
-    message: 'Price must be a number',
-  }),
+  price: z
+    .number({
+      message: 'Required field',
+    })
+    .gt(0, 'The price must be greater than zero'),
   products: z.array(ProductForComboSchema).min(1, 'At least one product is required'),
   maxStockPossible: z.number().int().min(0, 'The stock cannot be negative'),
 });

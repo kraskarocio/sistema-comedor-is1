@@ -15,8 +15,7 @@ export const ProductSchema = z.object({
     .number({
       message: 'Required field',
     })
-    .int('Price must be an integer (no decimals)')
-    .min(0, 'The price cannot be negative'),
+    .gt(0, 'The price must be greater than zero'),
   ingredients: z.array(IngredientForProductSchema).min(1, 'At least one ingredient is required'),
   maxStockPossible: z.number().int().min(0, 'The stock cannot be negative'),
 });

@@ -1,7 +1,7 @@
 import { PhotoCamera, Visibility, VisibilityOff } from '@mui/icons-material';
 import { Avatar, IconButton, InputAdornment, Typography } from '@mui/material';
 import TextFieldMUI from '@mui/material/TextField';
-import { useId, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 
 import { useFieldContext } from '@/config/form-context';
 import { formatPriceInput } from '@/utils/formatter';
@@ -169,13 +169,13 @@ export const PriceField = ({ label, testId }: { label: string; testId?: string }
     }
   };
 
-  /*  useEffect(() => {
+  useEffect(() => {
     if (field.state.value !== undefined) {
       const raw = String(field.state.value).replace('.', ',');
       const formatted = formatPriceInput(raw);
       setDisplayValue(formatted);
     }
-  }, [field.state.value]); */
+  }, [field.state.value]);
 
   return (
     <TextFieldMUI
