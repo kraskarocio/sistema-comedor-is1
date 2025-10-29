@@ -1,10 +1,12 @@
-package ar.uba.fi.ingsoft1.product_example.products;
+package ar.uba.fi.ingsoft1.product_example.products.DTO;
 
-import ar.uba.fi.ingsoft1.product_example.productingredient.dto.ProductIngredientDTOForProduct;
 import ar.uba.fi.ingsoft1.product_example.common.StockCalculator;
+import ar.uba.fi.ingsoft1.product_example.productingredient.DTO.ProductIngredientDTOForProduct;
+import ar.uba.fi.ingsoft1.product_example.products.domain.Product;
+
 import java.util.List;
 
-record ProductDTO(
+public record ProductDTO(
         long id,
         String name,
         String description,

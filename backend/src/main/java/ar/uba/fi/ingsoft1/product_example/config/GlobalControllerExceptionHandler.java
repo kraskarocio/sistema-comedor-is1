@@ -11,7 +11,7 @@ import org.springframework.security.access.AccessDeniedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
-
+import ar.uba.fi.ingsoft1.product_example.common.exception.DuplicatedProductException;
 
 @RestControllerAdvice
 public class GlobalControllerExceptionHandler {
@@ -51,6 +51,12 @@ public class GlobalControllerExceptionHandler {
     @ExceptionHandler(DuplicatedIngredientException.class)
     @ApiResponse(responseCode = "409", description = "Ingredient duplication error", content = @Content)
     public ResponseEntity<String> handleDuplicatedIngredient(DuplicatedIngredientException ex) {
+        return new ResponseEntity<>(ex.getMessage(), HttpStatus.CONFLICT);
+    }
+
+    @ExceptionHandler(DuplicatedProductException.class)
+    @ApiResponse(responseCode = "409", description = "Product duplication error", content = @Content)
+    public ResponseEntity<String> handleDuplicatedProduct(DuplicatedProductException ex) {
         return new ResponseEntity<>(ex.getMessage(), HttpStatus.CONFLICT);
     }
 }

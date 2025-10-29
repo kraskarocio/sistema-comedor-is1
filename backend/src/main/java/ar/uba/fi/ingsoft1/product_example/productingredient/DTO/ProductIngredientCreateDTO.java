@@ -1,4 +1,4 @@
-package ar.uba.fi.ingsoft1.product_example.productingredient.dto;
+package ar.uba.fi.ingsoft1.product_example.productingredient.DTO;
 
 import lombok.NonNull;
 import org.springframework.validation.annotation.Validated;

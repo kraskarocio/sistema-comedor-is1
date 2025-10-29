@@ -1,7 +1,7 @@
 package ar.uba.fi.ingsoft1.product_example.common;
 
 import ar.uba.fi.ingsoft1.product_example.combos.domain.Combo;
-import ar.uba.fi.ingsoft1.product_example.products.Product;
+import ar.uba.fi.ingsoft1.product_example.products.domain.Product;
 
 public class StockCalculator {
 

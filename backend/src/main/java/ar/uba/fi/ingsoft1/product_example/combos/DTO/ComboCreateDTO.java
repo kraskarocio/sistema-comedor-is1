@@ -22,17 +22,8 @@ public record ComboCreateDTO(
         Double price,
         
         @Valid
-        List<ComboProductCreateRequest> products
+        List<ComboProductCreateRequestDTO> products
 ) {
-    public static record ComboProductCreateRequest (
-            @NotNull(message = "Ingredient ID cannot be null")
-            Long productId,
-            
-            @NotNull(message = "Quantity cannot be null")
-            @DecimalMin(value = "0.01", message = "Quantity must be greater than 0")
-            Double quantity
-    ) {}
-    
     public Combo asCombo() {
         return new Combo(name, description, urlImage, price);
     }

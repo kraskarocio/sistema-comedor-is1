@@ -1,4 +1,4 @@
-package ar.uba.fi.ingsoft1.product_example.products;
+package ar.uba.fi.ingsoft1.product_example.products.domain;
 
 import java.util.HashSet;
 import java.util.Set;
