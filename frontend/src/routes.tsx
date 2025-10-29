@@ -13,12 +13,13 @@ import { SignupScreen } from '@/screens/SignupScreen';
 import { DecodedToken, TokenContextData } from '@/services/TokenContext';
 
 import { ComboAdminScreen } from './screens/admin/ComboAdminScreen';
-import { IngredientAdminScreen } from './screens/admin/IngredientAdminScreen';
-import { MainAdminScreen } from './screens/admin/MainAdminScreen';
-import { ProductCreateAdminScreen } from './screens/admin/ProductCreateAdminScreen';
-import { ProductAdminScreen } from './screens/admin/ProductAdminScreen';
-import { IngredientCreateAdminScreen } from './screens/admin/IngredientCreateAdminScreen';
 import { ComboCreateAdminScreen } from './screens/admin/ComboCreateAdminScreen';
+import { EmployeeAdminScreen } from './screens/admin/EmployeeAdminScreen';
+import { IngredientAdminScreen } from './screens/admin/IngredientAdminScreen';
+import { IngredientCreateAdminScreen } from './screens/admin/IngredientCreateAdminScreen';
+import { MainAdminScreen } from './screens/admin/MainAdminScreen';
+import { ProductAdminScreen } from './screens/admin/ProductAdminScreen';
+import { ProductCreateAdminScreen } from './screens/admin/ProductCreateAdminScreen';
 
 export interface RouteConfig {
   path: string;
@@ -43,6 +44,7 @@ export const ROUTES: Routes = {
     { path: '/admin/products', component: <ProductAdminScreen /> },
     { path: '/admin/combos', component: <ComboAdminScreen /> },
     { path: '/admin/combos/add', component: <ComboCreateAdminScreen /> },
+    { path: '/admin/employees', component: <EmployeeAdminScreen /> },
     { path: '/signup', component: <SignupScreen /> },
     { path: '/login', component: <LoginScreen /> },
     { path: '/products', component: <ProductListScreen /> },
@@ -69,6 +71,7 @@ export const ROUTES: Routes = {
       { path: '/admin/products/add', component: <ProductCreateAdminScreen /> },
       { path: '/admin/combos', component: <ComboAdminScreen /> },
       { path: '/admin/combos/add', component: <ComboCreateAdminScreen /> },
+      { path: '/admin/employees', component: <EmployeeAdminScreen /> },
       { path: '/products/:id', component: (params: Record<string, string>) => <ProductDetailScreen id={params.id!} /> },
       { path: '/combos', component: <ComboListScreen /> },
       { path: '/combos/:id', component: (params: Record<string, string>) => <ComboDetailScreen id={params.id!} /> },

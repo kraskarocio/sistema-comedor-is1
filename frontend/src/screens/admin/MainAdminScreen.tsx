@@ -5,9 +5,10 @@ import { ButtonStyled } from '@/common/styles';
 import { CommonAdminLayout } from '@/layouts/CommonAdminLayout/CommonAdminLayout';
 
 const adminLinks = [
-  { label: 'Ingredientes', path: '/admin/ingredients' },
-  { label: 'Productos', path: '/admin/products' },
+  { label: 'Ingredients', path: '/admin/ingredients' },
+  { label: 'Products', path: '/admin/products' },
   { label: 'Combos', path: '/admin/combos' },
+  { label: 'Employees', path: '/admin/employees' },
 ];
 
 export const MainAdminScreen = () => {

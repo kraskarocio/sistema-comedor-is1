@@ -16,7 +16,7 @@ export const genderOptions: GenderOption[] = [
   { label: 'I prefer not to say', value: 'prefiero_no_decir' },
 ];
 
-export type EntityType = 'product' | 'ingredient' | 'combo';
+export type EntityType = 'product' | 'ingredient' | 'combo' | 'employee';
 
 export type Order = 'asc' | 'desc';
 

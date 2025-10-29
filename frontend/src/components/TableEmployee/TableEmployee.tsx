@@ -1,0 +1,146 @@
+import { TablePagination, TableSortLabel } from '@mui/material';
+import Box from '@mui/material/Box';
+import Paper from '@mui/material/Paper';
+import Table from '@mui/material/Table';
+import TableBody from '@mui/material/TableBody';
+import TableCell from '@mui/material/TableCell';
+import TableContainer from '@mui/material/TableContainer';
+import TableHead from '@mui/material/TableHead';
+import TableRow from '@mui/material/TableRow';
+import TextField from '@mui/material/TextField';
+import { useState } from 'react';
+
+import { Order, SIZE_CELL } from '@/common/constants';
+import { Employee } from '@/models/Employee';
+import { EmployeeEditAdminScreen } from '@/screens/admin/EmployeeEditAdminScreen';
+import { useEmployeeDelete, usePaginatedEmployees } from '@/services/EmployeeService';
+
+import { ActionsTable } from '../ProductsTable/ActionsTable';
+import { HeadCell, SortableKeys, headCells } from './constants';
+
+export function TableEmployee() {
+  const FIRST_PAGE = 0;
+  const [page, setPage] = useState(0);
+  const [rowsPerPage, setRowsPerPage] = useState(10);
+  const [searchByName, setSearchByName] = useState('');
+  const { mutate: deleteEmployee } = useEmployeeDelete();
+  const [orderMode, setOrderMode] = useState<Order>('asc');
+  const [orderBy, setOrderBy] = useState<SortableKeys>('name');
+
+  const { data, isLoading, error } = usePaginatedEmployees(
+    page,
+    rowsPerPage,
+    orderBy,
+    orderMode,
+    searchByName.trim() || undefined,
+  );
+
+  const employees = data?.content ?? [];
+  const total = data?.totalElements ?? 0;
+  const emptyRows = rowsPerPage - employees.length;
+
+  const createSortHandler = (property: SortableKeys) => () => {
+    const isAsc = orderBy === property && orderMode === 'asc';
+    setOrderMode(isAsc ? 'desc' : 'asc');
+    setOrderBy(property);
+  };
+
+  return (
+    <Box sx={{ width: '90%' }}>
+      <Paper sx={{ width: '100%', mb: 2, p: 2 }}>
+        <TextField
+          label="Search Employee"
+          value={searchByName}
+          onChange={(e) => {
+            setSearchByName(e.target.value);
+            setPage(FIRST_PAGE);
+          }}
+          fullWidth
+          sx={{ mb: 2 }}
+        />
+        <TableContainer>
+          <Table sx={{ minWidth: 750 }} aria-labelledby="tableTitle">
+            <TableHead>
+              <TableRow>
+                {headCells.map((headCell: HeadCell) => {
+                  const isSortable = ['name', 'stock'].includes(headCell.id);
+
+                  return (
+                    <TableCell
+                      key={headCell.id}
+                      align={headCell.numeric ? 'right' : 'left'}
+                      padding="normal"
+                      sortDirection={orderBy === headCell.id ? orderMode : false}
+                    >
+                      {isSortable ? (
+                        <TableSortLabel
+                          active={orderBy === headCell.id}
+                          direction={orderBy === headCell.id ? orderMode : 'asc'}
+                          onClick={createSortHandler(headCell.id as SortableKeys)}
+                        >
+                          {headCell.label}
+                        </TableSortLabel>
+                      ) : (
+                        headCell.label
+                      )}
+                    </TableCell>
+                  );
+                })}
+              </TableRow>
+            </TableHead>
+            <TableBody>
+              {isLoading ? (
+                <TableRow>
+                  <TableCell colSpan={6} align="center">
+                    Loading...
+                  </TableCell>
+                </TableRow>
+              ) : error ? (
+                <TableRow>
+                  <TableCell colSpan={6}>Error loading employees</TableCell>
+                </TableRow>
+              ) : employees.length > 0 ? (
+                employees.map((employee: Employee) => (
+                  <TableRow key={employee.id}>
+                    <TableCell>{employee.name}</TableCell>
+                    <TableCell>{employee.surname}</TableCell>
+                    <TableCell>{employee.email}</TableCell>
+                    <ActionsTable
+                      typeItem={'employee'}
+                      row={employee}
+                      EditComponent={EmployeeEditAdminScreen}
+                      onDelete={(item, options = {}) => deleteEmployee({ id: item.id }, options)}
+                    />
+                  </TableRow>
+                ))
+              ) : (
+                <TableRow>
+                  <TableCell colSpan={3} align="center">
+                    No employees found
+                  </TableCell>
+                </TableRow>
+              )}
+              {emptyRows > 0 && (
+                <TableRow style={{ height: SIZE_CELL * emptyRows }}>
+                  <TableCell colSpan={6} />
+                </TableRow>
+              )}
+            </TableBody>
+          </Table>
+        </TableContainer>
+        <TablePagination
+          rowsPerPageOptions={[10]}
+          component="div"
+          count={total}
+          rowsPerPage={rowsPerPage}
+          page={page}
+          onPageChange={(_, newPage) => setPage(newPage)}
+          onRowsPerPageChange={(e) => {
+            setRowsPerPage(parseInt(e.target.value, 10));
+            setPage(FIRST_PAGE);
+          }}
+        />
+      </Paper>
+    </Box>
+  );
+}
