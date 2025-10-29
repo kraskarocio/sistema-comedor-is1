@@ -1,12 +1,13 @@
-import type { Product } from "../../models/Product";
 import styles from "./CategoryBadge.module.css";
 
+type Category = "burger" | "pizza" | "coffee" | "drink" | "salad" | "dessert" | "side";
+
 type Props = {
-  category: Product["category"];
+  category: Category;
   className?: string;
 };
 
-const LABEL: Record<Product["category"], string> = {
+const LABEL: Record<Category, string> = {
   burger: "Burger",
   pizza: "Pizza",
   coffee: "Coffee",
