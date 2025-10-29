@@ -12,13 +12,13 @@ import { ProductListScreen } from '@/screens/ProductListScreen';
 import { SignupScreen } from '@/screens/SignupScreen';
 import { DecodedToken, TokenContextData } from '@/services/TokenContext';
 
-import { ComboAddAdminScreen } from './screens/admin/ComboAddAdminScreen';
 import { ComboAdminScreen } from './screens/admin/ComboAdminScreen';
-import AdminIngredientAddScreen from './screens/admin/IngredientAddAdminScreen';
 import { IngredientAdminScreen } from './screens/admin/IngredientAdminScreen';
 import { MainAdminScreen } from './screens/admin/MainAdminScreen';
-import { ProductAddAdminScreen } from './screens/admin/ProductAddAdminScreen';
+import { ProductCreateAdminScreen } from './screens/admin/ProductCreateAdminScreen';
 import { ProductAdminScreen } from './screens/admin/ProductAdminScreen';
+import { IngredientCreateAdminScreen } from './screens/admin/IngredientCreateAdminScreen';
+import { ComboCreateAdminScreen } from './screens/admin/ComboCreateAdminScreen';
 
 export interface RouteConfig {
   path: string;
@@ -38,11 +38,11 @@ export const ROUTES: Routes = {
   LOGGED_OUT: [
     { path: '/', component: <MainAdminScreen /> },
     { path: '/admin/ingredients', component: <IngredientAdminScreen /> },
-    { path: '/admin/ingredients/add', component: <AdminIngredientAddScreen /> },
-    { path: '/admin/products/add', component: <ProductAddAdminScreen /> },
+    { path: '/admin/ingredients/add', component: <IngredientCreateAdminScreen /> },
+    { path: '/admin/products/add', component: <ProductCreateAdminScreen /> },
     { path: '/admin/products', component: <ProductAdminScreen /> },
     { path: '/admin/combos', component: <ComboAdminScreen /> },
-    { path: '/admin/combos/add', component: <ComboAddAdminScreen /> },
+    { path: '/admin/combos/add', component: <ComboCreateAdminScreen /> },
     { path: '/signup', component: <SignupScreen /> },
     { path: '/login', component: <LoginScreen /> },
     { path: '/products', component: <ProductListScreen /> },
@@ -64,11 +64,11 @@ export const ROUTES: Routes = {
     ROLE_ADMIN: [
       { path: '/', component: <MainAdminScreen /> },
       { path: '/admin/ingredients', component: <IngredientAdminScreen /> },
-      { path: '/admin/ingredients/add', component: <AdminIngredientAddScreen /> },
+      { path: '/admin/ingredients/add', component: <IngredientCreateAdminScreen /> },
       { path: '/admin/products', component: <ProductAdminScreen /> },
-      { path: '/admin/products/add', component: <ProductAddAdminScreen /> },
+      { path: '/admin/products/add', component: <ProductCreateAdminScreen /> },
       { path: '/admin/combos', component: <ComboAdminScreen /> },
-      { path: '/admin/combos/add', component: <ComboAddAdminScreen /> },
+      { path: '/admin/combos/add', component: <ComboCreateAdminScreen /> },
       { path: '/products/:id', component: (params: Record<string, string>) => <ProductDetailScreen id={params.id!} /> },
       { path: '/combos', component: <ComboListScreen /> },
       { path: '/combos/:id', component: (params: Record<string, string>) => <ComboDetailScreen id={params.id!} /> },

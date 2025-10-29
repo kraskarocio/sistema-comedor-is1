@@ -11,7 +11,7 @@ import IngredientForm from '../../components/IngredientForm/IngredientForm';
 import { CardBox, CommonBox } from '../Styles';
 import { FormRef } from '@/common/constants';
 
-export default function AdminIngredientAddScreen() {
+export function IngredientCreateAdminScreen() {
   const { mutate, error } = useIngredientCreate();
   const { snackbar, showSnackbar, handleClose } = useFeedbackSnackbar();
   const formRef = useRef<FormRef>(null);

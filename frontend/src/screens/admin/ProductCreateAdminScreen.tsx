@@ -11,7 +11,7 @@ import { useProductCreate } from '@/services/ProductServices';
 import { CardBox, CommonBox } from '../Styles';
 import { ProductCreate } from '@/models/Product';
 
-export function ProductAddAdminScreen() {
+export function ProductCreateAdminScreen() {
   const { mutate, error } = useProductCreate();
   const { snackbar, showSnackbar, handleClose } = useFeedbackSnackbar();
   const formRef = useRef<FormRef>(null);

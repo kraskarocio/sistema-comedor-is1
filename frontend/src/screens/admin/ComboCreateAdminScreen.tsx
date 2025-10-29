@@ -11,7 +11,7 @@ import { useComboCreate } from '@/services/ComboServices';
 
 import { CardBox, CommonBox } from '../Styles';
 
-export function ComboAddAdminScreen() {
+export function ComboCreateAdminScreen() {
   const { mutate, error } = useComboCreate();
   const { snackbar, showSnackbar, handleClose } = useFeedbackSnackbar();
   const formRef = useRef<FormRef>(null);
