@@ -83,20 +83,27 @@ export function useDecodedToken() {
 export function useHandleResponse() {
   const { mutate } = useRefresh();
 
-  return async function handleResponse<T>(response: Response, parse: (json: unknown) => T) {
-    if (response.status === 401) {
+  return async function handleResponse<T>(
+    response: Response,
+    parse: (json: unknown) => T
+  ): Promise<T> {
+    const { status, ok } = response;
+
+    if (status === 401) {
       mutate();
       throw new Error('Attempting token refresh');
-    } else if (response.ok) {
-      if (response.status === 204) {
-        return parse(undefined);
-      }
-      return parse(await response.json());
-    } else {
-      throw new Error(`Failed with status ${response.status}: ${await response.text()}`);
     }
+
+    if (!ok) {
+      const errorText = await response.text();
+      throw new Error(`Failed with status ${status}: ${errorText}`);
+    }
+
+    const data = status === 204 ? undefined : await response.json();
+    return parse(data);
   };
 }
+
 
 // Verificas si ya estás logueado previamente
 const getInitialTokenState = (): TokenContextData => {
