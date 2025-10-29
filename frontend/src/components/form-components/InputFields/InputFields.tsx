@@ -1,7 +1,7 @@
 import { PhotoCamera, Visibility, VisibilityOff } from '@mui/icons-material';
 import { Avatar, IconButton, InputAdornment, Typography } from '@mui/material';
 import TextFieldMUI from '@mui/material/TextField';
-import { useEffect, useId, useState } from 'react';
+import { useId, useState } from 'react';
 
 import { useFieldContext } from '@/config/form-context';
 import { formatPriceInput } from '@/utils/formatter';
@@ -154,25 +154,28 @@ export const ImageField = ({ label, testId, fallbackIcon, screen }: FieldImagePr
 
 export const PriceField = ({ label, testId }: { label: string; testId?: string }) => {
   const id = useId();
-  const field = useFieldContext<number>();
+  const field = useFieldContext<number | undefined>();
   const errorMessage = field.state.meta.errors[0]?.message || '';
   const [displayValue, setDisplayValue] = useState('');
 
   const handleChange = (value: string) => {
     const formatted = formatPriceInput(value);
     setDisplayValue(formatted);
-
-    const numericValue = parseFloat(value.replace(/\./g, '').replace(',', '.'));
-    field.handleChange(numericValue);
+    if (formatted === '') {
+      field.handleChange(undefined);
+    } else {
+      const numericValue = parseFloat(value.replace(/\./g, '').replace(',', '.'));
+      field.handleChange(numericValue);
+    }
   };
 
-  useEffect(() => {
+  /*  useEffect(() => {
     if (field.state.value !== undefined) {
       const raw = String(field.state.value).replace('.', ',');
       const formatted = formatPriceInput(raw);
       setDisplayValue(formatted);
     }
-  }, [field.state.value]);
+  }, [field.state.value]); */
 
   return (
     <TextFieldMUI

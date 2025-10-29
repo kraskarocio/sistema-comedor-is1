@@ -56,7 +56,11 @@ export const FormCombo = forwardRef<FormRef, FormComboProps>(
     });
 
     useImperativeHandle(ref, () => ({
-      reset: () => formData.reset(),
+      reset: () => {
+        formData.reset();
+        setProducts([]);
+        setSelectedProduct('');
+      },
     }));
 
     useEffect(() => {

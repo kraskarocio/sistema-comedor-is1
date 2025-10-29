@@ -46,7 +46,7 @@ export const FormProduct = forwardRef<FormRef, FormProductProps>(
         name: initialData?.name ?? '',
         description: initialData?.description ?? '',
         urlImage: initialData?.urlImage ?? '',
-        price: initialData?.price ?? 0,
+        price: mode === 'edit' ? initialData.price : undefined,
         ingredients: initialData?.ingredients ?? [],
       },
       validators: {
@@ -56,13 +56,17 @@ export const FormProduct = forwardRef<FormRef, FormProductProps>(
         if (mode === 'edit') {
           onSubmit({ ...value, id: initialData.id });
         } else {
-          onSubmit(value);
+          onSubmit(value as ProductCreate);
         }
       },
     });
 
     useImperativeHandle(ref, () => ({
-      reset: () => formData.reset(),
+      reset: () => {
+        formData.reset();
+        setIngredients([]);
+        setSelectedIngredient('');
+      }
     }));
 
     useEffect(() => {
