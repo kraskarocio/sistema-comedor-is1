@@ -154,7 +154,7 @@ export const ImageField = ({ label, testId, fallbackIcon, screen }: FieldImagePr
 
 export const PriceField = ({ label, testId }: { label: string; testId?: string }) => {
   const id = useId();
-  const field = useFieldContext<number | undefined>();
+  const field = useFieldContext<number | string | undefined>();
   const errorMessage = field.state.meta.errors[0]?.message || '';
   const [displayValue, setDisplayValue] = useState('');
 
@@ -162,7 +162,7 @@ export const PriceField = ({ label, testId }: { label: string; testId?: string }
     const formatted = formatPriceInput(value);
     setDisplayValue(formatted);
     if (formatted === '') {
-      field.handleChange(undefined);
+      field.handleChange('');
     } else {
       const numericValue = parseFloat(value.replace(/\./g, '').replace(',', '.'));
       field.handleChange(numericValue);
