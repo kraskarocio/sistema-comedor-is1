@@ -72,7 +72,7 @@ const FieldWithType = ({ label, type, testId }: { label: string; type: string; t
 
 export const NumberField = ({ label, testId }: FieldProps) => {
   const id = useId();
-  const field = useFieldContext<number | undefined>();
+  const field = useFieldContext<number | string | undefined>();
   const errorMessage = field.state.meta.errors[0]?.message || '';
   const displayValue = field.state.value !== undefined ? String(field.state.value) : '';
 
@@ -81,7 +81,7 @@ export const NumberField = ({ label, testId }: FieldProps) => {
     const cleaned = value.replace(/[^\d]/g, '');
 
     if (cleaned === '') {
-      field.handleChange(undefined);
+      field.handleChange('');
     } else {
       const parsed = parseInt(cleaned, 10);
       field.handleChange(parsed);

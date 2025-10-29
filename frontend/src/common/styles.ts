@@ -24,6 +24,7 @@ export const ButtonStyled = styled(Button)`
     color: #ffffff;
     font-weight: bold;
     background-color: #29c4b5;
+    border-radius: 10px;
 
     &:hover {
       background-color: #25b1a5;
