@@ -30,7 +30,7 @@ public class IngredientRestController {
         return ingredientService.getIngredients(filter);
     }
 
-    @GetMapping("/paginable")
+    @GetMapping(value = "/pageable")
     public Page<IngredientDTO> getIngredientsPaginated(
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size,
@@ -41,7 +41,7 @@ public class IngredientRestController {
         return ingredientService.getIngredientsPaginated(page, size, sortBy, sortDir, name);
     }
 
-    @GetMapping("/{id}")
+    @GetMapping(value = "/{id:[0-9]+}")
     public ResponseEntity<IngredientDTO> getIngredientById(@PathVariable long id) {
         return ingredientService.getIngredientById(id)
                 .map(ResponseEntity::ok)
@@ -57,7 +57,7 @@ public class IngredientRestController {
     }
 
     @PatchMapping("/{id}")
-    public Optional<IngredientDTO> updateProduct(
+    public Optional<IngredientDTO> updateIngredient(
             @PathVariable Long id,
             @NonNull @RequestBody IngredientUpdateDTO data
     ) {

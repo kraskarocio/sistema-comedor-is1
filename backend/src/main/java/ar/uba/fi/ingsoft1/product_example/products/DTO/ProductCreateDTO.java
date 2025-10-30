@@ -22,7 +22,9 @@ public record ProductCreateDTO(
         Double price,
         
         @Valid
-        List<ProductIngredientCreateRequestDTO> ingredients
+        List<ProductIngredientCreateRequestDTO> ingredients,
+        
+        List<Long> categoryIds
 ) {
     public Product asProduct() {
         return new Product(name, description, urlImage, price);

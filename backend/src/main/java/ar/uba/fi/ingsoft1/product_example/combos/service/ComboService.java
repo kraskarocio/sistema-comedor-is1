@@ -7,6 +7,7 @@ import ar.uba.fi.ingsoft1.product_example.comboproduct.domain.ComboProduct;
 import ar.uba.fi.ingsoft1.product_example.products.ProductRepository;
 import ar.uba.fi.ingsoft1.product_example.combos.ComboRepository;
 import ar.uba.fi.ingsoft1.product_example.common.*;
+import ar.uba.fi.ingsoft1.product_example.category.CategoryRepository;
 import lombok.RequiredArgsConstructor;
 
 import org.springframework.stereotype.Service;
@@ -26,6 +27,7 @@ public class ComboService {
 
     private final ComboRepository comboRepository;
     private final ProductRepository productRepository;
+    private final CategoryRepository categoryRepository;
 
     public List<ComboDTO> getCombos(ComboSearchDTO filter) {
         return comboRepository
@@ -39,8 +41,8 @@ public class ComboService {
         return comboRepository.findById(id).map(ComboDTO::new);
     }
 
-    public Page<ComboDTO> getCombosPaginated(int page, int size, String sortBy, String sortDir, Optional<String> name) {
-        SearchCriteriaDTO searchCriteria = new SearchCriteriaDTO(name);
+    public Page<ComboDTO> getCombosPaginated(int page, int size, String sortBy, String sortDir, Optional<String> name, Optional<Long> categoryId) {
+        SearchCriteriaDTO searchCriteria = new SearchCriteriaDTO(name, categoryId);
         return PaginationUtils.getPaginatedResults(
                 comboRepository,
                 ComboDTO::new,
@@ -56,6 +58,7 @@ public class ComboService {
     public ComboDTO createCombo(ComboCreateDTO data) throws DuplicatedProductException {
         var combo = comboRepository.save(data.asCombo());
         addProductToCombo(combo, data.products());
+        addCategoriesToCombo(combo, data.categoryIds());
         return new ComboDTO(combo);
     }
 
@@ -82,17 +85,29 @@ public class ComboService {
             }            
         }
 
+    private void addCategoriesToCombo(Combo combo, List<Long> categoryIds) {
+        if (categoryIds == null || categoryIds.isEmpty()) return;
+        
+        categoryIds.forEach(categoryId -> {
+            categoryRepository.findById(categoryId)
+                .ifPresent(category -> combo.getCategories().add(category));
+        });
+    }
 
     public Optional<ComboDTO> updateCombo(Long id, ComboUpdateDTO update) throws DuplicatedProductException {
         return comboRepository.findById(id)
                 .map( combo -> {
-									update.applyTo(combo);
-									update.products().ifPresent( products -> {
-										combo.getComboProducts().clear();
-										addProductToCombo(combo, products);
-									});
-									return comboRepository.save(combo);
-								})
+                                    update.applyTo(combo);
+                                    update.products().ifPresent( products -> {
+                                        combo.getComboProducts().clear();
+                                        addProductToCombo(combo, products);
+                                    });
+                  update.categoryIds().ifPresent(categoryIds -> {
+                      combo.getCategories().clear();
+                      addCategoriesToCombo(combo, categoryIds);
+                  });
+                                    return comboRepository.save(combo);
+                                })
                 .map(ComboDTO::new);
     }
 

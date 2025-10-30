@@ -30,7 +30,7 @@ public class IngredientService {
     }
 
     public Page<IngredientDTO> getIngredientsPaginated(int page, int size, String sortBy, String sortDir, Optional<String> name) {
-        SearchCriteriaDTO searchCriteria = new SearchCriteriaDTO(name);
+        SearchCriteriaDTO searchCriteria = new SearchCriteriaDTO(name, Optional.empty());
         return PaginationUtils.getPaginatedResults(
                 ingredientRepository,
                 IngredientDTO::new,
