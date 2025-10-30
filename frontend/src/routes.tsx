@@ -15,6 +15,7 @@ import { DecodedToken, TokenContextData } from '@/services/TokenContext';
 import { ComboAdminScreen } from './screens/admin/ComboAdminScreen';
 import { ComboCreateAdminScreen } from './screens/admin/ComboCreateAdminScreen';
 import { EmployeeAdminScreen } from './screens/admin/EmployeeAdminScreen';
+import { EmployeeCreateAdminScreen } from './screens/admin/EmployeeCreateAdminScreen';
 import { IngredientAdminScreen } from './screens/admin/IngredientAdminScreen';
 import { IngredientCreateAdminScreen } from './screens/admin/IngredientCreateAdminScreen';
 import { MainAdminScreen } from './screens/admin/MainAdminScreen';
@@ -45,6 +46,7 @@ export const ROUTES: Routes = {
     { path: '/admin/combos', component: <ComboAdminScreen /> },
     { path: '/admin/combos/add', component: <ComboCreateAdminScreen /> },
     { path: '/admin/employees', component: <EmployeeAdminScreen /> },
+    { path: '/admin/employees/add', component: <EmployeeCreateAdminScreen /> },
     { path: '/signup', component: <SignupScreen /> },
     { path: '/login', component: <LoginScreen /> },
     { path: '/products', component: <ProductListScreen /> },
@@ -72,6 +74,7 @@ export const ROUTES: Routes = {
       { path: '/admin/combos', component: <ComboAdminScreen /> },
       { path: '/admin/combos/add', component: <ComboCreateAdminScreen /> },
       { path: '/admin/employees', component: <EmployeeAdminScreen /> },
+      { path: '/admin/employees/add', component: <EmployeeCreateAdminScreen /> },
       { path: '/products/:id', component: (params: Record<string, string>) => <ProductDetailScreen id={params.id!} /> },
       { path: '/combos', component: <ComboListScreen /> },
       { path: '/combos/:id', component: (params: Record<string, string>) => <ComboDetailScreen id={params.id!} /> },

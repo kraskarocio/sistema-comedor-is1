@@ -1,8 +1,7 @@
 import { BoxForModal } from '@/common/styles';
+import FormEmployee from '@/components/FormEmployee/FormEmployee';
 import { Employee, EmployeeUpdate } from '@/models/Employee';
-import { Ingredient, IngredientUpdate } from '@/models/Ingredients';
 import { useEmployeeUpdate } from '@/services/EmployeeService';
-import { useIngredientUpdate } from '@/services/IngredientService';
 
 export function EmployeeEditAdminScreen({
   item,
@@ -29,5 +28,9 @@ export function EmployeeEditAdminScreen({
     });
   };
 
-  return <BoxForModal>Add Employee Form</BoxForModal>;
+  return (
+    <BoxForModal>
+      <FormEmployee mode="edit" title="Edit employee" initialData={item} submitError={error} onSubmit={handleSubmit} />
+    </BoxForModal>
+  );
 }

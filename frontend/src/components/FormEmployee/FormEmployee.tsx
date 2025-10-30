@@ -3,39 +3,42 @@ import { forwardRef, useImperativeHandle } from 'react';
 
 import { FormRef } from '@/common/constants';
 import { useAppForm } from '@/config/use-app-form';
-import { IngredientCreate, IngredientCreateSchema, IngredientUpdate } from '@/models/Ingredients';
+import { EmployeeCreate, EmployeeCreateSchema, EmployeeUpdate } from '@/models/Employee';
 
-type IngredientFormProps =
+type EmployeeFormProps =
   | {
       mode: 'create';
       title: string;
-      onSubmit: (value: IngredientCreate) => void;
+      onSubmit: (value: EmployeeCreate) => void;
       submitError: Error | null;
-      initialData?: Partial<IngredientCreate>;
+      initialData?: Partial<EmployeeCreate>;
     }
   | {
       mode: 'edit';
       title: string;
-      onSubmit: (value: IngredientUpdate) => void;
+      onSubmit: (value: EmployeeUpdate) => void;
       submitError: Error | null;
-      initialData: IngredientUpdate;
+      initialData: EmployeeUpdate;
     };
 
-const FormEmployee = forwardRef<FormRef, IngredientFormProps>(
+const FormEmployee = forwardRef<FormRef, EmployeeFormProps>(
   ({ title, mode, onSubmit, submitError, initialData }, ref) => {
     const formData = useAppForm({
       defaultValues: {
         name: initialData?.name ?? '',
-        stock: mode === 'edit' ? initialData.stock : '',
+        surname: initialData?.surname ?? '',
+        email: initialData?.email ?? '',
+        password: initialData?.password ?? '',
+        role: 'ROLE_EMPLOYEE',
       },
       validators: {
-        onChange: IngredientCreateSchema,
+        onChange: EmployeeCreateSchema,
       },
       onSubmit: async ({ value }) => {
         if (mode === 'edit') {
-          onSubmit({ ...value, id: initialData.id } as IngredientUpdate);
+          onSubmit({ ...value, id: initialData.id } as EmployeeUpdate);
         } else {
-          onSubmit(value as IngredientCreate);
+          onSubmit(value as EmployeeCreate);
         }
       },
     });
@@ -57,9 +60,13 @@ const FormEmployee = forwardRef<FormRef, IngredientFormProps>(
             <formData.AppField name="name">
               {(field) => <field.TextField label="Name" testId="name-input" />}
             </formData.AppField>
-            <formData.AppField name="stock">
-              {(field) => <field.NumberField label="Stock" testId="stock-input" />}
+            <formData.AppField name="surname">
+              {(field) => <field.TextField label="Surname" testId="surname-input" />}
             </formData.AppField>
+            <formData.AppField name="email">
+              {(field) => <field.TextField label="Email" testId="email-input" />}
+            </formData.AppField>
+            <formData.AppField name="password">{(field) => <field.PasswordField label="Password" />}</formData.AppField>
           </formData.FormContainer>
         </formData.AppForm>
       </>

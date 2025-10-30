@@ -3,7 +3,7 @@ import { z } from 'zod';
 export const EmployeeSchema = z.object({
   id: z.number().int().positive(),
   username: z.string().nonempty('Required field'),
-  email: z.email('Required field'),
+  email: z.string().nonempty('Required field').email('Invalid email address'),
   password: z
     .string()
     .nonempty('Required field')

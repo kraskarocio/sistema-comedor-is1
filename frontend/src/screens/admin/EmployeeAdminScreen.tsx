@@ -1,4 +1,4 @@
-import { Box } from '@mui/material';
+import { Box, Typography } from '@mui/material';
 
 import { BoxContainer } from '@/common/styles';
 import { ButtonBack } from '@/components/ButtonBack/ButtonBack';
@@ -12,6 +12,9 @@ export function EmployeeAdminScreen() {
         <Box alignSelf={'flex-start'}>
           <ButtonBack to="/" />
         </Box>
+        <Typography variant="h3" style={{ color: 'black' }}>
+          Employees
+        </Typography>
         <TableEmployee />
       </BoxContainer>
     </CommonAdminLayout>
