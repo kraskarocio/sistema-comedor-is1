@@ -29,3 +29,5 @@ export const SNACKBAR_DURATION_MS = 5000;
 export interface FormRef {
   reset: () => void;
 }
+
+export const FIRST_PAGE = 0;

@@ -13,12 +13,13 @@ import { SignupScreen } from '@/screens/SignupScreen';
 import { DecodedToken, TokenContextData } from '@/services/TokenContext';
 
 import { ComboAdminScreen } from './screens/admin/ComboAdminScreen';
-import { IngredientAdminScreen } from './screens/admin/IngredientAdminScreen';
-import { MainAdminScreen } from './screens/admin/MainAdminScreen';
-import { ProductCreateAdminScreen } from './screens/admin/ProductCreateAdminScreen';
-import { ProductAdminScreen } from './screens/admin/ProductAdminScreen';
-import { IngredientCreateAdminScreen } from './screens/admin/IngredientCreateAdminScreen';
 import { ComboCreateAdminScreen } from './screens/admin/ComboCreateAdminScreen';
+import { IngredientAdminScreen } from './screens/admin/IngredientAdminScreen';
+import { IngredientCreateAdminScreen } from './screens/admin/IngredientCreateAdminScreen';
+import { MainAdminScreen } from './screens/admin/MainAdminScreen';
+import { ProductAdminScreen } from './screens/admin/ProductAdminScreen';
+import { ProductCreateAdminScreen } from './screens/admin/ProductCreateAdminScreen';
+import { MainEmployeeScreen } from './screens/employee/MainEmployeeScreen';
 
 export interface RouteConfig {
   path: string;
@@ -26,7 +27,7 @@ export interface RouteConfig {
   redirectIfNotAllowed?: string;
 }
 
-export type UserRole = 'ROLE_ADMIN' | 'ROLE_USER';
+export type UserRole = 'ROLE_ADMIN' | 'ROLE_USER' | 'ROLE_EMPLOYEE';
 
 export type Routes = {
   LOGGED_OUT: RouteConfig[];
@@ -37,6 +38,8 @@ export type Routes = {
 export const ROUTES: Routes = {
   LOGGED_OUT: [
     { path: '/', component: <MainAdminScreen /> },
+    { path: '/employee/orders', component: <MainEmployeeScreen /> },
+    { path: '/admin/ingredients', component: <IngredientAdminScreen /> },
     { path: '/admin/ingredients', component: <IngredientAdminScreen /> },
     { path: '/admin/ingredients/add', component: <IngredientCreateAdminScreen /> },
     { path: '/admin/products/add', component: <ProductCreateAdminScreen /> },
@@ -83,6 +86,7 @@ export const ROUTES: Routes = {
       { path: '/combos/:id', component: (params: Record<string, string>) => <ComboDetailScreen id={params.id!} /> },
       { path: '*', redirectIfNotAllowed: '/' },
     ],
+    ROLE_EMPLOYEE: [{ path: '/employee/orders', component: <MainEmployeeScreen /> }],
   },
 };
 
