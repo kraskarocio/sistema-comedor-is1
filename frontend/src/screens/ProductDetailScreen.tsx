@@ -1,15 +1,15 @@
 import { Container, Typography, Box, CircularProgress, Alert, Card, CardMedia, Chip } from "@mui/material";
 import { CommonClientLayout } from "@/layouts/CommonClientLayout/CommonClientLayout";
 import { AddToCartButton } from "@/components/AddToCartButton/AddToCartButton";
-import { getMarketeable } from "@/services/MenuService";
-
+import { useGetMarketeable } from "@/services/MenuService";
+import { Relation } from "@/models/Marketeable";
 type Props = {
   id: string;
 };
 
 export function ProductDetailScreen({ id }: Props) {
 
-  const { data: product, isLoading: loading, error } = getMarketeable("products", Number(id));
+  const { data: product, isLoading: loading, error } = useGetMarketeable("products", Number(id));
 
   if (loading) {
     return (
@@ -82,7 +82,7 @@ export function ProductDetailScreen({ id }: Props) {
                   px: 2,
                   py: 3
                 }}>
-                  {product.composedBy.map((ingredient, index) => (
+                  {product.composedBy.map((ingredient: Relation, index: number) => (
                     <Chip
                       key={ingredient.id || index}
                       label={`${ingredient.name}`}
