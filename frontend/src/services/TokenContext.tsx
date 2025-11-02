@@ -1,30 +1,29 @@
 /* eslint-disable react-refresh/only-export-components */
-import React, { Dispatch, useCallback, useContext, useState } from "react";
+import { jwtDecode } from 'jwt-decode';
+import React, { Dispatch, useCallback, useContext, useState } from 'react';
 
-import { AuthResponse, AuthResponseSchema } from "@/models/Login";
-import { useRefresh } from "@/services/UserServices";
+import { AuthResponse, AuthResponseSchema } from '@/models/Login';
+import { useRefresh } from '@/services/UserServices';
 
-import { jwtDecode } from "jwt-decode";
-
-const TOKEN_STORAGE_KEY = "tokens";
+const TOKEN_STORAGE_KEY = 'tokens';
 
 export interface DecodedToken {
-	sub: string;
-	iat: number;
-	exp: number;
-	role: string;
+  sub: string;
+  iat: number;
+  exp: number;
+  role: string;
 }
 
 export type TokenContextData =
   | {
-      state: "LOGGED_OUT";
+      state: 'LOGGED_OUT';
     }
   | {
-      state: "REFRESHING";
+      state: 'REFRESHING';
       tokenPromise: Promise<AuthResponse>;
     }
   | {
-      state: "LOGGED_IN";
+      state: 'LOGGED_IN';
       tokens: AuthResponse;
     };
 
@@ -34,12 +33,12 @@ export const TokenProvider = ({ children }: React.PropsWithChildren) => {
   const [state, setInternalState] = useState<TokenContextData>(getInitialTokenState);
   const setState = useCallback(
     (state: TokenContextData) => {
-      if (state.state === "LOGGED_IN") {
+      if (state.state === 'LOGGED_IN') {
         localStorage.setItem(TOKEN_STORAGE_KEY, JSON.stringify(state.tokens));
       } else {
         localStorage.removeItem(TOKEN_STORAGE_KEY);
       }
-			setInternalState(state);
+      setInternalState(state);
     },
     [setInternalState],
   );
@@ -49,7 +48,7 @@ export const TokenProvider = ({ children }: React.PropsWithChildren) => {
 export function useToken() {
   const context = useContext(TokenContext);
   if (context === null) {
-    throw new Error("React tree should be wrapped in TokenProvider");
+    throw new Error('React tree should be wrapped in TokenProvider');
   }
   return context;
 }
@@ -59,11 +58,11 @@ export function useAccessTokenGetter() {
 
   return async function getAccessToken() {
     switch (tokenState.state) {
-      case "LOGGED_OUT":
-        throw new Error("Auth needed for service");
-      case "REFRESHING":
+      case 'LOGGED_OUT':
+        throw new Error('Auth needed for service');
+      case 'REFRESHING':
         return (await tokenState.tokenPromise).accessToken;
-      case "LOGGED_IN":
+      case 'LOGGED_IN':
         return tokenState.tokens.accessToken;
       default:
         // Make the compiler check this is unreachable
@@ -75,7 +74,7 @@ export function useAccessTokenGetter() {
 export function useDecodedToken() {
   const [tokenState] = useToken();
 
-  if (tokenState.state === "LOGGED_IN") {
+  if (tokenState.state === 'LOGGED_IN') {
     return jwtDecode<DecodedToken>(tokenState.tokens.accessToken);
   }
   return null;
@@ -84,17 +83,27 @@ export function useDecodedToken() {
 export function useHandleResponse() {
   const { mutate } = useRefresh();
 
-  return async function handleResponse<T>(response: Response, parse: (json: unknown) => T) {
-    if (response.status === 401) {
+  return async function handleResponse<T>(
+    response: Response,
+    parse: (json: unknown) => T
+  ): Promise<T> {
+    const { status, ok } = response;
+
+    if (status === 401) {
       mutate();
-      throw new Error("Attempting token refresh");
-    } else if (response.ok) {
-      return parse(await response.json());
-    } else {
-      throw new Error(`Failed with status ${response.status}: ${await response.text()}`);
+      throw new Error('Attempting token refresh');
     }
+
+    if (!ok) {
+      const errorText = await response.text();
+      throw new Error(`Failed with status ${status}: ${errorText}`);
+    }
+
+    const data = status === 204 ? undefined : await response.json();
+    return parse(data);
   };
 }
+
 
 // Verificas si ya estás logueado previamente
 const getInitialTokenState = (): TokenContextData => {
@@ -102,10 +111,10 @@ const getInitialTokenState = (): TokenContextData => {
   if (storedData) {
     try {
       const tokens = AuthResponseSchema.parse(JSON.parse(storedData));
-      return { state: "LOGGED_IN", tokens };
+      return { state: 'LOGGED_IN', tokens };
     } catch (err) {
       console.error(err);
     }
   }
-  return { state: "LOGGED_OUT" };
+  return { state: 'LOGGED_OUT' };
 };

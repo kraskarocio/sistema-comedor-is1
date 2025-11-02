@@ -1,0 +1,27 @@
+[
+  {
+    "id": 1,
+    "name": "Tomato",
+    "stock": 2
+  },
+  {
+    "id": 2,
+    "name": "Mozzarella",
+    "stock": 1
+  },
+  {
+    "id": 3,
+    "name": "Basil",
+    "stock": 5
+  },
+  {
+    "id": 4,
+    "name": "Olive Oil",
+    "stock": 1
+  },
+  {
+    "id": 5,
+    "name": "Garlic",
+    "stock": 3
+  }
+]

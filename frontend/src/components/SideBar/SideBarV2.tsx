@@ -1,8 +1,8 @@
-import { Box, Divider, Drawer, List, ListItemButton, ListItemIcon, ListItemText, Toolbar } from "@mui/material";
-import * as React from "react";
-import { useLocation, useRoute } from "wouter";
+import { Box, Divider, Drawer, List, ListItemButton, ListItemIcon, ListItemText, Toolbar } from '@mui/material';
+import * as React from 'react';
+import { useLocation, useRoute } from 'wouter';
 
-import { WouterLinkAdapter } from "@/router/WouterLinkAdapter";
+import { WouterLinkAdapter } from '@/router/WouterLinkAdapter';
 
 export type NavItem = {
   label: string;
@@ -19,23 +19,23 @@ type SideBarProps = {
   header?: React.ReactNode;
   footer?: React.ReactNode;
   width?: number;
-  anchor?: "left" | "right";
+  anchor?: 'left' | 'right';
 };
 
 function NavRow({ item, onClose }: { item: NavItem; onClose: () => void }) {
   const [pathname] = useLocation();
   const [routeMatch] = useRoute(item.match ?? item.to);
-  const active = !!routeMatch || pathname === item.to || pathname.startsWith(item.to + "/");
+  const active = !!routeMatch || pathname === item.to || pathname.startsWith(item.to + '/');
 
   return (
     <ListItemButton component={WouterLinkAdapter} to={item.to} selected={active} onClick={onClose}>
-      <ListItemIcon sx={{ color: "inherit", minWidth: 40 }}>{item.icon}</ListItemIcon>
+      <ListItemIcon sx={{ color: 'inherit', minWidth: 40 }}>{item.icon}</ListItemIcon>
       <ListItemText primary={item.label} />
     </ListItemButton>
   );
 }
 
-export function SideBar({ open, onClose, items, header, footer, width = 280, anchor = "left" }: SideBarProps) {
+export function SideBar({ open, onClose, items, header, footer, width = 280, anchor = 'left' }: SideBarProps) {
   const content = (
     <Box sx={{ width }} role="navigation">
       <Toolbar />
@@ -60,7 +60,7 @@ export function SideBar({ open, onClose, items, header, footer, width = 280, anc
       variant="temporary"
       open={open}
       onClose={onClose}
-      sx={{ "& .MuiDrawer-paper": { width, boxSizing: "border-box" } }}
+      sx={{ '& .MuiDrawer-paper': { width, boxSizing: 'border-box' } }}
     >
       {content}
     </Drawer>

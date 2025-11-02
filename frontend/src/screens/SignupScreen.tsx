@@ -1,5 +1,6 @@
 import { Box, MenuItem, TextField, Typography } from '@mui/material';
 
+import { GenderOption, genderOptions } from '@/common/constants';
 import { CommonLayout } from '@/components/CommonLayout/CommonLayout';
 import { useAppForm } from '@/config/use-app-form';
 import { SignupRequestSchema } from '@/models/Login';
@@ -47,7 +48,9 @@ export const SignupScreen = () => {
               <Box display="flex" flexDirection="column" alignItems="center" gap={1}>
                 <formData.AppField
                   name="image"
-                  children={(field) => <field.ImageField label="Upload photo (optional)" testId="photo-input" />}
+                  children={(field) => (
+                    <field.ImageField screen="SIGN_UP" label="Upload photo (optional)" testId="photo-input" />
+                  )}
                 />
               </Box>
 
@@ -89,11 +92,11 @@ export const SignupScreen = () => {
                     fullWidth
                     data-testid="gender-input"
                   >
-                    <MenuItem value="">Select</MenuItem>
-                    <MenuItem value="masculino">Male</MenuItem>
-                    <MenuItem value="femenino">Female</MenuItem>
-                    <MenuItem value="otro">Other</MenuItem>
-                    <MenuItem value="prefiero_no_decir">I prefer not to say</MenuItem>
+                    {genderOptions.map(({ label, value }: GenderOption) => (
+                      <MenuItem key={value} value={value}>
+                        {label}
+                      </MenuItem>
+                    ))}
                   </TextField>
                 )}
               />

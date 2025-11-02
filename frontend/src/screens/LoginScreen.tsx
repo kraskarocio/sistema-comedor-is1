@@ -1,18 +1,18 @@
 import { Login } from '@/components/Login/Login';
-import { CommonClientLayout } from '@/layouts/CommonClientLayout/CommonClientLayout';
 import { useLogin } from '@/services/UserServices';
 
 import { CardBox, CommonBox } from './Styles';
+import { CommonLayout } from '@/components/CommonLayout/CommonLayout';
 
 export const LoginScreen = () => {
   const { mutate, error } = useLogin();
   return (
-    <CommonClientLayout title="Log in">
+    <CommonLayout>
       <CommonBox>
         <CardBox>
           <Login onSubmit={mutate} submitError={error} />
         </CardBox>
       </CommonBox>
-    </CommonClientLayout>
+    </CommonLayout>
   );
 };

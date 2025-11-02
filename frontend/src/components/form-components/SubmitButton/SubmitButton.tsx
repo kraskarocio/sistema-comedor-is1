@@ -1,5 +1,4 @@
-import { Button } from '@mui/material';
-
+import { ButtonStyled } from '@/common/styles';
 import { useFormContext } from '@/config/form-context';
 
 export const SubmitButton = () => {
@@ -7,22 +6,22 @@ export const SubmitButton = () => {
 
   return (
     <form.Subscribe
-      selector={(state) => [state.canSubmit, state.isSubmitting]}
-      children={([canSubmit, isSubmitting]) => (
-        <Button
-          type="submit"
-          disabled={!canSubmit}
-          sx={{
-            color: '#ffffff',
-            fontWeight: 'bold',
-            backgroundColor: '#29c4b5',
-            borderRadius: '10px',
-            padding: '10px 0',
-          }}
-        >
-          {isSubmitting ? '...' : 'Submit'}
-        </Button>
-      )}
+      selector={(state) => [state.canSubmit, state.isSubmitting, state.values]}
+      children={([canSubmit, isSubmitting, values, errors]) => {
+        console.log({ canSubmit, isSubmitting, values, errors });
+
+        return (
+          <ButtonStyled
+            type="submit"
+            disabled={!canSubmit}
+            sx={{
+              padding: '10px 0',
+            }}
+          >
+            {isSubmitting ? '...' : 'Submit'}
+          </ButtonStyled>
+        );
+      }}
     />
   );
 };

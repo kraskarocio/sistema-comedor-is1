@@ -1,13 +1,13 @@
-import MenuIcon from "@mui/icons-material/Menu";
-import { AppBar, Box, IconButton, Stack, Toolbar, Typography } from "@mui/material";
-import type { AppBarProps } from "@mui/material/AppBar";
-import type { SxProps, Theme } from "@mui/material/styles";
-import * as React from "react";
+import MenuIcon from '@mui/icons-material/Menu';
+import { AppBar, Box, IconButton, Stack, Toolbar, Typography } from '@mui/material';
+import type { AppBarProps } from '@mui/material/AppBar';
+import type { SxProps, Theme } from '@mui/material/styles';
+import * as React from 'react';
 
-import { WouterLinkAdapter } from "@/router/WouterLinkAdapter";
+import { WouterLinkAdapter } from '@/router/WouterLinkAdapter';
 
-import type { TopBarItem } from "./TopBarItem";
-import { renderTopBarItem } from "./renderTopBarItem";
+import type { TopBarItem } from './TopBarItem';
+import { renderTopBarItem } from './renderTopBarItem';
 
 type TopBarProps = {
   title?: string;
@@ -16,19 +16,19 @@ type TopBarProps = {
   rightNode?: React.ReactNode;
   LinkComponent?: React.ElementType;
   appBarSx?: SxProps<Theme>; // customize background, etc.
-  color?: AppBarProps["color"]; // e.g., "primary" | "secondary" | "transparent"
-  elevation?: AppBarProps["elevation"]; // shadow
+  color?: AppBarProps['color']; // e.g., "primary" | "secondary" | "transparent"
+  elevation?: AppBarProps['elevation']; // shadow
   enableColorOnDark?: boolean;
 };
 
 export function TopBar({
-  title = "App",
+  title = 'App',
   onMenuClick,
   topbarItems: items = [],
   rightNode: right,
   LinkComponent = WouterLinkAdapter,
   appBarSx,
-  color = "brand",
+  color = 'brand',
   elevation = 4,
   enableColorOnDark,
 }: TopBarProps) {
@@ -41,13 +41,10 @@ export function TopBar({
         <IconButton edge="start" color="inherit" aria-label="open navigation" onClick={onMenuClick} sx={{ mr: 2 }}>
           <MenuIcon />
         </IconButton>
-
         <Typography variant="h6" noWrap>
           {title}
         </Typography>
-
         <Box sx={{ flexGrow: 1 }} />
-
         {right ?? (
           <Stack direction="row" spacing={1} alignItems="center">
             {items.map((it) => renderTopBarItem(it, LinkComponent))}

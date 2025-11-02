@@ -1,4 +1,3 @@
-// config/theme.ts
 import type { PaletteMode } from '@mui/material';
 import { alpha, createTheme } from '@mui/material/styles';
 
@@ -22,8 +21,6 @@ declare module '@mui/material/Typography' {
   }
 }
 
-// If you already handle mode toggling elsewhere, keep your setup.
-// Example factory (optional) to vary brand by mode:
 export const makeTheme = (mode: PaletteMode = 'dark') =>
   createTheme({
     palette: {
@@ -43,7 +40,6 @@ export const makeTheme = (mode: PaletteMode = 'dark') =>
           }),
         },
       },
-      //nicer selection on dark surface
       MuiListItemButton: {
         styleOverrides: {
           root: ({ theme }) => ({
@@ -70,4 +66,4 @@ export const makeTheme = (mode: PaletteMode = 'dark') =>
     },
   });
 
-export const theme = makeTheme('dark'); // or "light"
+export const theme = makeTheme('dark');
