@@ -5,10 +5,10 @@ import ar.uba.fi.ingsoft1.product_example.orders.domain.Order;
 import ar.uba.fi.ingsoft1.product_example.orders.service.OrderService;
 import ar.uba.fi.ingsoft1.product_example.orders.order_item.OrderItemRequestDTO;
 import ar.uba.fi.ingsoft1.product_example.orders.dto.OrderResponseDTO;
-
+import ar.uba.fi.ingsoft1.product_example.common.exception.UserNotFoundException;
 import ar.uba.fi.ingsoft1.product_example.user.User;
-import lombok.RequiredArgsConstructor;
 
+import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -26,13 +26,14 @@ public class OrderRestController {
 
     private final OrderService orderService;
     private final UserRepository userRepository;
+
     @PostMapping
     public ResponseEntity<OrderResponseDTO> createOrder(
             @AuthenticationPrincipal JwtUserDetails principal,
             @RequestBody List<OrderItemRequestDTO> items
     ) {
         User user = userRepository.findByUsername(principal.username())
-                .orElseThrow(() -> new RuntimeException("User not found"));
+                .orElseThrow(() -> new UserNotFoundException(principal.username()));
         Order createdOrder = orderService.createOrder(user, items);
         return ResponseEntity.ok(new OrderResponseDTO(createdOrder));
     }
@@ -56,7 +57,7 @@ public class OrderRestController {
         @AuthenticationPrincipal JwtUserDetails principal
     ) {
         User user = userRepository.findByUsername(principal.username())
-                .orElseThrow(() -> new RuntimeException("User not found"));
+                .orElseThrow(() -> new UserNotFoundException(principal.username()));
         List<OrderResponseDTO> orders = orderService.getOrdersByUser(user);
         return ResponseEntity.ok(orders);
     }
@@ -68,7 +69,7 @@ public class OrderRestController {
             @RequestParam(defaultValue = "10") int size
     ) {
         User user = userRepository.findByUsername(principal.username())
-                .orElseThrow(() -> new RuntimeException("User not found"));
+                .orElseThrow(() -> new UserNotFoundException(principal.username()));
         return orderService.getOrdersByUserPageable(user, page, size);
     }
 
@@ -79,7 +80,7 @@ public class OrderRestController {
             @PathVariable Long id
     ) {
         User user = userRepository.findByUsername(principal.username())
-                .orElseThrow(() -> new RuntimeException("User not found"));
+                .orElseThrow(() -> new UserNotFoundException(principal.username()));
         Order order = orderService.getUsersOrderById(user, id);
         return ResponseEntity.ok(new OrderResponseDTO(order));
     }
@@ -90,7 +91,8 @@ public class OrderRestController {
             @AuthenticationPrincipal JwtUserDetails principal,
             @PathVariable Long id
     ) {
-        User user = userRepository.findByUsername(principal.username()).orElseThrow(() -> new RuntimeException("User not found"));
+        User user = userRepository.findByUsername(principal.username())
+                .orElseThrow(() -> new UserNotFoundException(principal.username()));
         orderService.cancelUserOrder(user, id);
         return ResponseEntity.noContent().build();
     }

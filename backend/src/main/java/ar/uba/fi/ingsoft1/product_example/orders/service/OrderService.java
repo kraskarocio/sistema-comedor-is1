@@ -13,7 +13,10 @@ import ar.uba.fi.ingsoft1.product_example.user.User;
 import ar.uba.fi.ingsoft1.product_example.combos.ComboRepository;
 import ar.uba.fi.ingsoft1.product_example.common.PaginationUtils;
 import ar.uba.fi.ingsoft1.product_example.common.SearchCriteriaDTO;
-
+import ar.uba.fi.ingsoft1.product_example.common.exception.OrderNotOwnedException;
+import ar.uba.fi.ingsoft1.product_example.common.exception.OrderCannotBeCancelledException;
+import ar.uba.fi.ingsoft1.product_example.common.exception.OrderNotFoundException;
+import ar.uba.fi.ingsoft1.product_example.common.exception.InvalidNextStateException;
 import java.util.List;
 import java.util.Optional;
 @Service
@@ -69,11 +72,10 @@ public class OrderService {
                 "asc",
                 searchCriteria
         ).map(orderDTO -> {
-            if (orderDTO.userId().equals(user.getId())) {
+            if (orderDTO.userId().equals(user.getId())) 
                 return orderDTO;
-            } else {
-                throw new RuntimeException("Order does not belong to user");
-            }
+            else 
+                throw new OrderNotOwnedException(orderDTO.id(), user.getId());
         });
     }
 
@@ -86,7 +88,7 @@ public class OrderService {
 
     public Order getUsersOrderById(User user, Long orderId) {
         Order order = orderRepository.findByIdAndUserId(orderId, user.getId())
-                .orElseThrow();
+                .orElseThrow(() -> new OrderNotOwnedException(orderId, user.getId()));
         order.getItems().size();
         return order;
     }
@@ -94,7 +96,7 @@ public class OrderService {
     @Transactional(readOnly = true)
     public Order getOrderById(Long orderId) {
         Order order = orderRepository.findById(orderId)
-                .orElseThrow();
+                .orElseThrow(() -> new OrderNotFoundException(orderId));
         order.getItems().size();
         return order;
     }
@@ -108,17 +110,23 @@ public class OrderService {
 
     public Order advanceOrderState(Long orderId) {
         Order order = orderRepository.findById(orderId)
-                .orElseThrow(() -> new RuntimeException("Order not found"));
-
-        order.nextState();
+                .orElseThrow(() -> new OrderNotFoundException(orderId));
+        try {
+            order.nextState();
+        } catch (Exception e) {
+            throw new InvalidNextStateException(orderId, order.getStatus().name());
+        }
         return orderRepository.save(order);
     }
 
     public Order cancelUserOrder(User user, Long orderId) {
         Order order = orderRepository.findByIdAndUserId(orderId, user.getId())
-                .orElseThrow(() -> new RuntimeException("Order not found or not owned by user"));
-
-        order.cancel();
+                .orElseThrow(() -> new OrderNotFoundException(orderId));
+        try {
+            order.cancel();
+        } catch (Exception e) {
+            throw new OrderCannotBeCancelledException(orderId, order.getStatus().name());
+        }
         return orderRepository.save(order);
     }
 
