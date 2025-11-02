@@ -46,13 +46,15 @@ public class OrderRestController {
     @GetMapping("/pageable")
     public Page<OrderResponseDTO> getOrdersPaginated(
             @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "10") int size
     ) {
-        return orderService.getOrdersPaginated(page, size, sortBy, sortDir);
+        return orderService.getOrdersPaginated(page, size);
     }
 
     @GetMapping("/my_orders")
-    public ResponseEntity<List<OrderResponseDTO>> getUserOrders(@AuthenticationPrincipal JwtUserDetails principal) {
+    public ResponseEntity<List<OrderResponseDTO>> getUserOrders(
+        @AuthenticationPrincipal JwtUserDetails principal
+    ) {
         User user = userRepository.findByUsername(principal.username())
                 .orElseThrow(() -> new RuntimeException("User not found"));
         List<OrderResponseDTO> orders = orderService.getOrdersByUser(user);
@@ -82,6 +84,17 @@ public class OrderRestController {
         return ResponseEntity.ok(new OrderResponseDTO(order));
     }
 
+    @PatchMapping("/my_orders/{id}/cancel")
+    @PreAuthorize("@orderSecurity.isOrderOwner(#id, principal.username())")
+    public ResponseEntity<Void> cancelUserOrder(
+            @AuthenticationPrincipal JwtUserDetails principal,
+            @PathVariable Long id
+    ) {
+        User user = userRepository.findByUsername(principal.username()).orElseThrow(() -> new RuntimeException("User not found"));
+        orderService.cancelUserOrder(user, id);
+        return ResponseEntity.noContent().build();
+    }
+
     @GetMapping("/{id}")
     public ResponseEntity<OrderResponseDTO> getOrderById(
             @AuthenticationPrincipal JwtUserDetails principal,
@@ -90,4 +103,14 @@ public class OrderRestController {
         Order order = orderService.getOrderById(id);
         return ResponseEntity.ok(new OrderResponseDTO(order));
     }
+
+    @PatchMapping("/{id}/advance")
+    public ResponseEntity<Void> advanceOrderState(
+            @AuthenticationPrincipal JwtUserDetails principal,
+            @PathVariable Long id
+    ) {
+        orderService.advanceOrderState(id);
+        return ResponseEntity.noContent().build();
+    }
+
 }

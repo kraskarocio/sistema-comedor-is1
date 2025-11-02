@@ -106,5 +106,21 @@ public class OrderService {
             .toList();
     }
 
+    public Order advanceOrderState(Long orderId) {
+        Order order = orderRepository.findById(orderId)
+                .orElseThrow(() -> new RuntimeException("Order not found"));
+
+        order.nextState();
+        return orderRepository.save(order);
+    }
+
+    public Order cancelUserOrder(User user, Long orderId) {
+        Order order = orderRepository.findByIdAndUserId(orderId, user.getId())
+                .orElseThrow(() -> new RuntimeException("Order not found or not owned by user"));
+
+        order.cancel();
+        return orderRepository.save(order);
+    }
+
 }
 
