@@ -2,6 +2,7 @@ import { Container, Typography, Box, CircularProgress, Alert, Card, CardMedia, C
 import { CommonClientLayout } from "@/layouts/CommonClientLayout/CommonClientLayout";
 import { AddToCartButton } from "@/components/AddToCartButton/AddToCartButton";
 import { useMarketeable } from "@/services/MenuService";
+import { Relation } from "@/models/Marketeable";
 
 type Props = {
   id: string;
