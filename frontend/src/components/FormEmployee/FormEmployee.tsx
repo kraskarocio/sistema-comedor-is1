@@ -3,7 +3,7 @@ import { forwardRef, useImperativeHandle } from 'react';
 
 import { FormRef, GenderOption, genderOptions } from '@/common/constants';
 import { useAppForm } from '@/config/use-app-form';
-import { EmployeeCreate, EmployeeCreateSchema, EmployeeUpdate } from '@/models/Employee';
+import { EmployeeCreate, EmployeeCreateSchema, EmployeeUpdate, EmployeeUpdateSchema } from '@/models/Employee';
 
 type EmployeeFormProps =
   | {
@@ -39,7 +39,7 @@ const FormEmployee = forwardRef<FormRef, EmployeeFormProps>(
         role: 'ROLE_EMPLOYEE',
       },
       validators: {
-        onChange: EmployeeCreateSchema,
+        onChange: mode === 'create' ? EmployeeCreateSchema : EmployeeUpdateSchema,
       },
       onSubmit: async ({ value }) => {
         if (mode === 'edit') {

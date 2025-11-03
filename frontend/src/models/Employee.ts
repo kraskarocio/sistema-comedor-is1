@@ -29,7 +29,7 @@ export const EmployeeCreateSchema = EmployeeSchema.omit({
     .regex(/\d/, 'Password must contain at least one number'),
 });
 
-export const EmployeeUpdateSchema = EmployeeSchema.partial().extend({
+export const EmployeeUpdateSchema = EmployeeSchema.extend({
   id: z.number().int().positive(),
 });
 
