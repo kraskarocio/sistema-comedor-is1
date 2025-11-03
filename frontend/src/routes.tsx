@@ -38,13 +38,6 @@ export type Routes = {
 
 export const ROUTES: Routes = {
   LOGGED_OUT: [
-    { path: '/', component: <MainAdminScreen /> },
-    { path: '/admin/ingredients', component: <IngredientAdminScreen /> },
-    { path: '/admin/ingredients/add', component: <IngredientCreateAdminScreen /> },
-    { path: '/admin/products/add', component: <ProductCreateAdminScreen /> },
-    { path: '/admin/products', component: <ProductAdminScreen /> },
-    { path: '/admin/combos', component: <ComboAdminScreen /> },
-    { path: '/admin/combos/add', component: <ComboCreateAdminScreen /> },
     { path: '/admin/employees', component: <EmployeeAdminScreen /> },
     { path: '/admin/employees/add', component: <EmployeeCreateAdminScreen /> },
     { path: '/signup', component: <SignupScreen /> },
@@ -66,7 +59,7 @@ export const ROUTES: Routes = {
   ],
   LOGGED_IN: {
     ROLE_ADMIN: [
-      { path: '/', component: <MainAdminScreen /> },
+      { path: '/admin', component: <MainAdminScreen /> },
       { path: '/admin/ingredients', component: <IngredientAdminScreen /> },
       { path: '/admin/ingredients/add', component: <IngredientCreateAdminScreen /> },
       { path: '/admin/products', component: <ProductAdminScreen /> },
@@ -87,7 +80,7 @@ export const ROUTES: Routes = {
       { path: '/products/:category', component: <ProductListScreen /> },
       { path: '/combos', component: <ComboListScreen /> },
       { path: '/combos/:id', component: (params: Record<string, string>) => <ComboDetailScreen id={params.id!} /> },
-      { path: '*', redirectIfNotAllowed: '/' },
+      { path: '*', redirectIfNotAllowed: '/login' },
     ],
   },
 };

@@ -3,60 +3,12 @@
     "id": 1,
     "username": "jdoe",
     "email": "jdoe@example.com",
-    "password": "Secure123",
-    "role": "admin",
+    "role": "ROLE_EMPLOYEE",
     "name": "John",
     "surname": "Doe",
-    "address": "123 Main St, Springfield"
-  },
-  {
-    "id": 2,
-    "username": "asmith",
-    "email": "asmith@example.com",
-    "password": "Alpha456",
-    "role": "manager",
-    "name": "Alice",
-    "surname": "Smith",
-    "address": "456 Oak Ave, Metropolis"
-  },
-  {
-    "id": 3,
-    "username": "bwayne",
-    "email": "bwayne@example.com",
-    "password": "Knight789",
-    "role": "security",
-    "name": "Bruce",
-    "surname": "Wayne",
-    "address": "1007 Mountain Dr, Gotham"
-  },
-  {
-    "id": 4,
-    "username": "ckent",
-    "email": "ckent@example.com",
-    "password": "Super321",
-    "role": "reporter",
-    "name": "Clark",
-    "surname": "Kent",
-    "address": "344 Clinton St, Metropolis"
-  },
-  {
-    "id": 5,
-    "username": "dprince",
-    "email": "dprince@example.com",
-    "password": "Amazon987",
-    "role": "ambassador",
-    "name": "Diana",
-    "surname": "Prince",
-    "address": "Themyscira Embassy, Washington DC"
-  },
-  {
-    "id": 6,
-    "username": "pparker",
-    "email": "pparker@example.com",
-    "password": "Spider456",
-    "role": "photographer",
-    "name": "Peter",
-    "surname": "Parker",
-    "address": "20 Ingram St, Queens"
+    "address": "123 Main Street",
+    "age": 30,
+    "gender": "male",
+    "image": "https://example.com/images/jdoe.jpg"
   }
 ]

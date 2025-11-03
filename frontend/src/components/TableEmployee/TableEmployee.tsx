@@ -106,7 +106,7 @@ export function TableEmployee() {
                   <TableRow key={employee.id}>
                     <TableCell>{employee.name}</TableCell>
                     <TableCell>{employee.surname}</TableCell>
-                    <TableCell>{employee.email}</TableCell>
+                    <TableCell align="right">{employee.email}</TableCell>
                     <ActionsTable
                       typeItem={'employee'}
                       row={employee}
