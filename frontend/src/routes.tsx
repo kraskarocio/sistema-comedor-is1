@@ -59,7 +59,7 @@ export const ROUTES: Routes = {
   ],
   LOGGED_IN: {
     ROLE_ADMIN: [
-      { path: '/admin', component: <MainAdminScreen /> },
+      { path: '/', component: <MainAdminScreen /> },
       { path: '/admin/ingredients', component: <IngredientAdminScreen /> },
       { path: '/admin/ingredients/add', component: <IngredientCreateAdminScreen /> },
       { path: '/admin/products', component: <ProductAdminScreen /> },
