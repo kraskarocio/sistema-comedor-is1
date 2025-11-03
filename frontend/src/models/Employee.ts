@@ -4,12 +4,6 @@ export const EmployeeSchema = z.object({
   id: z.number().int().positive(),
   username: z.string().nonempty('Required field'),
   email: z.string().nonempty('Required field').email('Invalid email address'),
-  password: z
-    .string()
-    .nonempty('Required field')
-    .min(8, 'Password must be at least 8 characters long')
-    .regex(/^[A-Za-z0-9]+$/, 'Password must contain only letters and numbers')
-    .regex(/\d/, 'Password must contain at least one number'),
   role: z.string(),
   name: z.string().nonempty('Required field'),
   surname: z.string().nonempty('Required field'),
@@ -26,14 +20,18 @@ export const EmployeeSchema = z.object({
 
 export const EmployeeCreateSchema = EmployeeSchema.omit({
   id: true,
+}).extend({
+  password: z
+    .string()
+    .nonempty('Required field')
+    .min(8, 'Password must be at least 8 characters long')
+    .regex(/^[A-Za-z0-9]+$/, 'Password must contain only letters and numbers')
+    .regex(/\d/, 'Password must contain at least one number'),
 });
 
-export const EmployeeUpdateSchema = EmployeeSchema.omit({
-  password: true,
-}).partial().extend({
+export const EmployeeUpdateSchema = EmployeeSchema.partial().extend({
   id: z.number().int().positive(),
 });
-
 
 export const EmployeeDeleteSchema = z.object({
   id: z.number().int().positive(),

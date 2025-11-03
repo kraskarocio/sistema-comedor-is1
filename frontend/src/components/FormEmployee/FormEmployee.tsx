@@ -29,7 +29,9 @@ const FormEmployee = forwardRef<FormRef, EmployeeFormProps>(
         surname: initialData?.surname ?? '',
         username: initialData?.username ?? '',
         email: initialData?.email ?? '',
-        password: '',
+        ...(mode === 'create' && {
+          password: '',
+        }),
         age: initialData?.age ?? 0,
         image: initialData?.image ?? '',
         gender: initialData?.gender ?? '',
