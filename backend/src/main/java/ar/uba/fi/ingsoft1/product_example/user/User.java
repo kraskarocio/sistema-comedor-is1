@@ -77,6 +77,10 @@ public class User implements UserDetails, UserCredentials {
         return this.password;
     }
 
+    public boolean isEmployee() {
+        return "ROLE_EMPLOYEE".equals(this.role);
+    }
+
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
         return List.of(new SimpleGrantedAuthority(role));

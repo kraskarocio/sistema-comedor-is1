@@ -45,7 +45,6 @@ class SessionRestController {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Contraseña inválida");
         }
 
-        // Login
         return userService
                 .loginUser(data)
                 .orElseThrow(() -> new ResponseStatusException(
@@ -66,7 +65,6 @@ class SessionRestController {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED));
     }
 
-    // ===== Métodos privados para validación =====
     private boolean isValidEmail(String email) {
         if (email == null || email.length() <= 4) return false;
         return email.matches("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$");
