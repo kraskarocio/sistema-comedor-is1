@@ -51,7 +51,7 @@ class ProductRestController {
             @RequestParam Optional<String> name
     ) {
         return productService.getProductsPaginated(page, size, sortBy, sortDir, name);
-}
+    }
 
 
     @GetMapping(value = "/{id}")

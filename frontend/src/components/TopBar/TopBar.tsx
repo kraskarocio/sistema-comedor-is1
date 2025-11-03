@@ -7,6 +7,9 @@ export function TopBar() {
     <nav className={styles.topBar} aria-label="Top bar">
       <ul className={styles.menu}>
         <li>
+          <Link href="/admin/employees/add">Add New Employee</Link>
+        </li>
+        <li>
           <Link href="/admin/combos/add">Add New Combo</Link>
         </li>
         <li>

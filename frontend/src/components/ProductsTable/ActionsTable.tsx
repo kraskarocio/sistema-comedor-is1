@@ -68,7 +68,7 @@ export function ActionsTable<T>({ typeItem, row, EditComponent, onDelete }: Acti
         <EditComponent
           item={row}
           onClose={() => setOpenModalEdit(false)}
-          onSuccess={() => showSnackbar('Ingredient updated successfully.', 'success')}
+          onSuccess={() => showSnackbar(`${typeItem} updated successfully.`, 'success')}
           onError={() => showSnackbar('Something went wrong. Please try again.', 'error')}
         />
       </Modal>

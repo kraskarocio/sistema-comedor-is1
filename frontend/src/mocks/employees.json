@@ -1,0 +1,14 @@
+[
+  {
+    "id": 1,
+    "username": "jdoe",
+    "email": "jdoe@example.com",
+    "role": "ROLE_EMPLOYEE",
+    "name": "John",
+    "surname": "Doe",
+    "address": "123 Main Street",
+    "age": 30,
+    "gender": "male",
+    "image": "https://example.com/images/jdoe.jpg"
+  }
+]

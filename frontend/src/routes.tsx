@@ -13,6 +13,8 @@ import { SignupScreen } from '@/screens/SignupScreen';
 import { DecodedToken, TokenContextData } from '@/services/TokenContext';
 
 import { ComboAdminScreen } from './screens/admin/ComboAdminScreen';
+import { EmployeeAdminScreen } from './screens/admin/EmployeeAdminScreen';
+import { EmployeeCreateAdminScreen } from './screens/admin/EmployeeCreateAdminScreen';
 import { ComboCreateAdminScreen } from './screens/admin/ComboCreateAdminScreen';
 import { IngredientAdminScreen } from './screens/admin/IngredientAdminScreen';
 import { IngredientCreateAdminScreen } from './screens/admin/IngredientCreateAdminScreen';
@@ -37,15 +39,9 @@ export type Routes = {
 
 export const ROUTES: Routes = {
   LOGGED_OUT: [
-    { path: '/', component: <MainAdminScreen /> },
+    { path: '/admin/employees', component: <EmployeeAdminScreen /> },
+    { path: '/admin/employees/add', component: <EmployeeCreateAdminScreen /> },
     { path: '/employee/orders', component: <MainEmployeeScreen /> },
-    { path: '/admin/ingredients', component: <IngredientAdminScreen /> },
-    { path: '/admin/ingredients', component: <IngredientAdminScreen /> },
-    { path: '/admin/ingredients/add', component: <IngredientCreateAdminScreen /> },
-    { path: '/admin/products/add', component: <ProductCreateAdminScreen /> },
-    { path: '/admin/products', component: <ProductAdminScreen /> },
-    { path: '/admin/combos', component: <ComboAdminScreen /> },
-    { path: '/admin/combos/add', component: <ComboCreateAdminScreen /> },
     { path: '/signup', component: <SignupScreen /> },
     { path: '/login', component: <LoginScreen /> },
     { path: '/products', component: <ProductListScreen /> },
@@ -72,6 +68,8 @@ export const ROUTES: Routes = {
       { path: '/admin/products/add', component: <ProductCreateAdminScreen /> },
       { path: '/admin/combos', component: <ComboAdminScreen /> },
       { path: '/admin/combos/add', component: <ComboCreateAdminScreen /> },
+      { path: '/admin/employees', component: <EmployeeAdminScreen /> },
+      { path: '/admin/employees/add', component: <EmployeeCreateAdminScreen /> },
       { path: '/products/:id', component: (params: Record<string, string>) => <ProductDetailScreen id={params.id!} /> },
       { path: '/combos', component: <ComboListScreen /> },
       { path: '/combos/:id', component: (params: Record<string, string>) => <ComboDetailScreen id={params.id!} /> },
@@ -84,7 +82,7 @@ export const ROUTES: Routes = {
       { path: '/products/:category', component: <ProductListScreen /> },
       { path: '/combos', component: <ComboListScreen /> },
       { path: '/combos/:id', component: (params: Record<string, string>) => <ComboDetailScreen id={params.id!} /> },
-      { path: '*', redirectIfNotAllowed: '/' },
+      { path: '*', redirectIfNotAllowed: '/login' },
     ],
     ROLE_EMPLOYEE: [{ path: '/employee/orders', component: <MainEmployeeScreen /> }],
   },
