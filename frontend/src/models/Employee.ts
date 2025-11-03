@@ -14,15 +14,26 @@ export const EmployeeSchema = z.object({
   name: z.string().nonempty('Required field'),
   surname: z.string().nonempty('Required field'),
   address: z.string().nonempty('Required field'),
+  age: z
+    .number({
+      message: 'Required field',
+    })
+    .int('Stock must be an integer')
+    .min(1, 'Should be positive number'),
+  gender: z.string().nonempty('Required field'),
+  image: z.string(),
 });
 
 export const EmployeeCreateSchema = EmployeeSchema.omit({
   id: true,
 });
 
-export const EmployeeUpdateSchema = EmployeeSchema.partial().extend({
+export const EmployeeUpdateSchema = EmployeeSchema.omit({
+  password: true,
+}).partial().extend({
   id: z.number().int().positive(),
 });
+
 
 export const EmployeeDeleteSchema = z.object({
   id: z.number().int().positive(),

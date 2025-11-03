@@ -24,7 +24,7 @@ export function useAllEmployees(): UseQueryResult<Employee[]> {
     queryFn: async (): Promise<Employee[]> => {
       const token = await getAccessToken();
 
-      const response = await fetch(`${BASE_API_URL}/employees`, {
+      const response = await fetch(`${BASE_API_URL}/users/employees`, {
         headers: {
           Accept: 'application/json',
           Authorization: `Bearer ${token}`,
@@ -57,7 +57,7 @@ export function usePaginatedEmployees(
       });
       if (name) queryParams.append('name', name);
 
-      const response = await fetch(`${BASE_API_URL}/employees/paginable?${queryParams.toString()}`, {
+      const response = await fetch(`${BASE_API_URL}/users/employees/paginable?${queryParams.toString()}`, {
         headers: {
           Accept: 'application/json',
           Authorization: `Bearer ${await getAccessToken()}`,
@@ -80,7 +80,7 @@ export function useEmployeeSearchByName(name: string): UseQueryResult<Employee[]
       const queryParams = new URLSearchParams();
       if (name) queryParams.append('name', name);
 
-      const response = await fetch(`${BASE_API_URL}/employees?${queryParams.toString()}`, {
+      const response = await fetch(`${BASE_API_URL}/users/employees?${queryParams.toString()}`, {
         headers: {
           Accept: 'application/json',
           Authorization: `Bearer ${token}`,
@@ -105,7 +105,7 @@ export function useEmployeeCreate(): UseMutationResult<Employee, Error, Employee
   return useMutation<Employee, Error, EmployeeCreate>({
     mutationFn: async (data: EmployeeCreate) => {
       const token = await getAccessToken();
-      const response = await fetch(`${BASE_API_URL}/employees`, {
+      const response = await fetch(`${BASE_API_URL}/users/employees`, {
         method: 'POST',
         headers: {
           Accept: 'application/json',
@@ -132,7 +132,7 @@ export function useEmployeeUpdate(): UseMutationResult<Employee, Error, Employee
   return useMutation<Employee, Error, EmployeeUpdate>({
     mutationFn: async (data: EmployeeUpdate) => {
       const token = await getAccessToken();
-      const response = await fetch(`${BASE_API_URL}/employees/${data.id}`, {
+      const response = await fetch(`${BASE_API_URL}/users/employees/${data.id}`, {
         method: 'PATCH',
         headers: {
           Accept: 'application/json',
@@ -159,7 +159,7 @@ export function useEmployeeDelete(): UseMutationResult<void, Error, EmployeeDele
   return useMutation<void, Error, EmployeeDelete>({
     mutationFn: async (data: EmployeeDelete) => {
       const token = await getAccessToken();
-      const response = await fetch(`${BASE_API_URL}/employees/${data.id}`, {
+      const response = await fetch(`${BASE_API_URL}/users/employees/${data.id}`, {
         method: 'DELETE',
         headers: {
           Accept: 'application/json',

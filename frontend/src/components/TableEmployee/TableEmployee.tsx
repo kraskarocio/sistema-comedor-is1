@@ -13,7 +13,7 @@ import { useState } from 'react';
 import { Order, SIZE_CELL } from '@/common/constants';
 import { Employee } from '@/models/Employee';
 import { EmployeeEditAdminScreen } from '@/screens/admin/EmployeeEditAdminScreen';
-import { useEmployeeDelete, usePaginatedEmployees } from '@/services/EmployeeService';
+import { useAllEmployees, useEmployeeDelete } from '@/services/EmployeeService';
 
 import { ActionsTable } from '../ProductsTable/ActionsTable';
 import { HeadCell, SortableKeys, headCells } from './constants';
@@ -27,16 +27,18 @@ export function TableEmployee() {
   const [orderMode, setOrderMode] = useState<Order>('asc');
   const [orderBy, setOrderBy] = useState<SortableKeys>('name');
 
-  const { data, isLoading, error } = usePaginatedEmployees(
+  /* const { data, isLoading, error } = usePaginatedEmployees(
     page,
     rowsPerPage,
     orderBy,
     orderMode,
     searchByName.trim() || undefined,
-  );
+  ); */
 
-  const employees = data?.content ?? [];
-  const total = data?.totalElements ?? 0;
+  const { data, isLoading, error } = useAllEmployees();
+
+  const employees = data ?? [];
+  const total = data?.length ?? 0;
   const emptyRows = rowsPerPage - employees.length;
 
   const createSortHandler = (property: SortableKeys) => () => {
@@ -115,7 +117,7 @@ export function TableEmployee() {
                 ))
               ) : (
                 <TableRow>
-                  <TableCell colSpan={3} align="center">
+                  <TableCell colSpan={6} align="center">
                     No employees found
                   </TableCell>
                 </TableRow>
