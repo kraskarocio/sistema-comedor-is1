@@ -2,7 +2,7 @@ package ar.uba.fi.ingsoft1.product_example.config;
 
 import ar.uba.fi.ingsoft1.product_example.user.UserRepository;
 import ar.uba.fi.ingsoft1.product_example.user.User;
-import ar.uba.fi.ingsoft1.product_example.user.UserCreateDTO;
+import ar.uba.fi.ingsoft1.product_example.user.DTO.UserCreateDTO;
 
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.security.crypto.password.PasswordEncoder;
