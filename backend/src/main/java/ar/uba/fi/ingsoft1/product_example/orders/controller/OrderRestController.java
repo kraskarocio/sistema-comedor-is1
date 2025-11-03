@@ -1,0 +1,118 @@
+package ar.uba.fi.ingsoft1.product_example.orders.controller;
+
+import ar.uba.fi.ingsoft1.product_example.config.security.JwtUserDetails;
+import ar.uba.fi.ingsoft1.product_example.orders.domain.Order;
+import ar.uba.fi.ingsoft1.product_example.orders.service.OrderService;
+import ar.uba.fi.ingsoft1.product_example.orders.order_item.OrderItemRequestDTO;
+import ar.uba.fi.ingsoft1.product_example.orders.dto.OrderResponseDTO;
+import ar.uba.fi.ingsoft1.product_example.common.exception.UserNotFoundException;
+import ar.uba.fi.ingsoft1.product_example.user.User;
+
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.*;
+import ar.uba.fi.ingsoft1.product_example.user.UserRepository;
+import java.util.List;
+
+@RestController
+@RequestMapping("/orders")
+@RequiredArgsConstructor
+@Validated
+public class OrderRestController {
+
+    private final OrderService orderService;
+    private final UserRepository userRepository;
+
+    @PostMapping
+    public ResponseEntity<OrderResponseDTO> createOrder(
+            @AuthenticationPrincipal JwtUserDetails principal,
+            @RequestBody List<OrderItemRequestDTO> items
+    ) {
+        User user = userRepository.findByUsername(principal.username())
+                .orElseThrow(() -> new UserNotFoundException(principal.username()));
+        Order createdOrder = orderService.createOrder(user, items);
+        return ResponseEntity.ok(new OrderResponseDTO(createdOrder));
+    }
+
+    @GetMapping
+    public ResponseEntity<List<OrderResponseDTO>> getAllOrders() {
+        List<OrderResponseDTO> orders = orderService.getAllOrders();
+        return ResponseEntity.ok(orders);
+    }
+
+    @GetMapping("/pageable")
+    public Page<OrderResponseDTO> getOrdersPaginated(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size
+    ) {
+        return orderService.getOrdersPaginated(page, size);
+    }
+
+    @GetMapping("/my_orders")
+    public ResponseEntity<List<OrderResponseDTO>> getUserOrders(
+        @AuthenticationPrincipal JwtUserDetails principal
+    ) {
+        User user = userRepository.findByUsername(principal.username())
+                .orElseThrow(() -> new UserNotFoundException(principal.username()));
+        List<OrderResponseDTO> orders = orderService.getOrdersByUser(user);
+        return ResponseEntity.ok(orders);
+    }
+
+    @GetMapping("/my_orders/pageable")
+    public Page<OrderResponseDTO> getUserOrdersPageable(
+            @AuthenticationPrincipal JwtUserDetails principal,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size
+    ) {
+        User user = userRepository.findByUsername(principal.username())
+                .orElseThrow(() -> new UserNotFoundException(principal.username()));
+        return orderService.getOrdersByUserPageable(user, page, size);
+    }
+
+    @GetMapping("/my_orders/{id}")
+    @PreAuthorize("@orderSecurity.isOrderOwner(#id, principal.username())")
+    public ResponseEntity<OrderResponseDTO> getUserOrderById(
+            @AuthenticationPrincipal JwtUserDetails principal,
+            @PathVariable Long id
+    ) {
+        User user = userRepository.findByUsername(principal.username())
+                .orElseThrow(() -> new UserNotFoundException(principal.username()));
+        Order order = orderService.getUsersOrderById(user, id);
+        return ResponseEntity.ok(new OrderResponseDTO(order));
+    }
+
+    @PatchMapping("/my_orders/{id}/cancel")
+    @PreAuthorize("@orderSecurity.isOrderOwner(#id, principal.username())")
+    public ResponseEntity<Void> cancelUserOrder(
+            @AuthenticationPrincipal JwtUserDetails principal,
+            @PathVariable Long id
+    ) {
+        User user = userRepository.findByUsername(principal.username())
+                .orElseThrow(() -> new UserNotFoundException(principal.username()));
+        orderService.cancelUserOrder(user, id);
+        return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<OrderResponseDTO> getOrderById(
+            @AuthenticationPrincipal JwtUserDetails principal,
+            @PathVariable Long id
+    ) {
+        Order order = orderService.getOrderById(id);
+        return ResponseEntity.ok(new OrderResponseDTO(order));
+    }
+
+    @PatchMapping("/{id}/advance")
+    public ResponseEntity<Void> advanceOrderState(
+            @AuthenticationPrincipal JwtUserDetails principal,
+            @PathVariable Long id
+    ) {
+        orderService.advanceOrderState(id);
+        return ResponseEntity.noContent().build();
+    }
+
+}

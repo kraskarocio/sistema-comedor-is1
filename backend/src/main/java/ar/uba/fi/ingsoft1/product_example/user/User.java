@@ -72,10 +72,36 @@ public class User implements UserDetails, UserCredentials {
         return this.email;
     }
 
+    public String username() {
+        return this.username;
+    }
+
     @Override
     public String password() {
         return this.password;
     }
+
+    @Override
+    public String getUsername() {
+        return this.username;
+    }
+
+    public Long getId() {
+        return this.id;
+    }
+
+    @Override
+    public String getPassword() {
+        return this.password;
+    }
+
+    public String getRole() {
+        return role;
+    }
+
+    public String getEmail() {
+        return email;
+    } 
 
     public boolean isEmployee() {
         return "ROLE_EMPLOYEE".equals(this.role);

@@ -48,6 +48,7 @@ public class SecurityConfig {
                         .requestMatchers("/swagger-ui/**").permitAll()
                         .requestMatchers("/v3/api-docs/**").permitAll()
                         .requestMatchers(PUBLIC_ENDPOINTS).permitAll()
+                        
                         .requestMatchers("/admin/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.POST, "/users/employees/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.PATCH, "/users/employees/**").hasRole("ADMIN")
@@ -60,14 +61,24 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.DELETE, "/products/**", "/api/products/**").hasRole("ADMIN")
                         .requestMatchers("/product-ingredients/**", "/api/product-ingredients/**").hasRole("ADMIN")
                         .requestMatchers("/combo-products/**", "/api/combo-products/**").hasRole("ADMIN")
-												.requestMatchers(HttpMethod.POST, "/combos/**").hasRole("ADMIN")
-												.requestMatchers(HttpMethod.PUT, "/combos/**").hasRole("ADMIN")
-												.requestMatchers(HttpMethod.PATCH, "/combos/**").hasRole("ADMIN")
-												.requestMatchers(HttpMethod.DELETE, "/combos/**").hasRole("ADMIN")
-												.requestMatchers(HttpMethod.GET, "/combos/**").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/combos/**", "/api/combos/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.PUT, "/combos/**", "/api/combos/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.PATCH, "/combos/**", "/api/combos/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.DELETE, "/combos/**", "/api/combos/**").hasRole("ADMIN")
+                        
+                        .requestMatchers(HttpMethod.GET, "/orders/my_orders/**", "/api/orders/my_orders/**").hasRole("USER")
+                        .requestMatchers(HttpMethod.PATCH, "/orders/my_orders/**", "/api/orders/my_orders/**").hasRole("USER")
+                        .requestMatchers(HttpMethod.GET, "/orders", "/api/orders").hasRole("EMPLOYEE")
+                        .requestMatchers(HttpMethod.GET, "/orders/*", "/api/orders/*").hasRole("EMPLOYEE")
+                        .requestMatchers(HttpMethod.PUT, "/orders/**", "/api/orders/**").hasRole("EMPLOYEE")
+                        .requestMatchers(HttpMethod.PATCH, "/orders/**", "/api/orders/**").hasRole("EMPLOYEE")
+                        .requestMatchers(HttpMethod.POST, "/orders", "/api/orders").hasRole("USER")
+                        
+                        .requestMatchers(HttpMethod.GET, "/combos/**", "/api/combos/**").permitAll()
                         .requestMatchers(HttpMethod.POST, "/brands", "/api/brands").hasRole("ADMIN")
                         .requestMatchers("/brands/**", "/api/brands/**").authenticated()
                         .requestMatchers(HttpMethod.GET,"/products/**", "/api/products/**").permitAll()
+                        
                         .anyRequest().denyAll())
                 .sessionManagement(sessionManager -> sessionManager
                         .sessionCreationPolicy(SessionCreationPolicy.STATELESS))

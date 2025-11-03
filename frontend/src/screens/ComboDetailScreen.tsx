@@ -81,7 +81,7 @@ export function ComboDetailScreen({ id }: Props) {
                   px: 2,
                   py: 3
                 }}>
-                  {combo.composedBy.map((product, index) => (
+                  {combo.composedBy.map((product: Relation, index: number) => (
                     <Chip
                       key={product.id || index}
                       label={`${product.name}`}

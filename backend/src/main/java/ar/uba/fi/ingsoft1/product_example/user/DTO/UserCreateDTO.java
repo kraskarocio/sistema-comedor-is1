@@ -36,6 +36,10 @@ public record UserCreateDTO(
         );
     }
 
+    public boolean isCustomer(){
+        return this.hasRole("ROLE_USER");
+    }
+
     public boolean isAdmin() {
         return this.hasRole("ROLE_ADMIN");
     }

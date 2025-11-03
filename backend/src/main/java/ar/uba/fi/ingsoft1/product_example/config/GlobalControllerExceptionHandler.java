@@ -13,7 +13,11 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import ar.uba.fi.ingsoft1.product_example.common.exception.DuplicatedProductException;
-
+import ar.uba.fi.ingsoft1.product_example.common.exception.OrderNotFoundException;
+import ar.uba.fi.ingsoft1.product_example.common.exception.OrderCannotBeCancelledException;
+import ar.uba.fi.ingsoft1.product_example.common.exception.OrderNotOwnedException;
+import ar.uba.fi.ingsoft1.product_example.common.exception.InvalidNextStateException;
+import ar.uba.fi.ingsoft1.product_example.common.exception.UserNotFoundException;
 @RestControllerAdvice
 public class GlobalControllerExceptionHandler {
 
@@ -36,7 +40,8 @@ public class GlobalControllerExceptionHandler {
             description = "Referenced entity not found",
             content = @Content(
                     mediaType = "text/plain",
-                    schema = @Schema(implementation = String.class, example = "Failed to find foo with id 42")
+                    schema = @Schema(implementation = String.class, 
+                    example = "Failed to find foo with id 42")
             )
     )
     public ResponseEntity<String> handleItemNotFound(ItemNotFoundException ex) {
@@ -44,19 +49,43 @@ public class GlobalControllerExceptionHandler {
     }
 
     @ExceptionHandler(AccessDeniedException.class)
-    @ApiResponse(responseCode = "403", description = "Invalid jwt access token supplied", content = @Content)
+    @ApiResponse(
+        responseCode = "403", 
+        description = "Invalid jwt access token supplied",
+        content = @Content(
+            mediaType = "text/plain",
+            schema = @Schema(implementation = String.class, 
+            example = "Access denied for user with id 42")
+        )
+    )
     public ResponseEntity<String> handleAccessDenied(AccessDeniedException ex) {
         return new ResponseEntity<>(ex.getMessage(), HttpStatus.FORBIDDEN);
     }
 
     @ExceptionHandler(DuplicatedIngredientException.class)
-    @ApiResponse(responseCode = "409", description = "Ingredient duplication error", content = @Content)
+    @ApiResponse(
+        responseCode = "409", 
+        description = "Ingredient duplication error", 
+        content = @Content(
+            mediaType = "text/plain",
+            schema = @Schema(implementation = String.class, 
+            example = "Ingredient with id '5' is duplicated in product '10'")
+        )
+    )
     public ResponseEntity<String> handleDuplicatedIngredient(DuplicatedIngredientException ex) {
         return new ResponseEntity<>(ex.getMessage(), HttpStatus.CONFLICT);
     }
 
     @ExceptionHandler(DuplicatedProductException.class)
-    @ApiResponse(responseCode = "409", description = "Product duplication error", content = @Content)
+    @ApiResponse(
+        responseCode = "409", 
+        description = "Product duplication error", 
+        content = @Content(
+            mediaType = "text/plain",
+            schema = @Schema(implementation = String.class, 
+            example = "Product with id '10' is duplicated")
+        )
+    )
     public ResponseEntity<String> handleDuplicatedProduct(DuplicatedProductException ex) {
         return new ResponseEntity<>(ex.getMessage(), HttpStatus.CONFLICT);
     }
@@ -65,5 +94,73 @@ public class GlobalControllerExceptionHandler {
     @ApiResponse(responseCode = "409", description = "Email duplication error", content = @Content)
     public ResponseEntity<String> handleDuplicateEmail(DuplicateEmailException ex) {
         return new ResponseEntity<>(ex.getMessage(), HttpStatus.CONFLICT);
+    }
+
+    @ExceptionHandler(OrderNotFoundException.class)
+    @ApiResponse(
+        responseCode = "404", 
+        description = "Order not found error", 
+        content = @Content(
+            mediaType = "text/plain",
+            schema = @Schema(implementation = String.class, 
+            example = "Order with id '15' not found")
+        ))
+    public ResponseEntity<String> handleOrderNotFound(OrderNotFoundException ex) {
+        return new ResponseEntity<>(ex.getMessage(), HttpStatus.NOT_FOUND);
+    }
+
+    @ExceptionHandler(OrderCannotBeCancelledException.class)
+    @ApiResponse(
+        responseCode = "409", 
+        description = "Order cannot be cancelled", 
+        content = @Content(
+            mediaType = "text/plain",
+            schema = @Schema(implementation = String.class, 
+            example = "Order with id '20' cannot be cancelled in current state 'SHIPPED'")
+        )
+    )
+    public ResponseEntity<String> handleOrderCannotBeCancelled(OrderCannotBeCancelledException ex) {
+        return new ResponseEntity<>(ex.getMessage(), HttpStatus.CONFLICT);
+    }
+
+    @ExceptionHandler(OrderNotOwnedException.class)
+    @ApiResponse(
+        responseCode = "403", 
+        description = "Order not owned error", 
+        content = @Content(
+            mediaType = "text/plain",
+            schema = @Schema(implementation = String.class, 
+            example = "Order with id '25' is not owned by user with id '42'")
+        )
+    )
+    public ResponseEntity<String> handleOrderNotOwned(OrderNotOwnedException ex) {
+        return new ResponseEntity<>(ex.getMessage(), HttpStatus.FORBIDDEN);
+    }
+    
+    @ExceptionHandler(InvalidNextStateException.class)
+    @ApiResponse(
+        responseCode = "409", 
+        description = "Invalid state transition", 
+        content = @Content(
+            mediaType = "text/plain",
+            schema = @Schema(implementation = String.class, 
+            example = "Order with id '30' cannot advance from current state 'DELIVERED'")
+        )
+    )
+    public ResponseEntity<String> handleInvalidNextState(InvalidNextStateException ex) {
+        return new ResponseEntity<>(ex.getMessage(), HttpStatus.CONFLICT);
+    }
+    @ExceptionHandler(UserNotFoundException.class)
+    @ApiResponse(
+        responseCode = "404", 
+        description = "User not found error", 
+        content = @Content( 
+            mediaType = "text/plain",
+            schema = @Schema(implementation = String.class, 
+            example = "User with id '50' not found")
+        )
+    )
+    public ResponseEntity<String> handleUserNotFound(UserNotFoundException ex) {
+        return new ResponseEntity<>(ex.getMessage(), HttpStatus.NOT_FOUND);
     }
 }
