@@ -15,13 +15,13 @@ export const SignupScreen = () => {
     defaultValues: {
       image: '',
       username: '',
-      nombre: '',
-      apellido: '',
+      name: '',
+      surname: '',
       email: '',
       password: '',
-      edad: '',
-      genero: '',
-      domicilio: '',
+      age: 0,
+      gender: '',
+      address: '',
       role: 'ROLE_USER',
     },
     validators: {
@@ -37,7 +37,7 @@ export const SignupScreen = () => {
     <CommonLayout>
       <CommonBox style={{ padding: '2rem 0' }}>
         <CardBox>
-          <Typography style={{ color: 'black' }} fontWeight="bold" variant="h3">
+          <Typography fontWeight="bold" variant="h3">
             Sign Up
           </Typography>
           <Typography style={{ color: 'grey' }} variant="h6">
@@ -55,11 +55,11 @@ export const SignupScreen = () => {
               </Box>
 
               <formData.AppField
-                name="nombre"
+                name="name"
                 children={(field) => <field.TextField label="Name" testId="name-input" />}
               />
               <formData.AppField
-                name="apellido"
+                name="surname"
                 children={(field) => <field.TextField label="Surname" testId="surname-input" />}
               />
 
@@ -74,12 +74,12 @@ export const SignupScreen = () => {
               />
 
               <formData.AppField
-                name="edad"
+                name="age"
                 children={(field) => <field.NumberField label="Age" testId="age-input" />}
               />
 
               <formData.AppField
-                name="genero"
+                name="gender"
                 children={(field) => (
                   <TextField
                     label="Gender"
@@ -101,7 +101,7 @@ export const SignupScreen = () => {
                 )}
               />
               <formData.AppField
-                name="domicilio"
+                name="address"
                 children={(field) => <field.TextField label="Address" testId="address-input" />}
               />
 
