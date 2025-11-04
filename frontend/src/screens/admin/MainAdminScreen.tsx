@@ -1,8 +1,9 @@
-import { Grid } from '@mui/material';
-import { useLocation } from 'wouter';
+import { Box, Button, Container, Typography } from '@mui/material';
+import Grid from '@mui/material/Grid';
+import { Link } from 'wouter';
 
-import { ButtonStyled } from '@/common/styles';
-import { CommonAdminLayout } from '@/layouts/CommonAdminLayout/CommonAdminLayout';
+import { TopBarAdmin } from '@/components/TopBar/TopBarAdmin';
+import { theme } from '@/config/theme';
 
 const adminLinks = [
   { label: 'Ingredients', path: '/admin/ingredients' },
@@ -12,24 +13,53 @@ const adminLinks = [
 ];
 
 export const MainAdminScreen = () => {
-  const [, setLocation] = useLocation();
-
   return (
-    <CommonAdminLayout>
-      <Grid container spacing={2} padding={4}>
-        {adminLinks.map(({ label, path }) => (
-          <Grid size={4} key={path} component="div">
-            <ButtonStyled
-              variant="contained"
-              fullWidth
-              onClick={() => setLocation(path)}
-              sx={{ height: '100px', fontSize: '1.2rem' }}
-            >
-              {label}
-            </ButtonStyled>
-          </Grid>
-        ))}
-      </Grid>
-    </CommonAdminLayout>
+    <Box sx={{ minHeight: '100vh', background: theme.palette.turquoise.gradient }}>
+      <TopBarAdmin />
+      <Container
+        maxWidth="md"
+        sx={{
+          flex: 1,
+          display: 'flex',
+          flexDirection: 'column',
+          justifyContent: 'center',
+          alignItems: 'center',
+          py: 6,
+        }}
+      >
+        <Typography variant="h4" fontWeight="bold" gutterBottom sx={{ color: theme.palette.turquoise.contrastText }}>
+          Welcome, Admin!
+        </Typography>
+
+        <Typography variant="subtitle1" sx={{ color: theme.palette.turquoise.light, mb: 4 }}>
+          Manage your store with the options below
+        </Typography>
+
+        <Grid container spacing={2}>
+          {adminLinks.map((link) => (
+            <Grid size={{ xs: 12, sm: 6, md: 4 }} key={link.label}>
+              <Button
+                fullWidth
+                variant="contained"
+                component={Link}
+                href={link.path}
+                sx={{
+                  py: 3,
+                  borderRadius: 3,
+                  fontWeight: 600,
+                  backgroundColor: theme.palette.turquoise.main,
+                  color: theme.palette.turquoise.contrastText,
+                  '&:hover': {
+                    backgroundColor: theme.palette.turquoise.dark,
+                  },
+                }}
+              >
+                {link.label}
+              </Button>
+            </Grid>
+          ))}
+        </Grid>
+      </Container>
+    </Box>
   );
 };
