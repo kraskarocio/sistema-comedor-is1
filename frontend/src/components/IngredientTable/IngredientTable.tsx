@@ -11,6 +11,7 @@ import TextField from '@mui/material/TextField';
 import { useState } from 'react';
 
 import { Order, SIZE_CELL } from '@/common/constants';
+import { theme } from '@/config/theme';
 import { Ingredient } from '@/models/Ingredients.ts';
 import { IngredientEditAdminScreen } from '@/screens/admin/IngredientEditAdminScreen';
 import { useIngredientDelete, usePaginatedIngredients } from '@/services/IngredientService';
@@ -57,7 +58,7 @@ export function IngredientTable() {
         }}
       >
         <TextField
-          label="Search ingredient"
+          label="Search by ingredient name"
           variant="outlined"
           value={searchByName}
           onChange={(e) => {
@@ -76,7 +77,7 @@ export function IngredientTable() {
         <TableContainer>
           <Table sx={{ minWidth: 750 }}>
             <TableHead>
-              <TableRow sx={{ backgroundColor: 'rgba(0, 191, 165, 0.15)' }}>
+              <TableRow sx={{ backgroundColor: theme.palette.turquoise.turquoiseBlur }}>
                 {headCells.map((headCell: HeadCell) => {
                   return (
                     <TableCell
@@ -128,7 +129,7 @@ export function IngredientTable() {
                 ))
               ) : (
                 <TableRow>
-                  <TableCell colSpan={3} align="center">
+                  <TableCell colSpan={6} align="center">
                     No ingredients found
                   </TableCell>
                 </TableRow>
