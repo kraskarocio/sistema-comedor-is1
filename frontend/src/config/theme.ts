@@ -4,11 +4,37 @@ import { alpha, createTheme } from '@mui/material/styles';
 declare module '@mui/material/styles' {
   interface Palette {
     brand: Palette['primary'];
+    turquoise: {
+      main: string;
+      light: string;
+      dark: string;
+      contrastText: string;
+      gradient: string;
+    };
   }
+
   interface PaletteOptions {
     brand?: PaletteOptions['primary'];
+    turquoise?: {
+      main: string;
+      light: string;
+      dark: string;
+      contrastText: string;
+      gradient: string;
+    };
+  }
+
+  interface TypographyPropsColorOverrides {
+    brand: true;
+    turquoise: true;
+  }
+
+  interface AppBarPropsColorOverrides {
+    brand: true;
+    turquoise: true;
   }
 }
+
 declare module '@mui/material/AppBar' {
   interface AppBarPropsColorOverrides {
     brand: true;
@@ -27,9 +53,28 @@ export const makeTheme = (mode: PaletteMode = 'dark') =>
       mode,
       brand:
         mode === 'dark'
-          ? { main: '#111827', dark: '#0b1220', light: '#334155', contrastText: '#f8fafc' }
-          : { main: '#1e40af', dark: '#1d4ed8', light: '#93c5fd', contrastText: '#ffffff' },
+          ? {
+              main: '#111827',
+              dark: '#0b1220',
+              light: '#334155',
+              contrastText: '#f8fafc',
+            }
+          : {
+              main: '#1e40af',
+              dark: '#1d4ed8',
+              light: '#93c5fd',
+              contrastText: '#ffffff',
+            },
+
+      turquoise: {
+        main: '#00bfa5',
+        light: '#4dd0e1',
+        dark: '#009e8f',
+        contrastText: '#ffffff',
+        gradient: 'linear-gradient(135deg, #1f847aff 0%, #034f59ff 100%)',
+      },
     },
+
     components: {
       MuiDrawer: {
         styleOverrides: {

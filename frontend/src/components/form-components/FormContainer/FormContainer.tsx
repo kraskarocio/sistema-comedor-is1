@@ -1,9 +1,9 @@
-import React from "react";
-import { ErrorContainer } from "@/components/form-components/ErrorContainer/ErrorContainer";
-import { SubmitButton } from "@/components/form-components/SubmitButton/SubmitButton";
-import { useFormContext } from "@/config/form-context";
+import { Stack } from '@mui/material';
+import React from 'react';
 
-import { Stack } from "@mui/material";
+import { ErrorContainer } from '@/components/form-components/ErrorContainer/ErrorContainer';
+import { SubmitButton } from '@/components/form-components/SubmitButton/SubmitButton';
+import { useFormContext } from '@/config/form-context';
 
 export const FormContainer = ({ extraError, children }: React.PropsWithChildren<{ extraError: Error | null }>) => {
   const form = useFormContext();
@@ -16,7 +16,7 @@ export const FormContainer = ({ extraError, children }: React.PropsWithChildren<
         form.handleSubmit();
       }}
     >
-      <Stack spacing={2}>
+      <Stack spacing={2} paddingBottom={'1rem'}>
         {children}
         {extraError && <ErrorContainer errors={[extraError]} />}
         <SubmitButton />

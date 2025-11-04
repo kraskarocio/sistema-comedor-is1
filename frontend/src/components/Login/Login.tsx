@@ -1,4 +1,6 @@
-import { Box, Typography } from '@mui/material';
+import LockOutlinedIcon from '@mui/icons-material/LockOutlined';
+import { Avatar, Box, Container, Paper, Typography } from '@mui/material';
+import { useTheme } from '@mui/material/styles';
 import { Link } from 'wouter';
 
 import { useAppForm } from '@/config/use-app-form';
@@ -10,6 +12,8 @@ type Props = {
 };
 
 export function Login({ onSubmit, submitError }: Props) {
+  const theme = useTheme();
+
   const formData = useAppForm({
     defaultValues: {
       email: '',
@@ -22,32 +26,66 @@ export function Login({ onSubmit, submitError }: Props) {
   });
 
   return (
-    <>
-      <Typography style={{ color: 'brand' }} fontWeight="bold" variant="h3">
-        Welcome back!
-      </Typography>
-      <Typography style={{ color: 'brand' }} variant="h6">
-        Sign in to continue
-      </Typography>
+    <Container component="main" maxWidth="xs">
+      <Paper
+        elevation={6}
+        sx={{
+          p: 4,
+          borderRadius: 4,
+          textAlign: 'center',
+          backdropFilter: 'blur(8px)',
+        }}
+      >
+        <Avatar
+          sx={{
+            m: '0 auto 1rem',
+            bgcolor: theme.palette.turquoise.main,
+            width: 56,
+            height: 56,
+          }}
+        >
+          <LockOutlinedIcon fontSize="medium" />
+        </Avatar>
 
-      <formData.AppForm>
-        <formData.FormContainer extraError={submitError}>
-          <formData.AppField
-            name="email"
-            children={(field) => <field.TextField label="Email" testId="email-input" />}
-          />
-          <formData.AppField name="password" children={(field) => <field.PasswordField label="Password" />} />
-        </formData.FormContainer>
+        <Typography fontWeight="bold" variant="h4" sx={{ color: theme.palette.turquoise.dark }}>
+          🍽️ Welcome back!
+        </Typography>
+        <Typography
+          variant="subtitle1"
+          sx={{
+            color: theme.palette.text.secondary,
+            mb: 3,
+          }}
+        >
+          Sign in to continue
+        </Typography>
 
-        <Box display="flex" flexDirection="row" gap="4px">
-          <Typography color="grey">Don't have an account?</Typography>
-          <Typography color="#29c4b5">
-            <Link style={{ color: '#29c4b5', textDecoration: 'none', fontWeight: 'bold' }} href="/signup">
-              Sign Up
-            </Link>
-          </Typography>
-        </Box>
-      </formData.AppForm>
-    </>
+        <formData.AppForm>
+          <formData.FormContainer extraError={submitError}>
+            <formData.AppField
+              name="email"
+              children={(field) => <field.TextField label="Email" testId="email-input" />}
+            />
+
+            <formData.AppField name="password" children={(field) => <field.PasswordField label="Password" />} />
+          </formData.FormContainer>
+
+          <Box display="flex" justifyContent="center" gap="4px">
+            <Typography color="text.secondary">Don't have an account?</Typography>
+            <Typography color={theme.palette.turquoise.main} fontWeight="bold">
+              <Link
+                href="/signup"
+                style={{
+                  color: theme.palette.turquoise.main,
+                  textDecoration: 'none',
+                }}
+              >
+                Sign Up
+              </Link>
+            </Typography>
+          </Box>
+        </formData.AppForm>
+      </Paper>
+    </Container>
   );
 }

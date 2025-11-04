@@ -1,6 +1,6 @@
 import { PhotoCamera, Visibility, VisibilityOff } from '@mui/icons-material';
-import { Avatar, IconButton, InputAdornment, Typography } from '@mui/material';
-import TextFieldMUI from '@mui/material/TextField';
+import { Avatar, IconButton, InputAdornment, TextField as TextFieldMUI, Typography } from '@mui/material';
+import { useTheme } from '@mui/material/styles';
 import { useEffect, useId, useState } from 'react';
 
 import { useFieldContext } from '@/config/form-context';
@@ -29,6 +29,7 @@ export const PasswordField = ({ label }: FieldProps) => {
 };
 
 const FieldWithType = ({ label, type, testId }: { label: string; type: string; testId?: string }) => {
+  const theme = useTheme();
   const id = useId();
   const field = useFieldContext<string>();
   const errorMessage = field.state.meta.errors[0]?.message || '';
@@ -48,6 +49,22 @@ const FieldWithType = ({ label, type, testId }: { label: string; type: string; t
       error={!!errorMessage}
       helperText={errorMessage || ' '}
       data-testid={testId}
+      sx={{
+        '& .MuiOutlinedInput-root': {
+          '& fieldset': {
+            borderColor: theme.palette.turquoise.light,
+          },
+          '&:hover fieldset': {
+            borderColor: theme.palette.turquoise.main,
+          },
+          '&.Mui-focused fieldset': {
+            borderColor: theme.palette.turquoise.dark,
+          },
+        },
+        '& .MuiInputLabel-root.Mui-focused': {
+          color: theme.palette.turquoise.dark,
+        },
+      }}
       slotProps={{
         formHelperText: { sx: { minHeight: '1rem' } },
         input: isPassword
@@ -58,6 +75,10 @@ const FieldWithType = ({ label, type, testId }: { label: string; type: string; t
                     onClick={() => setShowPassword((prev: boolean) => !prev)}
                     edge="end"
                     aria-label="toggle password visibility"
+                    sx={{
+                      color: theme.palette.turquoise.main,
+                      '&:hover': { color: theme.palette.turquoise.dark },
+                    }}
                   >
                     {showPassword ? <Visibility /> : <VisibilityOff />}
                   </IconButton>

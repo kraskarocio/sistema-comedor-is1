@@ -11,13 +11,7 @@ export const SubmitButton = () => {
         console.log({ canSubmit, isSubmitting, values, errors });
 
         return (
-          <ButtonStyled
-            type="submit"
-            disabled={!canSubmit}
-            sx={{
-              padding: '10px 0',
-            }}
-          >
+          <ButtonStyled fullWidth variant="contained" type="submit" disabled={!canSubmit}>
             {isSubmitting ? '...' : 'Submit'}
           </ButtonStyled>
         );

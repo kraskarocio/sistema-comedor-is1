@@ -1,5 +1,5 @@
 import { Box, Button } from '@mui/material';
-import styled from 'styled-components';
+import { styled } from '@mui/material/styles';
 
 import { theme } from '@/config/theme';
 
@@ -20,15 +20,18 @@ export const BoxForModal = styled(Box)`
 `;
 
 export const ButtonStyled = styled(Button)`
-  && {
-    color: #ffffff;
-    font-weight: bold;
-    background-color: #29c4b5;
-    border-radius: 10px;
+  width: 100%;
+  margin-top: 24px;
+  margin-bottom: 16px;
+  padding: 10px 0;
+  font-weight: bold;
+  text-transform: none;
+  background-color: ${({ theme }) => theme.palette.turquoise.main};
+  box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.15);
+  transition: all 0.2s ease-in-out;
 
-    &:hover {
-      background-color: #25b1a5;
-    }
+  &:hover {
+    background-color: ${({ theme }) => theme.palette.turquoise.dark};
   }
 `;
 
