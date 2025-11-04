@@ -1,5 +1,5 @@
 import { BoxForModal } from '@/common/styles';
-import { FormProduct } from '@/components/FormProduct/FormProduct';
+import FormProduct from '@/components/FormProduct/FormProduct';
 import { Product, ProductUpdate } from '@/models/Product';
 import { useProductUpdate } from '@/services/ProductServices';
 
