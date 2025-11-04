@@ -18,6 +18,14 @@ public record UserCreateDTO(
 			return this.hasRole("ROLE_ADMIN");
 		}
 
+        public boolean isCustomer(){
+            return this.hasRole("ROLE_USER");
+        }
+
+        public boolean isEmployee(){
+            return this.hasRole("ROLE_EMPLOYEE");
+        }    
+
 		private boolean hasRole(String role){
 			return role.equalsIgnoreCase(this.role);
 		}

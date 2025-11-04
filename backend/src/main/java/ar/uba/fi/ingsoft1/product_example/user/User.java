@@ -43,7 +43,7 @@ public class User implements UserDetails, UserCredentials {
     public String email(){
         return this.email;
     }
-     
+
     public String username() {
         return this.username;
     }
@@ -56,6 +56,10 @@ public class User implements UserDetails, UserCredentials {
     @Override
     public String getUsername() {
         return this.username;
+    }
+
+    public Long getId() {
+        return this.id;
     }
 
     @Override

@@ -3,6 +3,8 @@ import { CommonClientLayout } from "@/layouts/CommonClientLayout/CommonClientLay
 import { AddToCartButton } from "@/components/AddToCartButton/AddToCartButton";
 import { useGetMarketeable } from "@/services/MenuService";
 
+import { Relation } from "@/models/Marketeable";
+
 type Props = {
   id: string;
 };
@@ -82,7 +84,7 @@ export function ProductDetailScreen({ id }: Props) {
                   px: 2,
                   py: 3
                 }}>
-                  {product.composedBy.map((ingredient, index) => (
+                  {product.composedBy.map((ingredient: Relation, index: number) => (
                     <Chip
                       key={ingredient.id || index}
                       label={`${ingredient.name}`}
