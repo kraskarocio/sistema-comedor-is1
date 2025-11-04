@@ -29,7 +29,7 @@ export const TopBarAdmin = () => {
             color: theme.palette.turquoise.contrastText,
           }}
         >
-          Admin Dashboard
+          Admin
         </Typography>
 
         <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
