@@ -1,6 +1,6 @@
 import { Redirect, Route, Switch } from 'wouter';
-import { getRoutesForState } from '@/routes';
 
+import { getRoutesForState } from '@/routes';
 import { useDecodedToken, useToken } from '@/services/TokenContext';
 
 export const Navigation = () => {
@@ -19,9 +19,14 @@ export const Navigation = () => {
             <Redirect href={route.redirectIfNotAllowed} />
           </Route>
         ) : (
-          <Route key={route.path} path={route.path}>
-            {route.component}
-          </Route>
+          <>
+            <Route key={route.path} path={route.path}>
+              {route.component}
+            </Route>
+            <Route>
+              <Redirect href="/" />
+            </Route>
+          </>
         ),
       )}
     </Switch>

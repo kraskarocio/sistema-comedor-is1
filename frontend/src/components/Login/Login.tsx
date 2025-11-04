@@ -48,7 +48,7 @@ export function Login({ onSubmit, submitError }: Props) {
         </Avatar>
 
         <Typography fontWeight="bold" variant="h4" sx={{ color: theme.palette.turquoise.dark }}>
-          🍽️ Welcome back!
+          Welcome back!
         </Typography>
         <Typography
           variant="subtitle1"
