@@ -2,6 +2,8 @@ package ar.uba.fi.ingsoft1.product_example.config;
 
 import ar.uba.fi.ingsoft1.product_example.common.exception.ItemNotFoundException;
 import ar.uba.fi.ingsoft1.product_example.common.exception.DuplicatedIngredientException;
+import ar.uba.fi.ingsoft1.product_example.common.exception.DuplicatedProductException;
+import ar.uba.fi.ingsoft1.product_example.common.exception.CannotDeleteUsedItemException;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -11,7 +13,6 @@ import org.springframework.security.access.AccessDeniedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
-import ar.uba.fi.ingsoft1.product_example.common.exception.DuplicatedProductException;
 import ar.uba.fi.ingsoft1.product_example.common.exception.OrderNotFoundException;
 import ar.uba.fi.ingsoft1.product_example.common.exception.OrderCannotBeCancelledException;
 import ar.uba.fi.ingsoft1.product_example.common.exception.OrderNotOwnedException;
@@ -155,5 +156,19 @@ public class GlobalControllerExceptionHandler {
     )
     public ResponseEntity<String> handleUserNotFound(UserNotFoundException ex) {
         return new ResponseEntity<>(ex.getMessage(), HttpStatus.NOT_FOUND);
+    }
+
+    @ExceptionHandler(CannotDeleteUsedItemException.class)
+    @ApiResponse(
+        responseCode = "409", 
+        description = "Cannot delete used item error", 
+        content = @Content( 
+            mediaType = "text/plain",
+            schema = @Schema(implementation = String.class, 
+            example = "Cannot delete item with id '60' because it is in use")
+        )
+    )
+    public ResponseEntity<String> handleCannotDeleteUsedItem(CannotDeleteUsedItemException ex){
+        return new ResponseEntity<>(ex.getMessage(), HttpStatus.CONFLICT);
     }
 }

@@ -32,11 +32,14 @@ public class Ingredient {
     @Min(value = 0, message = "Stock must be positive or 0.")
     private int stock;
 
-    @OneToMany(mappedBy = "ingredient", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
+    @OneToMany(mappedBy = "ingredient",  fetch = FetchType.LAZY)
     private Set<ProductIngredient> productIngredients = new HashSet<>();
 
     public Ingredient(String name, int stock) {
         this.name = name;
         this.stock = stock;
+    }
+    public boolean hasProducts() {
+        return !productIngredients.isEmpty();
     }
 }

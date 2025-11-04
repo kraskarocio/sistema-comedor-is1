@@ -8,14 +8,15 @@ import ar.uba.fi.ingsoft1.product_example.ingredient.domain.Ingredient;
 import ar.uba.fi.ingsoft1.product_example.ingredient.IngredientRepository;
 import ar.uba.fi.ingsoft1.product_example.orders.domain.Order;
 import ar.uba.fi.ingsoft1.product_example.orders.order_item.OrderItem;
-import ar.uba.fi.ingsoft1.product_example.products.domain.Product;
 import ar.uba.fi.ingsoft1.product_example.common.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.transaction.annotation.Transactional;
 import ar.uba.fi.ingsoft1.product_example.products.ProductRepository;
 import ar.uba.fi.ingsoft1.product_example.combos.ComboRepository;
+import ar.uba.fi.ingsoft1.product_example.common.exception.CannotDeleteUsedItemException;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Optional;
@@ -66,12 +67,8 @@ public class IngredientService {
                 .map(IngredientDTO::new);
     }
 
-    public Optional<IngredientDTO> deleteIngredient(Long id) {
-        return ingredientRepository.findById(id)
-                .map(ingredient -> {
-                    ingredientRepository.delete(ingredient);
-                    return new IngredientDTO(ingredient);
-                });
+    public void deleteIngredient(Long id) {
+        ingredientRepository.deleteById(id);
     }
 
     public void discountIngredientsForOrder(Order order) {

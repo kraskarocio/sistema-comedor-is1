@@ -54,7 +54,7 @@ public class Product implements IngredientConsumer {
         @OneToMany(mappedBy = "product", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
         private Set<ProductIngredient> productIngredients = new HashSet<>();
 
-        @OneToMany(mappedBy = "product", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
+        @OneToMany(mappedBy = "product", fetch = FetchType.LAZY)
         private Set<ComboProduct> comboProducts = new HashSet<>();
         
         public Product(String name, String description, String urlImage, Double price) {
@@ -62,6 +62,10 @@ public class Product implements IngredientConsumer {
                 this.description = description;
                 this.urlImage = urlImage;
                 this.price = price;
+        }
+
+        public boolean hasCombos() {
+                return !comboProducts.isEmpty();
         }
 
         public void accumulateIngredients(Map<Long, Double> totals, Double quantity) {

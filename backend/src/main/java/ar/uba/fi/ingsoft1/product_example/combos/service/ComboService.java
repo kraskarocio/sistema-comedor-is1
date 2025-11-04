@@ -86,13 +86,13 @@ public class ComboService {
     public Optional<ComboDTO> updateCombo(Long id, ComboUpdateDTO update) throws DuplicatedProductException {
         return comboRepository.findById(id)
                 .map( combo -> {
-									update.applyTo(combo);
-									update.products().ifPresent( products -> {
-										combo.getComboProducts().clear();
-										addProductToCombo(combo, products);
-									});
-									return comboRepository.save(combo);
-								})
+						update.applyTo(combo);
+						update.products().ifPresent( products -> {
+			    			combo.getComboProducts().clear();
+				    		addProductToCombo(combo, products);
+						});
+						return comboRepository.save(combo);
+					})
                 .map(ComboDTO::new);
     }
 

@@ -7,11 +7,13 @@ import ar.uba.fi.ingsoft1.product_example.products.ProductRepository;
 import ar.uba.fi.ingsoft1.product_example.products.DTO.ProductCreateDTO;
 import ar.uba.fi.ingsoft1.product_example.products.DTO.ProductDTO;
 import ar.uba.fi.ingsoft1.product_example.products.DTO.ProductIngredientCreateRequestDTO;
+import ar.uba.fi.ingsoft1.product_example.common.exception.CannotDeleteUsedItemException;
 import ar.uba.fi.ingsoft1.product_example.products.DTO.ProductSearchDTO;
 import ar.uba.fi.ingsoft1.product_example.products.DTO.ProductUpdateDTO;
 import ar.uba.fi.ingsoft1.product_example.products.domain.Product;
 import ar.uba.fi.ingsoft1.product_example.common.PaginationUtils;
 import ar.uba.fi.ingsoft1.product_example.common.SearchCriteriaDTO;
+import org.springframework.dao.DataIntegrityViolationException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -106,6 +108,6 @@ public class ProductService {
 
 
     public void deleteProduct(Long id) {
-        productRepository.deleteById(id);
+            productRepository.deleteById(id);
     }
 }

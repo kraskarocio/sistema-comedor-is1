@@ -65,7 +65,8 @@ public class IngredientRestController {
     }
 
     @DeleteMapping("/{id}")
-    public Optional<IngredientDTO> deleteIngredient(@PathVariable Long id) {
-        return ingredientService.deleteIngredient(id);
+    public ResponseEntity<Void> deleteIngredient(@PathVariable Long id) {
+        ingredientService.deleteIngredient(id);
+        return ResponseEntity.noContent().build();
     }
 }
