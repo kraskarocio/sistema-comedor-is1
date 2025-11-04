@@ -29,7 +29,7 @@ public class Ingredient {
     private Long id;
 
     private String name;
-    @Min(value = 1, message = "Stock must be positive.")
+    @Min(value = 0, message = "Stock must be positive or 0.")
     private int stock;
 
     @OneToMany(mappedBy = "ingredient", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)

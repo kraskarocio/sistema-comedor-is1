@@ -7,7 +7,7 @@ import ar.uba.fi.ingsoft1.product_example.orders.order_item.OrderItemRequestDTO;
 import ar.uba.fi.ingsoft1.product_example.orders.dto.OrderResponseDTO;
 import ar.uba.fi.ingsoft1.product_example.common.exception.UserNotFoundException;
 import ar.uba.fi.ingsoft1.product_example.user.User;
-
+import io.swagger.v3.oas.annotations.Operation;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
@@ -28,6 +28,7 @@ public class OrderRestController {
     private final UserRepository userRepository;
 
     @PostMapping
+    @Operation(summary = "Create a new order")
     public ResponseEntity<OrderResponseDTO> createOrder(
             @AuthenticationPrincipal JwtUserDetails principal,
             @RequestBody List<OrderItemRequestDTO> items
@@ -35,16 +36,18 @@ public class OrderRestController {
         User user = userRepository.findByUsername(principal.username())
                 .orElseThrow(() -> new UserNotFoundException(principal.username()));
         Order createdOrder = orderService.createOrder(user, items);
-        return ResponseEntity.ok(new OrderResponseDTO(createdOrder));
+        return ResponseEntity.ok(orderService.toOrderResponseDTO(createdOrder));
     }
 
     @GetMapping
+    @Operation(summary = "Get all orders")
     public ResponseEntity<List<OrderResponseDTO>> getAllOrders() {
         List<OrderResponseDTO> orders = orderService.getAllOrders();
         return ResponseEntity.ok(orders);
     }
 
     @GetMapping("/pageable")
+    @Operation(summary = "Get paginated orders")
     public Page<OrderResponseDTO> getOrdersPaginated(
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size
@@ -53,6 +56,7 @@ public class OrderRestController {
     }
 
     @GetMapping("/my_orders")
+    @Operation(summary = "Get user orders")
     public ResponseEntity<List<OrderResponseDTO>> getUserOrders(
         @AuthenticationPrincipal JwtUserDetails principal
     ) {
@@ -63,6 +67,7 @@ public class OrderRestController {
     }
 
     @GetMapping("/my_orders/pageable")
+    @Operation(summary = "Get user orders paginated")
     public Page<OrderResponseDTO> getUserOrdersPageable(
             @AuthenticationPrincipal JwtUserDetails principal,
             @RequestParam(defaultValue = "0") int page,
@@ -74,15 +79,17 @@ public class OrderRestController {
     }
 
     @GetMapping("/my_orders/{id}")
+    @Operation(summary = "Get user order by ID")
     @PreAuthorize("@orderSecurity.isOrderOwner(#id, principal.username())")
     public ResponseEntity<OrderResponseDTO> getUserOrderById(
             @AuthenticationPrincipal JwtUserDetails principal,
             @PathVariable Long id
     ) {
-        User user = userRepository.findByUsername(principal.username())
-                .orElseThrow(() -> new UserNotFoundException(principal.username()));
-        Order order = orderService.getUsersOrderById(user, id);
-        return ResponseEntity.ok(new OrderResponseDTO(order));
+            System.out.println("Principal: " + principal.username() + ", Order ID: " + id);
+    Order order = orderService.getUsersOrderById(userRepository.findByUsername(principal.username()).orElseThrow(), id);
+    System.out.println("Order user: " + order.getUser().getUsername());
+    return ResponseEntity.ok(orderService.toOrderResponseDTO(order));
+
     }
 
     @PatchMapping("/my_orders/{id}/cancel")
@@ -103,7 +110,7 @@ public class OrderRestController {
             @PathVariable Long id
     ) {
         Order order = orderService.getOrderById(id);
-        return ResponseEntity.ok(new OrderResponseDTO(order));
+        return ResponseEntity.ok(orderService.toOrderResponseDTO(order));
     }
 
     @PatchMapping("/{id}/advance")

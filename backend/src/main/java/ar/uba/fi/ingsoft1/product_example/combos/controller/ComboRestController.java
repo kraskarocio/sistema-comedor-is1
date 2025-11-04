@@ -42,9 +42,10 @@ public class ComboRestController {
         @RequestParam(defaultValue = "10") int size,
         @RequestParam(defaultValue = "name") String sortBy,
         @RequestParam(defaultValue = "asc") String sortDir,
-        @RequestParam Optional<String> name
+        @RequestParam Optional<String> name,
+        @RequestParam Optional<Long> categoryId
     ) {
-        return comboService.getCombosPaginated(page, size, sortBy, sortDir, name);
+        return comboService.getCombosPaginated(page, size, sortBy, sortDir, name, categoryId);
     }
 
 

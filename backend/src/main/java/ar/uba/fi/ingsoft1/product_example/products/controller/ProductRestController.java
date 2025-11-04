@@ -42,16 +42,17 @@ class ProductRestController {
 
     @GetMapping(value = "/pageable")
     @Operation(summary = "Get products paginated",
-    description = "Retrieve a paginated list of products. Supports filtering by name, sorting, and pagination parameters.")
+    description = "Retrieve a paginated list of products. Supports filtering by name, category, sorting, and pagination parameters.")
     public Page<ProductDTO> getProductsPaginated(
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size,
             @RequestParam(defaultValue = "name") String sortBy,
             @RequestParam(defaultValue = "asc") String sortDir,
-            @RequestParam Optional<String> name
+            @RequestParam Optional<String> name,
+            @RequestParam Optional<Long> categoryId
     ) {
-        return productService.getProductsPaginated(page, size, sortBy, sortDir, name);
-    }
+        return productService.getProductsPaginated(page, size, sortBy, sortDir, name, categoryId);
+}
 
 
     @GetMapping(value = "/{id}")

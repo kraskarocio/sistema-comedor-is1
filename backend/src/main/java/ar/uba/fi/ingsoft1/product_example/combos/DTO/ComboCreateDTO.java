@@ -22,7 +22,9 @@ public record ComboCreateDTO(
         Double price,
         
         @Valid
-        List<ComboProductCreateRequestDTO> products
+        List<ComboProductCreateRequestDTO> products,
+        
+        List<Long> categoryIds
 ) {
     public Combo asCombo() {
         return new Combo(name, description, urlImage, price);
