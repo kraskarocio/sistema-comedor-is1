@@ -1,32 +1,17 @@
-import { Box, Container, Paper, Typography } from '@mui/material';
-import { useTheme } from '@mui/material/styles';
+import { Box, Paper, Typography } from '@mui/material';
 
-import { ButtonBack } from '@/components/ButtonBack/ButtonBack';
 import { FeedbackSnackbar } from '@/components/FeedbackSnackbar/FeedbackSnackbar';
 import { IngredientTable } from '@/components/IngredientTable/IngredientTable';
+import { theme } from '@/config/theme';
 import { useFeedbackSnackbar } from '@/hooks/useFeedbackSnackbar';
-import { CommonAdminLayout } from '@/layouts/CommonAdminLayout/CommonAdminLayout';
+import { ScreenAdminLayout } from '@/layouts/CommonAdminLayout/CommonAdminLayout';
 
 export function IngredientAdminScreen() {
-  const theme = useTheme();
   const { snackbar, handleClose } = useFeedbackSnackbar();
 
   return (
-    <CommonAdminLayout>
-      <Container
-        component="main"
-        maxWidth="lg"
-        sx={{
-          display: 'flex',
-          flexDirection: 'column',
-          py: 6,
-          alignItems: 'center',
-        }}
-      >
-        <Box display="flex" justifyContent="space-between" width="100%" mb={3}>
-          <ButtonBack to="/" />
-        </Box>
-
+    <>
+      <ScreenAdminLayout>
         <Paper
           elevation={6}
           sx={{
@@ -47,7 +32,7 @@ export function IngredientAdminScreen() {
 
           <IngredientTable />
         </Paper>
-      </Container>
+      </ScreenAdminLayout>
 
       <FeedbackSnackbar
         open={snackbar.open}
@@ -55,6 +40,6 @@ export function IngredientAdminScreen() {
         severity={snackbar.severity}
         onClose={handleClose}
       />
-    </CommonAdminLayout>
+    </>
   );
 }

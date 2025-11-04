@@ -78,16 +78,15 @@ export function IngredientTable() {
             <TableHead>
               <TableRow sx={{ backgroundColor: 'rgba(0, 191, 165, 0.15)' }}>
                 {headCells.map((headCell: HeadCell) => {
-                  const isSortable = ['name', 'stock'].includes(headCell.id);
                   return (
                     <TableCell
                       key={headCell.id}
                       align={headCell.numeric ? 'right' : 'left'}
                       padding="normal"
                       sortDirection={orderBy === headCell.id ? orderMode : false}
-                      sx={{ fontWeight: 'bold', color: '#12e6caff' }}
+                      sx={{ fontWeight: 'bold' }} /* color: '#aee7dfff' */
                     >
-                      {isSortable ? (
+                      {headCell.isSortable ? (
                         <TableSortLabel
                           active={orderBy === headCell.id}
                           direction={orderBy === headCell.id ? orderMode : 'asc'}
@@ -112,7 +111,7 @@ export function IngredientTable() {
                 </TableRow>
               ) : error ? (
                 <TableRow>
-                  <TableCell colSpan={6}>Error al cargar productos</TableCell>
+                  <TableCell colSpan={6}>Error loading ingredients</TableCell>
                 </TableRow>
               ) : ingredients.length > 0 ? (
                 ingredients.map((ingredient: Ingredient) => (
