@@ -6,7 +6,7 @@ import { useEffect, useId, useState } from 'react';
 import { useFieldContext } from '@/config/form-context';
 import { formatPriceInput } from '@/utils/formatter';
 
-import { BoxIcon } from './inputFields.styles';
+import { BoxIcon, commonFieldSx } from './inputFields.styles';
 
 type FieldImageProps = {
   screen: string;
@@ -49,22 +49,7 @@ const FieldWithType = ({ label, type, testId }: { label: string; type: string; t
       error={!!errorMessage}
       helperText={errorMessage || ' '}
       data-testid={testId}
-      sx={{
-        '& .MuiOutlinedInput-root': {
-          '& fieldset': {
-            borderColor: theme.palette.turquoise.light,
-          },
-          '&:hover fieldset': {
-            borderColor: theme.palette.turquoise.main,
-          },
-          '&.Mui-focused fieldset': {
-            borderColor: theme.palette.turquoise.dark,
-          },
-        },
-        '& .MuiInputLabel-root.Mui-focused': {
-          color: theme.palette.turquoise.dark,
-        },
-      }}
+      sx={commonFieldSx}
       slotProps={{
         formHelperText: { sx: { minHeight: '1rem' } },
         input: isPassword
@@ -121,6 +106,7 @@ export const NumberField = ({ label, testId }: FieldProps) => {
       error={!!errorMessage}
       helperText={errorMessage || ' '}
       data-testid={testId}
+      sx={commonFieldSx}
       slotProps={{
         formHelperText: { sx: { minHeight: '1rem' } },
       }}
@@ -210,6 +196,7 @@ export const PriceField = ({ label, testId }: { label: string; testId?: string }
       error={!!errorMessage}
       helperText={errorMessage || ' '}
       data-testid={testId}
+      sx={commonFieldSx}
       slotProps={{
         input: {
           startAdornment: <InputAdornment position="start">$</InputAdornment>,
