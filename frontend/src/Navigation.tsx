@@ -9,9 +9,11 @@ export const Navigation = () => {
 
   const decodedToken = tokenState.state === 'LOGGED_IN' ? (maybeDecodedToken ?? undefined) : undefined;
 
-  const routes = getRoutesForState(tokenState, decodedToken ?? undefined);
+  const routes = getRoutesForState(tokenState, decodedToken);
 
-  if (!routes || routes.length === 0) return null;
+  if (!routes || routes.length === 0) {
+    return null;
+  }
 
   return (
     <Switch>

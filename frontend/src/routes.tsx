@@ -13,9 +13,9 @@ import { SignupScreen } from '@/screens/SignupScreen';
 import { DecodedToken, TokenContextData } from '@/services/TokenContext';
 
 import { ComboAdminScreen } from './screens/admin/ComboAdminScreen';
+import { ComboCreateAdminScreen } from './screens/admin/ComboCreateAdminScreen';
 import { EmployeeAdminScreen } from './screens/admin/EmployeeAdminScreen';
 import { EmployeeCreateAdminScreen } from './screens/admin/EmployeeCreateAdminScreen';
-import { ComboCreateAdminScreen } from './screens/admin/ComboCreateAdminScreen';
 import { IngredientAdminScreen } from './screens/admin/IngredientAdminScreen';
 import { IngredientCreateAdminScreen } from './screens/admin/IngredientCreateAdminScreen';
 import { MainAdminScreen } from './screens/admin/MainAdminScreen';
@@ -64,8 +64,7 @@ export const ROUTES: Routes = {
       { path: '/products/:id', component: (params: Record<string, string>) => <ProductDetailScreen id={params.id!} /> },
       { path: '/combos', component: <ComboListScreen /> },
       { path: '/combos/:id', component: (params: Record<string, string>) => <ComboDetailScreen id={params.id!} /> },
-      { path: '*', redirectIfNotAllowed: '/login' },
-    ],
+   ],
     ROLE_USER: [
       { path: '/', component: <MainScreen /> },
       { path: '/products', component: <ProductListScreen /> },
@@ -73,7 +72,6 @@ export const ROUTES: Routes = {
       { path: '/products/:category', component: <ProductListScreen /> },
       { path: '/combos', component: <ComboListScreen /> },
       { path: '/combos/:id', component: (params: Record<string, string>) => <ComboDetailScreen id={params.id!} /> },
-      { path: '*', redirectIfNotAllowed: '/login' },
     ],
     ROLE_EMPLOYEE: [{ path: '/', component: <MainEmployeeScreen /> }],
   },
@@ -86,7 +84,11 @@ export const getRoutesForState = (state: TokenContextData, decodedToken?: Decode
     case 'REFRESHING':
       return ROUTES.REFRESHING;
     case 'LOGGED_IN':
-      if (!decodedToken) return [];
+      if (!decodedToken) {
+        return [{ path: '*', redirectIfNotAllowed: '/login' }];
+      }
       return ROUTES.LOGGED_IN[decodedToken.role as UserRole];
+    default:
+      return [];
   }
 };
