@@ -2,8 +2,8 @@ import { Box, Button, Container, Typography } from '@mui/material';
 import Grid from '@mui/material/Grid';
 import { Link } from 'wouter';
 
-import { TopBarAdmin } from '@/components/TopBar/TopBarAdmin';
 import { theme } from '@/config/theme';
+import { CommonAdminLayout } from '@/layouts/CommonAdminLayout/CommonAdminLayout';
 
 const adminLinks = [
   { label: 'Ingredients', path: '/admin/ingredients' },
@@ -14,8 +14,7 @@ const adminLinks = [
 
 export const MainAdminScreen = () => {
   return (
-    <Box sx={{ minHeight: '100vh', background: theme.palette.turquoise.gradientDark }}>
-      <TopBarAdmin />
+    <CommonAdminLayout>
       <Container
         maxWidth="md"
         sx={{
@@ -25,7 +24,7 @@ export const MainAdminScreen = () => {
           py: 6,
         }}
       >
-        <Box flexDirection={'column'} display={'flex'} alignSelf={'center'}>
+        <Box flexDirection={'column'} display={'flex'} alignItems={'center'}>
           <Typography variant="h4" fontWeight="bold" gutterBottom sx={{ color: theme.palette.turquoise.contrastText }}>
             Welcome, Admin!
           </Typography>
@@ -59,6 +58,6 @@ export const MainAdminScreen = () => {
           ))}
         </Grid>
       </Container>
-    </Box>
+    </CommonAdminLayout>
   );
 };

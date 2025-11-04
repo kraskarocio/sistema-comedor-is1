@@ -1,18 +1,14 @@
-import { Container, Grid } from '@mui/material';
+import { Box } from '@mui/material';
 
-import { ContainerBox } from '@/components/CommonLayout/CommonLayout.styles';
 import { ErrorBoundary } from '@/components/ErrorBoundary/ErrorBoundary';
-import { TopBar } from '@/components/TopBar/TopBar';
+import { TopBarAdmin } from '@/components/TopBar/TopBarAdmin';
+import { theme } from '@/config/theme';
 
 export const CommonAdminLayout = ({ children }: React.PropsWithChildren) => {
   return (
-    <ContainerBox>
-      <Grid gap={'1rem'} flexDirection={'column'} display={'flex'}>
-        <TopBar />
-        <Container>
-          <ErrorBoundary>{children}</ErrorBoundary>
-        </Container>
-      </Grid>
-    </ContainerBox>
+    <Box sx={{ minHeight: '100vh', background: theme.palette.turquoise.gradientDark }}>
+      <TopBarAdmin />
+      <ErrorBoundary>{children}</ErrorBoundary>
+    </Box>
   );
 };
