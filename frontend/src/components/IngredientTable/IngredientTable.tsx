@@ -46,31 +46,46 @@ export function IngredientTable() {
   };
 
   return (
-    <Box sx={{ width: '90%' }}>
-      <Paper sx={{ width: '100%', mb: 2, p: 2 }}>
+    <Box sx={{ width: '100%' }}>
+      <Paper
+        sx={{
+          width: '100%',
+          mb: 2,
+          p: 2,
+          borderRadius: 3,
+          boxShadow: '0 4px 20px rgba(0,0,0,0.1)',
+        }}
+      >
         <TextField
-          label="Search Ingredient"
+          label="Search ingredient"
+          variant="outlined"
           value={searchByName}
           onChange={(e) => {
             setSearchByName(e.target.value);
             setPage(FIRST_PAGE);
           }}
           fullWidth
-          sx={{ mb: 2 }}
+          sx={{
+            mb: 3,
+            '& .MuiOutlinedInput-root': {
+              borderRadius: 2,
+            },
+          }}
         />
+
         <TableContainer>
-          <Table sx={{ minWidth: 750 }} aria-labelledby="tableTitle">
+          <Table sx={{ minWidth: 750 }}>
             <TableHead>
-              <TableRow>
+              <TableRow sx={{ backgroundColor: 'rgba(0, 191, 165, 0.15)' }}>
                 {headCells.map((headCell: HeadCell) => {
                   const isSortable = ['name', 'stock'].includes(headCell.id);
-
                   return (
                     <TableCell
                       key={headCell.id}
                       align={headCell.numeric ? 'right' : 'left'}
                       padding="normal"
                       sortDirection={orderBy === headCell.id ? orderMode : false}
+                      sx={{ fontWeight: 'bold', color: '#12e6caff' }}
                     >
                       {isSortable ? (
                         <TableSortLabel
