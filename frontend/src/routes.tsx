@@ -39,17 +39,8 @@ export type Routes = {
 
 export const ROUTES: Routes = {
   LOGGED_OUT: [
-    { path: '/admin/employees', component: <EmployeeAdminScreen /> },
-    { path: '/admin/employees/add', component: <EmployeeCreateAdminScreen /> },
-    { path: '/employee/orders', component: <MainEmployeeScreen /> },
     { path: '/signup', component: <SignupScreen /> },
     { path: '/login', component: <LoginScreen /> },
-    { path: '/products', component: <ProductListScreen /> },
-    { path: '/products/:id', component: (params: Record<string, string>) => <ProductDetailScreen id={params.id!} /> },
-    { path: '/combos', component: <ComboListScreen /> },
-    { path: '/ingredients', component: <IngredientAdminScreen /> },
-    { path: '/combos/:id', component: (params: Record<string, string>) => <ComboDetailScreen id={params.id!} /> },
-    { path: '/products/:category', component: <ProductListScreen /> },
     { path: '*', redirectIfNotAllowed: '/login' },
   ],
   REFRESHING: [
@@ -84,7 +75,7 @@ export const ROUTES: Routes = {
       { path: '/combos/:id', component: (params: Record<string, string>) => <ComboDetailScreen id={params.id!} /> },
       { path: '*', redirectIfNotAllowed: '/login' },
     ],
-    ROLE_EMPLOYEE: [{ path: '/employee/orders', component: <MainEmployeeScreen /> }],
+    ROLE_EMPLOYEE: [{ path: '/', component: <MainEmployeeScreen /> }],
   },
 };
 

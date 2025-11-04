@@ -11,6 +11,8 @@ export const Navigation = () => {
 
   const routes = getRoutesForState(tokenState, decodedToken ?? undefined);
 
+  if (!routes || routes.length === 0) return null;
+
   return (
     <Switch>
       {routes.map((route) =>
@@ -19,16 +21,13 @@ export const Navigation = () => {
             <Redirect href={route.redirectIfNotAllowed} />
           </Route>
         ) : (
-          <>
-            <Route key={route.path} path={route.path}>
-              {route.component}
-            </Route>
-            <Route>
-              <Redirect href="/" />
-            </Route>
-          </>
+          <Route key={route.path} path={route.path}>
+            {route.component}
+          </Route>
         ),
       )}
+
+      <Route>{tokenState.state === 'LOGGED_IN' ? <Redirect href="/" /> : <Redirect href="/login" />}</Route>
     </Switch>
   );
 };
