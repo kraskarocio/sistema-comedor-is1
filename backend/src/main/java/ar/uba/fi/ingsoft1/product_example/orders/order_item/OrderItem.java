@@ -26,9 +26,9 @@ public class OrderItem {
     private String type;
 
     @Column(name = "quantity", nullable = false)
-    private Integer quantity;
+    private Double quantity;
 
-    public static OrderItem fromProduct(Long productId, int quantity) {
+    public static OrderItem fromProduct(Long productId, Double quantity) {
         OrderItem item = new OrderItem();
         item.referenceId = productId;
         item.type = "PRODUCT";
@@ -36,7 +36,7 @@ public class OrderItem {
         return item;
     }
 
-    public static OrderItem fromCombo(Long comboId, int quantity) {
+    public static OrderItem fromCombo(Long comboId, Double quantity) {
         OrderItem item = new OrderItem();
         item.referenceId = comboId;
         item.type = "COMBO";
@@ -60,7 +60,7 @@ public class OrderItem {
         return type;
     }
 
-    public Integer getQuantity() {
+    public Double getQuantity() {
         return quantity;
     }
 }

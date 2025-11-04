@@ -5,6 +5,7 @@ import java.util.Set;
 
 import ar.uba.fi.ingsoft1.product_example.comboproduct.domain.ComboProduct;
 import ar.uba.fi.ingsoft1.product_example.products.domain.Product;
+import ar.uba.fi.ingsoft1.product_example.common.IngredientConsumer;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -21,6 +22,7 @@ import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 import lombok.ToString;
 import java.util.List;
+import java.util.Map;
 
 @Entity
 @Data
@@ -28,7 +30,7 @@ import java.util.List;
 @AllArgsConstructor
 @EqualsAndHashCode(exclude = "comboProducts")
 @ToString(exclude = "comboProducts")
-public class Combo {
+public class Combo implements IngredientConsumer {
 
         @Id
         @GeneratedValue
@@ -58,9 +60,12 @@ public class Combo {
                 this.price = price;
         }
 
-        public List<Product> getProducts(){
-                return comboProducts.stream()
-                        .map(ComboProduct::getProduct)
-                        .toList();
+        @Override
+        public void accumulateIngredients(Map<Long, Double> totals, Double quantity) {
+                for (ComboProduct comboProduct : comboProducts) {
+                        Product product = comboProduct.getProduct();
+                        Double productQuantity = comboProduct.getQuantity() * quantity;
+                        product.accumulateIngredients(totals, productQuantity);
+                }
         }
 }

@@ -78,34 +78,26 @@ public class IngredientService {
         Map<Long, Double> ingredientTotals = new HashMap<>();
 
         for (OrderItem item : order.getItems()) {
-            if (item.getType().equalsIgnoreCase("PRODUCT")) {
-                productRepository.findById(item.getReferenceId()).ifPresent(product -> {
-                    accumulateIngredients(ingredientTotals, product, item.getQuantity());
-                });
-            } else if (item.getType().equalsIgnoreCase("COMBO")) {
-                comboRepository.findById(item.getReferenceId()).ifPresent(combo -> {
-                    combo.getProducts().forEach(pc -> {
-                        accumulateIngredients(ingredientTotals, pc, item.getQuantity());
-                    });
-                });
-            }
+            getIngredientConsumer(item).ifPresent(consumer -> 
+                consumer.accumulateIngredients(ingredientTotals, item.getQuantity())
+            );
         }
 
         for (Map.Entry<Long, Double> entry : ingredientTotals.entrySet()) {
             Ingredient ingredient = ingredientRepository.findById(entry.getKey())
                     .orElseThrow(() -> new RuntimeException("Ingredient not found."));
-
             ingredient.setStock(ingredient.getStock() - entry.getValue().intValue());
             ingredientRepository.save(ingredient);
         }
     }
 
-    private void accumulateIngredients(Map<Long, Double> totals, Product product, int productQuantity) {
-        product.getIngredients().forEach(ingredientUsage -> {
-            Long ingredientId = ingredientUsage.getId();
-            Double total = productQuantity * product.getIngredientUsage(ingredientId);
-            totals.merge(ingredientId, total, Double::sum);
-        });
+    private Optional<IngredientConsumer> getIngredientConsumer(OrderItem item) {
+        if (item.getType().equalsIgnoreCase("PRODUCT")) {
+            return productRepository.findById(item.getReferenceId()).map(p -> (IngredientConsumer) p);
+        } else if (item.getType().equalsIgnoreCase("COMBO")) {
+            return comboRepository.findById(item.getReferenceId()).map(c -> (IngredientConsumer) c);
+        }
+        return Optional.empty();
     }
 }
 
