@@ -4,6 +4,7 @@ import java.util.HashSet;
 import java.util.Set;
 
 import ar.uba.fi.ingsoft1.product_example.comboproduct.domain.ComboProduct;
+import ar.uba.fi.ingsoft1.product_example.products.domain.Product;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -19,6 +20,7 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 import lombok.ToString;
+import java.util.List;
 
 @Entity
 @Data
@@ -54,5 +56,11 @@ public class Combo {
                 this.description = description;
                 this.urlImage = urlImage;
                 this.price = price;
+        }
+
+        public List<Product> getProducts(){
+                return comboProducts.stream()
+                        .map(ComboProduct::getProduct)
+                        .toList();
         }
 }

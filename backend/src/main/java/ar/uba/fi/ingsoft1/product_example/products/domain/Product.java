@@ -5,6 +5,7 @@ import java.util.Set;
 
 import ar.uba.fi.ingsoft1.product_example.productingredient.domain.ProductIngredient;
 import ar.uba.fi.ingsoft1.product_example.comboproduct.domain.ComboProduct;
+import ar.uba.fi.ingsoft1.product_example.ingredient.domain.Ingredient;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -20,6 +21,7 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 import lombok.ToString;
+import java.util.List;
 
 @Entity
 @Data
@@ -58,5 +60,17 @@ public class Product {
                 this.description = description;
                 this.urlImage = urlImage;
                 this.price = price;
+        }
+        public List<Ingredient> getIngredients() {
+                return productIngredients.stream()
+                        .map(ProductIngredient::getIngredient)
+                        .toList();
+        }
+        public Double getIngredientUsage(Long ingredientId) {
+                return productIngredients.stream()
+                        .filter(pi -> pi.getIngredient().getId().equals(ingredientId))
+                        .map(ProductIngredient::getQuantity)
+                        .findFirst()
+                        .orElse(0.0);
         }
 }

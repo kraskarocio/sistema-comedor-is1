@@ -13,15 +13,4 @@ public record OrderResponseDTO(
     Timestamp createdAt,
     List<OrderItemResponseDTO> items
 ) {
-    public OrderResponseDTO(Order order) {
-        this(
-            order.getId(),
-            order.getUser().getId(),
-            order.getStatus(),
-            order.getCreatedAt(),
-            order.getItems().stream()
-                .map(OrderItemResponseDTO::new)
-                .toList()
-        );
-    }
 }

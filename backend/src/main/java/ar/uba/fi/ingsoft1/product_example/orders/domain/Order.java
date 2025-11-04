@@ -75,7 +75,7 @@ public class Order {
     public Long getId() { return id; }
     public User getUser() { return user; }
     public OrderStatus getStatus() { return status; }
-
+    public OrderState getState() { return state; }
     public void setUser(User user) { this.user = user; }
 
     public void addItem(OrderItem item) {
