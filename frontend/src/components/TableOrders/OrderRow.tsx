@@ -1,5 +1,4 @@
-import { Button, Chip, TableCell, TableRow } from '@mui/material';
-import { Box } from 'lucide-react';
+import { Box, Button, Chip, TableCell, TableRow } from '@mui/material';
 
 import { FeedbackSnackbar } from '@/components/FeedbackSnackbar/FeedbackSnackbar';
 import { useFeedbackSnackbar } from '@/hooks/useFeedbackSnackbar';
@@ -48,7 +47,7 @@ export function OrderRow({ order, refetchOrders }: OrderRowProps) {
         </TableCell>
         <TableCell>{formatTime(order.createdAt)}</TableCell>
         <TableCell>
-          <Box>
+          <Box gap={'1rem'} display={'flex'}>
             <Chip label={ORDER_STATUS_LABELS[order.status]} color={ORDER_STATUS_COLORS[order.status]} />
             <Button
               variant="outlined"

@@ -3,7 +3,7 @@
     "id": 101,
     "userId": "user_001",
     "createdAt": "2025-11-04T14:30:00Z",
-    "status": "pending",
+    "status": "PENDING",
     "items": [
       {
         "id": 1,
@@ -25,7 +25,7 @@
     "id": 102,
     "userId": "user_002",
     "createdAt": "2025-11-04T16:45:00Z",
-    "status": "shipped",
+    "status": "PENDING",
     "items": [
       {
         "id": 3,
