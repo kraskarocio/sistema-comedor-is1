@@ -1,6 +1,5 @@
 package ar.uba.fi.ingsoft1.product_example.promotions;
 
-import com.fasterxml.jackson.databind.JsonNode;
 import java.time.OffsetDateTime;
 
 public record PromotionView(
@@ -11,7 +10,7 @@ public record PromotionView(
         CombiningMode combiningMode,
         OffsetDateTime startAt,
         OffsetDateTime endAt,
-        JsonNode when, // the DSL as JSON
-        JsonNode action // the DSL as JSON
-) {
+        String urlImage,
+        Expr when,
+        Action action) {
 }
