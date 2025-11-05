@@ -145,7 +145,7 @@ const FormProduct = forwardRef<FormRef, FormProductProps>(({ mode, onSubmit, sub
                     error={field.state.meta.errors?.length > 0}
                     helperText={field.state.meta.errors?.[0]?.message ?? ''}
                   >
-                    {isLoading && <MenuItem disabled>Cargando ingredientes...</MenuItem>}
+                    {isLoading && <MenuItem disabled>Loading ingredients...</MenuItem>}
                     {availableIngredients.map((ing) => (
                       <MenuItem key={ing.id} value={JSON.stringify(ing)}>
                         {ing.name}

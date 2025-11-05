@@ -1,15 +1,15 @@
+import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline';
+import { Avatar, Box, Paper, Typography } from '@mui/material';
 import { useRef } from 'react';
 
 import { FormRef } from '@/common/constants';
-import { ButtonBack } from '@/components/ButtonBack/ButtonBack';
 import { FeedbackSnackbar } from '@/components/FeedbackSnackbar/FeedbackSnackbar';
 import { FormCombo } from '@/components/FormCombo/FormCombo';
+import { theme } from '@/config/theme';
 import { useFeedbackSnackbar } from '@/hooks/useFeedbackSnackbar';
-import { CommonAdminLayout } from '@/layouts/CommonAdminLayout/CommonAdminLayout';
+import { ScreenAdminLayout } from '@/layouts/CommonAdminLayout/CommonAdminLayout';
 import { ComboCreate } from '@/models/Combo';
 import { useComboCreate } from '@/services/ComboServices';
-
-import { CardBox, CommonBox } from '../Styles';
 
 export function ComboCreateAdminScreen() {
   const { mutate, error } = useComboCreate();
@@ -29,13 +29,46 @@ export function ComboCreateAdminScreen() {
   };
 
   return (
-    <CommonAdminLayout>
-      <ButtonBack to="/admin/combos" />
-      <CommonBox style={{ padding: '2rem 0', minHeight: 'auto' }}>
-        <CardBox>
-          <FormCombo ref={formRef} mode="create" title="Add combo" onSubmit={handleSubmit} submitError={error} />
-        </CardBox>
-      </CommonBox>
+    <>
+      <ScreenAdminLayout>
+        <Paper
+          elevation={6}
+          sx={{
+            mt: 3,
+            p: 4,
+            borderRadius: 4,
+            textAlign: 'center',
+            width: '100%',
+            backdropFilter: 'blur(8px)',
+          }}
+        >
+          <Avatar
+            sx={{
+              m: '0 auto 1rem',
+              bgcolor: theme.palette.turquoise.main,
+              width: 56,
+              height: 56,
+            }}
+          >
+            <AddCircleOutlineIcon fontSize="medium" />
+          </Avatar>
+          <Typography fontWeight="bold" variant="h4" sx={{ color: theme.palette.turquoise.dark }}>
+            Add combo
+          </Typography>
+          <Typography
+            variant="subtitle1"
+            sx={{
+              color: theme.palette.text.secondary,
+              mb: 3,
+            }}
+          >
+            Fill out the form below to register a new combo
+          </Typography>
+          <Box mt={2}>
+            <FormCombo ref={formRef} mode="create" title="Add combo" onSubmit={handleSubmit} submitError={error} />
+          </Box>
+        </Paper>
+      </ScreenAdminLayout>
 
       <FeedbackSnackbar
         open={snackbar.open}
@@ -43,6 +76,6 @@ export function ComboCreateAdminScreen() {
         severity={snackbar.severity}
         onClose={handleClose}
       />
-    </CommonAdminLayout>
+    </>
   );
 }
