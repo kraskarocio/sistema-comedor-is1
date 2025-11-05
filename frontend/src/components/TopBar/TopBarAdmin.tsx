@@ -3,6 +3,7 @@ import { AppBar, Box, Button, Toolbar, Typography } from '@mui/material';
 import { Link } from 'wouter';
 
 import { theme } from '@/config/theme';
+import { useToken } from '@/services/TokenContext';
 
 const topbarLinks = [
   { label: 'Add New Employee', path: '/admin/employees/add' },
@@ -12,6 +13,13 @@ const topbarLinks = [
 ];
 
 export const TopBarAdmin = () => {
+  const [, setToken] = useToken();
+
+  const logOut = () => {
+    // localStorage.removeItem(TOKEN_STORAGE_KEY);
+    setToken({ state: 'LOGGED_OUT' });
+  };
+
   return (
     <AppBar
       position="static"
@@ -53,6 +61,7 @@ export const TopBarAdmin = () => {
           <Button
             component={Link}
             href="/login"
+            onClick={logOut}
             color="inherit"
             startIcon={<LogoutIcon />}
             sx={{

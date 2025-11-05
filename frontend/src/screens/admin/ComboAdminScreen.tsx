@@ -1,14 +1,10 @@
 import { Box, Paper, Typography } from '@mui/material';
 
 import { CombosTable } from '@/components/ComboTable/ComboTable';
-import { FeedbackSnackbar } from '@/components/FeedbackSnackbar/FeedbackSnackbar';
 import { theme } from '@/config/theme';
-import { useFeedbackSnackbar } from '@/hooks/useFeedbackSnackbar';
 import { ScreenAdminLayout } from '@/layouts/CommonAdminLayout/CommonAdminLayout';
 
 export function ComboAdminScreen() {
-  const { snackbar, handleClose } = useFeedbackSnackbar();
-
   return (
     <>
       <ScreenAdminLayout>
@@ -32,12 +28,6 @@ export function ComboAdminScreen() {
           <CombosTable />
         </Paper>
       </ScreenAdminLayout>
-      <FeedbackSnackbar
-        open={snackbar.open}
-        message={snackbar.message}
-        severity={snackbar.severity}
-        onClose={handleClose}
-      />
     </>
   );
 }
