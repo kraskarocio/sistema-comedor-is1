@@ -29,9 +29,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
     setCartItems((prev) => {
       const existing = prev.find((item) => item.id === newItem.id);
       if (existing) {
-        return prev.map((item) =>
-          item.id === newItem.id ? { ...item, quantity: item.quantity + newItem.quantity } : item,
-        );
+        return prev.map((item) => (item.id === newItem.id ? { ...item, quantity: newItem.quantity } : item));
       }
       return [...prev, newItem];
     });

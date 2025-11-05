@@ -14,7 +14,7 @@ type Props = {
 export function MarketeableCard({ marketeable, onClick }: Props) {
   const [showQty, setShowQty] = useState(false);
   const [quantity, setQuantity] = useState(1);
-  const { addToCart, cartItems } = useCart();
+  const { addToCart, cartItems, updateQuantity } = useCart();
 
   const out = (marketeable.stock ?? 0) <= 0;
 
@@ -44,7 +44,7 @@ export function MarketeableCard({ marketeable, onClick }: Props) {
       return;
     }
 
-    syncCart(next);
+    updateQuantity(marketeable.id, next);
   };
 
   useEffect(() => {
@@ -52,6 +52,17 @@ export function MarketeableCard({ marketeable, onClick }: Props) {
       setQuantity((q) => Math.min(q, Math.max(0, marketeable.stock)));
     }
   }, [marketeable.stock]);
+
+  useEffect(() => {
+    const existingItem = cartItems.find((item) => item.id === marketeable.id);
+    if (existingItem) {
+      setQuantity(existingItem.quantity);
+      setShowQty(true);
+    } else {
+      setShowQty(false);
+      setQuantity(1);
+    }
+  }, [cartItems, marketeable.id]);
 
   const existingItem = cartItems.find((item) => item.id === marketeable.id);
 
