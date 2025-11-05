@@ -7,7 +7,6 @@ import { Order, OrderItemRequestDTO, OrderPagedResult } from '@/models/Order';
 const ORDER_ENDPOINT = '/orders';
 const NUMBER_ORDERS_PER_PAGE = 10;
 
-
 export function useOrderCreate(): UseMutationResult<Order, Error, OrderItemRequestDTO[]> {
   const handleResponse = useHandleResponse();
   const { callApi } = useApi();
@@ -77,17 +76,17 @@ export function useMyOrders(): UseQueryResult<Order[]> {
   });
 }
 
-export function useMyOrdersPaginated(page = 0, size = NUMBER_ORDERS_PER_PAGE): UseQueryResult<OrderPagedResult> {
+export function useMyOrdersPaginated(page = 0, size = NUMBER_ORDERS_PER_PAGE, sortDir = "asc"): UseQueryResult<OrderPagedResult> {
   const handleResponse = useHandleResponse();
   const { callApi } = useApi();
 
   return useQuery<OrderPagedResult>({
-    queryKey: ['orders-my-pageable', page, size],
+    queryKey: ['orders-my-pageable', page, size, sortDir],
     queryFn: async () => {
       const response = await callApi({
         method: 'GET',
         endpoint: `${ORDER_ENDPOINT}/my_orders/pageable`,
-        queryParams: { page, size },
+        queryParams: { page, size, sortDir },
       });
 
       return handleResponse(response, (json) => json as OrderPagedResult);

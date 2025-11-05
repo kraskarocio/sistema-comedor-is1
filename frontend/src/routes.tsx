@@ -26,6 +26,7 @@ import { ProductAdminScreen } from './screens/admin/ProductAdminScreen';
 import { ProductCreateAdminScreen } from './screens/admin/ProductCreateAdminScreen';
 import { MainEmployeeScreen } from './screens/employee/MainEmployeeScreen';
 import { CartScreen } from './screens/user/CartScreen';
+import { MyOrdersScreen } from './screens/MyOrdersScreen';
 
 export interface RouteConfig {
   path: string;
@@ -77,6 +78,7 @@ export const ROUTES: Routes = {
       { path: '/products/:category', component: <ProductListScreen /> },
       { path: '/combos', component: <ComboListScreen /> },
       { path: '/combos/:id', component: (params: Record<string, string>) => <ComboDetailScreen id={params.id!} /> },
+      { path: '/my_orders', component: <MyOrdersScreen /> },
     ],
     ROLE_EMPLOYEE: [{ path: '/', component: <MainEmployeeScreen /> }],
   },

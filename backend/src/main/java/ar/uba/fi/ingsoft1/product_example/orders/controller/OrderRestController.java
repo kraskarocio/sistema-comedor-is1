@@ -71,11 +71,12 @@ public class OrderRestController {
     public Page<OrderResponseDTO> getUserOrdersPageable(
             @AuthenticationPrincipal JwtUserDetails principal,
             @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "10") int size
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "asc") String sortDir
     ) {
         User user = userRepository.findByUsername(principal.username())
                 .orElseThrow(() -> new UserNotFoundException(principal.username()));
-        return orderService.getOrdersByUserPageable(user, page, size);
+        return orderService.getOrdersByUserPageable(user, page, size, sortDir);
     }
 
     @GetMapping("/my_orders/{id}")
