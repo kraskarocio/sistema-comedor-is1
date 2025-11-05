@@ -14,7 +14,7 @@ type Props = {
 export function MarketeableCard({ marketeable, onClick }: Props) {
   const [showQty, setShowQty] = useState(false);
   const [quantity, setQuantity] = useState(1);
-  const { addToCart } = useCart();
+  const { addToCart, cartItems } = useCart();
 
   const out = (marketeable.stock ?? 0) <= 0;
 
@@ -52,6 +52,8 @@ export function MarketeableCard({ marketeable, onClick }: Props) {
       setQuantity((q) => Math.min(q, Math.max(0, marketeable.stock)));
     }
   }, [marketeable.stock]);
+
+  const existingItem = cartItems.find((item) => item.id === marketeable.id);
 
   return (
     <Card
@@ -112,7 +114,7 @@ export function MarketeableCard({ marketeable, onClick }: Props) {
       >
         {out ? (
           <Chip label="Currently Unavailable" color="error" size="medium" />
-        ) : !showQty ? (
+        ) : !existingItem ? (
           <Button variant="contained" color="success" onClick={handleAdd}>
             Add to cart
           </Button>
