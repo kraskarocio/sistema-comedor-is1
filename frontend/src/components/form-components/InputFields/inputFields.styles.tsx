@@ -1,3 +1,4 @@
+/* eslint-disable react-refresh/only-export-components */
 import { Box } from '@mui/material';
 import { SxProps, Theme } from '@mui/material/styles';
 import styled from 'styled-components';

@@ -21,8 +21,6 @@ export const BoxForModal = styled(Box)`
 
 export const ButtonStyled = styled(Button)`
   width: 100%;
-  margin-top: 24px;
-  margin-bottom: 16px;
   padding: 10px 0;
   font-weight: bold;
   text-transform: none;

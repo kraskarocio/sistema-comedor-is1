@@ -12,6 +12,7 @@ import { ProductListScreen } from '@/screens/ProductListScreen';
 import { SignupScreen } from '@/screens/SignupScreen';
 import { DecodedToken, TokenContextData } from '@/services/TokenContext';
 
+import { UserRole } from './common/constants';
 import { ComboAdminScreen } from './screens/admin/ComboAdminScreen';
 import { ComboCreateAdminScreen } from './screens/admin/ComboCreateAdminScreen';
 import { EmployeeAdminScreen } from './screens/admin/EmployeeAdminScreen';
@@ -22,14 +23,13 @@ import { MainAdminScreen } from './screens/admin/MainAdminScreen';
 import { ProductAdminScreen } from './screens/admin/ProductAdminScreen';
 import { ProductCreateAdminScreen } from './screens/admin/ProductCreateAdminScreen';
 import { MainEmployeeScreen } from './screens/employee/MainEmployeeScreen';
+import { CartScreen } from './screens/user/CartScreen';
 
 export interface RouteConfig {
   path: string;
   component?: React.ReactNode | ((params: Record<string, string>) => React.ReactNode);
   redirectIfNotAllowed?: string;
 }
-
-export type UserRole = 'ROLE_ADMIN' | 'ROLE_USER' | 'ROLE_EMPLOYEE';
 
 export type Routes = {
   LOGGED_OUT: RouteConfig[];
@@ -39,6 +39,7 @@ export type Routes = {
 
 export const ROUTES: Routes = {
   LOGGED_OUT: [
+    { path: '/cart', component: <CartScreen /> },
     { path: '/signup', component: <SignupScreen /> },
     { path: '/login', component: <LoginScreen /> },
     { path: '*', redirectIfNotAllowed: '/login' },
@@ -64,9 +65,10 @@ export const ROUTES: Routes = {
       { path: '/products/:id', component: (params: Record<string, string>) => <ProductDetailScreen id={params.id!} /> },
       { path: '/combos', component: <ComboListScreen /> },
       { path: '/combos/:id', component: (params: Record<string, string>) => <ComboDetailScreen id={params.id!} /> },
-   ],
+    ],
     ROLE_USER: [
       { path: '/', component: <MainScreen /> },
+      { path: '/cart', component: <CartScreen /> },
       { path: '/products', component: <ProductListScreen /> },
       { path: '/products/:id', component: (params: Record<string, string>) => <ProductDetailScreen id={params.id!} /> },
       { path: '/products/:category', component: <ProductListScreen /> },

@@ -11,6 +11,7 @@ import TextField from '@mui/material/TextField';
 import { useState } from 'react';
 
 import { Order, SIZE_CELL } from '@/common/constants';
+import { theme } from '@/config/theme';
 import { Ingredient } from '@/models/Ingredients.ts';
 import { IngredientEditAdminScreen } from '@/screens/admin/IngredientEditAdminScreen';
 import { useIngredientDelete, usePaginatedIngredients } from '@/services/IngredientService';
@@ -57,7 +58,7 @@ export function IngredientTable() {
         }}
       >
         <TextField
-          label="Search ingredient"
+          label="Search by ingredient name"
           variant="outlined"
           value={searchByName}
           onChange={(e) => {
@@ -76,18 +77,17 @@ export function IngredientTable() {
         <TableContainer>
           <Table sx={{ minWidth: 750 }}>
             <TableHead>
-              <TableRow sx={{ backgroundColor: 'rgba(0, 191, 165, 0.15)' }}>
+              <TableRow sx={{ backgroundColor: theme.palette.turquoise.turquoiseBlur }}>
                 {headCells.map((headCell: HeadCell) => {
-                  const isSortable = ['name', 'stock'].includes(headCell.id);
                   return (
                     <TableCell
                       key={headCell.id}
                       align={headCell.numeric ? 'right' : 'left'}
                       padding="normal"
                       sortDirection={orderBy === headCell.id ? orderMode : false}
-                      sx={{ fontWeight: 'bold', color: '#12e6caff' }}
+                      sx={{ fontWeight: 'bold' }} /* color: '#aee7dfff' */
                     >
-                      {isSortable ? (
+                      {headCell.isSortable ? (
                         <TableSortLabel
                           active={orderBy === headCell.id}
                           direction={orderBy === headCell.id ? orderMode : 'asc'}
@@ -106,13 +106,13 @@ export function IngredientTable() {
             <TableBody>
               {isLoading ? (
                 <TableRow>
-                  <TableCell colSpan={3} align="center">
+                  <TableCell colSpan={6} align="center">
                     Loading...
                   </TableCell>
                 </TableRow>
               ) : error ? (
                 <TableRow>
-                  <TableCell colSpan={6}>Error al cargar productos</TableCell>
+                  <TableCell colSpan={6}>Error loading ingredients</TableCell>
                 </TableRow>
               ) : ingredients.length > 0 ? (
                 ingredients.map((ingredient: Ingredient) => (
@@ -129,7 +129,7 @@ export function IngredientTable() {
                 ))
               ) : (
                 <TableRow>
-                  <TableCell colSpan={3} align="center">
+                  <TableCell colSpan={6} align="center">
                     No ingredients found
                   </TableCell>
                 </TableRow>

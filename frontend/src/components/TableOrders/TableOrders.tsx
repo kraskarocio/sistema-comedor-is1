@@ -12,6 +12,7 @@ import {
 import { useState } from 'react';
 
 import { SIZE_CELL } from '@/common/constants';
+import { theme } from '@/config/theme';
 import { usePaginatedOrders } from '@/services/OrderServices';
 
 import { OrderRow } from './OrderRow';
@@ -29,14 +30,27 @@ export function TableOrders() {
   const emptyRows = rowsPerPage - orders.length;
 
   return (
-    <Box sx={{ width: '90%' }}>
-      <Paper sx={{ width: '100%', mb: 2, p: 2 }}>
+    <Box sx={{ width: '100%' }}>
+      <Paper
+        sx={{
+          width: '100%',
+          mb: 2,
+          p: 2,
+          borderRadius: 3,
+          boxShadow: '0 4px 20px rgba(0,0,0,0.1)',
+        }}
+      >
         <TableContainer>
-          <Table sx={{ minWidth: 750 }} aria-labelledby="tableTitle">
+          <Table sx={{ minWidth: 750 }}>
             <TableHead>
-              <TableRow>
+              <TableRow sx={{ backgroundColor: theme.palette.turquoise.turquoiseBlur }}>
                 {headCells.map((headCell: HeadCell) => (
-                  <TableCell key={headCell.id} align={headCell.numeric ? 'right' : 'left'} padding="normal">
+                  <TableCell
+                    sx={{ fontWeight: 'bold' }} /* color: '#aee7dfff' */
+                    key={headCell.id}
+                    align={headCell.numeric ? 'right' : 'left'}
+                    padding="normal"
+                  >
                     {headCell.label}
                   </TableCell>
                 ))}
@@ -52,7 +66,7 @@ export function TableOrders() {
                 </TableRow>
               ) : error ? (
                 <TableRow>
-                  <TableCell colSpan={6}>Error load orders</TableCell>
+                  <TableCell colSpan={6}>Error loading orders</TableCell>
                 </TableRow>
               ) : orders.length > 0 ? (
                 orders.map((order) => <OrderRow key={order.id} order={order} refetchOrders={refetch} />)

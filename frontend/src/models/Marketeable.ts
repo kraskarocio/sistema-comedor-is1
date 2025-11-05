@@ -1,8 +1,7 @@
+import { MarketeableKind } from '@/common/constants';
 import { Combo } from './Combo';
 import { Product } from './Product';
 import { isProduct } from './ProductDTO';
-
-export type MarketeableKind = 'product' | 'combo';
 
 export interface Relation {
   id: number;
@@ -50,7 +49,7 @@ export function toMarketeable(raw: Product | Combo): Marketeable {
         quantity: r.quantity,
       })),
       stock: raw.maxStockPossible,
-      kind: 'product',
+      kind: 'PRODUCT',
     };
   }
 
@@ -66,7 +65,7 @@ export function toMarketeable(raw: Product | Combo): Marketeable {
       quantity: r.quantity,
     })),
     stock: raw.maxStockPossible,
-    kind: 'combo',
+    kind: 'COMBO',
   };
 }
 

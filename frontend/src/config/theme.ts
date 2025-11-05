@@ -11,6 +11,7 @@ declare module '@mui/material/styles' {
       contrastText: string;
       gradient: string;
       gradientDark: string;
+      turquoiseBlur: string;
     };
   }
 
@@ -23,6 +24,7 @@ declare module '@mui/material/styles' {
       contrastText: string;
       gradient: string;
       gradientDark: string;
+      turquoiseBlur: string;
     };
   }
 
@@ -75,6 +77,7 @@ export const makeTheme = (mode: PaletteMode = 'dark') =>
         contrastText: '#ffffff',
         gradient: 'linear-gradient(135deg, #1f847aff 0%, #034f59ff 100%)',
         gradientDark: 'linear-gradient(135deg, #093733ff 0%, #00171bff 100%)',
+        turquoiseBlur: 'rgba(34, 224, 199, 0.4)',
       },
     },
 

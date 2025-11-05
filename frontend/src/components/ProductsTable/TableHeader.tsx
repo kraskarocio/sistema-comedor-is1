@@ -1,6 +1,7 @@
 import { TableCell, TableHead, TableRow, TableSortLabel } from '@mui/material';
 
 import { Order, SortableKeys } from '@/common/constants';
+import { theme } from '@/config/theme';
 
 import { HeadCell, Keys, headCells } from './constants';
 
@@ -22,18 +23,17 @@ export function TableHeader(props: TableHeaderProps) {
 
   return (
     <TableHead>
-      <TableRow>
+      <TableRow sx={{ backgroundColor: theme.palette.turquoise.turquoiseBlur }}>
         {headCells.map((headCell: HeadCell) => {
-          const isSortable = ['name', 'price'].includes(headCell.id);
-
           return (
             <TableCell
               key={headCell.id}
               align={headCell.numeric ? 'right' : 'left'}
               padding="normal"
               sortDirection={orderBy === headCell.id ? orderMode : false}
+              sx={{ fontWeight: 'bold' }}
             >
-              {isSortable ? (
+              {headCell.isSortable ? (
                 <TableSortLabel
                   active={orderBy === headCell.id}
                   direction={orderBy === headCell.id ? orderMode : 'asc'}

@@ -22,7 +22,7 @@ export function ProductsTable() {
   const [orderMode, setOrderMode] = useState<Order>('asc');
   const [orderBy, setOrderBy] = useState<SortableKeys>('name');
   const [page, setPage] = useState(0);
-  const [rowsPerPage, setRowsPerPage] = useState(5);
+  const [rowsPerPage, setRowsPerPage] = useState(10);
   const [search, setSearch] = useState('');
   const { mutate: deleteProduct } = useProductDelete();
 
@@ -40,28 +40,41 @@ export function ProductsTable() {
 
   return (
     <Box sx={{ width: '100%' }}>
-      <Paper sx={{ width: '100%', mb: 2, p: 2 }}>
+      <Paper
+        sx={{
+          width: '100%',
+          mb: 2,
+          p: 2,
+          borderRadius: 3,
+          boxShadow: '0 4px 20px rgba(0,0,0,0.1)',
+        }}
+      >
         <TextField
-          label="Search Product"
+          label="Search by product name"
           value={search}
           onChange={(e) => {
             setSearch(e.target.value);
             setPage(FIRST_PAGE);
           }}
           fullWidth
-          sx={{ mb: 2 }}
+          sx={{
+            mb: 3,
+            '& .MuiOutlinedInput-root': {
+              borderRadius: 2,
+            },
+          }}
         />
         <TableContainer>
-          <Table sx={{ minWidth: 750 }} aria-labelledby="tableTitle">
+          <Table sx={{ minWidth: 750 }}>
             <TableHeader orderBy={orderBy} orderMode={orderMode} setOrderMode={setOrderMode} setOrderBy={setOrderBy} />
             <TableBody>
               {isLoading ? (
                 <TableRow>
-                  <TableCell colSpan={6}>Cargando...</TableCell>
+                  <TableCell colSpan={6}>Loading...</TableCell>
                 </TableRow>
               ) : error ? (
                 <TableRow>
-                  <TableCell colSpan={6}>Error al cargar productos</TableCell>
+                  <TableCell colSpan={6}>Error loading products</TableCell>
                 </TableRow>
               ) : rows.length > 0 ? (
                 rows.map((row) => (
@@ -84,7 +97,7 @@ export function ProductsTable() {
                 ))
               ) : (
                 <TableRow>
-                  <TableCell colSpan={6}>No se encontraron productos</TableCell>
+                  <TableCell colSpan={6}>No products found</TableCell>
                 </TableRow>
               )}
               {emptyRows > 0 && (
