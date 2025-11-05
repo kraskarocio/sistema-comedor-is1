@@ -13,6 +13,7 @@ export interface ProductDTO {
   price: number;
   ingredients: IngredientOfProduct[];
   maxStockPossible: number;
+	categories: number[];
 }
 
 export const isProduct = (raw: unknown): raw is Product =>

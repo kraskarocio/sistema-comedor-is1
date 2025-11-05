@@ -17,12 +17,14 @@ import { ComboAdminScreen } from './screens/admin/ComboAdminScreen';
 import { ComboCreateAdminScreen } from './screens/admin/ComboCreateAdminScreen';
 import { EmployeeAdminScreen } from './screens/admin/EmployeeAdminScreen';
 import { EmployeeCreateAdminScreen } from './screens/admin/EmployeeCreateAdminScreen';
+import { CategoryCreateAdminScreen } from './screens/admin/CategoryCreateAdminScreen';
 import { IngredientAdminScreen } from './screens/admin/IngredientAdminScreen';
 import { IngredientCreateAdminScreen } from './screens/admin/IngredientCreateAdminScreen';
 import { MainAdminScreen } from './screens/admin/MainAdminScreen';
 import { ProductAdminScreen } from './screens/admin/ProductAdminScreen';
 import { ProductCreateAdminScreen } from './screens/admin/ProductCreateAdminScreen';
 import { MainEmployeeScreen } from './screens/employee/MainEmployeeScreen';
+import { CategoryAdminScreen } from './screens/admin/CategoryAdminScreen';
 
 export interface RouteConfig {
   path: string;
@@ -60,6 +62,8 @@ export const ROUTES: Routes = {
       { path: '/admin/combos/add', component: <ComboCreateAdminScreen /> },
       { path: '/admin/employees', component: <EmployeeAdminScreen /> },
       { path: '/admin/employees/add', component: <EmployeeCreateAdminScreen /> },
+      { path: '/admin/categories', component: <CategoryAdminScreen /> },
+      { path: '/admin/categories/add', component: <CategoryCreateAdminScreen /> },
       { path: '/products/:id', component: (params: Record<string, string>) => <ProductDetailScreen id={params.id!} /> },
       { path: '/combos', component: <ComboListScreen /> },
       { path: '/combos/:id', component: (params: Record<string, string>) => <ComboDetailScreen id={params.id!} /> },

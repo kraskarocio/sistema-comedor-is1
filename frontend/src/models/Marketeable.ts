@@ -1,6 +1,7 @@
 import { Combo } from './Combo';
 import { Product } from './Product';
 import { isProduct } from './ProductDTO';
+import { CategoryDTO } from './CategoryDTO';
 
 export type MarketeableKind = 'product' | 'combo';
 
@@ -9,6 +10,7 @@ export interface Relation {
   name: string;
   quantity: number;
 }
+
 
 export interface Marketeable {
   id: number;
@@ -19,6 +21,7 @@ export interface Marketeable {
   composedBy: Relation[];
   stock: number;
   kind: MarketeableKind;
+	categories: CategoryDTO[];
 }
 
 export type MarketeableFilters = {
@@ -51,6 +54,10 @@ export function toMarketeable(raw: Product | Combo): Marketeable {
       })),
       stock: raw.maxStockPossible,
       kind: 'product',
+			categories: raw.categories.map((c) => ({
+				id: c.id,
+				name: c.name,
+			})),
     };
   }
 
@@ -67,6 +74,10 @@ export function toMarketeable(raw: Product | Combo): Marketeable {
     })),
     stock: raw.maxStockPossible,
     kind: 'combo',
+		categories: raw.categories.map((c) => ({
+			id: c.id,
+			name: c.name,
+		})),
   };
 }
 

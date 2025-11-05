@@ -1,0 +1,125 @@
+import { TablePagination } from '@mui/material';
+import Box from '@mui/material/Box';
+import Paper from '@mui/material/Paper';
+import Table from '@mui/material/Table';
+import TableBody from '@mui/material/TableBody';
+import TableCell from '@mui/material/TableCell';
+import TableContainer from '@mui/material/TableContainer';
+import TableRow from '@mui/material/TableRow';
+import TextField from '@mui/material/TextField';
+import { useState } from 'react';
+
+import { Order, SIZE_CELL, SortableKeys } from '@/common/constants';
+
+import { ActionsTable } from '../ProductsTable/ActionsTable';
+import { TableHeader } from './TableHeader';
+import { useCategoryDelete, usePaginatedCategories } from '@/services/CategoryServices';
+import { CategoryEditAdminScreen } from '@/screens/admin/CategoryEditAdminScreen';
+
+export function CategoriesTable() {
+  const FIRST_PAGE = 0;
+  const [orderMode, setOrderMode] = useState<Order>('asc');
+  const [orderBy, setOrderBy] = useState<SortableKeys>('name');
+  const [page, setPage] = useState(0);
+  const [rowsPerPage, setRowsPerPage] = useState(5);
+  const [search, setSearch] = useState('');
+  const { mutate: deleteCategory } = useCategoryDelete();
+
+  const { data, isLoading, error } = usePaginatedCategories (
+    page,
+    rowsPerPage,
+    orderBy,
+    orderMode,
+    search.trim() || undefined,
+  );
+
+  const rows = data?.content ?? [];
+  const emptyRows = rowsPerPage - rows.length;
+
+  return (
+    <Box sx={{ width: '100%' }}>
+      <Paper
+        sx={{
+          width: '100%',
+          mb: 2,
+          p: 2,
+          borderRadius: 3,
+          boxShadow: '0 4px 20px rgba(0,0,0,0.1)',
+        }}
+      >
+        <TextField
+          label="Search by category name"
+          variant="outlined"
+          value={search}
+          onChange={(e) => {
+            setSearch(e.target.value);
+            setPage(FIRST_PAGE);
+          }}
+          fullWidth
+          sx={{
+            mb: 3,
+            '& .MuiOutlinedInput-root': {
+              borderRadius: 2,
+            },
+          }}
+        />
+        <TableContainer>
+          <Table sx={{ minWidth: 750 }}>
+            <TableHeader orderBy={orderBy} orderMode={orderMode} setOrderMode={setOrderMode} setOrderBy={setOrderBy} />
+            <TableBody>
+              {isLoading ? (
+                <TableRow>
+                  <TableCell colSpan={6}>Loading...</TableCell>
+                </TableRow>
+              ) : error ? (
+                <TableRow>
+                  <TableCell colSpan={6}>Error loading combos</TableCell>
+                </TableRow>
+              ) : rows.length > 0 ? (
+                rows.map((row) => (
+                  <TableRow hover key={row.id} sx={{ cursor: 'pointer' }}>
+                    <TableCell component="th" scope="row" sx={{ width: 250 }}>
+                      {row.name}
+                    </TableCell>
+                    <ActionsTable
+                      typeItem="category"
+                      row={row}
+                      EditComponent={CategoryEditAdminScreen}
+											onDelete={(item, options = {}) => {
+												if (item.id != null) {
+													deleteCategory({ id: item.id }, options)
+												}
+											}}
+                    />
+                  </TableRow>
+                ))
+              ) : (
+                <TableRow>
+                  <TableCell colSpan={6}>No categories found</TableCell>
+                </TableRow>
+              )}
+              {emptyRows > 0 && (
+                <TableRow style={{ height: SIZE_CELL * emptyRows }}>
+                  <TableCell colSpan={6} />
+                </TableRow>
+              )}
+            </TableBody>
+          </Table>
+        </TableContainer>
+											
+        <TablePagination
+          rowsPerPageOptions={[10]}
+          component="div"
+          count={data?.totalElements ?? 0}
+          rowsPerPage={rowsPerPage}
+          page={page}
+          onPageChange={(_, newPage) => setPage(newPage)}
+          onRowsPerPageChange={(e) => {
+            setRowsPerPage(parseInt(e.target.value, 10));
+            setPage(FIRST_PAGE);
+          }}
+        />
+      </Paper>
+    </Box>
+  );
+}
