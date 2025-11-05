@@ -13,6 +13,7 @@ import {
   Typography,
 } from '@mui/material';
 
+import { FeedbackSnackbar } from '@/components/FeedbackSnackbar/FeedbackSnackbar';
 import { useCart } from '@/contexts/CartContext';
 import { useFeedbackSnackbar } from '@/hooks/useFeedbackSnackbar';
 import { CommonClientLayout } from '@/layouts/CommonClientLayout/CommonClientLayout';
@@ -22,7 +23,7 @@ import { useOrderCreate } from '@/services/OrderServices';
 export function CartScreen() {
   const { cartItems, removeFromCart, updateQuantity, clearCart } = useCart();
   const { mutate: createOrder, isPending } = useOrderCreate();
-  const { showSnackbar } = useFeedbackSnackbar();
+  const { showSnackbar, snackbar, handleClose } = useFeedbackSnackbar();
 
   const handleQuantityChange = (id: number, value: string) => {
     const qty = Number(value);
@@ -154,6 +155,13 @@ export function CartScreen() {
           </>
         )}
       </Paper>
+
+      <FeedbackSnackbar
+        open={snackbar.open}
+        message={snackbar.message}
+        severity={snackbar.severity}
+        onClose={handleClose}
+      />
     </CommonClientLayout>
   );
 }
