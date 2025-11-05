@@ -5,7 +5,6 @@ import java.util.Set;
 
 import ar.uba.fi.ingsoft1.product_example.productingredient.domain.ProductIngredient;
 import ar.uba.fi.ingsoft1.product_example.comboproduct.domain.ComboProduct;
-import ar.uba.fi.ingsoft1.product_example.ingredient.domain.Ingredient;
 import ar.uba.fi.ingsoft1.product_example.common.IngredientConsumer;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
@@ -22,7 +21,6 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 import lombok.ToString;
-import java.util.List;
 import java.util.Map;
 
 @Entity

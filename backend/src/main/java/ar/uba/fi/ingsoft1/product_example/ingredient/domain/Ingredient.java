@@ -4,7 +4,6 @@ import java.util.HashSet;
 import java.util.Set;
 
 import ar.uba.fi.ingsoft1.product_example.productingredient.domain.ProductIngredient;
-import jakarta.persistence.CascadeType;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;

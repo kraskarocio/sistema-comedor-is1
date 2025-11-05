@@ -19,6 +19,7 @@ import ar.uba.fi.ingsoft1.product_example.combos.ComboRepository;
 import ar.uba.fi.ingsoft1.product_example.common.exception.OrderNotOwnedException;
 import ar.uba.fi.ingsoft1.product_example.common.exception.OrderCannotBeCancelledException;
 import ar.uba.fi.ingsoft1.product_example.common.exception.OrderNotFoundException;
+import ar.uba.fi.ingsoft1.product_example.common.exception.InsufficientIngredientsException;
 import ar.uba.fi.ingsoft1.product_example.common.exception.InvalidNextStateException;
 import ar.uba.fi.ingsoft1.product_example.orders.state.OrderStatus;
 import ar.uba.fi.ingsoft1.product_example.ingredient.service.IngredientService;
@@ -50,6 +51,9 @@ public class OrderService {
                     throw new IllegalArgumentException("Invalid item type.");
             }
             order.addItem(orderItem);
+        }
+        if (!ingredientService.validateIngredientsAvailability(order)) {
+            throw new InsufficientIngredientsException();
         }
         return orderRepository.save(order);
     }
@@ -164,6 +168,5 @@ public class OrderService {
             items
         );
     }
-
 }
 

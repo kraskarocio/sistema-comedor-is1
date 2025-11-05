@@ -12,11 +12,9 @@ import ar.uba.fi.ingsoft1.product_example.common.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
-import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.transaction.annotation.Transactional;
 import ar.uba.fi.ingsoft1.product_example.products.ProductRepository;
 import ar.uba.fi.ingsoft1.product_example.combos.ComboRepository;
-import ar.uba.fi.ingsoft1.product_example.common.exception.CannotDeleteUsedItemException;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Optional;
@@ -95,6 +93,24 @@ public class IngredientService {
             return comboRepository.findById(item.getReferenceId()).map(c -> (IngredientConsumer) c);
         }
         return Optional.empty();
+    }
+    public boolean validateIngredientsAvailability(Order order) {
+        Map<Long, Double> ingredientTotals = new HashMap<>();
+
+        for (OrderItem item : order.getItems()) {
+            getIngredientConsumer(item).ifPresent(consumer ->
+                consumer.accumulateIngredients(ingredientTotals, item.getQuantity())
+            );
+        }
+
+        for (Map.Entry<Long, Double> entry : ingredientTotals.entrySet()) {
+            Ingredient ingredient = ingredientRepository.findById(entry.getKey())
+                    .orElseThrow(() -> new RuntimeException("Ingredient not found."));
+            if (ingredient.getStock() < entry.getValue().intValue()) {
+                return false;
+            }
+        }
+        return true;
     }
 }
 

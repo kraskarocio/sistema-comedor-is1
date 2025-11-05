@@ -18,6 +18,7 @@ import ar.uba.fi.ingsoft1.product_example.common.exception.OrderCannotBeCancelle
 import ar.uba.fi.ingsoft1.product_example.common.exception.OrderNotOwnedException;
 import ar.uba.fi.ingsoft1.product_example.common.exception.InvalidNextStateException;
 import ar.uba.fi.ingsoft1.product_example.common.exception.UserNotFoundException;
+import ar.uba.fi.ingsoft1.product_example.common.exception.InsufficientIngredientsException;
 @RestControllerAdvice
 public class GlobalControllerExceptionHandler {
 
@@ -169,6 +170,20 @@ public class GlobalControllerExceptionHandler {
         )
     )
     public ResponseEntity<String> handleCannotDeleteUsedItem(CannotDeleteUsedItemException ex){
+        return new ResponseEntity<>(ex.getMessage(), HttpStatus.CONFLICT);
+    }
+
+    @ExceptionHandler(InsufficientIngredientsException.class)
+    @ApiResponse(
+        responseCode = "409", 
+        description = "Insufficient ingredients error", 
+        content = @Content( 
+            mediaType = "text/plain",
+            schema = @Schema(implementation = String.class, 
+            example = "Insufficient ingredients available to fulfill the order.")
+        )
+    )
+    public ResponseEntity<String> handleInsufficientIngredients(InsufficientIngredientsException ex) {
         return new ResponseEntity<>(ex.getMessage(), HttpStatus.CONFLICT);
     }
 }
