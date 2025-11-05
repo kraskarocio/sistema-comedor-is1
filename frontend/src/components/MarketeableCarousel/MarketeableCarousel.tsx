@@ -1,5 +1,5 @@
 import { Alert, Box, Container, Skeleton, Typography, IconButton, useMediaQuery, useTheme } from "@mui/material";
-import { ArrowBackIos, ArrowForwardIos } from '@mui/icons-material';
+import { ArrowBackIosNew, ArrowForwardIos } from '@mui/icons-material';
 import { useState, useMemo } from "react";
 
 import type { MarketeableFilters } from "@/models/Marketeable";
@@ -86,7 +86,7 @@ export function MarketeableCarousel({ endpoint, filters, onOpenDetail }: Props) 
           onClick={() => setPageIndex(Math.max(pageIndex - 1, 0))}
           disabled={pageIndex === 0}
         >
-          <ArrowBackIos />
+          <ArrowBackIosNew />
         </IconButton>
 
         <Box

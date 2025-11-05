@@ -9,6 +9,7 @@ import type { MarketeableFilters } from '../models/Marketeable';
 import { Container } from "@mui/material";
 
 import Divider from '@mui/material/Divider';
+import { PromotionCarouselSection } from "@/components/PromotionCarousel/PromotionCarouselSection";
 
 export function PrincipalMenuScreen() {
 	const q = "";
@@ -38,6 +39,8 @@ export function PrincipalMenuScreen() {
   return (
     <CommonClientLayout title="Menu">
       <Container maxWidth="lg" sx={{ py: 3 }}>
+				<PromotionCarouselSection />
+				<Divider />
 					<MarketeableCarouselSection 
 						endpoint="products" 
 						filters={filters} 
