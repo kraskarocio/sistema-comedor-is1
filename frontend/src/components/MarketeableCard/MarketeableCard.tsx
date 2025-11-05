@@ -13,34 +13,30 @@ type Props = {
 
 export function MarketeableCard({ marketeable, onClick }: Props) {
   const [showQty, setShowQty] = useState(false);
-  const [quantity, setQuantity] = useState(1);
   const { addToCart, cartItems, updateQuantity } = useCart();
 
   const out = (marketeable.stock ?? 0) <= 0;
+  const existingItem = cartItems.find((item) => item.id === marketeable.id);
+  const quantity = existingItem?.quantity ?? 1;
 
-  const syncCart = (qty: number) => {
+  const handleAdd = (event: React.MouseEvent) => {
+    event.stopPropagation();
+    if (!showQty) setShowQty(true);
+
     addToCart({
       id: marketeable.id,
       name: marketeable.name,
       price: marketeable.price,
-      quantity: qty,
+      quantity: 1,
       urlImage: marketeable.urlImage,
       typeItem: marketeable.kind,
     });
   };
 
-  const handleAdd = (event: React.MouseEvent) => {
-    event.stopPropagation();
-    if (!showQty) setShowQty(true);
-    syncCart(quantity);
-  };
-
   const handleQty = (next: number) => {
-    setQuantity(next);
-
     if (next === 0) {
       setShowQty(false);
-      setQuantity(1);
+      updateQuantity(marketeable.id, 0);
       return;
     }
 
@@ -48,23 +44,8 @@ export function MarketeableCard({ marketeable, onClick }: Props) {
   };
 
   useEffect(() => {
-    if (typeof marketeable.stock === 'number') {
-      setQuantity((q) => Math.min(q, Math.max(0, marketeable.stock)));
-    }
-  }, [marketeable.stock]);
-
-  useEffect(() => {
-    const existingItem = cartItems.find((item) => item.id === marketeable.id);
-    if (existingItem) {
-      setQuantity(existingItem.quantity);
-      setShowQty(true);
-    } else {
-      setShowQty(false);
-      setQuantity(1);
-    }
-  }, [cartItems, marketeable.id]);
-
-  const existingItem = cartItems.find((item) => item.id === marketeable.id);
+    setShowQty(!!existingItem);
+  }, [existingItem]);
 
   return (
     <Card
