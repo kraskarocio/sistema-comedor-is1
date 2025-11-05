@@ -42,7 +42,6 @@ export type Routes = {
 
 export const ROUTES: Routes = {
   LOGGED_OUT: [
-    { path: '/cart', component: <CartScreen /> },
     { path: '/signup', component: <SignupScreen /> },
     { path: '/login', component: <LoginScreen /> },
     { path: '*', redirectIfNotAllowed: '/login' },
@@ -70,9 +69,8 @@ export const ROUTES: Routes = {
       { path: '/combos/:id', component: (params: Record<string, string>) => <ComboDetailScreen id={params.id!} /> },
     ],
     ROLE_USER: [
-      { path: '/', component: <MainScreen /> },
+      { path: '/', component: <PrincipalMenuScreen /> },
       { path: '/cart', component: <CartScreen /> },
-      { path: '/menu', component: <PrincipalMenuScreen /> },
       { path: '/products', component: <ProductListScreen /> },
       { path: '/products/:id', component: (params: Record<string, string>) => <ProductDetailScreen id={params.id!} /> },
       { path: '/products/:category', component: <ProductListScreen /> },
