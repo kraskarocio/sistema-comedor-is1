@@ -10,6 +10,8 @@ import { MainScreen } from '@/screens/MainScreen';
 import { ProductDetailScreen } from '@/screens/ProductDetailScreen';
 import { ProductListScreen } from '@/screens/ProductListScreen';
 import { SignupScreen } from '@/screens/SignupScreen';
+import { PrincipalMenuScreen } from '@/screens/PrincipalMenuScreen';
+
 import { DecodedToken, TokenContextData } from '@/services/TokenContext';
 
 import { UserRole } from './common/constants';
@@ -25,6 +27,8 @@ import { ProductAdminScreen } from './screens/admin/ProductAdminScreen';
 import { ProductCreateAdminScreen } from './screens/admin/ProductCreateAdminScreen';
 import { MainEmployeeScreen } from './screens/employee/MainEmployeeScreen';
 import { CategoryAdminScreen } from './screens/admin/CategoryAdminScreen';
+import { CartScreen } from './screens/user/CartScreen';
+import { MyOrdersScreen } from './screens/MyOrdersScreen';
 
 export interface RouteConfig {
   path: string;
@@ -69,12 +73,14 @@ export const ROUTES: Routes = {
       { path: '/combos/:id', component: (params: Record<string, string>) => <ComboDetailScreen id={params.id!} /> },
     ],
     ROLE_USER: [
-      { path: '/', component: <MainScreen /> },
+      { path: '/', component: <PrincipalMenuScreen /> },
+      { path: '/cart', component: <CartScreen /> },
       { path: '/products', component: <ProductListScreen /> },
       { path: '/products/:id', component: (params: Record<string, string>) => <ProductDetailScreen id={params.id!} /> },
       { path: '/products/:category', component: <ProductListScreen /> },
       { path: '/combos', component: <ComboListScreen /> },
       { path: '/combos/:id', component: (params: Record<string, string>) => <ComboDetailScreen id={params.id!} /> },
+      { path: '/my_orders', component: <MyOrdersScreen /> },
     ],
     ROLE_EMPLOYEE: [{ path: '/', component: <MainEmployeeScreen /> }],
   },

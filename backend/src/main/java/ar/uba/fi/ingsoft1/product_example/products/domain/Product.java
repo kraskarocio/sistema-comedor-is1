@@ -5,8 +5,8 @@ import java.util.Set;
 
 import ar.uba.fi.ingsoft1.product_example.productingredient.domain.ProductIngredient;
 import ar.uba.fi.ingsoft1.product_example.comboproduct.domain.ComboProduct;
+import ar.uba.fi.ingsoft1.product_example.common.IngredientConsumer;
 import ar.uba.fi.ingsoft1.product_example.category.domain.Category;
-import ar.uba.fi.ingsoft1.product_example.ingredient.domain.Ingredient;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -25,15 +25,15 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 import lombok.ToString;
-import java.util.List;
+import java.util.Map;
 
 @Entity
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-@EqualsAndHashCode(exclude = {"productIngredients", "comboProducts", "categories"})
-@ToString(exclude = {"productIngredients", "comboProducts", "categories"})
-public class Product {
+@EqualsAndHashCode(exclude = {"productIngredients", "comboProducts"})
+@ToString(exclude = {"productIngredients", "comboProducts"})
+public class Product implements IngredientConsumer {
 
         @Id
         @GeneratedValue
@@ -56,7 +56,7 @@ public class Product {
         @OneToMany(mappedBy = "product", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
         private Set<ProductIngredient> productIngredients = new HashSet<>();
 
-        @OneToMany(mappedBy = "product", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
+        @OneToMany(mappedBy = "product", fetch = FetchType.LAZY)
         private Set<ComboProduct> comboProducts = new HashSet<>();
 
         @ManyToMany(fetch = FetchType.LAZY)
@@ -73,16 +73,17 @@ public class Product {
                 this.urlImage = urlImage;
                 this.price = price;
         }
-        public List<Ingredient> getIngredients() {
-                return productIngredients.stream()
-                        .map(ProductIngredient::getIngredient)
-                        .toList();
+
+        public boolean hasCombos() {
+                return !comboProducts.isEmpty();
         }
-        public Double getIngredientUsage(Long ingredientId) {
-                return productIngredients.stream()
-                        .filter(pi -> pi.getIngredient().getId().equals(ingredientId))
-                        .map(ProductIngredient::getQuantity)
-                        .findFirst()
-                        .orElse(0.0);
+
+        public void accumulateIngredients(Map<Long, Double> totals, Double quantity) {
+                for (ProductIngredient productIngredient : productIngredients) {
+                        Long ingredientId = productIngredient.getIngredient().getId();
+                        Double requiredAmount = productIngredient.getQuantity() * quantity;
+
+                        totals.merge(ingredientId, requiredAmount, Double::sum);
+                }
         }
 }

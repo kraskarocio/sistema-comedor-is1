@@ -10,6 +10,9 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -45,6 +48,16 @@ class UserRestController {
     @Operation(summary = "Get all employees")
     public ResponseEntity<List<UserDTO>> getEmployees() {
         return ResponseEntity.ok(userService.getEmployees());
+    }
+
+    @GetMapping("/employees/paginable")
+    @Operation(summary = "Get all employees")
+    public Page<UserDTO> getEmployeesPaginated(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "asc") String sortDir
+    ) {
+        return userService.getEmployeesPaginated(page, size, sortDir);
     }
 
     @PostMapping("/employees")

@@ -5,6 +5,6 @@ import jakarta.validation.constraints.Min;
 public record OrderItemRequestDTO(
     @NotNull Long item_id,
     @NotNull OrderItemType type,
-    @Min(1) int quantity
+    @Min(1) Double quantity
 ) {}
 

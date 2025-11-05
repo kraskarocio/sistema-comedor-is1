@@ -80,8 +80,8 @@ public class ComboService {
                                 product,
                                     productRequest.quantity()
                             );
-                            combo.getComboProducts().add(comboProduct);
-                        });
+                        combo.getComboProducts().add(comboProduct);
+                    });
             }            
         }
 
@@ -97,17 +97,17 @@ public class ComboService {
     public Optional<ComboDTO> updateCombo(Long id, ComboUpdateDTO update) throws DuplicatedProductException {
         return comboRepository.findById(id)
                 .map( combo -> {
-                                    update.applyTo(combo);
-                                    update.products().ifPresent( products -> {
-                                        combo.getComboProducts().clear();
-                                        addProductToCombo(combo, products);
-                                    });
-                  update.categoryIds().ifPresent(categoryIds -> {
-                      combo.getCategories().clear();
-                      addCategoriesToCombo(combo, categoryIds);
-                  });
-                                    return comboRepository.save(combo);
-                                })
+                        update.applyTo(combo);
+                        update.products().ifPresent( products -> {
+                        combo.getComboProducts().clear();
+                        addProductToCombo(combo, products);
+                    });
+                        update.categoryIds().ifPresent(categoryIds -> {
+                            combo.getCategories().clear();
+                            addCategoriesToCombo(combo, categoryIds);
+                        });
+                    return comboRepository.save(combo);
+                })
                 .map(ComboDTO::new);
     }
 

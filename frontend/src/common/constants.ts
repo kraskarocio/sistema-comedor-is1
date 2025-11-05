@@ -10,6 +10,8 @@ export interface GenderOption {
 }
 export type UserRole = 'ROLE_ADMIN' | 'ROLE_USER' | 'ROLE_EMPLOYEE';
 
+export type MarketeableKind = 'PRODUCT' | 'COMBO';
+
 export const USER_ROLES = {
   ADMIN: 'ROLE_ADMIN' as UserRole,
   EMPLOYEE: 'ROLE_EMPLOYEE' as UserRole,
