@@ -1,21 +1,36 @@
-import { z } from 'zod';
+export enum OrderStatus {
+  PENDING = 'PENDING',
+  IN_PREPARATION = 'IN_PREPARATION',
+  READY = 'READY',
+  DELIVERED = 'DELIVERED',
+  CANCELED = 'CANCELED',
+}
 
-const OrderSchema = z.object({
-  id: z.number(),
-  user: z.object({
-    id: z.number(),
-    username: z.string(),
-  }),
-  items: z.array(
-    z.object({
-      id: z.number(),
-      name: z.string(),
-      quantity: z.number(),
-    }),
-  ),
-  status: z.enum(['pending', 'confirmed', 'picked_up', 'delivered', 'cancelled']),
-  createdAt: z.string().datetime(),
-  updatedAt: z.string().datetime(),
-});
+export interface OrderItemRequestDTO {
+  productId: number;
+  quantity: number;
+}
 
-export type Order = z.infer<typeof OrderSchema>;
+export interface OrderPagedResult {
+  content: Order[];
+  totalElements: number;
+  totalPages: number;
+  number: number;
+  size: number;
+}
+
+export interface Order {
+  id: number;
+  userId: string;
+  status: OrderStatus;
+  createdAt: string;
+  items: Items[];
+}
+
+export interface Items {
+  id: number;
+  referenceId: string;
+  type: string;
+  quantity: number;
+  name: string;
+}

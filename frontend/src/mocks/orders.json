@@ -1,58 +1,46 @@
 [
   {
     "id": 101,
-    "user": {
-      "id": 1,
-      "username": "Juan Pérez"
-    },
+    "userId": "user_001",
+    "createdAt": "2025-11-04T14:30:00Z",
+    "status": "pending",
     "items": [
-      { "id": 1, "name": "Milanesa con papas fritas", "quantity": 1 },
-      { "id": 2, "name": "Agua mineral", "quantity": 1 }
-    ],
-    "status": "incoming",
-    "createdAt": "2025-10-30T12:15:00Z",
-    "updatedAt": "2025-10-30T12:15:00Z"
+      {
+        "id": 1,
+        "referenceId": "ref_abc123",
+        "type": "book",
+        "quantity": 2,
+        "name": "Clean Code"
+      },
+      {
+        "id": 2,
+        "referenceId": "ref_def456",
+        "type": "electronics",
+        "quantity": 1,
+        "name": "Wireless Mouse"
+      }
+    ]
   },
   {
     "id": 102,
-    "user": {
-      "id": 2,
-      "username": "Ana Gómez"
-    },
+    "userId": "user_002",
+    "createdAt": "2025-11-04T16:45:00Z",
+    "status": "shipped",
     "items": [
-      { "id": 3, "name": "Ensalada César", "quantity": 1 },
-      { "id": 4, "name": "Jugo de naranja", "quantity": 1 }
-    ],
-    "status": "preparing",
-    "createdAt": "2025-10-30T12:20:00Z",
-    "updatedAt": "2025-10-30T12:40:00Z"
-  },
-  {
-    "id": 103,
-    "user": {
-      "id": 3,
-      "username": "Carlos Ruiz"
-    },
-    "items": [
-      { "id": 5, "name": "Hamburguesa completa", "quantity": 2 },
-      { "id": 6, "name": "Coca-Cola", "quantity": 2 }
-    ],
-    "status": "ready_for_pickup",
-    "createdAt": "2025-10-30T12:10:00Z",
-    "updatedAt": "2025-10-30T12:45:00Z"
-  },
-  {
-    "id": 104,
-    "user": {
-      "id": 4,
-      "username": "Lucía Fernández"
-    },
-    "items": [
-      { "id": 7, "name": "Pizza napolitana", "quantity": 1 },
-      { "id": 8, "name": "Agua saborizada", "quantity": 1 }
-    ],
-    "status": "picked_up",
-    "createdAt": "2025-10-30T11:50:00Z",
-    "updatedAt": "2025-10-30T12:30:00Z"
+      {
+        "id": 3,
+        "referenceId": "ref_ghi789",
+        "type": "clothing",
+        "quantity": 3,
+        "name": "T-shirt"
+      },
+      {
+        "id": 4,
+        "referenceId": "ref_jkl012",
+        "type": "accessory",
+        "quantity": 1,
+        "name": "Leather Wallet"
+      }
+    ]
   }
 ]
