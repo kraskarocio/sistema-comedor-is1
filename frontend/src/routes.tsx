@@ -10,6 +10,8 @@ import { MainScreen } from '@/screens/MainScreen';
 import { ProductDetailScreen } from '@/screens/ProductDetailScreen';
 import { ProductListScreen } from '@/screens/ProductListScreen';
 import { SignupScreen } from '@/screens/SignupScreen';
+import { PrincipalMenuScreen } from '@/screens/PrincipalMenuScreen';
+
 import { DecodedToken, TokenContextData } from '@/services/TokenContext';
 
 import { ComboAdminScreen } from './screens/admin/ComboAdminScreen';
@@ -67,6 +69,7 @@ export const ROUTES: Routes = {
    ],
     ROLE_USER: [
       { path: '/', component: <MainScreen /> },
+      { path: '/menu', component: <PrincipalMenuScreen /> },
       { path: '/products', component: <ProductListScreen /> },
       { path: '/products/:id', component: (params: Record<string, string>) => <ProductDetailScreen id={params.id!} /> },
       { path: '/products/:category', component: <ProductListScreen /> },

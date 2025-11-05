@@ -1,0 +1,10 @@
+.root :global(.slick-slide) {
+  transform: scale(0.9);
+  transition: transform 300ms;
+  opacity: 0.8;
+}
+
+.root :global(.slick-slide.slick-center) {
+  transform: scale(1);
+  opacity: 1;
+}
