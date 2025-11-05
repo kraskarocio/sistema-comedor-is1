@@ -7,6 +7,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import jakarta.validation.constraints.Min;
 import ar.uba.fi.ingsoft1.product_example.orders.domain.Order;
 
 @Entity
@@ -26,6 +27,7 @@ public class OrderItem {
     private String type;
 
     @Column(name = "quantity", nullable = false)
+    @Min(value = 1, message = "Quantity must be 1 or more.")
     private Double quantity;
 
     public static OrderItem fromProduct(Long productId, Double quantity) {

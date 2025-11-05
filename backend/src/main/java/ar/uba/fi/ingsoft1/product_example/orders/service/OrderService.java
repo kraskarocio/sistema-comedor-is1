@@ -22,7 +22,8 @@ import ar.uba.fi.ingsoft1.product_example.common.exception.OrderNotFoundExceptio
 import ar.uba.fi.ingsoft1.product_example.common.exception.InsufficientIngredientsException;
 import ar.uba.fi.ingsoft1.product_example.common.exception.InvalidNextStateException;
 import ar.uba.fi.ingsoft1.product_example.orders.state.OrderStatus;
-import ar.uba.fi.ingsoft1.product_example.ingredient.service.IngredientService;
+import ar.uba.fi.ingsoft1.product_example.ingredient.service.IngredientStockService;
+
 import java.util.List;
 
 @Service
@@ -32,7 +33,7 @@ public class OrderService {
     private final OrderRepository orderRepository;
     private final ProductRepository productRepository;
     private final ComboRepository comboRepository;
-    private final IngredientService ingredientService;
+    private final IngredientStockService ingredientStockService;
 
     public Order createOrder(User user, List<OrderItemRequestDTO> itemsRequest) {
         Order order = new Order(user);
@@ -52,7 +53,7 @@ public class OrderService {
             }
             order.addItem(orderItem);
         }
-        if (!ingredientService.validateIngredientsAvailability(order)) {
+        if (!ingredientStockService.validateIngredientsAvailability(order)) {
             throw new InsufficientIngredientsException();
         }
         return orderRepository.save(order);
@@ -111,7 +112,7 @@ public class OrderService {
         try {
             order.nextState();
             if(order.getState().getStatus().equals(OrderStatus.IN_PREPARATION)) {
-                ingredientService.discountIngredientsForOrder(order);
+                ingredientStockService.discountIngredientsForOrder(order);
             }
         } catch (IllegalStateException e) {
             String currentState = order.getState().getStatus().toString();
