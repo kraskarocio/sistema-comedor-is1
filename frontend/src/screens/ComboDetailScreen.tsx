@@ -1,15 +1,16 @@
 import { Container, Typography, Box, CircularProgress, Alert, Card, CardMedia, Chip } from "@mui/material";
 import { CommonClientLayout } from "@/layouts/CommonClientLayout/CommonClientLayout";
 import { AddToCartButton } from "@/components/AddToCartButton/AddToCartButton";
-import { useGetMarketeable } from "@/services/MenuService";
+import { useMarketeable } from "@/services/MenuService";
 import { Relation } from "@/models/Marketeable";
+
 type Props = {
   id: string;
 };
 
 export function ComboDetailScreen({ id }: Props) {
 
-  const { data: combo, isLoading: loading, error } = useGetMarketeable("combos", Number(id));
+  const { data: combo, isLoading: loading, error } = useMarketeable("combos", Number(id));
 
   if (loading) {
     return (

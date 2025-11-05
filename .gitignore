@@ -25,3 +25,6 @@ dist/
 /docs/**/*.jpg
 /docs/**/*.jpeg
 /docs/**/*.pdf
+
+
+package-lock.json

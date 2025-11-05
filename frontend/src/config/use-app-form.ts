@@ -5,6 +5,7 @@ import {
   ImageField,
   NumberField,
   PasswordField,
+  PriceField,
   TextField,
 } from '@/components/form-components/InputFields/InputFields';
 import { SubmitButton } from '@/components/form-components/SubmitButton/SubmitButton';
@@ -18,6 +19,7 @@ export const { useAppForm } = createFormHook({
     PasswordField,
     NumberField,
     ImageField,
+    PriceField,
   },
   formComponents: {
     FormContainer,

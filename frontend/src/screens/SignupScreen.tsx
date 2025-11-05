@@ -1,11 +1,12 @@
-import { Box, MenuItem, TextField, Typography } from '@mui/material';
+import { Box, Container, MenuItem, Paper, TextField, Typography } from '@mui/material';
 
+import { GenderOption, genderOptions } from '@/common/constants';
 import { CommonLayout } from '@/components/CommonLayout/CommonLayout';
+import { commonFieldSx } from '@/components/form-components/InputFields/inputFields.styles';
+import { theme } from '@/config/theme';
 import { useAppForm } from '@/config/use-app-form';
 import { SignupRequestSchema } from '@/models/Login';
 import { useSignup } from '@/services/UserServices';
-
-import { CardBox, CommonBox } from './Styles';
 
 export const SignupScreen = () => {
   const { mutate, error } = useSignup();
@@ -14,13 +15,13 @@ export const SignupScreen = () => {
     defaultValues: {
       image: '',
       username: '',
-      nombre: '',
-      apellido: '',
+      name: '',
+      surname: '',
       email: '',
       password: '',
-      edad: '',
-      genero: '',
-      domicilio: '',
+      age: 0,
+      gender: '',
+      address: '',
       role: 'ROLE_USER',
     },
     validators: {
@@ -31,82 +32,99 @@ export const SignupScreen = () => {
       mutate(parsedValue);
     },
   });
-
+  console.log(theme.palette.turquoise);
   return (
     <CommonLayout>
-      <CommonBox style={{ padding: '2rem 0' }}>
-        <CardBox>
-          <Typography style={{ color: 'black' }} fontWeight="bold" variant="h3">
-            Sign Up
+      <Container maxWidth="sm" style={{ padding: '2rem 0' }}>
+        <Paper
+          elevation={6}
+          sx={{
+            p: 4,
+            borderRadius: 4,
+            textAlign: 'center',
+            backdropFilter: 'blur(8px)',
+          }}
+        >
+          <Typography fontWeight="bold" variant="h4" sx={{ color: theme.palette.turquoise.dark }}>
+            Create Account
           </Typography>
-          <Typography style={{ color: 'grey' }} variant="h6">
-            Please, enter your details
+          <Typography
+            variant="subtitle1"
+            sx={{
+              color: theme.palette.text.secondary,
+              mb: 3,
+            }}
+          >
+            Please enter your details
           </Typography>
+
           <formData.AppForm>
             <formData.FormContainer extraError={error}>
-              <Box display="flex" flexDirection="column" alignItems="center" gap={1}>
+              <Box display="flex" flexDirection="column" alignItems="center" gap={2}>
                 <formData.AppField
                   name="image"
-                  children={(field) => <field.ImageField label="Upload photo (optional)" testId="photo-input" />}
+                  children={(field) => (
+                    <field.ImageField screen="SIGN_UP" label="Upload photo (optional)" testId="photo-input" />
+                  )}
                 />
+
+                <formData.AppField
+                  name="name"
+                  children={(field) => <field.TextField label="Name" testId="name-input" />}
+                />
+                <formData.AppField
+                  name="surname"
+                  children={(field) => <field.TextField label="Surname" testId="surname-input" />}
+                />
+                <formData.AppField
+                  name="username"
+                  children={(field) => <field.TextField label="Username" testId="username-input" />}
+                />
+                <formData.AppField
+                  name="email"
+                  children={(field) => <field.TextField label="Email" testId="email-input" />}
+                />
+                <formData.AppField
+                  name="age"
+                  children={(field) => <field.NumberField label="Age" testId="age-input" />}
+                />
+
+                <formData.AppField
+                  name="gender"
+                  children={(field) => (
+                    <TextField
+                      label="Gender"
+                      select
+                      value={field.state.value || ''}
+                      onChange={(e) => field.handleChange(e.target.value)}
+                      onBlur={field.handleBlur}
+                      error={field.state.meta.errors?.length > 0}
+                      helperText={field.state.meta.errors?.[0]?.message ?? ''}
+                      fullWidth
+                      data-testid="gender-input"
+                      sx={commonFieldSx}
+                      style={{ textAlign: 'left' }}
+                    >
+                      {genderOptions.map(({ label, value }: GenderOption) => (
+                        <MenuItem key={value} value={value}>
+                          {label}
+                        </MenuItem>
+                      ))}
+                    </TextField>
+                  )}
+                />
+
+                <formData.AppField
+                  name="address"
+                  children={(field) => <field.TextField label="Address" testId="address-input" />}
+                />
+
+                <formData.AppField name="password" children={(field) => <field.PasswordField label="Password" />} />
               </Box>
-
-              <formData.AppField
-                name="nombre"
-                children={(field) => <field.TextField label="Name" testId="name-input" />}
-              />
-              <formData.AppField
-                name="apellido"
-                children={(field) => <field.TextField label="Surname" testId="surname-input" />}
-              />
-
-              <formData.AppField
-                name="username"
-                children={(field) => <field.TextField label="Username" testId="username-input" />}
-              />
-
-              <formData.AppField
-                name="email"
-                children={(field) => <field.TextField label="Email" testId="email-input" />}
-              />
-
-              <formData.AppField
-                name="edad"
-                children={(field) => <field.NumberField label="Age" testId="age-input" />}
-              />
-
-              <formData.AppField
-                name="genero"
-                children={(field) => (
-                  <TextField
-                    label="Gender"
-                    select
-                    value={field.state.value || ''}
-                    onChange={(e) => field.handleChange(e.target.value)}
-                    onBlur={field.handleBlur}
-                    error={field.state.meta.errors?.length > 0}
-                    helperText={field.state.meta.errors?.[0]?.message ?? ''}
-                    fullWidth
-                    data-testid="gender-input"
-                  >
-                    <MenuItem value="">Select</MenuItem>
-                    <MenuItem value="masculino">Male</MenuItem>
-                    <MenuItem value="femenino">Female</MenuItem>
-                    <MenuItem value="otro">Other</MenuItem>
-                    <MenuItem value="prefiero_no_decir">I prefer not to say</MenuItem>
-                  </TextField>
-                )}
-              />
-              <formData.AppField
-                name="domicilio"
-                children={(field) => <field.TextField label="Address" testId="address-input" />}
-              />
-
-              <formData.AppField name="password" children={(field) => <field.PasswordField label="Password" />} />
             </formData.FormContainer>
           </formData.AppForm>
-        </CardBox>
-      </CommonBox>
+        </Paper>
+      </Container>
     </CommonLayout>
   );
 };

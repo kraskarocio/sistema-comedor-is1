@@ -39,7 +39,11 @@ public class PaginationUtils {
                 String nameFilter = "%" + name.toLowerCase() + "%";
                 predicates.add(builder.like(builder.lower(root.get("name")), nameFilter));
             });
-            // TODO: add more filters
+            
+            search.categoryId().ifPresent(categoryId -> {
+                predicates.add(builder.equal(root.join("categories").get("id"), categoryId));
+            });
+
             if (predicates.isEmpty()) {
                 return builder.conjunction();
             }

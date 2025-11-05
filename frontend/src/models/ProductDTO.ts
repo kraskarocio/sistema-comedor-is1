@@ -1,9 +1,10 @@
+import { Product, ProductSchema } from "./Product";
+
 type IngredientOfProduct = {
   ingredientId: number;
   ingredientName: string;
   quantity: number;
 };
-
 export interface ProductDTO {
   id: number;
   name: string;
@@ -14,8 +15,5 @@ export interface ProductDTO {
   maxStockPossible: number;
 }
 
-export const isProductDTO = (x: unknown): x is ProductDTO =>
-  !!x &&
-  typeof x === "object" &&
-  "ingredients" in x &&
-  Array.isArray(x.ingredients);
+export const isProduct = (raw: unknown): raw is Product =>
+  ProductSchema.safeParse(raw).success;

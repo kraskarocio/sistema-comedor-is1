@@ -4,6 +4,7 @@ import ar.uba.fi.ingsoft1.product_example.common.exception.ItemNotFoundException
 import ar.uba.fi.ingsoft1.product_example.common.exception.DuplicatedIngredientException;
 import ar.uba.fi.ingsoft1.product_example.common.exception.DuplicatedProductException;
 import ar.uba.fi.ingsoft1.product_example.common.exception.CannotDeleteUsedItemException;
+import ar.uba.fi.ingsoft1.product_example.user.exception.DuplicateEmailException;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -88,6 +89,12 @@ public class GlobalControllerExceptionHandler {
         )
     )
     public ResponseEntity<String> handleDuplicatedProduct(DuplicatedProductException ex) {
+        return new ResponseEntity<>(ex.getMessage(), HttpStatus.CONFLICT);
+    }
+
+    @ExceptionHandler(DuplicateEmailException.class)
+    @ApiResponse(responseCode = "409", description = "Email duplication error", content = @Content)
+    public ResponseEntity<String> handleDuplicateEmail(DuplicateEmailException ex) {
         return new ResponseEntity<>(ex.getMessage(), HttpStatus.CONFLICT);
     }
 
