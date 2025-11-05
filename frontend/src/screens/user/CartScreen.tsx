@@ -11,30 +11,21 @@ import {
   TextField,
   Typography,
 } from '@mui/material';
-import { useState } from 'react';
 
+import { useCart } from '@/contexts/CartContext';
 import { CommonClientLayout } from '@/layouts/CommonClientLayout/CommonClientLayout';
 
 export function CartScreen() {
-  const [cartItems, setCartItems] = useState<any[]>([
-    { id: 1, name: 'Burger Combo', price: 2500, discount: 0.1, quantity: 1 },
-    { id: 2, name: 'Soda', price: 800, discount: 0, quantity: 2 },
-    { id: 3, name: 'Pizza Promo', price: 3000, discount: 0.15, quantity: 1 },
-  ]);
+  const { cartItems, removeFromCart, updateQuantity, clearCart } = useCart();
 
   const handleQuantityChange = (id: number, value: string) => {
     const qty = Number(value);
     if (isNaN(qty) || qty < 0) return;
-    setCartItems((prev) => prev.map((item) => (item.id === id ? { ...item, quantity: qty } : item)));
-  };
-
-  const handleRemoveItem = (id: number) => {
-    setCartItems((prev) => prev.filter((item) => item.id !== id));
+    updateQuantity(id, qty);
   };
 
   const subtotal = cartItems.reduce((acc, item) => acc + item.price * item.quantity, 0);
-
-  const total = cartItems.reduce((acc, item) => acc + item.price * item.quantity * (1 - item.discount), 0);
+  const total = cartItems.reduce((acc, item) => acc + item.price * item.quantity * (1 - (item?.discount || 0)), 0);
 
   return (
     <CommonClientLayout title="Cart">
@@ -58,14 +49,7 @@ export function CartScreen() {
         ) : (
           <>
             {cartItems.map((item) => (
-              <Card
-                key={item.id}
-                sx={{
-                  display: 'flex',
-                  p: 2,
-                  borderRadius: 2,
-                }}
-              >
+              <Card key={item.id} sx={{ display: 'flex', p: 2, borderRadius: 2 }}>
                 <CardContent
                   sx={{
                     display: 'flex',
@@ -80,7 +64,7 @@ export function CartScreen() {
                   <Typography variant="body2" color="text.secondary">
                     Price: ${item.price.toFixed(2)}
                   </Typography>
-                  {item.discount > 0 && (
+                  {item.discount && item.discount > 0 && (
                     <Typography variant="body2" color="success.main">
                       Discount: {item.discount * 100}%
                     </Typography>
@@ -115,7 +99,7 @@ export function CartScreen() {
                 >
                   <Typography variant="subtitle1">${(item.price * item.quantity).toFixed(2)}</Typography>
 
-                  <IconButton color="error" onClick={() => handleRemoveItem(item.id)} aria-label="Remove item">
+                  <IconButton color="error" onClick={() => removeFromCart(item.id)} aria-label="Remove item">
                     <DeleteOutlineIcon />
                   </IconButton>
                 </Box>
@@ -124,14 +108,7 @@ export function CartScreen() {
 
             <Divider sx={{ my: 2 }} />
 
-            <Box
-              sx={{
-                display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'flex-end',
-                gap: 1,
-              }}
-            >
+            <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 1 }}>
               <Typography variant="body1">Subtotal: ${subtotal.toFixed(2)}</Typography>
               <Typography variant="body1" color="success.main">
                 Total (after discounts): ${total.toFixed(2)}
@@ -143,7 +120,10 @@ export function CartScreen() {
               color="primary"
               size="large"
               sx={{ mt: 2, alignSelf: 'flex-end' }}
-              onClick={() => alert('Order confirmed!')}
+              onClick={() => {
+                alert('Order confirmed!');
+                clearCart();
+              }}
             >
               Confirm Order
             </Button>

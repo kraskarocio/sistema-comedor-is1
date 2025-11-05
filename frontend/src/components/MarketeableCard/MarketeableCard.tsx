@@ -1,31 +1,38 @@
-import { Button, Card, CardActions, CardContent, CardMedia, Chip, Typography } from "@mui/material";
-import { useEffect, useState } from "react";
+import { Button, Card, CardActions, CardContent, CardMedia, Chip, Typography } from '@mui/material';
+import { useEffect, useState } from 'react';
 
-import type { Marketeable } from "../../models/Marketeable";
-import { QuantityStepper } from "../QuantityStepper/QuantityStepper";
+import { useCart } from '@/contexts/CartContext';
 
+import type { Marketeable } from '../../models/Marketeable';
+import { QuantityStepper } from '../QuantityStepper/QuantityStepper';
 
 type Props = {
   marketeable: Marketeable;
   onClick?: (id: number) => void;
-  onAddToCart?: (id: number, qty: number) => void;
-  onQuantityChange?: (id: number, qty: number) => void;
 };
 
-export function MarketeableCard({ marketeable, onClick, onAddToCart, onQuantityChange }: Props) {
+export function MarketeableCard({ marketeable, onClick }: Props) {
   const [showQty, setShowQty] = useState(false);
   const [qty, setQty] = useState(1);
+  const { addToCart } = useCart();
 
   const out = (marketeable.stock ?? 0) <= 0;
 
   const handleAdd = () => {
     if (!showQty) setShowQty(true);
-    onAddToCart?.(marketeable.id, qty);
+    addToCart({
+      id: marketeable.id,
+      name: marketeable.name,
+      price: marketeable.price,
+      // discount: marketeable?.discount ?? 0,
+      quantity: qty,
+      urlImage: marketeable.urlImage,
+      typeItem: 'PRODUCT',
+    });
   };
 
   const handleQty = (next: number) => {
     setQty(next);
-    onQuantityChange?.(marketeable.id, next);
     if (next === 0) {
       setShowQty(false);
       setQty(1);
@@ -33,7 +40,7 @@ export function MarketeableCard({ marketeable, onClick, onAddToCart, onQuantityC
   };
 
   useEffect(() => {
-    if (typeof marketeable.stock === "number") {
+    if (typeof marketeable.stock === 'number') {
       setQty((q) => Math.min(q, Math.max(0, marketeable.stock)));
     }
   }, [marketeable.stock]);
@@ -43,14 +50,14 @@ export function MarketeableCard({ marketeable, onClick, onAddToCart, onQuantityC
       onClick={() => !out && onClick?.(marketeable.id)}
       sx={{
         // Fill grid cell and stabilize internal layout
-        height: "100%",
-        display: "flex",
-        flexDirection: "column",
-        width: "100%",
-        cursor: out ? "default" : "pointer",
-        position: "relative",
-        "&:hover": { transform: !out ? "translateY(-2px)" : "none", boxShadow: !out ? 3 : 1 },
-        transition: "transform 120ms ease, box-shadow 120ms ease",
+        height: '100%',
+        display: 'flex',
+        flexDirection: 'column',
+        width: '100%',
+        cursor: out ? 'default' : 'pointer',
+        position: 'relative',
+        '&:hover': { transform: !out ? 'translateY(-2px)' : 'none', boxShadow: !out ? 3 : 1 },
+        transition: 'transform 120ms ease, box-shadow 120ms ease',
       }}
     >
       <CardMedia
@@ -58,9 +65,9 @@ export function MarketeableCard({ marketeable, onClick, onAddToCart, onQuantityC
         image={marketeable.urlImage}
         alt={marketeable.name}
         sx={{
-          aspectRatio: "4/3",
-          objectFit: "cover",
-          filter: out ? "grayscale(100%) brightness(0.85) contrast(0.95)" : "none",
+          aspectRatio: '4/3',
+          objectFit: 'cover',
+          filter: out ? 'grayscale(100%) brightness(0.85) contrast(0.95)' : 'none',
         }}
       />
 
@@ -68,30 +75,29 @@ export function MarketeableCard({ marketeable, onClick, onAddToCart, onQuantityC
         <Typography variant="h6" noWrap>
           {marketeable.name}
         </Typography>
-
         <Typography
           variant="body2"
           color="text.secondary"
           sx={{
             mt: 0.5,
-            display: "-webkit-box",
+            display: '-webkit-box',
             WebkitLineClamp: 2, // clamp to 2 lines
-            WebkitBoxOrient: "vertical",
-            overflow: "hidden",
+            WebkitBoxOrient: 'vertical',
+            overflow: 'hidden',
           }}
         >
-          {marketeable.description ?? "—"}
+          {marketeable.description ?? '—'}
         </Typography>
 
         <Typography variant="subtitle1" fontWeight="bold" sx={{ mt: 1 }}>
-          {new Intl.NumberFormat(undefined, { style: "currency", currency: "ARS" }).format(marketeable.price)}
+          {new Intl.NumberFormat(undefined, { style: 'currency', currency: 'ARS' }).format(marketeable.price)}
         </Typography>
       </CardContent>
 
       <CardActions
         sx={{
-          mt: "auto",
-          alignItems: "center",
+          mt: 'auto',
+          alignItems: 'center',
           // normalize the row height regardless of control used
           minHeight: 52, // tweak 52–60 to your taste
           px: 2,
@@ -107,7 +113,7 @@ export function MarketeableCard({ marketeable, onClick, onAddToCart, onQuantityC
         ) : (
           <QuantityStepper value={qty} onChange={handleQty} min={0} max={marketeable.stock} size={32} />
         )}
-      </CardActions >
+      </CardActions>
     </Card>
   );
 }
