@@ -60,8 +60,11 @@ public class OrderService {
         return orderRepository.findAll(pageable).map(this::toOrderResponseDTO);
     }
 
-    public Page<OrderResponseDTO> getOrdersByUserPageable(User user, int page, int size) {
-        Sort sort = Sort.by("createdAt").ascending();
+    public Page<OrderResponseDTO> getOrdersByUserPageable(User user, int page, int size, String sortDir) {
+        Sort sort = sortDir.equalsIgnoreCase("asc") 
+					? Sort.by("createdAt").ascending()
+					: Sort.by("createdAt").descending();
+
         Pageable pageable = PageRequest.of(page, size, sort);
 
         return orderRepository.findByUserId(user.getId(), pageable)
