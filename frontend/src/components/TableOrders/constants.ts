@@ -2,7 +2,7 @@ import { Order, OrderStatus } from '@/models/Order';
 
 export type OrderKeys = keyof Order;
 
-export const ORDER_STATUS_LABELS: Record<any, any> = {
+export const ORDER_STATUS_LABELS: Record<OrderStatus, string> = {
   [OrderStatus.PENDING]: 'Pending',
   [OrderStatus.IN_PREPARATION]: 'In Preparation',
   [OrderStatus.READY]: 'Ready',
@@ -10,7 +10,9 @@ export const ORDER_STATUS_LABELS: Record<any, any> = {
   [OrderStatus.CANCELED]: 'Canceled',
 };
 
-export const ORDER_STATUS_COLORS: Record<any, 'default' | 'warning' | 'success' | 'error'> = {
+export type StatusColor = 'default' | 'warning' | 'success' | 'error'
+
+export const ORDER_STATUS_COLORS: Record<OrderStatus, StatusColor> = {
   [OrderStatus.PENDING]: 'default',
   [OrderStatus.IN_PREPARATION]: 'warning',
   [OrderStatus.READY]: 'success',
