@@ -13,43 +13,44 @@ type Props = {
 
 export function MarketeableCard({ marketeable, onClick }: Props) {
   const [showQty, setShowQty] = useState(false);
-  const [qty, setQty] = useState(1);
-  const { addToCart } = useCart();
+  const { addToCart, cartItems, updateQuantity } = useCart();
 
   const out = (marketeable.stock ?? 0) <= 0;
+  const existingItem = cartItems.find((item) => item.id === marketeable.id);
+  const quantity = existingItem?.quantity ?? 1;
 
-  const handleAdd = () => {
+  const handleAdd = (event: React.MouseEvent) => {
+    event.stopPropagation();
     if (!showQty) setShowQty(true);
+
     addToCart({
       id: marketeable.id,
       name: marketeable.name,
       price: marketeable.price,
-      // discount: marketeable?.discount ?? 0,
-      quantity: qty,
+      quantity: 1,
       urlImage: marketeable.urlImage,
-      typeItem: 'PRODUCT',
+      typeItem: marketeable.kind,
     });
   };
 
   const handleQty = (next: number) => {
-    setQty(next);
     if (next === 0) {
       setShowQty(false);
-      setQty(1);
+      updateQuantity(marketeable.id, 0);
+      return;
     }
+
+    updateQuantity(marketeable.id, next);
   };
 
   useEffect(() => {
-    if (typeof marketeable.stock === 'number') {
-      setQty((q) => Math.min(q, Math.max(0, marketeable.stock)));
-    }
-  }, [marketeable.stock]);
+    setShowQty(!!existingItem);
+  }, [existingItem]);
 
   return (
     <Card
       onClick={() => !out && onClick?.(marketeable.id)}
       sx={{
-        // Fill grid cell and stabilize internal layout
         height: '100%',
         display: 'flex',
         flexDirection: 'column',
@@ -81,7 +82,7 @@ export function MarketeableCard({ marketeable, onClick }: Props) {
           sx={{
             mt: 0.5,
             display: '-webkit-box',
-            WebkitLineClamp: 2, // clamp to 2 lines
+            WebkitLineClamp: 2,
             WebkitBoxOrient: 'vertical',
             overflow: 'hidden',
           }}
@@ -98,20 +99,19 @@ export function MarketeableCard({ marketeable, onClick }: Props) {
         sx={{
           mt: 'auto',
           alignItems: 'center',
-          // normalize the row height regardless of control used
-          minHeight: 52, // tweak 52–60 to your taste
+          minHeight: 52,
           px: 2,
           py: 1,
         }}
       >
         {out ? (
           <Chip label="Currently Unavailable" color="error" size="medium" />
-        ) : !showQty ? (
+        ) : !existingItem ? (
           <Button variant="contained" color="success" onClick={handleAdd}>
             Add to cart
           </Button>
         ) : (
-          <QuantityStepper value={qty} onChange={handleQty} min={0} max={marketeable.stock} size={32} />
+          <QuantityStepper value={quantity} onChange={handleQty} min={0} max={marketeable.stock} size={32} />
         )}
       </CardActions>
     </Card>
