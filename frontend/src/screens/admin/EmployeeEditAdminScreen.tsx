@@ -30,7 +30,7 @@ export function EmployeeEditAdminScreen({
 
   return (
     <BoxForModal>
-      <FormEmployee mode="edit" title="Edit employee" initialData={item} submitError={error} onSubmit={handleSubmit} />
+      <FormEmployee mode="edit" initialData={item} submitError={error} onSubmit={handleSubmit} />
     </BoxForModal>
   );
 }
