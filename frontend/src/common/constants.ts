@@ -8,6 +8,13 @@ export interface GenderOption {
   label: string;
   value: string;
 }
+export type UserRole = 'ROLE_ADMIN' | 'ROLE_USER' | 'ROLE_EMPLOYEE';
+
+export const USER_ROLES = {
+  ADMIN: 'ROLE_ADMIN' as UserRole,
+  EMPLOYEE: 'ROLE_EMPLOYEE' as UserRole,
+  USER: 'ROLE_USER' as UserRole,
+};
 
 export const genderOptions: GenderOption[] = [
   { label: 'Male', value: 'masculino' },

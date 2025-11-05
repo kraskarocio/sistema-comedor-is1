@@ -12,6 +12,7 @@ import { ProductListScreen } from '@/screens/ProductListScreen';
 import { SignupScreen } from '@/screens/SignupScreen';
 import { DecodedToken, TokenContextData } from '@/services/TokenContext';
 
+import { UserRole } from './common/constants';
 import { ComboAdminScreen } from './screens/admin/ComboAdminScreen';
 import { ComboCreateAdminScreen } from './screens/admin/ComboCreateAdminScreen';
 import { EmployeeAdminScreen } from './screens/admin/EmployeeAdminScreen';
@@ -28,8 +29,6 @@ export interface RouteConfig {
   component?: React.ReactNode | ((params: Record<string, string>) => React.ReactNode);
   redirectIfNotAllowed?: string;
 }
-
-export type UserRole = 'ROLE_ADMIN' | 'ROLE_USER' | 'ROLE_EMPLOYEE';
 
 export type Routes = {
   LOGGED_OUT: RouteConfig[];
@@ -64,7 +63,7 @@ export const ROUTES: Routes = {
       { path: '/products/:id', component: (params: Record<string, string>) => <ProductDetailScreen id={params.id!} /> },
       { path: '/combos', component: <ComboListScreen /> },
       { path: '/combos/:id', component: (params: Record<string, string>) => <ComboDetailScreen id={params.id!} /> },
-   ],
+    ],
     ROLE_USER: [
       { path: '/', component: <MainScreen /> },
       { path: '/products', component: <ProductListScreen /> },
