@@ -18,13 +18,11 @@ export function MarketeableCarousel({ endpoint, filters, onOpenDetail }: Props) 
   const { data, isLoading, isError, error } = useMarketeableList(endpoint, filters);
   const theme = useTheme();
 
-  // Breakpoints responsivos de MUI
   const isXs = useMediaQuery(theme.breakpoints.down('sm'));
   const isSm = useMediaQuery(theme.breakpoints.between('sm', 'md'));
   const isMd = useMediaQuery(theme.breakpoints.between('md', 'lg'));
   const isLg = useMediaQuery(theme.breakpoints.up('lg'));
 
-  // Ajustar cuántos items por página según el tamaño de pantalla
   const itemsPerPage = useMemo(() => {
     if (isXs) return 1;
     if (isSm) return 2;
@@ -84,7 +82,6 @@ export function MarketeableCarousel({ endpoint, filters, onOpenDetail }: Props) 
           overflow: 'hidden',
         }}
       >
-        {/* Botón izquierdo */}
         <IconButton
           onClick={() => setPageIndex(Math.max(pageIndex - 1, 0))}
           disabled={pageIndex === 0}
@@ -92,7 +89,6 @@ export function MarketeableCarousel({ endpoint, filters, onOpenDetail }: Props) 
           <ArrowBackIos />
         </IconButton>
 
-        {/* Carrusel */}
         <Box
           sx={{
             display: 'flex',
@@ -121,7 +117,6 @@ export function MarketeableCarousel({ endpoint, filters, onOpenDetail }: Props) 
           ))}
         </Box>
 
-        {/* Botón derecho */}
         <IconButton
           onClick={() => setPageIndex(Math.min(pageIndex + 1, maxSteps - 1))}
           disabled={startIndex + itemsPerPage >= data.items.length}
