@@ -3,6 +3,7 @@ package ar.uba.fi.ingsoft1.product_example.user;
 import ar.uba.fi.ingsoft1.product_example.common.exception.ItemNotFoundException;
 import ar.uba.fi.ingsoft1.product_example.config.security.JwtService;
 import ar.uba.fi.ingsoft1.product_example.config.security.JwtUserDetails;
+import ar.uba.fi.ingsoft1.product_example.orders.dto.OrderResponseDTO;
 import ar.uba.fi.ingsoft1.product_example.user.DTO.UserCreateDTO;
 import ar.uba.fi.ingsoft1.product_example.user.DTO.UserDTO;
 import ar.uba.fi.ingsoft1.product_example.user.DTO.UserUpdateDTO;
@@ -10,6 +11,10 @@ import ar.uba.fi.ingsoft1.product_example.user.exception.DuplicateEmailException
 import ar.uba.fi.ingsoft1.product_example.user.refresh_token.RefreshToken;
 import ar.uba.fi.ingsoft1.product_example.user.refresh_token.RefreshTokenService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
@@ -100,6 +105,16 @@ class UserService implements UserDetailsService {
                 .stream()
                 .map(UserDTO::new)
                 .toList();
+    }
+
+    public Page<UserDTO> getEmployeesPaginated(int page, int size, String sortDir) {
+        Sort sort = sortDir.equalsIgnoreCase("asc") 
+					? Sort.by("createdAt").ascending()
+					: Sort.by("createdAt").descending();
+
+        Pageable pageable = PageRequest.of(page, size, sort);
+
+        return userRepository.findByRole("ROLE_EMPLOYEE", pageable).map(UserDTO::new);
     }
 
     public UserDTO createEmployee(UserCreateDTO data) {

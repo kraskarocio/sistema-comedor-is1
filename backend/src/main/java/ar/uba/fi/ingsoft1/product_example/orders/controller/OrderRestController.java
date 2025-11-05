@@ -86,11 +86,10 @@ public class OrderRestController {
             @AuthenticationPrincipal JwtUserDetails principal,
             @PathVariable Long id
     ) {
-            System.out.println("Principal: " + principal.username() + ", Order ID: " + id);
-    Order order = orderService.getUsersOrderById(userRepository.findByUsername(principal.username()).orElseThrow(), id);
-    System.out.println("Order user: " + order.getUser().getUsername());
-    return ResponseEntity.ok(orderService.toOrderResponseDTO(order));
-
+        Order order = orderService.getUsersOrderById(
+                userRepository.findByUsername(principal.username()).orElseThrow(), id
+        );
+        return ResponseEntity.ok(orderService.toOrderResponseDTO(order));
     }
 
     @PatchMapping("/my_orders/{id}/cancel")
