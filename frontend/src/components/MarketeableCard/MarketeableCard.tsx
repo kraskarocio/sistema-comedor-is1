@@ -18,26 +18,33 @@ export function MarketeableCard({ marketeable, onClick }: Props) {
 
   const out = (marketeable.stock ?? 0) <= 0;
 
-  const handleAdd = (event: React.MouseEvent) => {
-    event.stopPropagation();
-
-    if (!showQty) setShowQty(true);
+  const syncCart = (qty: number) => {
     addToCart({
       id: marketeable.id,
       name: marketeable.name,
       price: marketeable.price,
-      quantity: quantity,
+      quantity: qty,
       urlImage: marketeable.urlImage,
       typeItem: marketeable.kind,
     });
   };
 
+  const handleAdd = (event: React.MouseEvent) => {
+    event.stopPropagation();
+    if (!showQty) setShowQty(true);
+    syncCart(quantity);
+  };
+
   const handleQty = (next: number) => {
     setQuantity(next);
+
     if (next === 0) {
       setShowQty(false);
       setQuantity(1);
+      return;
     }
+
+    syncCart(next);
   };
 
   useEffect(() => {
