@@ -6,8 +6,13 @@ export enum OrderStatus {
   CANCELED = 'CANCELED',
 }
 
+export enum ItemType {
+  PRODUCT = 'PRODUCT',
+  COMBO = 'COMBO',
+}
 export interface OrderItemRequestDTO {
-  productId: number;
+  item_id: number;
+  type: ItemType;
   quantity: number;
 }
 

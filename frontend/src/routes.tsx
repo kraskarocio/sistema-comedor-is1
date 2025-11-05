@@ -23,6 +23,7 @@ import { MainAdminScreen } from './screens/admin/MainAdminScreen';
 import { ProductAdminScreen } from './screens/admin/ProductAdminScreen';
 import { ProductCreateAdminScreen } from './screens/admin/ProductCreateAdminScreen';
 import { MainEmployeeScreen } from './screens/employee/MainEmployeeScreen';
+import { CartScreen } from './screens/user/CartScreen';
 
 export interface RouteConfig {
   path: string;
@@ -38,6 +39,7 @@ export type Routes = {
 
 export const ROUTES: Routes = {
   LOGGED_OUT: [
+    { path: '/cart', component: <CartScreen /> },
     { path: '/signup', component: <SignupScreen /> },
     { path: '/login', component: <LoginScreen /> },
     { path: '*', redirectIfNotAllowed: '/login' },
@@ -66,6 +68,7 @@ export const ROUTES: Routes = {
     ],
     ROLE_USER: [
       { path: '/', component: <MainScreen /> },
+      { path: '/cart', component: <CartScreen /> },
       { path: '/products', component: <ProductListScreen /> },
       { path: '/products/:id', component: (params: Record<string, string>) => <ProductDetailScreen id={params.id!} /> },
       { path: '/products/:category', component: <ProductListScreen /> },
