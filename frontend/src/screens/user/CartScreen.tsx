@@ -5,6 +5,7 @@ import {
   Card,
   CardActions,
   CardContent,
+  CircularProgress,
   Divider,
   IconButton,
   Paper,
@@ -13,10 +14,15 @@ import {
 } from '@mui/material';
 
 import { useCart } from '@/contexts/CartContext';
+import { useFeedbackSnackbar } from '@/hooks/useFeedbackSnackbar';
 import { CommonClientLayout } from '@/layouts/CommonClientLayout/CommonClientLayout';
+import { OrderItemRequestDTO } from '@/models/Order';
+import { useOrderCreate } from '@/services/OrderServices';
 
 export function CartScreen() {
   const { cartItems, removeFromCart, updateQuantity, clearCart } = useCart();
+  const { mutate: createOrder, isPending } = useOrderCreate();
+  const { showSnackbar } = useFeedbackSnackbar();
 
   const handleQuantityChange = (id: number, value: string) => {
     const qty = Number(value);
@@ -26,6 +32,26 @@ export function CartScreen() {
 
   const subtotal = cartItems.reduce((acc, item) => acc + item.price * item.quantity, 0);
   const total = cartItems.reduce((acc, item) => acc + item.price * item.quantity * (1 - (item?.discount || 0)), 0);
+
+  const handleConfirmOrder = () => {
+    const orderItems: OrderItemRequestDTO[] = cartItems.map((item) => ({
+      item_id: item.id,
+      type: item.typeItem,
+      quantity: item.quantity,
+    }));
+
+    createOrder(orderItems, {
+      onSuccess: (order) => {
+        showSnackbar('Order created successfully!', 'success');
+        console.log('Order created:', order);
+        clearCart();
+      },
+      onError: (error) => {
+        showSnackbar('Something went wrong. Please try again.', 'error');
+        console.error(error);
+      },
+    });
+  };
 
   return (
     <CommonClientLayout title="Cart">
@@ -120,12 +146,10 @@ export function CartScreen() {
               color="primary"
               size="large"
               sx={{ mt: 2, alignSelf: 'flex-end' }}
-              onClick={() => {
-                alert('Order confirmed!');
-                clearCart();
-              }}
+              onClick={handleConfirmOrder}
+              disabled={isPending}
             >
-              Confirm Order
+              {isPending ? <CircularProgress size={24} color="inherit" /> : 'Confirm order'}
             </Button>
           </>
         )}

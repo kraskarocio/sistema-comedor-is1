@@ -1,8 +1,7 @@
+import { MarketeableKind } from '@/common/constants';
 import { Combo } from './Combo';
 import { Product } from './Product';
 import { isProduct } from './ProductDTO';
-
-export type MarketeableKind = 'PRODUCT' | 'COMBO';
 
 export interface Relation {
   id: number;

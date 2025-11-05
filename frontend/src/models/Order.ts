@@ -1,3 +1,5 @@
+import { MarketeableKind } from "@/common/constants";
+
 export enum OrderStatus {
   PENDING = 'PENDING',
   IN_PREPARATION = 'IN_PREPARATION',
@@ -6,13 +8,9 @@ export enum OrderStatus {
   CANCELED = 'CANCELED',
 }
 
-export enum ItemType {
-  PRODUCT = 'PRODUCT',
-  COMBO = 'COMBO',
-}
 export interface OrderItemRequestDTO {
   item_id: number;
-  type: ItemType;
+  type: MarketeableKind;
   quantity: number;
 }
 

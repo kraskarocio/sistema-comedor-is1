@@ -1,5 +1,6 @@
-import { MarketeableKind } from '@/models/Marketeable';
 import { ReactNode, createContext, useContext, useState } from 'react';
+
+import { MarketeableKind } from '@/common/constants';
 
 export interface CartItem {
   id: number;
