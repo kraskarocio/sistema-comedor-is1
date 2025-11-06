@@ -73,7 +73,7 @@ export function CategoriesTable() {
                 </TableRow>
               ) : error ? (
                 <TableRow>
-                  <TableCell colSpan={6}>Error loading combos</TableCell>
+                  <TableCell colSpan={6}>Error loading categories</TableCell>
                 </TableRow>
               ) : rows.length > 0 ? (
                 rows.map((row) => (

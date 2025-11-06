@@ -45,12 +45,15 @@ export const ComboCreateSchema = ComboSchema.omit({
 	categoryIds: z.array(z.number().int().positive()).min(1, 'At least one category is required'),
 });
 
-export const ComboUpdateSchema = ComboSchema.partial()
+export const ComboUpdateSchema = ComboSchema.partial().omit({
+	categories: true,
+})
   .extend({
     id: z.number().int().positive(),
   })
   .extend({
     products: z.array(ProductForComboCreateSchema).min(1, 'At least one product is required'),
+		categoryIds: z.array(z.number().int().positive()).min(1, 'At least one category is required'),
   });
 
 export const ComboDeleteSchema = z.object({
@@ -63,6 +66,7 @@ export type ComboUpdate = z.infer<typeof ComboUpdateSchema>;
 export type ComboDelete = z.infer<typeof ComboDeleteSchema>;
 export type ProductForCombo = z.infer<typeof ProductForComboSchema>;
 export type ComboFormInitial = z.infer<typeof ComboFormInitialSchema>;
+export type CategoryForCombo = z.infer<typeof CategoryForComboSchema>;
 
 export const ComboPagedResultSchema = z
   .object({
