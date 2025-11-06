@@ -9,6 +9,7 @@ export const viewToUpsert = (p: PromotionView): PromotionUpsertDTO => ({
   priority: p.priority,
   active: p.active,
   combiningMode: p.combiningMode,
+  urlImage: p.urlImage,
   startAt: p.startAt,
   endAt: p.endAt,
   when: p.when,
