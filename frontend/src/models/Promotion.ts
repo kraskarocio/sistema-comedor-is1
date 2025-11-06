@@ -1,4 +1,5 @@
-// src/models/Promotions.ts
+import type { ActionNode, WhenNode } from './promotion-dsl';
+
 export type CombiningMode = 'EXCLUSIVE' | 'NORMAL' | 'STACKABLE';
 
 export interface PromotionView {
@@ -7,10 +8,16 @@ export interface PromotionView {
   priority: number;
   active: boolean;
   combiningMode: CombiningMode;
+  /** ISO8601 or null */
   startAt: string | null;
+  /** ISO8601 or null */
   endAt: string | null;
-  when: unknown; // JSON DSL
-  action: unknown; // JSON DSL
+  /** optional remote image; backend allows http/https URL */
+  urlImage: string | null;
+  /** TYPED (polymorphic) expression */
+  when: WhenNode;
+  /** TYPED (polymorphic) action */
+  action: ActionNode;
 }
 
 export interface PromotionUpsertDTO {
@@ -20,8 +27,9 @@ export interface PromotionUpsertDTO {
   combiningMode: CombiningMode;
   startAt?: string | null;
   endAt?: string | null;
-  when: unknown;
-  action: unknown;
+  urlImage?: string | null;
+  when: WhenNode;
+  action: ActionNode;
 }
 
 export interface PromotionPatchDTO {
@@ -31,6 +39,7 @@ export interface PromotionPatchDTO {
   combiningMode?: CombiningMode;
   startAt?: string | null;
   endAt?: string | null;
-  when?: unknown;
-  action?: unknown;
+  urlImage?: string | null;
+  when?: WhenNode;
+  action?: ActionNode;
 }
