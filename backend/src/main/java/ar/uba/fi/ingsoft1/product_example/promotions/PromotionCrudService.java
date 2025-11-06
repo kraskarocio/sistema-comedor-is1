@@ -1,19 +1,21 @@
 package ar.uba.fi.ingsoft1.product_example.promotions;
 
+import ar.uba.fi.ingsoft1.product_example.common.exception.ItemNotFoundException;
+import ar.uba.fi.ingsoft1.product_example.promotions.errors.DomainValidationException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-
 import org.openapitools.jackson.nullable.JsonNullable;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Sort;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
-import org.springframework.http.HttpStatus;
 
 import java.time.OffsetDateTime;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.function.Consumer;
 
@@ -46,15 +48,15 @@ public class PromotionCrudService {
                 .combiningMode(dto.combiningMode())
                 .startAt(dto.startAt())
                 .endAt(dto.endAt())
-                .urlImage(dto.urlImage()) // NEW
+                .urlImage(dto.urlImage())
                 .whenJson(om.valueToTree(dto.when()))
                 .actionJson(om.valueToTree(dto.action()))
                 .build();
-        try {
-            return toView(repo.save(p));
-        } catch (DataIntegrityViolationException e) {
-            throw conflict(e);
-        }
+
+        // Upsert DTO is already validated (including @ValidPeriod), but persisting can
+        // still violate constraints.
+        Promotion saved = repo.save(p);
+        return toView(saved);
     }
 
     @Transactional
@@ -66,14 +68,12 @@ public class PromotionCrudService {
         p.setCombiningMode(dto.combiningMode());
         p.setStartAt(dto.startAt());
         p.setEndAt(dto.endAt());
-        p.setUrlImage(dto.urlImage()); // NEW
+        p.setUrlImage(dto.urlImage());
         p.setWhenJson(om.valueToTree(dto.when()));
         p.setActionJson(om.valueToTree(dto.action()));
-        try {
-            return toView(repo.save(p));
-        } catch (DataIntegrityViolationException e) {
-            throw conflict(e);
-        }
+
+        Promotion saved = repo.save(p); // DataIntegrityViolationException bubble -> 409 via global handler
+        return toView(saved);
     }
 
     @Transactional
@@ -88,7 +88,7 @@ public class PromotionCrudService {
         apply(patch.endAt(), p::setEndAt);
         apply(patch.urlImage(), p::setUrlImage);
 
-        // when/action are stored as JSON; only touch them if the field was sent
+        // when/action are stored as JSON; we only touch them if the field was sent
         if (!isUndefined(patch.when())) {
             var w = patch.when().orElse(null); // may be null if client sent {"when": null}
             p.setWhenJson(w == null ? null : om.valueToTree(w));
@@ -98,14 +98,11 @@ public class PromotionCrudService {
             p.setActionJson(a == null ? null : om.valueToTree(a));
         }
 
-        // Cross-field / domain validation after merge (example)
-        validatePeriod(p.getStartAt(), p.getEndAt()); // throw DomainValidationException if invalid
+        // Cross-field business rule AFTER merge (PATCH semantics)
+        validatePeriod(p.getStartAt(), p.getEndAt());
 
-        try {
-            return toView(repo.save(p));
-        } catch (DataIntegrityViolationException e) {
-            throw conflict(e);
-        }
+        Promotion saved = repo.save(p); // let DataIntegrityViolationException bubble -> 409 via global handler
+        return toView(saved);
     }
 
     @Transactional
@@ -113,6 +110,26 @@ public class PromotionCrudService {
         if (!repo.existsById(id))
             throw notFound(id);
         repo.deleteById(id);
+    }
+
+    // ---- domain/cross-field ----
+
+    /**
+     * Enforces endAt >= startAt. For PATCH we call this after applying changes.
+     * Throws DomainValidationException -> handled as 422 problem+json by the global
+     * handler.
+     */
+    private static void validatePeriod(OffsetDateTime start, OffsetDateTime end) {
+        if (start == null || end == null)
+            return; // presence is enforced by DTO constraints for POST/PUT
+        if (end.isBefore(start)) {
+            throw new DomainValidationException(
+                    "Invalid period",
+                    List.of(Map.of(
+                            "field", "endAt",
+                            "message", "endAt must be on or after startAt",
+                            "code", "DateOrder")));
+        }
     }
 
     // ---- mapping helpers ----
@@ -126,51 +143,18 @@ public class PromotionCrudService {
     }
 
     private static ResponseStatusException notFound(Long id) {
-        return new ResponseStatusException(HttpStatus.NOT_FOUND, "Promotion %d not found".formatted(id));
-    }
-
-    private static ResponseStatusException conflict(Exception e) {
-        return new ResponseStatusException(HttpStatus.CONFLICT, "Promotion name already exists", e);
-    }
-
-    @Transactional
-    public PromotionView patch(Long id, PromotionPatchDTO patch) {
-        var p = repo.findById(id).orElseThrow(() -> notFound(id));
-
-        apply(patch.name(), p::setName);
-        apply(patch.priority(), p::setPriority);
-        apply(patch.active(), p::setActive);
-        apply(patch.combiningMode(), p::setCombiningMode);
-        apply(patch.startAt(), p::setStartAt);
-        apply(patch.endAt(), p::setEndAt);
-        apply(patch.urlImage(), p::setUrlImage);
-
-        if (!isUndefined(patch.when())) {
-            var w = patch.when().orElse(null);
-            p.setWhenJson(w == null ? null : om.valueToTree(w));
-        }
-        if (!isUndefined(patch.action())) {
-            var a = patch.action().orElse(null);
-            p.setActionJson(a == null ? null : om.valueToTree(a));
-        }
-
-        // Cross-field / domain validation after merge (example)
-        validatePeriod(p.getStartAt(), p.getEndAt()); // throw DomainValidationException if invalid
-
-        try {
-            return toView(repo.save(p));
-        } catch (DataIntegrityViolationException e) {
-            throw conflict(e);
-        }
+        return new ResponseStatusException(
+                HttpStatus.NOT_FOUND, "Promotion %d not found".formatted(id));
     }
 
     private static <T> boolean isUndefined(JsonNullable<T> v) {
-        return v == null || v.isUndefined();
+        // undefined (omitted) => not present
+        return v == null || !v.isPresent();
     }
 
-    private static <T> void apply(JsonNullable<T> v, Consumer<T> setter) {
+    private static <T> void apply(JsonNullable<T> v, java.util.function.Consumer<T> setter) {
         if (isUndefined(v))
-            return; // field omitted --> leave as-is
-        setter.accept(v.orElse(null)); // field sent: set value (possibly null)
+            return; // field omitted -> leave as-is
+        setter.accept(v.orElse(null)); // field present -> set (possibly null)
     }
 }

@@ -1,6 +1,5 @@
 package ar.uba.fi.ingsoft1.product_example.promotions;
 
-import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
@@ -22,7 +21,6 @@ public class PromotionController {
 
     private final PromotionCrudService service;
 
-    // List all, or only those active at ?at=ISO_OFFSET_DATE_TIME
     @GetMapping
     public List<PromotionView> list(@RequestParam(name = "at", required = false) OffsetDateTime at) {
         return service.list(Optional.ofNullable(at));
