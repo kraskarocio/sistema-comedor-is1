@@ -11,9 +11,9 @@ public record PromotionUpsertDTO(
         @NotNull @PositiveOrZero Integer priority,
         @NotNull Boolean active,
         @NotNull CombiningMode combiningMode,
-        OffsetDateTime startAt,
-        OffsetDateTime endAt,
-        @Size(max = 4000) @URL(protocol = "http", regexp = "^(https?)://.*$") String urlImage, // optional, keep light
+        @NotNull OffsetDateTime startAt,
+        @NotNull OffsetDateTime endAt,
+        @Size(max = 4000) @URL(regexp = "https?://.+") String urlImage,
         @NotNull @Valid Expr when, // TYPED (polymorphic) + cascaded validation
         @NotNull @Valid Action action // TYPED (polymorphic) + cascaded validation
 ) {
