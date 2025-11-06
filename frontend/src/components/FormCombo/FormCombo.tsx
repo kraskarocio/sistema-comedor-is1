@@ -2,13 +2,21 @@ import AddIcon from '@mui/icons-material/Add';
 import DeleteIcon from '@mui/icons-material/Delete';
 import FastfoodIcon from '@mui/icons-material/Fastfood';
 import RemoveIcon from '@mui/icons-material/Remove';
-import { Box, Button, Grid, IconButton, List, ListItem, MenuItem, TextField, Typography } from '@mui/material';
+import { Box, Button, Chip, Grid, IconButton, List, ListItem, MenuItem, TextField, Typography } from '@mui/material';
 import { forwardRef, useEffect, useImperativeHandle, useState } from 'react';
 
 import { FormRef } from '@/common/constants';
 import { useAppForm } from '@/config/use-app-form';
-import { ComboCreate, ComboCreateSchema, ComboFormInitial, ComboUpdate, ProductForCombo } from '@/models/Combo';
+import {
+	ComboCreate,
+	ComboCreateSchema,
+	ComboFormInitial,
+	ComboUpdate,
+	ProductForCombo,
+	CategoryForCombo,
+} from '@/models/Combo';
 import { useAllProducts } from '@/services/ProductServices';
+import { useAllCategories } from '@/services/CategoryServices';
 
 type FormComboProps =
   | {
@@ -19,9 +27,7 @@ type FormComboProps =
       initialData?: Partial<ComboCreate>;
     }
   | {
-      mode: 'edit';
-      title?: string;
-      onSubmit: (value: ComboUpdate) => void;
+      mode: 'edit'; title?: string; onSubmit: (value: ComboUpdate) => void;
       submitError: Error | null;
       initialData: ComboFormInitial;
     };
@@ -34,6 +40,17 @@ export const FormCombo = forwardRef<FormRef, FormComboProps>(({ mode, onSubmit, 
 
   const { data: availableProducts = [], isLoading } = useAllProducts();
 
+	const [selectedCategoryId, setSelectedCategoryId] = useState<number | ''>('');
+
+	const [categories, setCategories] = useState<CategoryForCombo[]>(
+		mode === 'edit'
+			? initialData.categories ?? []
+			: []
+	);
+
+	const { data: availableCategories = [], isLoading: isLoadingCategories } = useAllCategories();
+
+
   const formData = useAppForm({
     defaultValues: {
       name: initialData?.name ?? '',
@@ -41,6 +58,10 @@ export const FormCombo = forwardRef<FormRef, FormComboProps>(({ mode, onSubmit, 
       urlImage: initialData?.urlImage ?? '',
       price: mode === 'edit' ? initialData.price : undefined,
       products: initialData?.products ?? [],
+			categoryIds:
+				mode === 'edit'
+					? initialData.categories?.map(c => c.id) ?? []
+					: (initialData as Partial<ComboCreate>)?.categoryIds ?? [],
     },
     validators: {
       onChange: ComboCreateSchema,
@@ -98,6 +119,28 @@ export const FormCombo = forwardRef<FormRef, FormComboProps>(({ mode, onSubmit, 
     setSelectedProduct(value);
   };
 
+	const handleAddCategory = () => {
+		if (!selectedCategoryId) return;
+		const selectedCat = availableCategories.find(c => c.id === selectedCategoryId);
+		if (!selectedCat) return;
+		if (!categories.some(c => c.id === selectedCat.id)) {
+			const newCategories = [...categories, selectedCat];
+			setCategories(newCategories);
+			formData.setFieldValue('categoryIds', newCategories.map(c => c.id));
+		}
+	};
+
+
+	const handleChangeCategory = (id: number) => {
+		setSelectedCategoryId(id);
+	};
+
+	const handleRemoveCategory = (id: number) => {
+		const newCategories = categories.filter(c => c.id !== id);
+		setCategories(newCategories);
+		formData.setFieldValue('categoryIds', newCategories.map(c => c.id));
+	};
+
   return (
     <Box>
       <formData.AppForm>
@@ -111,8 +154,7 @@ export const FormCombo = forwardRef<FormRef, FormComboProps>(({ mode, onSubmit, 
                   label="Upload photo"
                   testId="photo-input"
                   fallbackIcon={<FastfoodIcon fontSize="large" sx={{ color: '#aaa' }} />}
-                />
-              )}
+                />)}
             />
           </Box>
 
@@ -217,6 +259,59 @@ export const FormCombo = forwardRef<FormRef, FormComboProps>(({ mode, onSubmit, 
               </ListItem>
             ))}
           </List>
+
+          <Grid container spacing={2} data-testid="gridAddCategory">
+            <Grid size={{ xs: 8, md: 10 }}>
+              <formData.AppField
+                name="categoryIds"
+                children={(field) => (
+                  <TextField
+                    label="Categories"
+                    select
+                    value={selectedCategoryId}
+                    onChange={(e) => handleChangeCategory(Number(e.target.value))}
+                    fullWidth
+                    data-testid="categories-input"
+                    onBlur={field.handleBlur}
+                    error={field.state.meta.errors?.length > 0}
+                    helperText={field.state.meta.errors?.[0]?.message ?? ''}
+                  >
+                    {isLoadingCategories && <MenuItem disabled>Loading ingredients...</MenuItem>}
+                    {availableCategories.map((cat) => (
+                      <MenuItem key={cat.id} value={cat.id}>
+                        {cat.name}
+                      </MenuItem>
+                    ))}
+                  </TextField>
+                )}
+              />
+            </Grid>
+            <Grid size={{ xs: 4, md: 2 }}>
+              <Button
+                fullWidth
+                variant="contained"
+                sx={{ height: '100%', backgroundColor: '#29c4b5' }}
+                onClick={handleAddCategory}
+              >
+                Add Category
+              </Button>
+            </Grid>
+					</Grid>
+					<Box display="flex" flexWrap="wrap" gap={1} mt={1} mb={2}>
+						{categories.map((cat) => {
+							const selected_cat = availableCategories.find(c => c.id === cat.id);
+							if (!selected_cat) return null;
+							return (
+								<Chip
+									key={selected_cat.id}
+									label={selected_cat.name}
+									onDelete={() => handleRemoveCategory(selected_cat.id)}
+									color="primary"
+									sx={{ fontWeight: 'bold' }}
+								/>
+							);
+						})}
+					</Box>
         </formData.FormContainer>
       </formData.AppForm>
     </Box>
