@@ -3,6 +3,7 @@ import { CommonClientLayout } from "@/layouts/CommonClientLayout/CommonClientLay
 import { AddToCartButton } from "@/components/AddToCartButton/AddToCartButton";
 import { useMarketeable } from "@/services/MenuService";
 import { Relation } from "@/models/Marketeable";
+import { CategoryScrollableSection } from "@/components/ScrollableCategorySection/ScrollableCategorySection";
 
 type Props = {
   id: string;
@@ -64,6 +65,11 @@ export function ComboDetailScreen({ id }: Props) {
             <Typography variant="h4" gutterBottom>
               {combo.name}
             </Typography>
+
+						{combo.categories?.length > 0 && (
+							<CategoryScrollableSection categories={combo.categories} />
+						)}
+
             <Typography variant="body1" color="text.secondary" gutterBottom>
               {combo.description}
             </Typography>

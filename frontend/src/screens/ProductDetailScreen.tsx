@@ -3,6 +3,7 @@ import { Alert, Box, Card, CardMedia, Chip, CircularProgress, Container, Typogra
 import { AddToCartButton } from '@/components/AddToCartButton/AddToCartButton';
 import { CommonClientLayout } from '@/layouts/CommonClientLayout/CommonClientLayout';
 import { useMarketeable } from '@/services/MenuService';
+import { CategoryScrollableSection } from '@/components/ScrollableCategorySection/ScrollableCategorySection';
 
 type Props = {
   id: string;
@@ -63,6 +64,11 @@ export function ProductDetailScreen({ id }: Props) {
             <Typography variant="h4" gutterBottom>
               {product.name}
             </Typography>
+
+						{product.categories?.length > 0 && (
+							<CategoryScrollableSection categories={product.categories} />
+						)}
+
             <Typography variant="body1" color="text.secondary" gutterBottom>
               {product.description}
             </Typography>
