@@ -13,7 +13,7 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.PositiveOrZero;
 import jakarta.validation.constraints.Size;
-
+import ar.uba.fi.ingsoft1.product_example.promotions.model.CartItemView;
 import ar.uba.fi.ingsoft1.product_example.promotions.model.CategoryKey;
 
 @JsonTypeInfo(use = JsonTypeInfo.Id.NAME, property = "op")
@@ -62,7 +62,9 @@ public sealed interface Expr
         public boolean eval(PromoContext c) {
             if (!"cart.subtotal".equals(path))
                 return false;
-            int subtotal = c.items().stream().mapToInt(it -> it.unitPriceCents() * it.quantity()).sum();
+            long subtotal = c.items().stream()
+                    .mapToLong(it -> Math.round((double) it.unitPriceCents() * it.quantity()))
+                    .sum();
             long threshold = Math.round(value); // treat input as cents
             return subtotal >= threshold;
         }
@@ -140,9 +142,9 @@ public sealed interface Expr
             @PositiveOrZero int minUnits) implements Expr {
         public boolean eval(PromoContext c) {
             long cid = c.resolveCategoryId(category);
-            int units = c.items().stream()
+            double units = c.items().stream()
                     .filter(it -> it.categoryIds().contains(cid))
-                    .mapToInt(it -> it.quantity())
+                    .mapToDouble(CartItemView::quantity)
                     .sum();
             return units >= Math.max(0, minUnits);
         }

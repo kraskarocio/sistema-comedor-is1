@@ -80,7 +80,7 @@ public sealed interface Action
             long running = 0L;
 
             for (var it : (Iterable<CartItemView>) ctx.match(selector)::iterator) {
-                long lineBase = (long) it.unitPriceCents() * it.quantity();
+                long lineBase = Math.round((double) it.unitPriceCents() * it.quantity());
                 if (lineBase <= 0)
                     continue;
 
@@ -111,10 +111,9 @@ public sealed interface Action
             long running = 0L;
 
             for (var it : (Iterable<CartItemView>) ctx.match(selector)::iterator) {
-                long lineUnits = perUnit ? it.quantity() : 1L;
-                long raw = (long) per * lineUnits;
-
-                long lineBase = (long) it.unitPriceCents() * it.quantity();
+                double lineUnits = perUnit ? it.quantity() : 1.0;
+                long raw = Math.round(per * lineUnits);
+                long lineBase = Math.round((double) it.unitPriceCents() * it.quantity());
                 long line = Math.min(raw, Math.max(0L, lineBase));
 
                 running += line;
@@ -147,7 +146,7 @@ public sealed interface Action
             var cheapest = ctx.match(selector)
                     .map(it -> new Object() {
                         final CartItemView item = it;
-                        final long lineTotal = (long) it.unitPriceCents() * it.quantity();
+                        final long lineTotal = Math.round((double) it.unitPriceCents() * it.quantity());
                     })
                     .filter(o -> o.lineTotal > 0)
                     .sorted(Comparator.comparingLong(o -> o.lineTotal))

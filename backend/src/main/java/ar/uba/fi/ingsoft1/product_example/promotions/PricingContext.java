@@ -46,15 +46,20 @@ public final class PricingContext {
         return resolved;
     }
 
-    // Convenience helpers (computed on the fly — no legacy state kept)
+    // Convenience helpers (computed on the fly)
     public int cartSubtotalCents() {
-        return items.stream().mapToInt(it -> it.unitPriceCents() * it.quantity()).sum();
+        long sum = items.stream()
+                .mapToLong(it -> Math.round((double) it.unitPriceCents() * it.quantity()))
+                .sum();
+        return Action.clampNonNegativeInt(sum);
     }
 
     public int subtotalForCategoryId(long categoryId) {
-        return items.stream()
+        long sum = items.stream()
                 .filter(it -> it.categoryIds().contains(categoryId))
-                .mapToInt(it -> it.unitPriceCents() * it.quantity())
+                .mapToLong(it -> Math.round((double) it.unitPriceCents() * it.quantity()))
                 .sum();
+        return Action.clampNonNegativeInt(sum);
     }
+
 }

@@ -36,8 +36,9 @@ public class CartItemViewFromDtoBuilder {
         for (OrderItemResponseDTO line : items) {
             if (line == null)
                 continue;
-            int qty = line.quantity() == null ? 0 : line.quantity();
-            if (qty <= 0)
+
+            double qty = line.quantity() == null ? 0d : line.quantity();
+            if (qty <= 0d)
                 continue;
 
             Long refId = requireNonNull(line.referenceId(), "OrderItem.referenceId is null");
@@ -47,10 +48,11 @@ public class CartItemViewFromDtoBuilder {
                 case "PRODUCT" -> {
                     var p = productRepository.findById(refId)
                             .orElseThrow(() -> new IllegalArgumentException("Missing product id=" + refId));
-                    int unitPriceCents = cents(p.getPrice()); // already in cents in your model
+                    int unitPriceCents = cents(p.getPrice());
                     var catIds = p.getCategories().stream()
                             .map(Category::getId).collect(Collectors.toSet());
-                    out.add(new CartItemView(p.getId(), ItemType.PRODUCT, qty, unitPriceCents, catIds));
+                    String name = line.name() != null ? line.name() : p.getName(); // prefer DTO name, fallback to DB
+                    out.add(new CartItemView(p.getId(), name, ItemType.PRODUCT, qty, unitPriceCents, catIds));
                 }
                 case "COMBO" -> {
                     var c = comboRepository.findById(refId)
@@ -58,7 +60,8 @@ public class CartItemViewFromDtoBuilder {
                     int unitPriceCents = cents(c.getPrice()); // already in cents
                     var catIds = c.getCategories().stream()
                             .map(Category::getId).collect(Collectors.toSet());
-                    out.add(new CartItemView(c.getId(), ItemType.COMBO, qty, unitPriceCents, catIds));
+                    String name = line.name() != null ? line.name() : c.getName();
+                    out.add(new CartItemView(c.getId(), name, ItemType.COMBO, qty, unitPriceCents, catIds));
                 }
                 default -> throw new IllegalArgumentException("Unknown OrderItem.type: " + line.type());
             }
@@ -70,11 +73,11 @@ public class CartItemViewFromDtoBuilder {
         return s == null ? "" : s.toUpperCase();
     }
 
-    /** Treat your Double as “already in cents”; round + clamp. */
-    private static int cents(Double value) {
+    /** Treat Double as “already in cents”; round + clamp. */
+    private static int cents(Number value) {
         if (value == null)
             return 0;
-        long v = Math.round(value);
+        long v = Math.round(value.doubleValue());
         if (v < 0)
             return 0;
         if (v > Integer.MAX_VALUE)

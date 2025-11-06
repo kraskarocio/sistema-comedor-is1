@@ -4,8 +4,9 @@ import java.util.Set;
 
 public record CartItemView(
         long referenceId, // product.id or combo.id
+        String name, // product/combo display name
         ItemType type, // PRODUCT | COMBO
-        int quantity, // units
+        double quantity, // units
         int unitPriceCents, // price used for discount math
         Set<Long> categoryIds // category ids for this item
 ) {
