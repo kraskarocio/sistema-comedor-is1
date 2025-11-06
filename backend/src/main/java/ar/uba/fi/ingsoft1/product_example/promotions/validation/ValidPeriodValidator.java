@@ -24,8 +24,8 @@ public class ValidPeriodValidator implements ConstraintValidator<ValidPeriod, Ob
         if (bean == null)
             return true;
 
-        OffsetDateTime start = read(bean, startField);
-        OffsetDateTime end = read(bean, endField);
+        OffsetDateTime start = readDate(bean, startField);
+        OffsetDateTime end = readDate(bean, endField);
 
         // @NotNull handles presence for POST/PUT
         if (start == null || end == null)
@@ -35,7 +35,7 @@ public class ValidPeriodValidator implements ConstraintValidator<ValidPeriod, Ob
         if (ok)
             return true;
 
-        // Point the violation at the "end" property with a clear message
+        // Point the violation at thesee both as nul "end" property with a clear message
         ctx.disableDefaultConstraintViolation();
         ctx.buildConstraintViolationWithTemplate("{Promotion.period.order}")
                 .addPropertyNode(endField)
@@ -43,14 +43,22 @@ public class ValidPeriodValidator implements ConstraintValidator<ValidPeriod, Ob
         return false;
     }
 
-    private static OffsetDateTime read(Object bean, String prop) {
-        String getter = "get" + Character.toUpperCase(prop.charAt(0)) + prop.substring(1);
+    private static OffsetDateTime readDate(Object bean, String prop) {
+        Class<?> c = bean.getClass();
         try {
-            Method m = bean.getClass().getMethod(getter);
-            Object v = m.invoke(bean);
-            return (OffsetDateTime) v;
+            // record accessor: startAt()
+            var m = c.getMethod(prop);
+            return (OffsetDateTime) m.invoke(bean);
+        } catch (NoSuchMethodException e) {
+            try {
+                // JavaBean getter: getStartAt()
+                var m = c.getMethod("get" + Character.toUpperCase(prop.charAt(0)) + prop.substring(1));
+                return (OffsetDateTime) m.invoke(bean);
+            } catch (ReflectiveOperationException ignore) {
+                return null;
+            }
         } catch (ReflectiveOperationException e) {
-            return null; // if no getter; validator becomes a no-op
+            return null;
         }
     }
 }

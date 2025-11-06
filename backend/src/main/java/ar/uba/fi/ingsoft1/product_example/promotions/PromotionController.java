@@ -41,7 +41,7 @@ public class PromotionController {
 
     @PutMapping("/{id}")
     public PromotionView replace(@PathVariable Long id,
-            @Validated(OnUpdate.class) @RequestBody PromotionUpsertDTO dto) {
+            @RequestBody @Validated(OnUpdate.class) PromotionUpsertDTO dto) {
         return service.replace(id, dto);
     }
 
