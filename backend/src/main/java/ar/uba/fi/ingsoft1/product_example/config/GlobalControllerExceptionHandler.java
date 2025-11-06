@@ -8,15 +8,19 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.ConstraintViolationException;
 
+import org.springframework.core.annotation.Order;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.http.ProblemDetail;
 import org.springframework.security.access.AccessDeniedException;
+import org.springframework.validation.BindException;
+
 import ar.uba.fi.ingsoft1.product_example.promotions.errors.DomainValidationException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.core.Ordered;
 import ar.uba.fi.ingsoft1.product_example.common.exception.DuplicatedProductException;
 import ar.uba.fi.ingsoft1.product_example.common.exception.OrderNotFoundException;
 import ar.uba.fi.ingsoft1.product_example.common.exception.OrderCannotBeCancelledException;
@@ -28,6 +32,7 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
 import java.net.URI;
 import java.util.*;
 
+@Order(Ordered.HIGHEST_PRECEDENCE)
 @RestControllerAdvice
 public class GlobalControllerExceptionHandler {
     private static final URI VALIDATION_TYPE = URI.create("https://api.example.com/problems/validation-error");
@@ -39,12 +44,13 @@ public class GlobalControllerExceptionHandler {
     @ExceptionHandler(MethodArgumentNotValidException.class)
     @ResponseStatus(HttpStatus.UNPROCESSABLE_ENTITY)
     public ProblemDetail onMethodArgumentNotValid(MethodArgumentNotValidException ex, HttpServletRequest req) {
-        ProblemDetail pd = ProblemDetail.forStatus(HttpStatus.UNPROCESSABLE_ENTITY);
+        var pd = ProblemDetail.forStatus(HttpStatus.UNPROCESSABLE_ENTITY);
         pd.setTitle("Validation failed");
         pd.setType(VALIDATION_TYPE);
         pd.setInstance(URI.create(req.getRequestURI()));
         pd.setProperty("code", "VALIDATION_ERROR");
 
+        // Field errors (name, startAt, etc.)
         var fieldErrors = ex.getBindingResult().getFieldErrors().stream().map(fe -> {
             Map<String, Object> m = new LinkedHashMap<>();
             m.put("field", fe.getField());
@@ -54,8 +60,58 @@ public class GlobalControllerExceptionHandler {
             return m;
         }).toList();
 
-        pd.setDetail(fieldErrors.size() + " validation errors");
-        pd.setProperty("errors", fieldErrors);
+        // Global (object) errors — e.g., @ValidPeriod on the DTO
+        var globalErrors = ex.getBindingResult().getGlobalErrors().stream().map(ge -> {
+            Map<String, Object> m = new LinkedHashMap<>();
+            m.put("object", ge.getObjectName());
+            m.put("message", ge.getDefaultMessage());
+            m.put("code", ge.getCode());
+            return m;
+        }).toList();
+
+        var all = new ArrayList<Map<String, Object>>(fieldErrors.size() + globalErrors.size());
+        all.addAll(fieldErrors);
+        all.addAll(globalErrors);
+
+        pd.setDetail(all.size() + " validation error(s)");
+        pd.setProperty("errors", all);
+        return pd;
+    }
+
+    @ExceptionHandler(BindException.class)
+    @ResponseStatus(HttpStatus.UNPROCESSABLE_ENTITY)
+    public ProblemDetail onBindException(BindException ex, HttpServletRequest req) {
+        var pd = ProblemDetail.forStatus(HttpStatus.UNPROCESSABLE_ENTITY);
+        pd.setTitle("Validation failed");
+        pd.setType(VALIDATION_TYPE);
+        pd.setInstance(URI.create(req.getRequestURI()));
+        pd.setProperty("code", "VALIDATION_ERROR");
+
+        // Field errors (name, startAt, etc.)
+        var fieldErrors = ex.getBindingResult().getFieldErrors().stream().map(fe -> {
+            Map<String, Object> m = new LinkedHashMap<>();
+            m.put("field", fe.getField());
+            m.put("message", fe.getDefaultMessage());
+            m.put("code", fe.getCode());
+            m.put("rejectedValue", fe.getRejectedValue());
+            return m;
+        }).toList();
+
+        // Global (object) errors — e.g., @ValidPeriod on the DTO
+        var globalErrors = ex.getBindingResult().getGlobalErrors().stream().map(ge -> {
+            Map<String, Object> m = new LinkedHashMap<>();
+            m.put("object", ge.getObjectName());
+            m.put("message", ge.getDefaultMessage());
+            m.put("code", ge.getCode());
+            return m;
+        }).toList();
+
+        var all = new ArrayList<Map<String, Object>>(fieldErrors.size() + globalErrors.size());
+        all.addAll(fieldErrors);
+        all.addAll(globalErrors);
+
+        pd.setDetail(all.size() + " validation error(s)");
+        pd.setProperty("errors", all);
         return pd;
     }
 
