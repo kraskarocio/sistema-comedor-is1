@@ -13,9 +13,13 @@ import {
 } from '@mui/material';
 import * as React from 'react';
 
-// << keep this
+import { FeedbackSnackbar } from '@/components/FeedbackSnackbar/FeedbackSnackbar';
 import { JsonField } from '@/components/Promotions/JsonField';
+import { useFeedbackSnackbar } from '@/hooks/useFeedbackSnackbar';
 import type { PromotionUpsertDTO } from '@/models/Promotion';
+import type { ActionNode, WhenNode } from '@/models/promotion-dsl';
+
+import { actionSchema, whenSchema } from './friendly/validation/promotion-zod';
 
 type Props = {
   open: boolean;
@@ -24,16 +28,27 @@ type Props = {
   onSaved: (dto: PromotionUpsertDTO) => void | Promise<void>;
 };
 
-export default function PromotionDialog({ open, initial, onClose, onSaved }: Props) {
+export default function PromotionDialogJson({ open, initial, onClose, onSaved }: Props) {
   const [dto, setDto] = React.useState<PromotionUpsertDTO>(initial);
-  const [saving, setSaving] = React.useState(false);
-  const [jsonError, setJsonError] = React.useState<string | null>(null);
 
-  const hasJsonError = !!jsonError;
+  // field-level validity
+  const [whenValid, setWhenValid] = React.useState(true);
+  const [actionValid, setActionValid] = React.useState(true);
+  const [saving, setSaving] = React.useState(false);
+  const { snackbar, showSnackbar, handleClose } = useFeedbackSnackbar();
+  React.useEffect(() => {
+    if (!whenValid) showSnackbar('WHEN JSON is invalid. Fix the errors before saving.', 'error');
+  }, [whenValid, showSnackbar]);
+
+  React.useEffect(() => {
+    if (!actionValid) showSnackbar('ACTION JSON is invalid. Fix the errors before saving.', 'error');
+  }, [actionValid, showSnackbar]);
+
+  const canSave = !saving && !!dto.name?.trim() && whenValid && actionValid && dto.when != null && dto.action != null;
 
   return (
     <Dialog open={open} onClose={saving ? undefined : onClose} maxWidth="md" fullWidth>
-      <DialogTitle>{initial.name ? 'Edit promotion' : 'New promotion'}</DialogTitle>
+      <DialogTitle>{initial.name ? 'Edit promotion (JSON)' : 'New promotion (JSON)'}</DialogTitle>
       <DialogContent dividers sx={{ pt: 2 }}>
         <Grid container spacing={2}>
           <Grid size={{ xs: 12, md: 6 }}>
@@ -44,6 +59,7 @@ export default function PromotionDialog({ open, initial, onClose, onSaved }: Pro
               onChange={(e) => setDto({ ...dto, name: e.target.value })}
             />
           </Grid>
+
           <Grid size={{ xs: 6, md: 3 }}>
             <TextField
               label="Priority"
@@ -53,12 +69,14 @@ export default function PromotionDialog({ open, initial, onClose, onSaved }: Pro
               onChange={(e) => setDto({ ...dto, priority: parseInt(e.target.value || '0', 10) })}
             />
           </Grid>
+
           <Grid size={{ xs: 6, md: 3 }}>
             <FormControlLabel
               control={<Switch checked={dto.active} onChange={(e) => setDto({ ...dto, active: e.target.checked })} />}
               label="Active"
             />
           </Grid>
+
           <Grid size={{ xs: 12, md: 6 }}>
             <div style={{ display: 'grid', gap: 8 }}>
               <span style={{ fontSize: 12, color: '#666' }}>Combining mode</span>
@@ -76,6 +94,7 @@ export default function PromotionDialog({ open, initial, onClose, onSaved }: Pro
               </ToggleButtonGroup>
             </div>
           </Grid>
+
           <Grid size={{ xs: 12, md: 3 }}>
             <TextField
               label="Start At (ISO)"
@@ -85,6 +104,7 @@ export default function PromotionDialog({ open, initial, onClose, onSaved }: Pro
               onChange={(e) => setDto({ ...dto, startAt: e.target.value || null })}
             />
           </Grid>
+
           <Grid size={{ xs: 12, md: 3 }}>
             <TextField
               label="End At (ISO)"
@@ -94,24 +114,33 @@ export default function PromotionDialog({ open, initial, onClose, onSaved }: Pro
               onChange={(e) => setDto({ ...dto, endAt: e.target.value || null })}
             />
           </Grid>
+
           <Grid size={{ xs: 12, md: 6 }}>
-            <JsonField
+            <JsonField<WhenNode>
               label="When (Expr DSL)"
-              value={dto.when}
-              onChange={(j) => setDto({ ...dto, when: j ?? {} })}
-              errorText={null}
+              value={dto.when as WhenNode}
+              schema={whenSchema}
+              onChange={(j, valid) => {
+                setWhenValid(valid);
+                setDto({ ...dto, when: j ?? ({} as any) });
+              }}
             />
           </Grid>
+
           <Grid size={{ xs: 12, md: 6 }}>
-            <JsonField
+            <JsonField<ActionNode>
               label="Action (Action DSL)"
-              value={dto.action}
-              onChange={(j) => setDto({ ...dto, action: j ?? {} })}
-              errorText={null}
+              value={dto.action as ActionNode}
+              schema={actionSchema}
+              onChange={(j, valid) => {
+                setActionValid(valid);
+                setDto({ ...dto, action: j ?? ({} as any) });
+              }}
             />
           </Grid>
         </Grid>
       </DialogContent>
+
       <DialogActions>
         <Button onClick={onClose} disabled={saving}>
           Cancel
@@ -119,23 +148,31 @@ export default function PromotionDialog({ open, initial, onClose, onSaved }: Pro
         <Button
           variant="contained"
           onClick={async () => {
-            if (dto.when == null || dto.action == null) {
-              setJsonError('WHEN and ACTION must be valid JSON.');
-              setTimeout(() => setJsonError(null), 2500);
+            if (!canSave) {
+              showSnackbar('Please fix validation errors before saving.', 'error');
               return;
             }
             setSaving(true);
             try {
               await onSaved(dto);
+            } catch (e) {
+              const msg = e instanceof Error ? e.message : 'Failed to save promotion.';
+              showSnackbar(msg, 'error');
             } finally {
               setSaving(false);
             }
           }}
-          disabled={saving || hasJsonError || !dto.name.trim()}
+          disabled={!canSave}
         >
           {saving ? 'Saving...' : 'Save'}
         </Button>
       </DialogActions>
+      <FeedbackSnackbar
+        open={snackbar.open}
+        message={snackbar.message}
+        severity={snackbar.severity}
+        onClose={handleClose}
+      />
     </Dialog>
   );
 }

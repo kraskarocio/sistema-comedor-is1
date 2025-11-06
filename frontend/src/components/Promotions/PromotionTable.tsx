@@ -1,3 +1,4 @@
+import DataObjectIcon from '@mui/icons-material/DataObject';
 import DeleteIcon from '@mui/icons-material/Delete';
 import EditIcon from '@mui/icons-material/Edit';
 import { Box, Chip, IconButton, Stack, Tooltip, Typography } from '@mui/material';
@@ -9,15 +10,17 @@ import { ConfirmIconButton } from './ConfirmIconButton';
 type Props = {
   items: PromotionView[];
   onEdit: (p: PromotionView) => void;
+  onEditJson: (p: PromotionView) => void;
   onDelete: (p: PromotionView) => Promise<void> | void;
   deletePending?: boolean;
   busyId?: number | null;
 };
 
-export function PromotionsTable({ items, onEdit, onDelete, deletePending, busyId }: Props) {
+export function PromotionsTable({ items, onEdit, onEditJson, onDelete, deletePending, busyId }: Props) {
   if (items.length === 0) {
     return <Box sx={{ p: 3, color: 'text.secondary' }}>No promotions yet.</Box>;
   }
+
   const modeChip = (m: PromotionView['combiningMode']) => {
     switch (m) {
       case 'EXCLUSIVE':
@@ -50,8 +53,8 @@ export function PromotionsTable({ items, onEdit, onDelete, deletePending, busyId
             <Box component="th">Priority</Box>
             <Box component="th">Flags</Box>
             <Box component="th">Window</Box>
-            <Box component="th" sx={{ width: 140, textAlign: 'right' }}>
-              Actions
+            <Box component="th" sx={{ width: 200, textAlign: 'right' }}>
+              {/* widened */}Actions
             </Box>
           </Box>
         </Box>
@@ -99,6 +102,15 @@ export function PromotionsTable({ items, onEdit, onDelete, deletePending, busyId
                     </IconButton>
                   </span>
                 </Tooltip>
+
+                <Tooltip title="Edit (JSON)">
+                  <span>
+                    <IconButton onClick={() => onEditJson(p)}>
+                      <DataObjectIcon />
+                    </IconButton>
+                  </span>
+                </Tooltip>
+
                 <ConfirmIconButton
                   title="Delete"
                   confirmText={`Delete promotion "${p.name}"?`}

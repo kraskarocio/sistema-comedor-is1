@@ -1,0 +1,137 @@
+// ---------------- CategoryKey (by id OR name) ----------------
+export type CategoryKey = { id: number } | { name: string };
+
+// ---------------- Predicates (leaf nodes) --------------------
+export type Ge = {
+  op: 'ge';
+  path: 'cart.subtotal';
+  /** cents (backend stores as double; send number) */
+  value: number;
+};
+
+export type Contains = {
+  op: 'contains';
+  path: 'cart.categories';
+  /** category id or name, as string (backend resolves both) */
+  value: string;
+};
+
+export type SegmentIn = {
+  op: 'segmentIn';
+  segments: string[];
+};
+
+export type DateBetween = {
+  op: 'dateBetween';
+  /** yyyy-MM-dd */
+  startIso: string;
+  /** yyyy-MM-dd */
+  endIso: string;
+};
+
+export type ItemInCategory = {
+  op: 'itemInCategory';
+  category: CategoryKey;
+};
+
+export type ItemCountInCategoryAtLeast = {
+  op: 'itemCountInCategoryAtLeast';
+  category: CategoryKey;
+  minLines: number; // >= 0
+};
+
+export type ItemUnitsInCategoryAtLeast = {
+  op: 'itemUnitsInCategoryAtLeast';
+  category: CategoryKey;
+  minUnits: number; // >= 0
+};
+
+export type DayOfWeekIn = {
+  op: 'dayOfWeekIn';
+  /** 1..7 (Mon..Sun) */
+  days1to7: number[];
+};
+
+export type PredicateNode =
+  | Ge
+  | Contains
+  | SegmentIn
+  | DateBetween
+  | ItemInCategory
+  | ItemCountInCategoryAtLeast
+  | ItemUnitsInCategoryAtLeast
+  | DayOfWeekIn;
+
+// ---------------- Boolean combinators (recursive) -------------
+export type And = { op: 'and'; args: WhenNode[] }; // size >= 1
+export type Or = { op: 'or'; args: WhenNode[] }; // size >= 1
+export type Not = { op: 'not'; arg: WhenNode };
+
+export type WhenNode = PredicateNode | And | Or | Not;
+// alias for readability
+export type Expr = WhenNode;
+
+// ---------------- ItemSelector (used by Actions) --------------
+export type ItemSelectorAny = { op: 'any' };
+
+export type ItemSelectorInCategory = {
+  op: 'inCategory';
+  category: CategoryKey;
+};
+
+export type ItemSelectorProductId = {
+  op: 'productId';
+  id: number; // positive
+};
+
+export type ItemSelectorComboId = {
+  op: 'comboId';
+  id: number; // positive
+};
+
+export type ItemSelector = ItemSelectorAny | ItemSelectorInCategory | ItemSelectorProductId | ItemSelectorComboId;
+
+// ---------------- Actions -------------------------------------
+export type PercentOff = {
+  op: 'percentOff';
+  percent: number; // 0..100
+  /** null = whole cart; otherwise category id or name as string */
+  scopeCategory: string | null;
+  capCents: number | null;
+};
+
+export type FixedOff = {
+  op: 'fixedOff';
+  amountCents: number; // >= 0
+  /** null = whole cart; otherwise category id or name as string */
+  scopeCategory: string | null;
+  capCents: number | null;
+};
+
+export type PercentOffOnItems = {
+  op: 'percentOffOnItems';
+  percent: number; // 0..100
+  selector: ItemSelector;
+  capPerLineCents: number | null;
+  capTotalCents: number | null;
+};
+
+export type FixedOffOnItems = {
+  op: 'fixedOffOnItems';
+  offPerLineCents: number; // >= 0
+  selector: ItemSelector;
+  /** true: apply per unit; false: per line */
+  perUnit: boolean;
+  capTotalCents: number | null;
+};
+
+export type PercentOffCheapestInSelector = {
+  op: 'percentOffCheapestInSelector';
+  percent: number; // 0..100
+  selector: ItemSelector;
+  nCheapest: number; // > 0
+  capPerLineCents: number | null;
+  capTotalCents: number | null;
+};
+
+export type ActionNode = PercentOff | FixedOff | PercentOffOnItems | FixedOffOnItems | PercentOffCheapestInSelector;

@@ -39,6 +39,9 @@ public class Promotion {
     private OffsetDateTime startAt;
     private OffsetDateTime endAt;
 
+    @Column(name = "url_image", columnDefinition = "TEXT")
+    private String urlImage;
+
     @JdbcTypeCode(SqlTypes.JSON)
     @Column(columnDefinition = "jsonb", nullable = false)
     private JsonNode whenJson;

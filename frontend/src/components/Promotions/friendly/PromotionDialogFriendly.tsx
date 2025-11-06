@@ -13,16 +13,19 @@ import {
 import Grid from '@mui/material/Grid';
 import * as React from 'react';
 
+import { FeedbackSnackbar } from '@/components/FeedbackSnackbar/FeedbackSnackbar';
+import { useFeedbackSnackbar } from '@/hooks/useFeedbackSnackbar';
 import type { CombiningMode, PromotionUpsertDTO } from '@/models/Promotion';
+import type { ActionNode, WhenNode } from '@/models/promotion-dsl';
 
 import { ActionPicker } from './ActionPicker';
-import { ConditionBuilder } from './ConditionBuilder';
-// blocks exports the node types
-import type { ActionNode, WhenNode } from './blocks';
-import { type Row, rowsToWhenDsl } from './rowsToWhenDsl';
-import { toActionDsl } from './toActionsDsl';
-
-type ActionSelection = { blockId: string; value: unknown };
+import ConditionBuilder from './ConditionBuilder';
+import type { UiGroupAndOr } from './blocks/ui-tree';
+import { buildWhenDsl } from './builders/when-builder';
+import { fromActionDsl, toActionDsl } from './mappers/action-mapper';
+import { fromWhenDslSafe } from './mappers/when-mapper';
+import { defaultActionSelection, defaultWhenUiRoot } from './ui/defaults';
+import type { ActionSelection } from './ui/types';
 
 type Props = {
   open: boolean;
@@ -31,30 +34,44 @@ type Props = {
   onSaved: (dto: PromotionUpsertDTO) => Promise<void> | void;
 };
 
-const emptyConditions: Row[] = [{ blockId: 'subtotal_ge', value: { amount: 1000 } }];
-const emptyAction: ActionSelection = {
-  blockId: 'percent_off',
-  value: { percent: 10, scopeCategory: null, capCents: null },
-};
-
 export default function PromotionDialogFriendly({ open, initial, onClose, onSaved }: Props) {
+  // --- main fields
   const [name, setName] = React.useState(initial.name || '');
   const [priority, setPriority] = React.useState(initial.priority ?? 100);
   const [active, setActive] = React.useState(initial.active ?? true);
   const [combiningMode, setCombiningMode] = React.useState<CombiningMode>(initial.combiningMode ?? 'STACKABLE');
   const [startAt, setStartAt] = React.useState<string | null>(initial.startAt ?? null);
   const [endAt, setEndAt] = React.useState<string | null>(initial.endAt ?? null);
+  const { snackbar, showSnackbar, handleClose } = useFeedbackSnackbar();
 
-  // Friendly editors (typed)
-  const [rows, setRows] = React.useState<Row[]>(emptyConditions);
-  const [action, setAction] = React.useState<ActionSelection>(emptyAction);
+  // WHEN (group root)
+  const [uiRoot, setUiRoot] = React.useState<UiGroupAndOr>(() =>
+    initial.when ? fromWhenDslSafe(initial.when as WhenNode) : defaultWhenUiRoot(),
+  );
+
+  // ACTION
+  const [action, setAction] = React.useState<ActionSelection>(
+    initial.action ? fromActionDsl(initial.action as ActionNode) : defaultActionSelection(),
+  );
+
+  // re-hydrate editor when "initial" changes (e.g., switching items quickly)
+  React.useEffect(() => {
+    setName(initial.name || '');
+    setPriority(initial.priority ?? 100);
+    setActive(initial.active ?? true);
+    setCombiningMode(initial.combiningMode ?? 'STACKABLE');
+    setStartAt(initial.startAt ?? null);
+    setEndAt(initial.endAt ?? null);
+    setUiRoot(initial.when ? fromWhenDslSafe(initial.when as WhenNode) : defaultWhenUiRoot());
+    setAction(initial.action ? fromActionDsl(initial.action as ActionNode) : defaultActionSelection());
+  }, [initial]);
 
   const [saving, setSaving] = React.useState(false);
   const canSave = name.trim().length > 0 && !saving;
 
   return (
     <Dialog open={open} onClose={saving ? undefined : onClose} maxWidth="md" fullWidth>
-      <DialogTitle>{initial.name ? 'Edit promotion (Friendly)' : 'New promotion (Friendly)'}</DialogTitle>
+      <DialogTitle>{initial.name ? 'Edit promotion' : 'New promotion'}</DialogTitle>
       <DialogContent dividers sx={{ pt: 2 }}>
         <Grid container spacing={2}>
           <Grid size={{ xs: 12, md: 6 }}>
@@ -116,10 +133,10 @@ export default function PromotionDialogFriendly({ open, initial, onClose, onSave
             />
           </Grid>
 
-          {/* Conditions */}
+          {/* Conditions (tree) */}
           <Grid size={{ xs: 12 }}>
-            <h3 style={{ margin: '16px 0 8px' }}>Conditions (AND)</h3>
-            <ConditionBuilder rows={rows} onChange={setRows} />
+            <h3 style={{ margin: '16px 0 8px' }}>Conditions</h3>
+            <ConditionBuilder root={uiRoot} onChange={setUiRoot} />
           </Grid>
 
           {/* Action */}
@@ -137,23 +154,26 @@ export default function PromotionDialogFriendly({ open, initial, onClose, onSave
         <Button
           variant="contained"
           onClick={async () => {
-            const when: WhenNode = rowsToWhenDsl(rows);
-            const actionNode: ActionNode = toActionDsl(action);
-
-            const dto: PromotionUpsertDTO = {
-              name,
-              priority,
-              active,
-              combiningMode,
-              startAt,
-              endAt,
-              when,
-              action: actionNode,
-            };
-
             setSaving(true);
             try {
+              const when: WhenNode = buildWhenDsl(uiRoot);
+              const actionNode: ActionNode = toActionDsl(action);
+
+              const dto: PromotionUpsertDTO = {
+                name,
+                priority,
+                active,
+                combiningMode,
+                startAt,
+                endAt,
+                when,
+                action: actionNode,
+              };
+
               await onSaved(dto);
+            } catch (e) {
+              const msg = e instanceof Error ? e.message : 'Could not build promotion payload.';
+              showSnackbar(msg, 'error');
             } finally {
               setSaving(false);
             }
@@ -163,6 +183,12 @@ export default function PromotionDialogFriendly({ open, initial, onClose, onSave
           {saving ? 'Saving...' : 'Save'}
         </Button>
       </DialogActions>
+      <FeedbackSnackbar
+        open={snackbar.open}
+        message={snackbar.message}
+        severity={snackbar.severity}
+        onClose={handleClose}
+      />
     </Dialog>
   );
 }

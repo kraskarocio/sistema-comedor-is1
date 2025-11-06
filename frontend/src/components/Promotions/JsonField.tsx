@@ -1,15 +1,17 @@
 import { TextField } from '@mui/material';
 import * as React from 'react';
+import { z } from 'zod';
 
-type Props = {
+type Props<T> = {
   label: string;
-  value: unknown;
-  onChange: (json: unknown) => void;
+  value: T | null | undefined;
+  onChange: (json: T | null, valid: boolean) => void;
+  schema?: z.ZodType<T>;
   minRows?: number;
   errorText?: string | null;
 };
 
-export function JsonField({ label, value, onChange, minRows = 6, errorText }: Props) {
+export function JsonField<T>({ label, value, onChange, schema, minRows = 6, errorText }: Props<T>) {
   const [text, setText] = React.useState<string>(() => (value == null ? '' : JSON.stringify(value, null, 2)));
   const [error, setError] = React.useState<string | null>(errorText ?? null);
 
@@ -17,7 +19,6 @@ export function JsonField({ label, value, onChange, minRows = 6, errorText }: Pr
     setText(value == null ? '' : JSON.stringify(value, null, 2));
   }, [value]);
 
-  // external errorText updates the helper text when it changes:
   React.useEffect(() => {
     setError(errorText ?? null);
   }, [errorText]);
@@ -26,11 +27,30 @@ export function JsonField({ label, value, onChange, minRows = 6, errorText }: Pr
     const t = e.target.value;
     setText(t);
     try {
-      const parsed: unknown = t.trim() === '' ? null : JSON.parse(t);
-      setError(null);
-      onChange(parsed);
+      const parsed = t.trim() === '' ? null : JSON.parse(t);
+
+      if (parsed === null) {
+        setError(null);
+        onChange(null, true);
+        return;
+      }
+
+      if (schema) {
+        const res = schema.safeParse(parsed);
+        if (!res.success) {
+          setError(res.error.issues[0]?.message ?? 'Invalid JSON');
+          onChange(null, false);
+          return;
+        }
+        setError(null);
+        onChange(res.data as T, true);
+      } else {
+        setError(null);
+        onChange(parsed as T, true);
+      }
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : 'Invalid JSON');
+      onChange(null, false);
     }
   };
 
@@ -42,7 +62,9 @@ export function JsonField({ label, value, onChange, minRows = 6, errorText }: Pr
       multiline
       fullWidth
       minRows={minRows}
-      InputProps={{ sx: { fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace' } }}
+      slotProps={{
+        input: { sx: { fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace' } },
+      }}
       error={!!error}
       helperText={error ?? ' '}
     />

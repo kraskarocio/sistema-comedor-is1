@@ -24,6 +24,7 @@ import { IngredientCreateAdminScreen } from './screens/admin/IngredientCreateAdm
 import { MainAdminScreen } from './screens/admin/MainAdminScreen';
 import { ProductAdminScreen } from './screens/admin/ProductAdminScreen';
 import { ProductCreateAdminScreen } from './screens/admin/ProductCreateAdminScreen';
+import PromotionRoutes from './screens/admin/PromotionRoutes';
 import { MainEmployeeScreen } from './screens/employee/MainEmployeeScreen';
 import { CartScreen } from './screens/user/CartScreen';
 import { MyOrdersScreen } from './screens/MyOrdersScreen';
@@ -67,6 +68,11 @@ export const ROUTES: Routes = {
       { path: '/products/:id', component: (params: Record<string, string>) => <ProductDetailScreen id={params.id!} /> },
       { path: '/combos', component: <ComboListScreen /> },
       { path: '/combos/:id', component: (params: Record<string, string>) => <ComboDetailScreen id={params.id!} /> },
+      { path: '/admin/promotions', component: <PromotionRoutes /> },
+      { path: '/admin/promotions/new', component: <PromotionRoutes /> },
+      { path: '/admin/promotions/:id/edit', component: () => <PromotionRoutes /> },
+      { path: '/admin/promotions/new-json', component: <PromotionRoutes /> },
+      { path: '/admin/promotions/:id/edit-json', component: () => <PromotionRoutes /> },
     ],
     ROLE_USER: [
       { path: '/', component: <PrincipalMenuScreen /> },
