@@ -2,45 +2,16 @@ import { UseMutationResult, UseQueryResult, useMutation, useQuery } from '@tanst
 
 import useApi from '../hooks/useApi';
 import { useHandleResponse } from './TokenContext';
-
-export interface OrderItemRequestDTO {
-  productId: number;
-  quantity: number;
-}
-
-export interface OrderResponseDTO {
-  id: number;
-  userId: number;
-  status: string;
-  total: number;
-  createdAt: string;
-  updatedAt: string;
-  items: {
-    id: number;
-    productId: number;
-    productName: string;
-    quantity: number;
-    unitPrice: number;
-  }[];
-}
-
-export interface OrderPagedResult {
-  content: OrderResponseDTO[];
-  totalElements: number;
-  totalPages: number;
-  number: number;
-  size: number;
-}
+import { Order, OrderItemRequestDTO, OrderPagedResult } from '@/models/Order';
 
 const ORDER_ENDPOINT = '/orders';
 const NUMBER_ORDERS_PER_PAGE = 10;
 
-
-export function useOrderCreate(): UseMutationResult<OrderResponseDTO, Error, OrderItemRequestDTO[]> {
+export function useOrderCreate(): UseMutationResult<Order, Error, OrderItemRequestDTO[]> {
   const handleResponse = useHandleResponse();
   const { callApi } = useApi();
 
-  return useMutation<OrderResponseDTO, Error, OrderItemRequestDTO[]>({
+  return useMutation<Order, Error, OrderItemRequestDTO[]>({
     mutationFn: async (items) => {
       const response = await callApi({
         method: 'POST',
@@ -48,16 +19,16 @@ export function useOrderCreate(): UseMutationResult<OrderResponseDTO, Error, Ord
         body: items,
       });
 
-      return handleResponse(response, (json) => json as OrderResponseDTO);
+      return handleResponse(response, (json) => json as Order);
     },
   });
 }
 
-export function useAllOrders(): UseQueryResult<OrderResponseDTO[]> {
+export function useAllOrders(): UseQueryResult<Order[]> {
   const handleResponse = useHandleResponse();
   const { callApi } = useApi();
 
-  return useQuery<OrderResponseDTO[]>({
+  return useQuery<Order[]>({
     queryKey: ['orders-all'],
     queryFn: async () => {
       const response = await callApi({
@@ -65,7 +36,7 @@ export function useAllOrders(): UseQueryResult<OrderResponseDTO[]> {
         endpoint: ORDER_ENDPOINT,
       });
 
-      return handleResponse(response, (json) => json as OrderResponseDTO[]);
+      return handleResponse(response, (json) => json as Order[]);
     },
   });
 }
@@ -88,11 +59,11 @@ export function usePaginatedOrders(page = 0, size = NUMBER_ORDERS_PER_PAGE): Use
   });
 }
 
-export function useMyOrders(): UseQueryResult<OrderResponseDTO[]> {
+export function useMyOrders(): UseQueryResult<Order[]> {
   const handleResponse = useHandleResponse();
   const { callApi } = useApi();
 
-  return useQuery<OrderResponseDTO[]>({
+  return useQuery<Order[]>({
     queryKey: ['orders-my'],
     queryFn: async () => {
       const response = await callApi({
@@ -100,22 +71,22 @@ export function useMyOrders(): UseQueryResult<OrderResponseDTO[]> {
         endpoint: `${ORDER_ENDPOINT}/my_orders`,
       });
 
-      return handleResponse(response, (json) => json as OrderResponseDTO[]);
+      return handleResponse(response, (json) => json as Order[]);
     },
   });
 }
 
-export function useMyOrdersPaginated(page = 0, size = NUMBER_ORDERS_PER_PAGE): UseQueryResult<OrderPagedResult> {
+export function useMyOrdersPaginated(page = 0, size = NUMBER_ORDERS_PER_PAGE, sortDir = "asc"): UseQueryResult<OrderPagedResult> {
   const handleResponse = useHandleResponse();
   const { callApi } = useApi();
 
   return useQuery<OrderPagedResult>({
-    queryKey: ['orders-my-pageable', page, size],
+    queryKey: ['orders-my-pageable', page, size, sortDir],
     queryFn: async () => {
       const response = await callApi({
         method: 'GET',
         endpoint: `${ORDER_ENDPOINT}/my_orders/pageable`,
-        queryParams: { page, size },
+        queryParams: { page, size, sortDir },
       });
 
       return handleResponse(response, (json) => json as OrderPagedResult);
@@ -123,11 +94,11 @@ export function useMyOrdersPaginated(page = 0, size = NUMBER_ORDERS_PER_PAGE): U
   });
 }
 
-export function useOrderById(id?: number): UseQueryResult<OrderResponseDTO> {
+export function useOrderById(id?: number): UseQueryResult<Order> {
   const handleResponse = useHandleResponse();
   const { callApi } = useApi();
 
-  return useQuery<OrderResponseDTO>({
+  return useQuery<Order>({
     queryKey: ['orders', id],
     queryFn: async () => {
       if (!id) throw new Error('Order ID is required');
@@ -136,17 +107,17 @@ export function useOrderById(id?: number): UseQueryResult<OrderResponseDTO> {
         endpoint: `${ORDER_ENDPOINT}/${id}`,
       });
 
-      return handleResponse(response, (json) => json as OrderResponseDTO);
+      return handleResponse(response, (json) => json as Order);
     },
     enabled: Boolean(id),
   });
 }
 
-export function useMyOrderById(id?: number): UseQueryResult<OrderResponseDTO> {
+export function useMyOrderById(id?: number): UseQueryResult<Order> {
   const handleResponse = useHandleResponse();
   const { callApi } = useApi();
 
-  return useQuery<OrderResponseDTO>({
+  return useQuery<Order>({
     queryKey: ['orders-my', id],
     queryFn: async () => {
       if (!id) throw new Error('Order ID is required');
@@ -155,7 +126,7 @@ export function useMyOrderById(id?: number): UseQueryResult<OrderResponseDTO> {
         endpoint: `${ORDER_ENDPOINT}/my_orders/${id}`,
       });
 
-      return handleResponse(response, (json) => json as OrderResponseDTO);
+      return handleResponse(response, (json) => json as Order);
     },
     enabled: Boolean(id),
   });

@@ -1,14 +1,15 @@
-import { Button, Chip, TableCell, TableRow } from '@mui/material';
+import { Box, Button, Chip, TableCell, TableRow } from '@mui/material';
 
 import { FeedbackSnackbar } from '@/components/FeedbackSnackbar/FeedbackSnackbar';
 import { useFeedbackSnackbar } from '@/hooks/useFeedbackSnackbar';
+import { Items, Order, OrderStatus } from '@/models/Order';
 import { useAdvanceOrderState } from '@/services/OrderServices';
 import { formatTime } from '@/utils/formatter';
 
-import { ORDER_STATUS_COLORS, ORDER_STATUS_LABELS, OrderStatus } from './constants';
+import { ORDER_STATUS_COLORS, ORDER_STATUS_LABELS } from './constants';
 
 interface OrderRowProps {
-  order: any;
+  order: Order;
   refetchOrders: () => void;
 }
 
@@ -35,20 +36,28 @@ export function OrderRow({ order, refetchOrders }: OrderRowProps) {
       <TableRow key={order.id}>
         <TableCell>{order.id}</TableCell>
         <TableCell>{order.userId}</TableCell>
-        <TableCell>{order?.items?.length ? order.items.map((item: any) => item.name).join(', ') : 'Empty'}</TableCell>
+        <TableCell>
+          {order?.items?.length
+            ? order.items.map((item: Items) => (
+                <div key={item.id}>
+                  {item.name} ({item.quantity})
+                </div>
+              ))
+            : 'Empty'}
+        </TableCell>
         <TableCell>{formatTime(order.createdAt)}</TableCell>
         <TableCell>
-          <Chip label={ORDER_STATUS_LABELS[order.status]} color={ORDER_STATUS_COLORS[order.status]} />
-        </TableCell>
-        <TableCell>
-          <Button
-            variant="outlined"
-            size="small"
-            onClick={handleAdvance}
-            disabled={isAdvanceDisabled || advanceOrder.isPending}
-          >
-            Advance
-          </Button>
+          <Box gap={'1rem'} display={'flex'}>
+            <Chip label={ORDER_STATUS_LABELS[order.status]} color={ORDER_STATUS_COLORS[order.status]} />
+            <Button
+              variant="outlined"
+              size="small"
+              onClick={handleAdvance}
+              disabled={isAdvanceDisabled || advanceOrder.isPending}
+            >
+              Advance
+            </Button>
+          </Box>
         </TableCell>
       </TableRow>
 

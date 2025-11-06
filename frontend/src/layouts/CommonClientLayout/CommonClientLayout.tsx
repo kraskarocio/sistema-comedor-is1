@@ -1,14 +1,19 @@
-import { Box, Toolbar } from "@mui/material";
-import * as React from "react";
+import LogoutIcon from '@mui/icons-material/Logout';
+import { Box, Button, Stack, Toolbar } from '@mui/material';
+import * as React from 'react';
+import { Link } from 'wouter';
 
-import { ErrorBoundary } from "@/components/ErrorBoundary/ErrorBoundary";
-import { type NavItem, SideBar } from "@/components/SideBar/SideBarV2";
-import type { TopBarItem } from "@/components/TopBar/TopBarItem";
-import { TopBar } from "@/components/TopBar/TopBarV2";
+import { ErrorBoundary } from '@/components/ErrorBoundary/ErrorBoundary';
+import { type NavItem, SideBar } from '@/components/SideBar/SideBarV2';
+import type { TopBarItem } from '@/components/TopBar/TopBarItem';
+import { TopBar } from '@/components/TopBar/TopBarV2';
+import { renderTopBarItem } from '@/components/TopBar/renderTopBarItem';
+import { theme } from '@/config/theme';
+import { useToken } from '@/services/TokenContext';
 
-import { DEFAULT_ITEMS as DEFAULT_SIDEBAR_ITEMS } from "./DefaultNavItems";
-import { DEFAULT_TOPBAR_ITEMS } from "./DefaultTopbarItems";
-import { Main, SIDEBAR_DEFAULT_WIDTH } from "./MainContent";
+import { DEFAULT_ITEMS as DEFAULT_SIDEBAR_ITEMS } from './DefaultNavItems';
+import { DEFAULT_TOPBAR_ITEMS } from './DefaultTopbarItems';
+import { Main, SIDEBAR_DEFAULT_WIDTH } from './MainContent';
 
 type Props = React.PropsWithChildren<{
   title?: string;
@@ -36,6 +41,11 @@ export function CommonClientLayout({
   const toggle = React.useCallback(() => setOpen((v) => !v), []);
   const close = React.useCallback(() => setOpen(false), []);
   const drawerW = width ?? SIDEBAR_DEFAULT_WIDTH;
+  const [, setToken] = useToken();
+
+  const logOut = () => {
+    setToken({ state: 'LOGGED_OUT' });
+  };
 
   // Merge sidebar defaults + extras (dedupe by `to`, keep base order)
   const mergedSidebarItems = React.useMemo<NavItem[]>(() => {
@@ -57,6 +67,29 @@ export function CommonClientLayout({
     return Array.from(map.values());
   }, [extraTopbarItems]);
 
+  const rightNode = (
+    <Stack direction="row" spacing={1} alignItems="center">
+      {mergedTopbarItems.map((it) => renderTopBarItem(it, Link))}
+      <Button
+        component={Link}
+        href="/login"
+        onClick={logOut}
+        color="inherit"
+        startIcon={<LogoutIcon />}
+        sx={{
+          color: theme.palette.turquoise.contrastText,
+          textTransform: 'none',
+          fontWeight: 500,
+          '&:hover': {
+            color: theme.palette.turquoise.light,
+          },
+        }}
+      >
+        Log out
+      </Button>
+    </Stack>
+  );
+
   React.useEffect(() => {
     if (!persistOpenKey) return;
     const saved = localStorage.getItem(persistOpenKey);
@@ -69,8 +102,8 @@ export function CommonClientLayout({
   }, [persistOpenKey, open]);
 
   return (
-    <Box sx={{ minHeight: "100vh", display: "flex", flexDirection: "column" }}>
-      <TopBar title={title} color="brand" onMenuClick={toggle} topbarItems={mergedTopbarItems} />
+    <Box sx={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
+      <TopBar title={title} color="brand" onMenuClick={toggle} topbarItems={mergedTopbarItems} rightNode={rightNode} />
       <SideBar
         open={open}
         onClose={close}
@@ -80,7 +113,7 @@ export function CommonClientLayout({
         anchor={anchor}
         width={drawerW}
       />
-      <Box sx={{ display: "flex", flex: 1, width: "100%", flexDirection: "column" }}>
+      <Box sx={{ display: 'flex', flex: 1, width: '100%', flexDirection: 'column' }}>
         <Toolbar />
         <Main open={open} drawerWidth={drawerW} anchor={anchor}>
           <Box

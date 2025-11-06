@@ -113,9 +113,8 @@ public class IngredientRestController {
     @ApiResponse(responseCode = "403", description = "Forbidden - User does not have ADMIN privileges")
     @ApiResponse(responseCode = "404", description = "Ingredient not found")
     @DeleteMapping("/{id}")
-    public Optional<IngredientDTO> deleteIngredient(
-            @Parameter(description = "ID of the ingredient to delete") @PathVariable Long id
-    ) {
-        return ingredientService.deleteIngredient(id);
+    public ResponseEntity<Void> deleteIngredient(@PathVariable Long id) {
+        ingredientService.deleteIngredient(id);
+        return ResponseEntity.noContent().build();
     }
 }

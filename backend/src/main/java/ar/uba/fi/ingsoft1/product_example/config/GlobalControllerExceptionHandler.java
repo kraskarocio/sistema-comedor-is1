@@ -27,6 +27,7 @@ import ar.uba.fi.ingsoft1.product_example.common.exception.OrderCannotBeCancelle
 import ar.uba.fi.ingsoft1.product_example.common.exception.OrderNotOwnedException;
 import ar.uba.fi.ingsoft1.product_example.common.exception.InvalidNextStateException;
 import ar.uba.fi.ingsoft1.product_example.common.exception.UserNotFoundException;
+import ar.uba.fi.ingsoft1.product_example.common.exception.InsufficientIngredientsException;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 import java.net.URI;
@@ -255,5 +256,33 @@ public class GlobalControllerExceptionHandler {
     @ApiResponse(responseCode = "404", description = "User not found error", content = @Content(mediaType = "text/plain", schema = @Schema(implementation = String.class, example = "User with id '50' not found")))
     public ResponseEntity<String> handleUserNotFound(UserNotFoundException ex) {
         return new ResponseEntity<>(ex.getMessage(), HttpStatus.NOT_FOUND);
+    }
+
+    @ExceptionHandler(CannotDeleteUsedItemException.class)
+    @ApiResponse(
+        responseCode = "409", 
+        description = "Cannot delete used item error", 
+        content = @Content( 
+            mediaType = "text/plain",
+            schema = @Schema(implementation = String.class, 
+            example = "Cannot delete item with id '60' because it is in use")
+        )
+    )
+    public ResponseEntity<String> handleCannotDeleteUsedItem(CannotDeleteUsedItemException ex){
+        return new ResponseEntity<>(ex.getMessage(), HttpStatus.CONFLICT);
+    }
+
+    @ExceptionHandler(InsufficientIngredientsException.class)
+    @ApiResponse(
+        responseCode = "409", 
+        description = "Insufficient ingredients error", 
+        content = @Content( 
+            mediaType = "text/plain",
+            schema = @Schema(implementation = String.class, 
+            example = "Insufficient ingredients available to fulfill the order.")
+        )
+    )
+    public ResponseEntity<String> handleInsufficientIngredients(InsufficientIngredientsException ex) {
+        return new ResponseEntity<>(ex.getMessage(), HttpStatus.CONFLICT);
     }
 }

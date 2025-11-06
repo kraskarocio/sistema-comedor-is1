@@ -1,14 +1,15 @@
 import { Box, Container } from '@mui/material';
 
+import { USER_ROLES } from '@/common/constants';
 import { ButtonBack } from '@/components/ButtonBack/ButtonBack';
 import { ErrorBoundary } from '@/components/ErrorBoundary/ErrorBoundary';
-import { TopBarAdmin } from '@/components/TopBar/TopBarAdmin';
+import { TopBar } from '@/components/TopBar/TopBar';
 import { theme } from '@/config/theme';
 
 export const CommonAdminLayout = ({ children }: React.PropsWithChildren) => {
   return (
     <Box sx={{ minHeight: '100vh', background: theme.palette.turquoise.gradientDark }}>
-      <TopBarAdmin />
+      <TopBar role={USER_ROLES.ADMIN} />
       <ErrorBoundary>{children}</ErrorBoundary>
     </Box>
   );

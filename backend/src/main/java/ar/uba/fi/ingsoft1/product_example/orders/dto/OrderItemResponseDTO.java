@@ -4,7 +4,7 @@ public record OrderItemResponseDTO(
     Long id,
     Long referenceId,
     String type,
-    Integer quantity,
+    Double quantity,
     String name
 ) {
 }

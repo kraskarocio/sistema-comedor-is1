@@ -43,15 +43,17 @@ export function ActionsTable<T>({ typeItem, row, EditComponent, onDelete }: Acti
     <>
       <TableCell align="right">
         <Grid display="flex" flexDirection="row" justifyContent="flex-end" gap="1rem">
-          <Button
-            variant="outlined"
-            startIcon={<ModeEditIcon />}
-            size="small"
-            color="primary"
-            onClick={() => setOpenModalEdit(true)}
-          >
-            Edit
-          </Button>
+          {typeItem !== 'employee' && (
+            <Button
+              variant="outlined"
+              startIcon={<ModeEditIcon />}
+              size="small"
+              color="primary"
+              onClick={() => setOpenModalEdit(true)}
+            >
+              Edit
+            </Button>
+          )}
           <Button
             variant="outlined"
             startIcon={<DeleteIcon />}

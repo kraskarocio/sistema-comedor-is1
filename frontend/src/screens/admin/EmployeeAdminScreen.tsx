@@ -1,22 +1,33 @@
-import { Box, Typography } from '@mui/material';
+import { Box, Paper, Typography } from '@mui/material';
 
-import { BoxContainer } from '@/common/styles';
-import { ButtonBack } from '@/components/ButtonBack/ButtonBack';
 import { TableEmployee } from '@/components/TableEmployee/TableEmployee';
-import { CommonAdminLayout } from '@/layouts/CommonAdminLayout/CommonAdminLayout';
+import { theme } from '@/config/theme';
+import { ScreenAdminLayout } from '@/layouts/CommonAdminLayout/CommonAdminLayout';
 
 export function EmployeeAdminScreen() {
   return (
-    <CommonAdminLayout>
-      <BoxContainer>
-        <Box alignSelf={'flex-start'}>
-          <ButtonBack to="/" />
-        </Box>
-        <Typography variant="h3" style={{ color: 'black' }}>
-          Employees
-        </Typography>
-        <TableEmployee />
-      </BoxContainer>
-    </CommonAdminLayout>
+    <>
+      <ScreenAdminLayout>
+        <Paper
+          elevation={6}
+          sx={{
+            width: '100%',
+            borderRadius: 4,
+            p: 4,
+            backdropFilter: 'blur(8px)',
+          }}
+        >
+          <Box textAlign="center" mb={4}>
+            <Typography fontWeight="bold" variant="h4" sx={{ color: theme.palette.turquoise.main }}>
+              Employee Manager
+            </Typography>
+            <Typography variant="subtitle1" sx={{ color: theme.palette.text.secondary }}>
+              View or delete employees below
+            </Typography>
+          </Box>
+          <TableEmployee />
+        </Paper>
+      </ScreenAdminLayout>
+    </>
   );
 }

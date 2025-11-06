@@ -1,14 +1,10 @@
 import { Box, Paper, Typography } from '@mui/material';
 
-import { FeedbackSnackbar } from '@/components/FeedbackSnackbar/FeedbackSnackbar';
 import { IngredientTable } from '@/components/IngredientTable/IngredientTable';
 import { theme } from '@/config/theme';
-import { useFeedbackSnackbar } from '@/hooks/useFeedbackSnackbar';
 import { ScreenAdminLayout } from '@/layouts/CommonAdminLayout/CommonAdminLayout';
 
 export function IngredientAdminScreen() {
-  const { snackbar, handleClose } = useFeedbackSnackbar();
-
   return (
     <>
       <ScreenAdminLayout>
@@ -33,13 +29,6 @@ export function IngredientAdminScreen() {
           <IngredientTable />
         </Paper>
       </ScreenAdminLayout>
-
-      <FeedbackSnackbar
-        open={snackbar.open}
-        message={snackbar.message}
-        severity={snackbar.severity}
-        onClose={handleClose}
-      />
     </>
   );
 }

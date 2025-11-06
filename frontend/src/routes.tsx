@@ -10,8 +10,11 @@ import { MainScreen } from '@/screens/MainScreen';
 import { ProductDetailScreen } from '@/screens/ProductDetailScreen';
 import { ProductListScreen } from '@/screens/ProductListScreen';
 import { SignupScreen } from '@/screens/SignupScreen';
+import { PrincipalMenuScreen } from '@/screens/PrincipalMenuScreen';
+
 import { DecodedToken, TokenContextData } from '@/services/TokenContext';
 
+import { UserRole } from './common/constants';
 import { ComboAdminScreen } from './screens/admin/ComboAdminScreen';
 import { ComboCreateAdminScreen } from './screens/admin/ComboCreateAdminScreen';
 import { EmployeeAdminScreen } from './screens/admin/EmployeeAdminScreen';
@@ -23,14 +26,14 @@ import { ProductAdminScreen } from './screens/admin/ProductAdminScreen';
 import { ProductCreateAdminScreen } from './screens/admin/ProductCreateAdminScreen';
 import PromotionRoutes from './screens/admin/PromotionRoutes';
 import { MainEmployeeScreen } from './screens/employee/MainEmployeeScreen';
+import { CartScreen } from './screens/user/CartScreen';
+import { MyOrdersScreen } from './screens/MyOrdersScreen';
 
 export interface RouteConfig {
   path: string;
   component?: React.ReactNode | ((params: Record<string, string>) => React.ReactNode);
   redirectIfNotAllowed?: string;
 }
-
-export type UserRole = 'ROLE_ADMIN' | 'ROLE_USER' | 'ROLE_EMPLOYEE';
 
 export type Routes = {
   LOGGED_OUT: RouteConfig[];
@@ -72,12 +75,14 @@ export const ROUTES: Routes = {
       { path: '/admin/promotions/:id/edit-json', component: () => <PromotionRoutes /> },
     ],
     ROLE_USER: [
-      { path: '/', component: <MainScreen /> },
+      { path: '/', component: <PrincipalMenuScreen /> },
+      { path: '/cart', component: <CartScreen /> },
       { path: '/products', component: <ProductListScreen /> },
       { path: '/products/:id', component: (params: Record<string, string>) => <ProductDetailScreen id={params.id!} /> },
       { path: '/products/:category', component: <ProductListScreen /> },
       { path: '/combos', component: <ComboListScreen /> },
       { path: '/combos/:id', component: (params: Record<string, string>) => <ComboDetailScreen id={params.id!} /> },
+      { path: '/my_orders', component: <MyOrdersScreen /> },
     ],
     ROLE_EMPLOYEE: [{ path: '/', component: <MainEmployeeScreen /> }],
   },
