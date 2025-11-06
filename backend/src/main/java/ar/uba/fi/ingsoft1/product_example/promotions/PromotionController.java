@@ -3,8 +3,13 @@ package ar.uba.fi.ingsoft1.product_example.promotions;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.util.UriComponentsBuilder;
+
+import ar.uba.fi.ingsoft1.product_example.promotions.validation.OnCreate;
+import ar.uba.fi.ingsoft1.product_example.promotions.validation.OnPatch;
+import ar.uba.fi.ingsoft1.product_example.promotions.validation.OnUpdate;
 
 import java.time.OffsetDateTime;
 import java.util.List;
@@ -29,7 +34,7 @@ public class PromotionController {
     }
 
     @PostMapping
-    public ResponseEntity<PromotionView> create(@Valid @RequestBody PromotionUpsertDTO dto,
+    public ResponseEntity<PromotionView> create(@RequestBody @Validated(OnCreate.class) PromotionUpsertDTO dto,
             UriComponentsBuilder ucb) {
         var view = service.create(dto);
         var location = ucb.path("/promotions/{id}").buildAndExpand(view.id()).toUri();
@@ -37,12 +42,13 @@ public class PromotionController {
     }
 
     @PutMapping("/{id}")
-    public PromotionView replace(@PathVariable Long id, @Valid @RequestBody PromotionUpsertDTO dto) {
+    public PromotionView replace(@PathVariable Long id,
+            @Validated(OnUpdate.class) @RequestBody PromotionUpsertDTO dto) {
         return service.replace(id, dto);
     }
 
     @PatchMapping("/{id}")
-    public PromotionView patch(@PathVariable Long id, @RequestBody PromotionPatchDTO dto) {
+    public PromotionView patch(@PathVariable Long id, @RequestBody @Validated(OnPatch.class) PromotionPatchDTO dto) {
         return service.patch(id, dto);
     }
 
