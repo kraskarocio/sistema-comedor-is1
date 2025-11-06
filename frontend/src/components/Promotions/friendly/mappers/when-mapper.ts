@@ -2,8 +2,7 @@ import type { WhenNode } from '@/models/promotion-dsl';
 
 import { ensureGroup, newGroup, newLeaf, newNot } from '../blocks/ui-tree';
 import type { UiGroupAndOr, UiNode } from '../blocks/ui-tree';
-
-export const defaultWhenUiRoot = (): UiGroupAndOr => newGroup('and', [newLeaf('subtotal_ge', { amount: 1000 })]);
+import { defaultWhenUiRoot } from '../ui/defaults';
 
 export function fromWhenDslSafe(when?: WhenNode | null): UiGroupAndOr {
   if (!when) return defaultWhenUiRoot();
