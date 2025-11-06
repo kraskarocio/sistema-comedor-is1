@@ -59,8 +59,8 @@ export function MarketeableCarousel({ endpoint, filters, onOpenDetail }: Props) 
     return (
       <Container maxWidth="lg" sx={{ py: 6 }}>
         <Box sx={{ textAlign: 'center' }}>
-          <Typography variant="h6" gutterBottom>No items match your filters.</Typography>
-          <Typography variant="body2" color="text.secondary">Try adjusting the filters or search.</Typography>
+          <Typography variant="h6" gutterBottom>No items to show.</Typography>
+          <Typography variant="body2" color="text.secondary">Try again later.</Typography>
         </Box>
       </Container>
     );
