@@ -21,12 +21,10 @@ public record PromotionUpsertDTO(
         @NotNull(message = "{Promotion.combiningMode.NotNull}") CombiningMode combiningMode,
 
         @NotNull(message = "{Promotion.startAt.NotNull}") OffsetDateTime startAt,
-
         @NotNull(message = "{Promotion.endAt.NotNull}") OffsetDateTime endAt,
 
         @Size(max = 4000) @URL(regexp = "https?://.+", message = "{Promotion.urlImage.URL}") String urlImage,
 
         @NotNull(message = "{Promotion.when.NotNull}") @Valid Expr when,
-
         @NotNull(message = "{Promotion.action.NotNull}") @Valid Action action) {
 }
