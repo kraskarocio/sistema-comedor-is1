@@ -13,10 +13,10 @@ type EndpointMap = {
 };
 
 export function useMarketeableList<T extends Endpoint>(endpoint: T, filters: MarketeableFilters = {}) {
-  const { page = 1, pageSize = 10, sort = 'name', q } = filters;
+  const { page = 1, pageSize = 10, sort = 'name', q, categoryId } = filters;
 
   return useQuery<PagedResult<EndpointMap[T]>, Error, PagedResult<Marketeable>>({
-    queryKey: [endpoint, page, pageSize, sort, q],
+    queryKey: [endpoint, page, pageSize, sort, q, categoryId],
     queryFn: async (): Promise<PagedResult<EndpointMap[T]>> => {
       const params = new URLSearchParams({
         page: String(page - 1),
@@ -26,6 +26,7 @@ export function useMarketeableList<T extends Endpoint>(endpoint: T, filters: Mar
       });
 
       if (q) params.append('name', q);
+      if (categoryId !== undefined) params.set('categoryId', String(categoryId));
 
       const res = await fetch(`${BASE_API_URL}/${endpoint}/pageable?${params}`, {
         headers: { Accept: 'application/json' },

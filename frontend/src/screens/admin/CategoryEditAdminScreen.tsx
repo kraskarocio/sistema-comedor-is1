@@ -40,6 +40,7 @@ export function CategoryEditAdminScreen({
         flexDirection: 'column',
         alignItems: 'center',
         py: 6,
+				overflow: 'auto',
       }}
     >
       <Paper
