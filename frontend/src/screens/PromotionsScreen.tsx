@@ -1,3 +1,4 @@
+// src/screens/PromotionsScreen.tsx
 import AddIcon from '@mui/icons-material/Add';
 import RefreshIcon from '@mui/icons-material/Refresh';
 import {
@@ -14,50 +15,25 @@ import {
 } from '@mui/material';
 import * as React from 'react';
 
-// import PromotionDialog from '@/components/Promotions/PromotionDialog';
-// kept-as-is dialog
 import { PromotionsTable } from '@/components/Promotions/PromotionTable';
-import PromotionDialogFriendly from '@/components/Promotions/friendly/PromotionDialogFriendly';
-import { errorToString, viewToUpsert } from '@/components/Promotions/utils';
-import type { PromotionUpsertDTO, PromotionView } from '@/models/Promotion';
-import {
-  useCreatePromotionMutation,
-  useDeletePromotionMutation,
-  usePromotionsListQuery,
-  useUpdatePromotionMutation,
-} from '@/services/usePromotionsQueries';
+import { errorToString } from '@/components/Promotions/utils';
+import type { PromotionView } from '@/models/Promotion';
+import { useDeletePromotionMutation, usePromotionsListQuery } from '@/services/usePromotionsQueries';
 
-type DialogState = { open: false } | { open: true; editingId?: number; initial: PromotionUpsertDTO };
+type Props = {
+  onClickNew: () => void;
+  onClickNewJson: () => void;
+  onClickEdit: (id: number) => void;
+  onClickEditJson: (id: number) => void;
+};
 
-const emptyPromotion = (): PromotionUpsertDTO => ({
-  name: '',
-  priority: 100,
-  active: true,
-  combiningMode: 'STACKABLE',
-  startAt: null,
-  endAt: null,
-  when: { op: 'ge', path: 'cart.subtotal', value: 1000 },
-  action: { op: 'percentOff', percent: 10, scopeCategory: null, capCents: null },
-});
-
-export default function PromotionsScreen() {
+export default function PromotionsScreen({ onClickNew, onClickNewJson, onClickEdit, onClickEditJson }: Props) {
   const { data: items = [], isLoading, isError, error, refetch } = usePromotionsListQuery();
-  const createMutation = useCreatePromotionMutation();
-  const updateMutation = useUpdatePromotionMutation();
   const deleteMutation = useDeletePromotionMutation();
 
-  const [dlg, setDlg] = React.useState<DialogState>({ open: false });
   const [snack, setSnack] = React.useState<string | null>(null);
   const [busyId, setBusyId] = React.useState<number | null>(null);
   const [localError, setLocalError] = React.useState<string | null>(null);
-
-  const openCreate = () => setDlg({ open: true, initial: emptyPromotion() });
-  const openEdit = (p: PromotionView) =>
-    setDlg({
-      open: true,
-      editingId: p.id,
-      initial: viewToUpsert(p),
-    });
 
   const onDelete = async (p: PromotionView) => {
     try {
@@ -87,8 +63,12 @@ export default function PromotionsScreen() {
               </IconButton>
             </span>
           </Tooltip>
-          <Button variant="contained" startIcon={<AddIcon />} onClick={openCreate}>
+
+          <Button variant="contained" startIcon={<AddIcon />} onClick={onClickNew}>
             New promotion
+          </Button>
+          <Button variant="outlined" onClick={onClickNewJson}>
+            New (JSON)
           </Button>
         </Stack>
       </Stack>
@@ -102,7 +82,8 @@ export default function PromotionsScreen() {
           ) : (
             <PromotionsTable
               items={items}
-              onEdit={openEdit}
+              onEdit={(p) => onClickEdit(p.id)}
+              onEditJson={(p) => onClickEditJson(p.id)}
               onDelete={onDelete}
               deletePending={deleteMutation.isPending}
               busyId={busyId}
@@ -110,28 +91,6 @@ export default function PromotionsScreen() {
           )}
         </CardContent>
       </Card>
-
-      {dlg.open && (
-        <PromotionDialogFriendly
-          open
-          initial={dlg.initial}
-          onClose={() => setDlg({ open: false })}
-          onSaved={async (dto) => {
-            try {
-              if (dlg.editingId != null) {
-                await updateMutation.mutateAsync({ id: dlg.editingId, dto });
-                setSnack('Promotion updated');
-              } else {
-                await createMutation.mutateAsync(dto);
-                setSnack('Promotion created');
-              }
-              setDlg({ open: false });
-            } catch (e) {
-              setLocalError(errorToString(e));
-            }
-          }}
-        />
-      )}
 
       <Snackbar open={!!snack} autoHideDuration={2500} onClose={() => setSnack(null)} message={snack ?? ''} />
       <Snackbar
