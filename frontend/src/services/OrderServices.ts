@@ -1,8 +1,9 @@
 import { UseMutationResult, UseQueryResult, useMutation, useQuery } from '@tanstack/react-query';
 
+import { Order, OrderItemRequestDTO, OrderPagedResult } from '@/models/Order';
+
 import useApi from '../hooks/useApi';
 import { useHandleResponse } from './TokenContext';
-import { Order, OrderItemRequestDTO, OrderPagedResult } from '@/models/Order';
 
 const ORDER_ENDPOINT = '/orders';
 const NUMBER_ORDERS_PER_PAGE = 10;
@@ -76,7 +77,11 @@ export function useMyOrders(): UseQueryResult<Order[]> {
   });
 }
 
-export function useMyOrdersPaginated(page = 0, size = NUMBER_ORDERS_PER_PAGE, sortDir = "asc"): UseQueryResult<OrderPagedResult> {
+export function useMyOrdersPaginated(
+  page = 0,
+  size = NUMBER_ORDERS_PER_PAGE,
+  sortDir = 'asc',
+): UseQueryResult<OrderPagedResult> {
   const handleResponse = useHandleResponse();
   const { callApi } = useApi();
 

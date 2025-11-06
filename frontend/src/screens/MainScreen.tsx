@@ -1,5 +1,5 @@
-import { CommonLayout } from "@/components/CommonLayout/CommonLayout";
-import { UnderConstruction } from "@/components/UnderConstruction/UnderConstruction";
+import { CommonLayout } from '@/components/CommonLayout/CommonLayout';
+import { UnderConstruction } from '@/components/UnderConstruction/UnderConstruction';
 
 export const MainScreen = () => {
   return (

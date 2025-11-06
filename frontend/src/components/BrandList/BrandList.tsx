@@ -1,6 +1,6 @@
-import { Link } from "wouter";
+import { Link } from 'wouter';
 
-import { Brand } from "../../models/Brand";
+import { Brand } from '../../models/Brand';
 
 type Props = {
   brands: Brand[];

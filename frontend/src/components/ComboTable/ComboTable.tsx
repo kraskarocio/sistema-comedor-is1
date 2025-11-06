@@ -16,6 +16,7 @@ import { formatPrice } from '@/utils/formatter';
 
 import { ActionsTable } from '../ProductsTable/ActionsTable';
 import { TableHeader } from '../ProductsTable/TableHeader';
+import { CategoryScrollableSectionVertical } from '../ScrollableCategorySection/ScrollableCategorySectionVertical';
 
 export function CombosTable() {
   const FIRST_PAGE = 0;
@@ -87,6 +88,9 @@ export function CombosTable() {
                     </TableCell>
                     <TableCell align="right">{formatPrice(row.price)}</TableCell>
                     <TableCell align="right">{row.maxStockPossible}</TableCell>
+                    <TableCell align="right">
+                      <CategoryScrollableSectionVertical categories={row.categories} />
+                    </TableCell>
                     <ActionsTable
                       typeItem="combo"
                       row={row}

@@ -1,11 +1,11 @@
-import { useCallback } from "react";
-import { useLocation } from "wouter";
+import { useCallback } from 'react';
+import { useLocation } from 'wouter';
 
-import { BrandCreate } from "@/components/BrandCreate/BrandCreate";
-import { BrandCreateRequest } from "@/models/Brand";
-import { useBrandCreate } from "@/services/BrandServices";
+import { BrandCreate } from '@/components/BrandCreate/BrandCreate';
+import { BrandCreateRequest } from '@/models/Brand';
+import { useBrandCreate } from '@/services/BrandServices';
 
-import { CommonLayout } from "../components/CommonLayout/CommonLayout";
+import { CommonLayout } from '../components/CommonLayout/CommonLayout';
 
 export const BrandCreateScreen = () => {
   const { mutate, error } = useBrandCreate();

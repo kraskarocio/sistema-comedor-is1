@@ -38,6 +38,12 @@ export const headCells: readonly HeadCell[] = [
     isSortable: false,
   },
   {
+    id: 'categories',
+    numeric: true,
+    label: 'Categories',
+    isSortable: false,
+  },
+  {
     id: 'actions',
     numeric: true,
     label: 'Actions',

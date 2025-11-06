@@ -1,8 +1,8 @@
-import { Plus } from "lucide-react";
-import React from "react";
+import { Plus } from 'lucide-react';
+import React from 'react';
 
-import styles from "./AddToCartButton.module.css";
-import { ATCB_DEFAULTS } from "./constants";
+import styles from './AddToCartButton.module.css';
+import { ATCB_DEFAULTS } from './constants';
 
 type Props = {
   /** Accessible label, e.g. "Add Margherita to cart" */
@@ -30,14 +30,14 @@ export function AddToCartButton({
   };
 
   // Type-safe CSS custom property
-  const styleVar: React.CSSProperties & { "--size"?: string } = {
-    "--size": typeof size === "number" ? `${size}px` : size,
+  const styleVar: React.CSSProperties & { '--size'?: string } = {
+    '--size': typeof size === 'number' ? `${size}px` : size,
   };
 
   return (
     <button
       type="button"
-      className={`${styles.addBtn} ${className ?? ""}`}
+      className={`${styles.addBtn} ${className ?? ''}`}
       aria-label={label}
       onClick={handleClick}
       style={styleVar}

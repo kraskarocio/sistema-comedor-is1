@@ -1,4 +1,4 @@
-import styles from "./ErrorContainer.module.css";
+import styles from './ErrorContainer.module.css';
 
 type Props = {
   errors: Array<{

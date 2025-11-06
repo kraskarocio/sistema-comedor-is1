@@ -10,7 +10,7 @@ export const ORDER_STATUS_LABELS: Record<OrderStatus, string> = {
   [OrderStatus.CANCELED]: 'Canceled',
 };
 
-export type StatusColor = 'default' | 'warning' | 'success' | 'error'
+export type StatusColor = 'default' | 'warning' | 'success' | 'error';
 
 export const ORDER_STATUS_COLORS: Record<OrderStatus, StatusColor> = {
   [OrderStatus.PENDING]: 'default',
@@ -59,4 +59,3 @@ export const headCells: readonly HeadCell[] = [
     isSortable: false,
   },
 ];
-
