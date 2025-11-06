@@ -1,13 +1,25 @@
-import { Card, CardActions, CardContent, CardHeader, Chip, Divider, IconButton, Modal, Stack, Typography } from "@mui/material";
-import { Items, Order, OrderStatus } from "@/models/Order";
-import { ORDER_STATUS_COLORS, ORDER_STATUS_LABELS } from "./constants";
-import { useCancelMyOrder } from "@/services/OrderServices";
-import { useFeedbackSnackbar } from "@/hooks/useFeedbackSnackbar";
-import { FeedbackSnackbar } from "../FeedbackSnackbar/FeedbackSnackbar";
-import { ConfirmationMessage } from "../ConfirmationMessage/ConfirmationMessage";
-
 import CloseIcon from '@mui/icons-material/Close';
-import { useState } from "react";
+import {
+  Card,
+  CardActions,
+  CardContent,
+  CardHeader,
+  Chip,
+  Divider,
+  IconButton,
+  Modal,
+  Stack,
+  Typography,
+} from '@mui/material';
+import { useState } from 'react';
+
+import { useFeedbackSnackbar } from '@/hooks/useFeedbackSnackbar';
+import { Items, Order, OrderStatus } from '@/models/Order';
+import { useCancelMyOrder } from '@/services/OrderServices';
+
+import { ConfirmationMessage } from '../ConfirmationMessage/ConfirmationMessage';
+import { FeedbackSnackbar } from '../FeedbackSnackbar/FeedbackSnackbar';
+import { ORDER_STATUS_COLORS, ORDER_STATUS_LABELS } from './constants';
 
 type Props = {
   order: Order;
@@ -22,12 +34,12 @@ export function OrderCard({ order, refetchOrders }: Props) {
   const handleCancel = () => {
     cancelMyOrder.mutate(order.id, {
       onSuccess: () => {
-        showSnackbar("Order cancelled successfully.", "success");
+        showSnackbar('Order cancelled successfully.', 'success');
         setOpenModalCancel(false);
         refetchOrders();
       },
       onError: () => {
-        showSnackbar("Something went wrong. Please try again.", "error");
+        showSnackbar('Something went wrong. Please try again.', 'error');
       },
     });
   };
@@ -37,53 +49,58 @@ export function OrderCard({ order, refetchOrders }: Props) {
       <Card
         elevation={2}
         sx={{
-					position: "relative",
-          display: "flex",
-          flexDirection: "row",
+          position: 'relative',
+          display: 'flex',
+          flexDirection: 'row',
           p: 1,
           borderRadius: 2,
           mb: 2,
-          transition: "transform 120ms ease, box-shadow 120ms ease",
-          "&:hover": { transform: "translateY(-2px)", boxShadow: 3 },
-					justifyContent: "space-between",
+          transition: 'transform 120ms ease, box-shadow 120ms ease',
+          '&:hover': { transform: 'translateY(-2px)', boxShadow: 3 },
+          justifyContent: 'space-between',
         }}
       >
-				{order.status === OrderStatus.PENDING && (
-					<IconButton
-						aria-label="cancel order"
-						onClick={() => setOpenModalCancel(true)}
-						disabled={cancelMyOrder.isPending}
-						sx={{
-							position: "absolute",
-							top: 8,
-							right: 8,
-							color: "error.main",
-							"&:hover": { backgroundColor: "rgba(255,0,0,0.1)" },
-						}}
-					>
-						<CloseIcon />
-					</IconButton>
-				)}
+        {order.status === OrderStatus.PENDING && (
+          <IconButton
+            aria-label="cancel order"
+            onClick={() => setOpenModalCancel(true)}
+            disabled={cancelMyOrder.isPending}
+            sx={{
+              position: 'absolute',
+              top: 8,
+              right: 8,
+              color: 'error.main',
+              '&:hover': { backgroundColor: 'rgba(255,0,0,0.1)' },
+            }}
+          >
+            <CloseIcon />
+          </IconButton>
+        )}
         <CardHeader
           title={`Order #${order.id}`}
           subheader={new Date(order.createdAt).toLocaleString()}
-					sx={{
-						alignItems: "center",
-						width: "30%",
-					}}
+          sx={{
+            alignItems: 'center',
+            width: '30%',
+          }}
         />
 
         <Divider orientation="vertical" variant="middle" flexItem />
 
-        <CardContent sx={{
-					width: "40%"
-				}}>
-          <Stack spacing={0.5} sx={{
-						display: "flex", 
-						flexDirection: "column", 
-						alignItems: "center", 
-						justifyContent: "center"
-					}}>
+        <CardContent
+          sx={{
+            width: '40%',
+          }}
+        >
+          <Stack
+            spacing={0.5}
+            sx={{
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
             {order.items.map((item: Items) => (
               <Typography key={item.id} variant="body2" color="text.secondary">
                 {item.name} ×{item.quantity}
@@ -94,14 +111,16 @@ export function OrderCard({ order, refetchOrders }: Props) {
 
         <Divider orientation="vertical" variant="middle" flexItem />
 
-        <CardActions sx={{ 
-					justifyContent: "space-around",
-					display: "flex",
-					flexDirection: "column",
-					alignItems: "center",
-					WebkitJustifyContent: "center",
-					width: "30%",
-				}}>
+        <CardActions
+          sx={{
+            justifyContent: 'space-around',
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            WebkitJustifyContent: 'center',
+            width: '30%',
+          }}
+        >
           <Chip label={ORDER_STATUS_LABELS[order.status]} color={ORDER_STATUS_COLORS[order.status]} />
           {/*order.status === OrderStatus.PENDING && (
             <Button
@@ -117,9 +136,11 @@ export function OrderCard({ order, refetchOrders }: Props) {
       </Card>
 
       <Modal open={openModalCancel} onClose={() => setOpenModalCancel(false)}>
-        <ConfirmationMessage 
-					msg={`Are you sure you want to cancel order #${order.id}?`}
-					onClose={() => setOpenModalCancel(false)} onConfirm={handleCancel} />
+        <ConfirmationMessage
+          msg={`Are you sure you want to cancel order #${order.id}?`}
+          onClose={() => setOpenModalCancel(false)}
+          onConfirm={handleCancel}
+        />
       </Modal>
 
       <FeedbackSnackbar

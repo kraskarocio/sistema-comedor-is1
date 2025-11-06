@@ -1,22 +1,21 @@
-import { useEffect, useMemo, useState } from "react";
-import { useLocation } from "wouter";
+import { useEffect, useMemo, useState } from 'react';
+import { useLocation } from 'wouter';
 
 import { CommonClientLayout } from '@/layouts/CommonClientLayout/CommonClientLayout';
+import { useAllCategories } from '@/services/CategoryServices';
 
 import { CartFab } from '../components/CartFab/CartFab';
 import { MarketeableList } from '../components/MarketeableList/MarketeableList';
 import type { MarketeableFilters } from '../models/Marketeable';
-
-import { useAllCategories } from '@/services/CategoryServices';
 
 export function ProductListScreen() {
   const [q, setQ] = useState('');
   const [sort, setSort] = useState<MarketeableFilters['sort']>('name');
   const [, navigate] = useLocation();
   const [page, setPage] = useState(1);
-	const [categoryId, setCategoryId] = useState<number | undefined>(undefined);
+  const [categoryId, setCategoryId] = useState<number | undefined>(undefined);
 
-	const { data: categories, isLoading: categoriesLoading } = useAllCategories();
+  const { data: categories, isLoading: categoriesLoading } = useAllCategories();
 
   useEffect(() => setPage(1), [q, sort, categoryId]);
 
@@ -45,19 +44,20 @@ export function ProductListScreen() {
           style={{ padding: '10px 12px', borderRadius: 10, border: '1px solid #ccc', minWidth: 240 }}
         />
 
-				<select
-					value={categoryId ?? ''}
-					onChange={(e) => setCategoryId(e.target.value ? Number(e.target.value) : undefined)}
-					aria-label="Filter by category"
-					style={{ padding: '10px 12px', borderRadius: 10, border: '1px solid #ccc' }}
-				>
-					<option value="">All categories</option>
-					{!categoriesLoading && categories?.map((cat) => (
-						<option key={cat.id} value={cat.id}>
-							{cat.name}
-						</option>
-					))}
-				</select>
+        <select
+          value={categoryId ?? ''}
+          onChange={(e) => setCategoryId(e.target.value ? Number(e.target.value) : undefined)}
+          aria-label="Filter by category"
+          style={{ padding: '10px 12px', borderRadius: 10, border: '1px solid #ccc' }}
+        >
+          <option value="">All categories</option>
+          {!categoriesLoading &&
+            categories?.map((cat) => (
+              <option key={cat.id} value={cat.id}>
+                {cat.name}
+              </option>
+            ))}
+        </select>
 
         <select
           value={sort}

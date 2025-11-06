@@ -10,11 +10,11 @@ import TextField from '@mui/material/TextField';
 import { useState } from 'react';
 
 import { Order, SIZE_CELL, SortableKeys } from '@/common/constants';
+import { CategoryEditAdminScreen } from '@/screens/admin/CategoryEditAdminScreen';
+import { useCategoryDelete, usePaginatedCategories } from '@/services/CategoryServices';
 
 import { ActionsTable } from '../ProductsTable/ActionsTable';
 import { TableHeader } from './TableHeader';
-import { useCategoryDelete, usePaginatedCategories } from '@/services/CategoryServices';
-import { CategoryEditAdminScreen } from '@/screens/admin/CategoryEditAdminScreen';
 
 export function CategoriesTable() {
   const FIRST_PAGE = 0;
@@ -25,7 +25,7 @@ export function CategoriesTable() {
   const [search, setSearch] = useState('');
   const { mutate: deleteCategory } = useCategoryDelete();
 
-  const { data, isLoading, error } = usePaginatedCategories (
+  const { data, isLoading, error } = usePaginatedCategories(
     page,
     rowsPerPage,
     orderBy,
@@ -85,11 +85,11 @@ export function CategoriesTable() {
                       typeItem="category"
                       row={row}
                       EditComponent={CategoryEditAdminScreen}
-											onDelete={(item, options = {}) => {
-												if (item.id != null) {
-													deleteCategory({ id: item.id }, options)
-												}
-											}}
+                      onDelete={(item, options = {}) => {
+                        if (item.id != null) {
+                          deleteCategory({ id: item.id }, options);
+                        }
+                      }}
                     />
                   </TableRow>
                 ))
@@ -106,7 +106,7 @@ export function CategoriesTable() {
             </TableBody>
           </Table>
         </TableContainer>
-											
+
         <TablePagination
           rowsPerPageOptions={[10]}
           component="div"

@@ -9,7 +9,7 @@ export const ProductForComboSchema = z.object({
 export const CategoryForComboSchema = z.object({
   id: z.number().int().positive(),
   name: z.string(),
-})
+});
 
 export const ComboSchema = z.object({
   id: z.number().int().positive(),
@@ -24,7 +24,7 @@ export const ComboSchema = z.object({
     .gt(0, 'The price must be greater than zero'),
   products: z.array(ProductForComboSchema).min(1, 'At least one product is required'),
   maxStockPossible: z.number().int().min(0, 'The stock cannot be negative'),
-	categories: z.array(CategoryForComboSchema),
+  categories: z.array(CategoryForComboSchema),
 });
 
 export const ComboFormInitialSchema = ComboSchema.partial().extend({
@@ -39,21 +39,22 @@ export const ProductForComboCreateSchema = z.object({
 export const ComboCreateSchema = ComboSchema.omit({
   id: true,
   maxStockPossible: true,
-	categories: true,
+  categories: true,
 }).extend({
   products: z.array(ProductForComboCreateSchema).min(1, 'At least one product is required'),
-	categoryIds: z.array(z.number().int().positive()).min(1, 'At least one category is required'),
+  categoryIds: z.array(z.number().int().positive()).min(1, 'At least one category is required'),
 });
 
-export const ComboUpdateSchema = ComboSchema.partial().omit({
-	categories: true,
-})
+export const ComboUpdateSchema = ComboSchema.partial()
+  .omit({
+    categories: true,
+  })
   .extend({
     id: z.number().int().positive(),
   })
   .extend({
     products: z.array(ProductForComboCreateSchema).min(1, 'At least one product is required'),
-		categoryIds: z.array(z.number().int().positive()).min(1, 'At least one category is required'),
+    categoryIds: z.array(z.number().int().positive()).min(1, 'At least one category is required'),
   });
 
 export const ComboDeleteSchema = z.object({

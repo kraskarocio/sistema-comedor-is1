@@ -6,6 +6,7 @@ import { useCart } from '@/contexts/CartContext';
 import type { Marketeable } from '../../models/Marketeable';
 import { QuantityStepper } from '../QuantityStepper/QuantityStepper';
 import { CategoryScrollableSection } from '../ScrollableCategorySection/ScrollableCategorySection';
+
 type Props = {
   marketeable: Marketeable;
   onClick?: (id: number) => void;
@@ -77,9 +78,7 @@ export function MarketeableCard({ marketeable, onClick }: Props) {
           {marketeable.name}
         </Typography>
 
-				{marketeable.categories?.length > 0 && (
-					<CategoryScrollableSection categories={marketeable.categories} />
-				)}
+        {marketeable.categories?.length > 0 && <CategoryScrollableSection categories={marketeable.categories} />}
         <Typography
           variant="body2"
           color="text.secondary"

@@ -1,11 +1,13 @@
-import { Box, Container, Skeleton, Typography, IconButton, CardMedia } from "@mui/material";
 import { ArrowBackIosNew, ArrowForwardIos } from '@mui/icons-material';
-import { useEffect, useState } from "react";
-
+import { Box, CardMedia, Container, IconButton, Skeleton, Typography } from '@mui/material';
 import MobileStepper from '@mui/material/MobileStepper';
+import { useEffect, useState } from 'react';
+
 //import { usePromotionsListQuery } from "@/services/usePromotionsQueries";
 
-import mockData from "@/mocks/promotions.json"; // o donde lo tengas
+import mockData from '@/mocks/promotions.json';
+
+// o donde lo tengas
 
 //type Props = {
 //  //onOpenDetail?: (id: number) => void;
@@ -13,9 +15,9 @@ import mockData from "@/mocks/promotions.json"; // o donde lo tengas
 
 export function PromotionCarousel() {
   //const { data, isLoading, isError, error } = usePromotionsListQuery();
-	//
+  //
   //const theme = useTheme();
-	const data = { items: mockData };
+  const data = { items: mockData };
   const isLoading = false;
 
   // Breakpoints responsivos de MUI
@@ -33,24 +35,23 @@ export function PromotionCarousel() {
   //  if (isLg) return 4;
   //  return 4;
   //}, [isXs, isSm, isMd, isLg]);
-	//
+  //
 
-	
   const itemsPerPage = 1;
 
   const [pageIndex, setPageIndex] = useState(0);
 
-	useEffect(() => {
-		const preloadNext = () => {
-			const nextIndex = Math.min(pageIndex + 1, data.items.length - 1);
-			const nextItem = data.items[nextIndex];
-			if (nextItem) {
-				const img = new Image();
-				img.src = nextItem.urlImage;
-			}
-		};
-		preloadNext();
-	}, [pageIndex, data.items]);
+  useEffect(() => {
+    const preloadNext = () => {
+      const nextIndex = Math.min(pageIndex + 1, data.items.length - 1);
+      const nextItem = data.items[nextIndex];
+      if (nextItem) {
+        const img = new Image();
+        img.src = nextItem.urlImage;
+      }
+    };
+    preloadNext();
+  }, [pageIndex, data.items]);
 
   if (isLoading) {
     return (
@@ -78,15 +79,19 @@ export function PromotionCarousel() {
     return (
       <Container maxWidth="lg" sx={{ py: 6 }}>
         <Box sx={{ textAlign: 'center' }}>
-          <Typography variant="h6" gutterBottom>No items match your filters.</Typography>
-          <Typography variant="body2" color="text.secondary">Try adjusting the filters or search.</Typography>
+          <Typography variant="h6" gutterBottom>
+            No items match your filters.
+          </Typography>
+          <Typography variant="body2" color="text.secondary">
+            Try adjusting the filters or search.
+          </Typography>
         </Box>
       </Container>
     );
   }
 
   const startIndex = pageIndex * itemsPerPage;
-  const visibleItems = data.items
+  const visibleItems = data.items;
   const maxSteps = Math.ceil(data.items.length / itemsPerPage);
 
   return (
@@ -101,10 +106,7 @@ export function PromotionCarousel() {
           overflow: 'hidden',
         }}
       >
-        <IconButton
-          onClick={() => setPageIndex(Math.max(pageIndex - 1, 0))}
-          disabled={pageIndex === 0}
-        >
+        <IconButton onClick={() => setPageIndex(Math.max(pageIndex - 1, 0))} disabled={pageIndex === 0}>
           <ArrowBackIosNew />
         </IconButton>
 
@@ -118,24 +120,24 @@ export function PromotionCarousel() {
             overflow: 'visible',
           }}
         >
-					<Box
-						key={visibleItems[pageIndex].id}
-						sx={{
-							flex: `1 1 calc(${100 / itemsPerPage}% - 16px)`,
-							maxWidth: `${100 / itemsPerPage}%`,
-							display: 'flex',
-							flexDirection: 'column',
-						}}
-					>
-						< CardMedia
-							component="img"
-							image={visibleItems[pageIndex].urlImage}
-							alt={visibleItems[pageIndex].name}
-							sx={{
-								objectFit: "cover",
-							}}
-						/>
-					</Box>
+          <Box
+            key={visibleItems[pageIndex].id}
+            sx={{
+              flex: `1 1 calc(${100 / itemsPerPage}% - 16px)`,
+              maxWidth: `${100 / itemsPerPage}%`,
+              display: 'flex',
+              flexDirection: 'column',
+            }}
+          >
+            <CardMedia
+              component="img"
+              image={visibleItems[pageIndex].urlImage}
+              alt={visibleItems[pageIndex].name}
+              sx={{
+                objectFit: 'cover',
+              }}
+            />
+          </Box>
         </Box>
 
         <IconButton

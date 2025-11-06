@@ -7,28 +7,27 @@ import { ComboDetailScreen } from '@/screens/ComboDetailScreen';
 import { ComboListScreen } from '@/screens/ComboListScreen';
 import { LoginScreen } from '@/screens/LoginScreen';
 import { MainScreen } from '@/screens/MainScreen';
+import { PrincipalMenuScreen } from '@/screens/PrincipalMenuScreen';
 import { ProductDetailScreen } from '@/screens/ProductDetailScreen';
 import { ProductListScreen } from '@/screens/ProductListScreen';
 import { SignupScreen } from '@/screens/SignupScreen';
-import { PrincipalMenuScreen } from '@/screens/PrincipalMenuScreen';
-
 import { DecodedToken, TokenContextData } from '@/services/TokenContext';
 
 import { UserRole } from './common/constants';
+import { MyOrdersScreen } from './screens/MyOrdersScreen';
+import { CategoryAdminScreen } from './screens/admin/CategoryAdminScreen';
+import { CategoryCreateAdminScreen } from './screens/admin/CategoryCreateAdminScreen';
 import { ComboAdminScreen } from './screens/admin/ComboAdminScreen';
 import { ComboCreateAdminScreen } from './screens/admin/ComboCreateAdminScreen';
 import { EmployeeAdminScreen } from './screens/admin/EmployeeAdminScreen';
 import { EmployeeCreateAdminScreen } from './screens/admin/EmployeeCreateAdminScreen';
-import { CategoryCreateAdminScreen } from './screens/admin/CategoryCreateAdminScreen';
 import { IngredientAdminScreen } from './screens/admin/IngredientAdminScreen';
 import { IngredientCreateAdminScreen } from './screens/admin/IngredientCreateAdminScreen';
 import { MainAdminScreen } from './screens/admin/MainAdminScreen';
 import { ProductAdminScreen } from './screens/admin/ProductAdminScreen';
 import { ProductCreateAdminScreen } from './screens/admin/ProductCreateAdminScreen';
 import { MainEmployeeScreen } from './screens/employee/MainEmployeeScreen';
-import { CategoryAdminScreen } from './screens/admin/CategoryAdminScreen';
 import { CartScreen } from './screens/user/CartScreen';
-import { MyOrdersScreen } from './screens/MyOrdersScreen';
 
 export interface RouteConfig {
   path: string;

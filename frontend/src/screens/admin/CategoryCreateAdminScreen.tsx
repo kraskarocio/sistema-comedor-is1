@@ -3,12 +3,12 @@ import { useRef } from 'react';
 
 import { FormRef } from '@/common/constants';
 import { FeedbackSnackbar } from '@/components/FeedbackSnackbar/FeedbackSnackbar';
+import { FormCategory } from '@/components/FormCategory/FormCategory';
 import { theme } from '@/config/theme';
 import { useFeedbackSnackbar } from '@/hooks/useFeedbackSnackbar';
 import { ScreenAdminLayout } from '@/layouts/CommonAdminLayout/CommonAdminLayout';
-import { useCategoryCreate } from '@/services/CategoryServices';
-import { FormCategory } from '@/components/FormCategory/FormCategory';
 import { CategoryCreate } from '@/models/Category';
+import { useCategoryCreate } from '@/services/CategoryServices';
 
 export function CategoryCreateAdminScreen() {
   const { mutate, error } = useCategoryCreate();
@@ -49,12 +49,7 @@ export function CategoryCreateAdminScreen() {
             Enter the name of the category
           </Typography>
           <Box mt={2}>
-            <FormCategory
-              ref={formRef}
-              mode="create"
-              onSubmit={handleSubmit}
-              submitError={error}
-            />
+            <FormCategory ref={formRef} mode="create" onSubmit={handleSubmit} submitError={error} />
           </Box>
         </Paper>
       </ScreenAdminLayout>

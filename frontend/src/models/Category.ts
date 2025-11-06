@@ -6,12 +6,11 @@ export const CategorySchema = z.object({
   name: z.string(),
 });
 
-export const CategoryCreateSchema = CategorySchema.omit({id: true,});
+export const CategoryCreateSchema = CategorySchema.omit({ id: true });
 
-export const CategoryUpdateSchema = CategorySchema.partial()
-  .extend({
-    id: z.number().int().positive(),
-  });
+export const CategoryUpdateSchema = CategorySchema.partial().extend({
+  id: z.number().int().positive(),
+});
 
 export const CategoryDeleteSchema = z.object({
   id: z.number().int().positive(),

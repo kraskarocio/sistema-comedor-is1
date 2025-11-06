@@ -1,4 +1,4 @@
-import { Brand } from "@/models/Brand";
+import { Brand } from '@/models/Brand';
 
 type Props = {
   brand: Brand;

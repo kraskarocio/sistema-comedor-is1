@@ -1,4 +1,4 @@
-import { MarketeableKind } from "@/common/constants";
+import { MarketeableKind } from '@/common/constants';
 
 export enum OrderStatus {
   PENDING = 'PENDING',

@@ -1,19 +1,19 @@
-import { Box, Button, IconButton } from "@mui/material";
-import * as React from "react";
+import { Box, Button, IconButton } from '@mui/material';
+import * as React from 'react';
 
-import type { TopBarItem } from "./TopBarItem";
+import type { TopBarItem } from './TopBarItem';
 
 export const isInternal = <T extends object>(x: T): x is T & { to: string; replace?: boolean } =>
-  typeof (x as { to?: unknown }).to === "string";
+  typeof (x as { to?: unknown }).to === 'string';
 
 export const isExternal = <T extends object>(x: T): x is T & { href: string; external?: boolean } =>
-  typeof (x as { href?: unknown }).href === "string";
+  typeof (x as { href?: unknown }).href === 'string';
 
 export function renderTopBarItem(it: TopBarItem, LinkComponent: React.ElementType): React.ReactNode {
   if (it.hidden) return null;
 
   switch (it.kind) {
-    case "button": {
+    case 'button': {
       if (isInternal(it)) {
         return (
           <Button
@@ -21,9 +21,9 @@ export function renderTopBarItem(it: TopBarItem, LinkComponent: React.ElementTyp
             component={LinkComponent}
             to={it.to}
             replace={it.replace}
-            color={it.color ?? "inherit"}
-            variant={it.variant ?? "text"}
-            size={it.size ?? "medium"}
+            color={it.color ?? 'inherit'}
+            variant={it.variant ?? 'text'}
+            size={it.size ?? 'medium'}
             startIcon={it.startIcon}
             endIcon={it.endIcon}
             sx={it.sx}
@@ -39,11 +39,11 @@ export function renderTopBarItem(it: TopBarItem, LinkComponent: React.ElementTyp
             key={it.key}
             component="a"
             href={it.href}
-            target={it.external ? "_blank" : undefined}
-            rel={it.external ? "noopener noreferrer" : undefined}
-            color={it.color ?? "inherit"}
-            variant={it.variant ?? "text"}
-            size={it.size ?? "medium"}
+            target={it.external ? '_blank' : undefined}
+            rel={it.external ? 'noopener noreferrer' : undefined}
+            color={it.color ?? 'inherit'}
+            variant={it.variant ?? 'text'}
+            size={it.size ?? 'medium'}
             startIcon={it.startIcon}
             endIcon={it.endIcon}
             sx={it.sx}
@@ -58,9 +58,9 @@ export function renderTopBarItem(it: TopBarItem, LinkComponent: React.ElementTyp
         <Button
           key={it.key}
           onClick={it.onClick}
-          color={it.color ?? "inherit"}
-          variant={it.variant ?? "text"}
-          size={it.size ?? "medium"}
+          color={it.color ?? 'inherit'}
+          variant={it.variant ?? 'text'}
+          size={it.size ?? 'medium'}
           startIcon={it.startIcon}
           endIcon={it.endIcon}
           sx={it.sx}
@@ -71,7 +71,7 @@ export function renderTopBarItem(it: TopBarItem, LinkComponent: React.ElementTyp
       );
     }
 
-    case "icon": {
+    case 'icon': {
       if (isInternal(it)) {
         return (
           <IconButton
@@ -79,9 +79,9 @@ export function renderTopBarItem(it: TopBarItem, LinkComponent: React.ElementTyp
             component={LinkComponent}
             to={it.to}
             replace={it.replace}
-            color={it.color ?? "inherit"}
-            size={it.size ?? "medium"}
-            aria-label={it["aria-label"]}
+            color={it.color ?? 'inherit'}
+            size={it.size ?? 'medium'}
+            aria-label={it['aria-label']}
             sx={it.sx}
             disabled={it.disabled}
           >
@@ -95,11 +95,11 @@ export function renderTopBarItem(it: TopBarItem, LinkComponent: React.ElementTyp
             key={it.key}
             component="a"
             href={it.href}
-            target={it.external ? "_blank" : undefined}
-            rel={it.external ? "noopener noreferrer" : undefined}
-            color={it.color ?? "inherit"}
-            size={it.size ?? "medium"}
-            aria-label={it["aria-label"]}
+            target={it.external ? '_blank' : undefined}
+            rel={it.external ? 'noopener noreferrer' : undefined}
+            color={it.color ?? 'inherit'}
+            size={it.size ?? 'medium'}
+            aria-label={it['aria-label']}
             sx={it.sx}
             disabled={it.disabled}
           >
@@ -112,9 +112,9 @@ export function renderTopBarItem(it: TopBarItem, LinkComponent: React.ElementTyp
         <IconButton
           key={it.key}
           onClick={it.onClick}
-          color={it.color ?? "inherit"}
-          size={it.size ?? "medium"}
-          aria-label={it["aria-label"]}
+          color={it.color ?? 'inherit'}
+          size={it.size ?? 'medium'}
+          aria-label={it['aria-label']}
           sx={it.sx}
           disabled={it.disabled}
         >
@@ -123,7 +123,7 @@ export function renderTopBarItem(it: TopBarItem, LinkComponent: React.ElementTyp
       );
     }
 
-    case "custom":
+    case 'custom':
       return (
         <Box key={it.key} sx={it.sx}>
           {it.node}

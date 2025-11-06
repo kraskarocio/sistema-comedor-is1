@@ -1,5 +1,5 @@
-import * as React from "react";
-import { useLocation } from "wouter";
+import * as React from 'react';
+import { useLocation } from 'wouter';
 
 type Props = React.PropsWithChildren<{
   to: string;
@@ -27,4 +27,4 @@ export const WouterLinkAdapter = React.forwardRef<HTMLAnchorElement, Props>(
     );
   },
 );
-WouterLinkAdapter.displayName = "WouterLinkAdapter";
+WouterLinkAdapter.displayName = 'WouterLinkAdapter';

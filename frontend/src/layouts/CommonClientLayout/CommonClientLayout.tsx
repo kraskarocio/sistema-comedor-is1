@@ -21,19 +21,19 @@ type Props = React.PropsWithChildren<{
   topbarItems?: TopBarItem[];
   sidebarHeader?: React.ReactNode;
   sidebarFooter?: React.ReactNode;
-  sidebarAnchor?: "left" | "right";
+  sidebarAnchor?: 'left' | 'right';
   sidebarWidth?: number;
   persistOpenKey?: string | null;
 }>;
 
 export function CommonClientLayout({
   children,
-  title = "Products & Combos",
+  title = 'Products & Combos',
   sidebarItems: extraSidebarItems,
   topbarItems: extraTopbarItems,
   sidebarHeader,
   sidebarFooter,
-  sidebarAnchor: anchor = "left",
+  sidebarAnchor: anchor = 'left',
   sidebarWidth: width,
   persistOpenKey = null,
 }: Props) {
@@ -93,12 +93,12 @@ export function CommonClientLayout({
   React.useEffect(() => {
     if (!persistOpenKey) return;
     const saved = localStorage.getItem(persistOpenKey);
-    if (saved != null) setOpen(saved === "1");
+    if (saved != null) setOpen(saved === '1');
   }, [persistOpenKey]);
 
   React.useEffect(() => {
     if (!persistOpenKey) return;
-    localStorage.setItem(persistOpenKey, open ? "1" : "0");
+    localStorage.setItem(persistOpenKey, open ? '1' : '0');
   }, [persistOpenKey, open]);
 
   return (
@@ -118,15 +118,15 @@ export function CommonClientLayout({
         <Main open={open} drawerWidth={drawerW} anchor={anchor}>
           <Box
             sx={{
-              width: "100%",
+              width: '100%',
               maxWidth: 1200,
-              mx: "auto",
+              mx: 'auto',
               px: 2,
               py: 2,
-              display: "flex",
-              flexDirection: "column",
-              alignItems: "center",
-              textAlign: "center",
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              textAlign: 'center',
               gap: 2,
             }}
           >

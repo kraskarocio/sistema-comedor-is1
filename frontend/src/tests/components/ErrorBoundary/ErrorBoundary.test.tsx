@@ -1,50 +1,49 @@
-import { render, screen } from "@testing-library/react";
-import { describe, it, expect, vi, beforeEach } from "vitest";
-import { ErrorBoundary } from "../../../components/ErrorBoundary/ErrorBoundary";
+import { render, screen } from '@testing-library/react';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
+import { ErrorBoundary } from '../../../components/ErrorBoundary/ErrorBoundary';
+
+const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
 
 const ErrorComponent = () => {
-  throw new Error("Test error");
+  throw new Error('Test error');
   return null;
 };
 
 const NormalComponent = () => <div>Normal content</div>;
 
-describe("ErrorBoundary", () => {
+describe('ErrorBoundary', () => {
   beforeEach(() => {
     consoleError.mockClear();
   });
 
-  it("renders children when there is no error", () => {
+  it('renders children when there is no error', () => {
     render(
       <ErrorBoundary>
         <NormalComponent />
-      </ErrorBoundary>
+      </ErrorBoundary>,
     );
 
-    expect(screen.getByText("Normal content")).toBeInTheDocument();
+    expect(screen.getByText('Normal content')).toBeInTheDocument();
     expect(consoleError).not.toHaveBeenCalled();
   });
 
-  it("renders fallback UI when child throws", () => {
+  it('renders fallback UI when child throws', () => {
     render(
       <ErrorBoundary>
         <ErrorComponent />
-      </ErrorBoundary>
+      </ErrorBoundary>,
     );
 
-    expect(
-      screen.getByText("There was an error. Check the console")
-    ).toBeInTheDocument();
+    expect(screen.getByText('There was an error. Check the console')).toBeInTheDocument();
     expect(consoleError).toHaveBeenCalled();
   });
 
-  it("logs error to console", () => {
+  it('logs error to console', () => {
     render(
       <ErrorBoundary>
         <ErrorComponent />
-      </ErrorBoundary>
+      </ErrorBoundary>,
     );
 
     expect(consoleError).toHaveBeenCalledWith(expect.any(Error));

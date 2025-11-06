@@ -1,10 +1,10 @@
 import EditIcon from '@mui/icons-material/Edit';
 import { Avatar, Box, Container, Paper, Typography } from '@mui/material';
 
+import { FormCategory } from '@/components/FormCategory/FormCategory';
 import { theme } from '@/config/theme';
 import { Category, CategoryUpdate } from '@/models/Category';
 import { useCategoryUpdate } from '@/services/CategoryServices';
-import { FormCategory } from '@/components/FormCategory/FormCategory';
 
 export function CategoryEditAdminScreen({
   item,
@@ -40,7 +40,7 @@ export function CategoryEditAdminScreen({
         flexDirection: 'column',
         alignItems: 'center',
         py: 6,
-				overflow: 'auto',
+        overflow: 'auto',
       }}
     >
       <Paper
@@ -78,7 +78,13 @@ export function CategoryEditAdminScreen({
           Update the category details below
         </Typography>
         <Box mt={2}>
-          <FormCategory mode="edit" title="Edit category" initialData={item} submitError={error} onSubmit={handleSubmit} />
+          <FormCategory
+            mode="edit"
+            title="Edit category"
+            initialData={item}
+            submitError={error}
+            onSubmit={handleSubmit}
+          />
         </Box>
       </Paper>
     </Container>

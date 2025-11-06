@@ -3,7 +3,7 @@ import { z } from 'zod';
 export const CategoryForProductSchema = z.object({
   id: z.number().int().positive(),
   name: z.string(),
-})
+});
 
 export const IngredientForProductSchema = z.object({
   ingredientId: z.number(),
@@ -24,7 +24,7 @@ export const ProductSchema = z.object({
   ingredients: z.array(IngredientForProductSchema).min(1, 'At least one ingredient is required'),
   maxStockPossible: z.number().int().min(0, 'The stock cannot be negative'),
 
-	categories: z.array(CategoryForProductSchema),
+  categories: z.array(CategoryForProductSchema),
 });
 
 export const ProductFormInitialSchema = ProductSchema.partial().extend({
@@ -39,21 +39,22 @@ export const IngredientForProductCreateSchema = z.object({
 export const ProductCreateSchema = ProductSchema.omit({
   id: true,
   maxStockPossible: true,
-	categories: true,
+  categories: true,
 }).extend({
   ingredients: z.array(IngredientForProductCreateSchema).min(1, 'At least one ingredient is required'),
-	categoryIds: z.array(z.number().int().positive()).min(1, 'At least one category is required'),
+  categoryIds: z.array(z.number().int().positive()).min(1, 'At least one category is required'),
 });
 
-export const ProductUpdateSchema = ProductSchema.partial().omit({
-	categories: true,
-})
+export const ProductUpdateSchema = ProductSchema.partial()
+  .omit({
+    categories: true,
+  })
   .extend({
     id: z.number().int().positive(),
   })
   .extend({
     ingredients: z.array(IngredientForProductCreateSchema).min(1, 'At least one ingredient is required'),
-		categoryIds: z.array(z.number().int().positive()).min(1, 'At least one category is required'),
+    categoryIds: z.array(z.number().int().positive()).min(1, 'At least one category is required'),
   });
 
 export const ProductDeleteSchema = z.object({

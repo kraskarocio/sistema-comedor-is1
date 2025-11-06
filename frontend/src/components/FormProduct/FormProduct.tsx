@@ -8,15 +8,15 @@ import { forwardRef, useEffect, useImperativeHandle, useState } from 'react';
 import { FormRef } from '@/common/constants';
 import { useAppForm } from '@/config/use-app-form';
 import {
+  CategoryForProduct,
   IngredientForProduct,
   ProductCreate,
   ProductCreateSchema,
   ProductFormInitialSchema,
   ProductUpdate,
-	CategoryForProduct,
 } from '@/models/Product';
-import { useAllIngredients } from '@/services/IngredientService';
 import { useAllCategories } from '@/services/CategoryServices';
+import { useAllIngredients } from '@/services/IngredientService';
 
 type FormProductProps =
   | {
@@ -42,15 +42,13 @@ const FormProduct = forwardRef<FormRef, FormProductProps>(({ mode, onSubmit, sub
 
   const { data: availableIngredients = [], isLoading } = useAllIngredients();
 
-	const [selectedCategoryId, setSelectedCategoryId] = useState<number | ''>('');
+  const [selectedCategoryId, setSelectedCategoryId] = useState<number | ''>('');
 
-	const [categories, setCategories] = useState<CategoryForProduct[]>(
-		mode === 'edit'
-			? initialData.categories ?? []
-			: []
-	);
+  const [categories, setCategories] = useState<CategoryForProduct[]>(
+    mode === 'edit' ? (initialData.categories ?? []) : [],
+  );
 
-	const { data: availableCategories = [], isLoading: isLoadingCategories } = useAllCategories();
+  const { data: availableCategories = [], isLoading: isLoadingCategories } = useAllCategories();
 
   const formData = useAppForm({
     defaultValues: {
@@ -59,10 +57,10 @@ const FormProduct = forwardRef<FormRef, FormProductProps>(({ mode, onSubmit, sub
       urlImage: initialData?.urlImage ?? '',
       price: mode === 'edit' ? initialData.price : undefined,
       ingredients: initialData?.ingredients ?? [],
-			categoryIds:
-				mode === 'edit'
-					? initialData.categories?.map(c => c.id) ?? []
-					: (initialData as Partial<ProductCreate>)?.categoryIds ?? [],
+      categoryIds:
+        mode === 'edit'
+          ? (initialData.categories?.map((c) => c.id) ?? [])
+          : ((initialData as Partial<ProductCreate>)?.categoryIds ?? []),
     },
     validators: {
       onChange: ProductCreateSchema,
@@ -93,7 +91,7 @@ const FormProduct = forwardRef<FormRef, FormProductProps>(({ mode, onSubmit, sub
     );
   }, [ingredients, formData]);
 
-	const handleAddIngredient = () => {
+  const handleAddIngredient = () => {
     const selectedIngredientObject = JSON.parse(selectedIngredient);
     if (selectedIngredientObject && !ingredients.find((i) => i.ingredientId === selectedIngredientObject.id)) {
       setIngredients([
@@ -113,31 +111,35 @@ const FormProduct = forwardRef<FormRef, FormProductProps>(({ mode, onSubmit, sub
     setIngredients((prev) => prev.filter((i) => i.ingredientId !== id));
   };
 
-
   const handleChangeDropdownOption = (value: string) => {
     setSelectedIngredient(value);
   };
-	const handleAddCategory = () => {
-		if (!selectedCategoryId) return;
-		const selectedCat = availableCategories.find(c => c.id === selectedCategoryId);
-		if (!selectedCat) return;
-		if (!categories.some(c => c.id === selectedCat.id)) {
-			const newCategories = [...categories, selectedCat];
-			setCategories(newCategories);
-			formData.setFieldValue('categoryIds', newCategories.map(c => c.id));
-		}
-	};
+  const handleAddCategory = () => {
+    if (!selectedCategoryId) return;
+    const selectedCat = availableCategories.find((c) => c.id === selectedCategoryId);
+    if (!selectedCat) return;
+    if (!categories.some((c) => c.id === selectedCat.id)) {
+      const newCategories = [...categories, selectedCat];
+      setCategories(newCategories);
+      formData.setFieldValue(
+        'categoryIds',
+        newCategories.map((c) => c.id),
+      );
+    }
+  };
 
+  const handleChangeCategory = (id: number) => {
+    setSelectedCategoryId(id);
+  };
 
-	const handleChangeCategory = (id: number) => {
-		setSelectedCategoryId(id);
-	};
-
-	const handleRemoveCategory = (id: number) => {
-		const newCategories = categories.filter(c => c.id !== id);
-		setCategories(newCategories);
-		formData.setFieldValue('categoryIds', newCategories.map(c => c.id));
-	};
+  const handleRemoveCategory = (id: number) => {
+    const newCategories = categories.filter((c) => c.id !== id);
+    setCategories(newCategories);
+    formData.setFieldValue(
+      'categoryIds',
+      newCategories.map((c) => c.id),
+    );
+  };
 
   return (
     <Box>
@@ -295,25 +297,24 @@ const FormProduct = forwardRef<FormRef, FormProductProps>(({ mode, onSubmit, sub
                 Add Category
               </Button>
             </Grid>
-					</Grid>
-					<Box display="flex" flexWrap="wrap" gap={1} mt={1} mb={2}>
-						{categories.map((cat) => {
-							const selected_cat = availableCategories.find(c => c.id === cat.id);
-							if (!selected_cat) return null;
-							return (
-								<Chip
-									key={selected_cat.id}
-									label={selected_cat.name}
-									onDelete={() => handleRemoveCategory(selected_cat.id)}
-									color="primary"
-									sx={{ fontWeight: 'bold' }}
-								/>
-							);
-						})}
-					</Box>
+          </Grid>
+          <Box display="flex" flexWrap="wrap" gap={1} mt={1} mb={2}>
+            {categories.map((cat) => {
+              const selected_cat = availableCategories.find((c) => c.id === cat.id);
+              if (!selected_cat) return null;
+              return (
+                <Chip
+                  key={selected_cat.id}
+                  label={selected_cat.name}
+                  onDelete={() => handleRemoveCategory(selected_cat.id)}
+                  color="primary"
+                  sx={{ fontWeight: 'bold' }}
+                />
+              );
+            })}
+          </Box>
         </formData.FormContainer>
       </formData.AppForm>
-
     </Box>
   );
 });

@@ -12,7 +12,7 @@
 }
 
 .unavailableBadge::before {
-  content: "⛔";
+  content: '⛔';
   margin-right: 6px;
   font-size: 12px;
 }

@@ -1,9 +1,9 @@
-import { Alert, Box, Container, Grid, Pagination as MuiPagination, Skeleton, Stack, Typography } from "@mui/material";
+import { Alert, Box, Container, Grid, Pagination as MuiPagination, Skeleton, Stack, Typography } from '@mui/material';
 
-import type { Marketeable, MarketeableFilters } from "@/models/Marketeable";
-import { Endpoint, useMarketeableList } from "@/services/MenuService";
+import type { Marketeable, MarketeableFilters } from '@/models/Marketeable';
+import { Endpoint, useMarketeableList } from '@/services/MenuService';
 
-import { MarketeableCard } from "../MarketeableCard/MarketeableCard";
+import { MarketeableCard } from '../MarketeableCard/MarketeableCard';
 
 type Props = {
   endpoint: Endpoint;
@@ -32,9 +32,7 @@ export function MarketeableList({ endpoint, filters, onOpenDetail }: Props) {
   if (isError) {
     return (
       <Container maxWidth="lg" sx={{ py: 4 }}>
-        <Alert severity="error">
-          {error instanceof Error ? error.message : 'Oops, something went wrong'}
-        </Alert>
+        <Alert severity="error">{error instanceof Error ? error.message : 'Oops, something went wrong'}</Alert>
       </Container>
     );
   }
@@ -43,8 +41,12 @@ export function MarketeableList({ endpoint, filters, onOpenDetail }: Props) {
     return (
       <Container maxWidth="lg" sx={{ py: 6 }}>
         <Box sx={{ textAlign: 'center' }}>
-          <Typography variant="h6" gutterBottom>No items match your filters.</Typography>
-          <Typography variant="body2" color="text.secondary">Try adjusting the filters or search.</Typography>
+          <Typography variant="h6" gutterBottom>
+            No items match your filters.
+          </Typography>
+          <Typography variant="body2" color="text.secondary">
+            Try adjusting the filters or search.
+          </Typography>
         </Box>
       </Container>
     );

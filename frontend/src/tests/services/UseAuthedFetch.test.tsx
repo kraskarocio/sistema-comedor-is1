@@ -1,7 +1,9 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { renderHook } from '@testing-library/react';
-import { useAuthedFetch, HttpError } from '../../services/useAuthedFetch';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
 import { useAccessTokenGetter, useHandleResponse } from '@/services/TokenContext';
+
+import { HttpError, useAuthedFetch } from '../../services/useAuthedFetch';
 
 vi.mock('@/services/TokenContext', () => ({
   useAccessTokenGetter: vi.fn(),
@@ -18,7 +20,7 @@ type MockResponse = Partial<Response> & {
 describe('HttpError', () => {
   it('debe crear un error con status y body', () => {
     const error = new HttpError(404, 'Not Found');
-    
+
     expect(error).toBeInstanceOf(Error);
     expect(error.status).toBe(404);
     expect(error.body).toBe('Not Found');
@@ -27,7 +29,7 @@ describe('HttpError', () => {
 
   it('debe crear un error sin body', () => {
     const error = new HttpError(500);
-    
+
     expect(error.status).toBe(500);
     expect(error.body).toBeUndefined();
   });
@@ -42,7 +44,7 @@ describe('useAuthedFetch', () => {
     vi.mocked(useAccessTokenGetter).mockReturnValue(mockGetAccessToken);
     vi.mocked(useHandleResponse).mockReturnValue(mockHandleResponse);
     global.fetch = mockFetch;
-    
+
     // Reset mocks
     mockGetAccessToken.mockReset();
     mockHandleResponse.mockReset();
@@ -165,27 +167,23 @@ describe('useAuthedFetch', () => {
       const mockToken1 = 'old-token';
       const mockToken2 = 'new-token';
       const mockData = { id: 1, refreshed: true };
-      
+
       const mockResponse1: MockResponse = {
         ok: false,
         status: 401,
         text: vi.fn().mockResolvedValue('Unauthorized'),
       };
-      
+
       const mockResponse2: MockResponse = {
         ok: true,
         status: 200,
         json: vi.fn().mockResolvedValue(mockData),
       };
 
-      mockGetAccessToken
-        .mockResolvedValueOnce(mockToken1)
-        .mockResolvedValueOnce(mockToken2);
-      
-      mockFetch
-        .mockResolvedValueOnce(mockResponse1)
-        .mockResolvedValueOnce(mockResponse2);
-      
+      mockGetAccessToken.mockResolvedValueOnce(mockToken1).mockResolvedValueOnce(mockToken2);
+
+      mockFetch.mockResolvedValueOnce(mockResponse1).mockResolvedValueOnce(mockResponse2);
+
       mockHandleResponse.mockRejectedValueOnce(new Error('Attempting token refresh'));
 
       const { result } = renderHook(() => useAuthedFetch());
@@ -193,7 +191,7 @@ describe('useAuthedFetch', () => {
 
       expect(mockGetAccessToken).toHaveBeenCalledTimes(2);
       expect(mockFetch).toHaveBeenCalledTimes(2);
-      
+
       // Primera llamada con token viejo
       expect(mockFetch).toHaveBeenNthCalledWith(1, '/api/test', {
         headers: {
@@ -201,7 +199,7 @@ describe('useAuthedFetch', () => {
           Authorization: `Bearer ${mockToken1}`,
         },
       });
-      
+
       // Segunda llamada con token nuevo
       expect(mockFetch).toHaveBeenNthCalledWith(2, '/api/test', {
         headers: {
@@ -216,33 +214,29 @@ describe('useAuthedFetch', () => {
     it('debe lanzar HttpError cuando el retry también falla', async () => {
       const mockToken1 = 'old-token';
       const mockToken2 = 'new-token';
-      
+
       const mockResponse1: MockResponse = {
         ok: false,
         status: 401,
         text: vi.fn().mockResolvedValue('Unauthorized'),
       };
-      
+
       const mockResponse2: MockResponse = {
         ok: false,
         status: 403,
         text: vi.fn().mockResolvedValue('Forbidden'),
       };
 
-      mockGetAccessToken
-        .mockResolvedValueOnce(mockToken1)
-        .mockResolvedValueOnce(mockToken2);
-      
-      mockFetch
-        .mockResolvedValueOnce(mockResponse1)
-        .mockResolvedValueOnce(mockResponse2);
-      
+      mockGetAccessToken.mockResolvedValueOnce(mockToken1).mockResolvedValueOnce(mockToken2);
+
+      mockFetch.mockResolvedValueOnce(mockResponse1).mockResolvedValueOnce(mockResponse2);
+
       mockHandleResponse.mockRejectedValueOnce(new Error('Attempting token refresh'));
 
       const { result } = renderHook(() => useAuthedFetch());
 
-      const error = await result.current.doFetchJSON('/api/test').catch(e => e);
-      
+      const error = await result.current.doFetchJSON('/api/test').catch((e) => e);
+
       expect(error).toBeInstanceOf(HttpError);
       expect(error.status).toBe(403);
       expect(error.body).toBe('Forbidden');

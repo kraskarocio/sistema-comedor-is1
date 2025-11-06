@@ -63,12 +63,7 @@ export function EmployeeCreateAdminScreen() {
             Fill out the form below to register a new employee
           </Typography>
           <Box mt={2}>
-            <FormEmployee
-              ref={formRef}
-              mode="create"
-              onSubmit={handleSubmit}
-              submitError={error}
-            />
+            <FormEmployee ref={formRef} mode="create" onSubmit={handleSubmit} submitError={error} />
           </Box>
         </Paper>
       </ScreenAdminLayout>

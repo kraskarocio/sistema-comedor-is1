@@ -1,3 +1,5 @@
+import { UseMutationResult, UseQueryResult, useMutation, useQuery } from '@tanstack/react-query';
+
 import {
   Category,
   CategoryCreate,
@@ -8,18 +10,17 @@ import {
   CategoryUpdate,
 } from '@/models/Category';
 
-import { UseMutationResult, UseQueryResult, useMutation, useQuery } from '@tanstack/react-query';
 import useApi from '../hooks/useApi';
 import { useHandleResponse } from './TokenContext';
 
 const CATEGORY_ENDPOINT = '/category';
 const NUMBER_CATEGORIES_PER_PAGE = 10;
 
-export function useCategoryCreate(): UseMutationResult<Category, Error, CategoryCreate>{
-	const handleResponse = useHandleResponse();
-	const { callApi } = useApi();
+export function useCategoryCreate(): UseMutationResult<Category, Error, CategoryCreate> {
+  const handleResponse = useHandleResponse();
+  const { callApi } = useApi();
 
-	return useMutation<Category, Error, CategoryCreate>({
+  return useMutation<Category, Error, CategoryCreate>({
     mutationFn: async (data) => {
       const response = await callApi({
         method: 'POST',
@@ -29,7 +30,7 @@ export function useCategoryCreate(): UseMutationResult<Category, Error, Category
 
       return handleResponse(response, (json) => CategorySchema.parse(json));
     },
-	})
+  });
 }
 
 export function usePaginatedCategories(

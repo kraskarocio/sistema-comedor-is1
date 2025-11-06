@@ -8,15 +8,15 @@ import { forwardRef, useEffect, useImperativeHandle, useState } from 'react';
 import { FormRef } from '@/common/constants';
 import { useAppForm } from '@/config/use-app-form';
 import {
-	ComboCreate,
-	ComboCreateSchema,
-	ComboFormInitial,
-	ComboUpdate,
-	ProductForCombo,
-	CategoryForCombo,
+  CategoryForCombo,
+  ComboCreate,
+  ComboCreateSchema,
+  ComboFormInitial,
+  ComboUpdate,
+  ProductForCombo,
 } from '@/models/Combo';
-import { useAllProducts } from '@/services/ProductServices';
 import { useAllCategories } from '@/services/CategoryServices';
+import { useAllProducts } from '@/services/ProductServices';
 
 type FormComboProps =
   | {
@@ -27,7 +27,9 @@ type FormComboProps =
       initialData?: Partial<ComboCreate>;
     }
   | {
-      mode: 'edit'; title?: string; onSubmit: (value: ComboUpdate) => void;
+      mode: 'edit';
+      title?: string;
+      onSubmit: (value: ComboUpdate) => void;
       submitError: Error | null;
       initialData: ComboFormInitial;
     };
@@ -40,16 +42,13 @@ export const FormCombo = forwardRef<FormRef, FormComboProps>(({ mode, onSubmit, 
 
   const { data: availableProducts = [], isLoading } = useAllProducts();
 
-	const [selectedCategoryId, setSelectedCategoryId] = useState<number | ''>('');
+  const [selectedCategoryId, setSelectedCategoryId] = useState<number | ''>('');
 
-	const [categories, setCategories] = useState<CategoryForCombo[]>(
-		mode === 'edit'
-			? initialData.categories ?? []
-			: []
-	);
+  const [categories, setCategories] = useState<CategoryForCombo[]>(
+    mode === 'edit' ? (initialData.categories ?? []) : [],
+  );
 
-	const { data: availableCategories = [], isLoading: isLoadingCategories } = useAllCategories();
-
+  const { data: availableCategories = [], isLoading: isLoadingCategories } = useAllCategories();
 
   const formData = useAppForm({
     defaultValues: {
@@ -58,10 +57,10 @@ export const FormCombo = forwardRef<FormRef, FormComboProps>(({ mode, onSubmit, 
       urlImage: initialData?.urlImage ?? '',
       price: mode === 'edit' ? initialData.price : undefined,
       products: initialData?.products ?? [],
-			categoryIds:
-				mode === 'edit'
-					? initialData.categories?.map(c => c.id) ?? []
-					: (initialData as Partial<ComboCreate>)?.categoryIds ?? [],
+      categoryIds:
+        mode === 'edit'
+          ? (initialData.categories?.map((c) => c.id) ?? [])
+          : ((initialData as Partial<ComboCreate>)?.categoryIds ?? []),
     },
     validators: {
       onChange: ComboCreateSchema,
@@ -119,27 +118,32 @@ export const FormCombo = forwardRef<FormRef, FormComboProps>(({ mode, onSubmit, 
     setSelectedProduct(value);
   };
 
-	const handleAddCategory = () => {
-		if (!selectedCategoryId) return;
-		const selectedCat = availableCategories.find(c => c.id === selectedCategoryId);
-		if (!selectedCat) return;
-		if (!categories.some(c => c.id === selectedCat.id)) {
-			const newCategories = [...categories, selectedCat];
-			setCategories(newCategories);
-			formData.setFieldValue('categoryIds', newCategories.map(c => c.id));
-		}
-	};
+  const handleAddCategory = () => {
+    if (!selectedCategoryId) return;
+    const selectedCat = availableCategories.find((c) => c.id === selectedCategoryId);
+    if (!selectedCat) return;
+    if (!categories.some((c) => c.id === selectedCat.id)) {
+      const newCategories = [...categories, selectedCat];
+      setCategories(newCategories);
+      formData.setFieldValue(
+        'categoryIds',
+        newCategories.map((c) => c.id),
+      );
+    }
+  };
 
+  const handleChangeCategory = (id: number) => {
+    setSelectedCategoryId(id);
+  };
 
-	const handleChangeCategory = (id: number) => {
-		setSelectedCategoryId(id);
-	};
-
-	const handleRemoveCategory = (id: number) => {
-		const newCategories = categories.filter(c => c.id !== id);
-		setCategories(newCategories);
-		formData.setFieldValue('categoryIds', newCategories.map(c => c.id));
-	};
+  const handleRemoveCategory = (id: number) => {
+    const newCategories = categories.filter((c) => c.id !== id);
+    setCategories(newCategories);
+    formData.setFieldValue(
+      'categoryIds',
+      newCategories.map((c) => c.id),
+    );
+  };
 
   return (
     <Box>
@@ -154,7 +158,8 @@ export const FormCombo = forwardRef<FormRef, FormComboProps>(({ mode, onSubmit, 
                   label="Upload photo"
                   testId="photo-input"
                   fallbackIcon={<FastfoodIcon fontSize="large" sx={{ color: '#aaa' }} />}
-                />)}
+                />
+              )}
             />
           </Box>
 
@@ -296,22 +301,22 @@ export const FormCombo = forwardRef<FormRef, FormComboProps>(({ mode, onSubmit, 
                 Add Category
               </Button>
             </Grid>
-					</Grid>
-					<Box display="flex" flexWrap="wrap" gap={1} mt={1} mb={2}>
-						{categories.map((cat) => {
-							const selected_cat = availableCategories.find(c => c.id === cat.id);
-							if (!selected_cat) return null;
-							return (
-								<Chip
-									key={selected_cat.id}
-									label={selected_cat.name}
-									onDelete={() => handleRemoveCategory(selected_cat.id)}
-									color="primary"
-									sx={{ fontWeight: 'bold' }}
-								/>
-							);
-						})}
-					</Box>
+          </Grid>
+          <Box display="flex" flexWrap="wrap" gap={1} mt={1} mb={2}>
+            {categories.map((cat) => {
+              const selected_cat = availableCategories.find((c) => c.id === cat.id);
+              if (!selected_cat) return null;
+              return (
+                <Chip
+                  key={selected_cat.id}
+                  label={selected_cat.name}
+                  onDelete={() => handleRemoveCategory(selected_cat.id)}
+                  color="primary"
+                  sx={{ fontWeight: 'bold' }}
+                />
+              );
+            })}
+          </Box>
         </formData.FormContainer>
       </formData.AppForm>
     </Box>

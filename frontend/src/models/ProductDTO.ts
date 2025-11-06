@@ -1,4 +1,4 @@
-import { Product, ProductSchema } from "./Product";
+import { Product, ProductSchema } from './Product';
 
 type IngredientOfProduct = {
   ingredientId: number;
@@ -13,8 +13,7 @@ export interface ProductDTO {
   price: number;
   ingredients: IngredientOfProduct[];
   maxStockPossible: number;
-	categories: number[];
+  categories: number[];
 }
 
-export const isProduct = (raw: unknown): raw is Product =>
-  ProductSchema.safeParse(raw).success;
+export const isProduct = (raw: unknown): raw is Product => ProductSchema.safeParse(raw).success;
