@@ -29,6 +29,7 @@ export type MarketeableFilters = {
   pageSize?: number;
   sort?: 'name' | '-name' | 'price' | '-price';
   onPageChange?: (nextPage: number) => void;
+	categoryId?: number;
 };
 
 export interface PagedResult<T> {

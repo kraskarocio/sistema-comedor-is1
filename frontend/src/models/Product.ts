@@ -45,12 +45,15 @@ export const ProductCreateSchema = ProductSchema.omit({
 	categoryIds: z.array(z.number().int().positive()).min(1, 'At least one category is required'),
 });
 
-export const ProductUpdateSchema = ProductSchema.partial()
+export const ProductUpdateSchema = ProductSchema.partial().omit({
+	categories: true,
+})
   .extend({
     id: z.number().int().positive(),
   })
   .extend({
     ingredients: z.array(IngredientForProductCreateSchema).min(1, 'At least one ingredient is required'),
+		categoryIds: z.array(z.number().int().positive()).min(1, 'At least one category is required'),
   });
 
 export const ProductDeleteSchema = z.object({
@@ -63,6 +66,7 @@ export type ProductCreate = z.infer<typeof ProductCreateSchema>;
 export type ProductUpdate = z.infer<typeof ProductUpdateSchema>;
 export type IngredientForProduct = z.infer<typeof IngredientForProductSchema>;
 export type ProductFormInitialSchema = z.infer<typeof ProductFormInitialSchema>;
+export type CategoryForProduct = z.infer<typeof CategoryForProductSchema>;
 
 export const ProductPagedResultSchema = z
   .object({
