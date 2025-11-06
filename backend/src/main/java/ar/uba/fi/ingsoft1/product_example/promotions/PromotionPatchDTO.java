@@ -10,16 +10,15 @@ import org.openapitools.jackson.nullable.JsonNullable;
 import java.time.OffsetDateTime;
 
 public record PromotionPatchDTO(
-        JsonNullable<@NotBlank(groups = OnPatch.class) String> name,
+        JsonNullable<@NotBlank(groups = OnPatch.class, message = "{PromotionPatch.name.NotBlank}") String> name,
         JsonNullable<Integer> priority,
         JsonNullable<Boolean> active,
-        JsonNullable<@NotNull(groups = OnPatch.class) CombiningMode> combiningMode,
+        JsonNullable<@NotNull(groups = OnPatch.class, message = "{PromotionPatch.combiningMode.NotNull}") CombiningMode> combiningMode,
         JsonNullable<OffsetDateTime> startAt,
         JsonNullable<OffsetDateTime> endAt,
-        JsonNullable<@URL(regexp = "https?://.+") String> urlImage,
-        JsonNullable<@Valid @NotNull(groups = OnPatch.class) Expr> when,
-        JsonNullable<@Valid @NotNull(groups = OnPatch.class) Action> action) {
-
+        JsonNullable<@URL(regexp = "https?://.+", message = "{Promotion.urlImage.URL}") String> urlImage,
+        JsonNullable<@Valid @NotNull(groups = OnPatch.class, message = "{PromotionPatch.when.NotNull}") Expr> when,
+        JsonNullable<@Valid @NotNull(groups = OnPatch.class, message = "{PromotionPatch.action.NotNull}") Action> action) {
     public PromotionPatchDTO {
         if (name == null)
             name = JsonNullable.undefined();
