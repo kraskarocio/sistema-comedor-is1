@@ -70,7 +70,7 @@ export function ActionsTable<T>({ typeItem, row, EditComponent, onDelete }: Acti
         open={openModalEdit}
         onClose={() => setOpenModalEdit(false)}
         scroll="body"
-        PaperComponent={({ children }) => <>{children}</>} // 👈 reemplaza el Paper
+        PaperComponent={({ children }) => <>{children}</>}
         slotProps={{
           backdrop: {
             sx: {
