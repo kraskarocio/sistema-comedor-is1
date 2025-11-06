@@ -1,6 +1,6 @@
 import DeleteIcon from '@mui/icons-material/Delete';
 import ModeEditIcon from '@mui/icons-material/ModeEdit';
-import { Button, Grid, Modal, TableCell } from '@mui/material';
+import { Button, Dialog, Grid, Modal, TableCell } from '@mui/material';
 import { useState } from 'react';
 
 import { EntityType } from '@/common/constants';
@@ -8,7 +8,6 @@ import { FeedbackSnackbar } from '@/components/FeedbackSnackbar/FeedbackSnackbar
 import { useFeedbackSnackbar } from '@/hooks/useFeedbackSnackbar';
 
 import { ConfirmDelete } from '../ConfirmDelete/ConfirmDelete';
-
 interface ActionsTableProps<T> {
   typeItem: EntityType;
   row: T;
@@ -66,14 +65,35 @@ export function ActionsTable<T>({ typeItem, row, EditComponent, onDelete }: Acti
         </Grid>
       </TableCell>
 
-      <Modal open={openModalEdit} onClose={() => setOpenModalEdit(false)}>
-        <EditComponent
-          item={row}
-          onClose={() => setOpenModalEdit(false)}
-          onSuccess={() => showSnackbar(`${typeItem} updated successfully.`, 'success')}
-          onError={() => showSnackbar('Something went wrong. Please try again.', 'error')}
-        />
-      </Modal>
+      <Dialog
+				open={openModalEdit}
+				onClose={() => setOpenModalEdit(false)}
+				scroll='body'
+				maxWidth={false}
+				slotProps={{
+					paper: {
+						sx:{
+							m: 0,
+							p: 0,
+							backgroundColor: 'transparent',
+							boxShadow: 'none',
+							borderRadius: 0,
+						},
+				},
+				backdrop: {
+					sx: {
+						backdropFilter: 'blur(4px)',
+					},
+				}
+				}}
+				>
+					<EditComponent
+						item={row}
+						onClose={() => setOpenModalEdit(false)}
+						onSuccess={() => showSnackbar(`${typeItem} updated successfully.`, 'success')}
+						onError={() => showSnackbar('Something went wrong. Please try again.', 'error')}
+					/>
+      </Dialog>
 
       <Modal open={openModalDelete} onClose={() => setOpenModalDelete(false)}>
         <ConfirmDelete onClose={() => setOpenModalDelete(false)} typeItem={typeItem} onConfirm={handleDelete} />
