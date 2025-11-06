@@ -203,7 +203,10 @@ export const FormCombo = forwardRef<FormRef, FormComboProps>(({ mode, onSubmit, 
               <Button
                 fullWidth
                 variant="contained"
-                sx={{ height: '100%', backgroundColor: '#29c4b5' }}
+                sx={{
+                  height: '100%',
+                  backgroundColor: '#29c4b5',
+                }}
                 onClick={handleAddProduct}
               >
                 Add product

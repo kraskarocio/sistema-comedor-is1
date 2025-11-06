@@ -199,7 +199,11 @@ const FormProduct = forwardRef<FormRef, FormProductProps>(({ mode, onSubmit, sub
               <Button
                 fullWidth
                 variant="contained"
-                sx={{ height: '100%', backgroundColor: '#29c4b5' }}
+                sx={{
+                  height: '100%',
+                  backgroundColor: '#29c4b5',
+                  display: 'flex',
+                }}
                 onClick={handleAddIngredient}
               >
                 Add Ingredient
