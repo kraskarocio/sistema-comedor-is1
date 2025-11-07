@@ -12,12 +12,14 @@ import {
 } from '@mui/material';
 import Grid from '@mui/material/Grid';
 import * as React from 'react';
+import { z } from 'zod';
 
 import { FeedbackSnackbar } from '@/components/FeedbackSnackbar/FeedbackSnackbar';
 import { useFeedbackSnackbar } from '@/hooks/useFeedbackSnackbar';
 import type { CombiningMode, PromotionUpsertDTO } from '@/models/Promotion';
 import type { ActionNode, WhenNode } from '@/models/promotion-dsl';
 
+import { parseProblemFromHttpError, problemSummary, problemToMaps, sectionFlags } from '../problem-details';
 import { ActionPicker } from './ActionPicker';
 import ConditionBuilder from './ConditionBuilder';
 import type { UiGroupAndOr } from './blocks/ui-tree';
@@ -26,6 +28,9 @@ import { fromActionDsl, toActionDsl } from './mappers/action-mapper';
 import { fromWhenDslSafe } from './mappers/when-mapper';
 import { defaultActionSelection, defaultWhenUiRoot } from './ui/defaults';
 import type { ActionSelection } from './ui/types';
+import { promotionUpsertSchema } from './validation/promotion-upsert-zod';
+
+type FieldErrors = Partial<Record<'name' | 'priority' | 'startAt' | 'endAt', string>>;
 
 type Props = {
   open: boolean;
@@ -40,9 +45,73 @@ export default function PromotionDialogFriendly({ open, initial, onClose, onSave
   const [priority, setPriority] = React.useState(initial.priority ?? 100);
   const [active, setActive] = React.useState(initial.active ?? true);
   const [combiningMode, setCombiningMode] = React.useState<CombiningMode>(initial.combiningMode ?? 'STACKABLE');
-  const [startAt, setStartAt] = React.useState<string | null>(initial.startAt ?? null);
-  const [endAt, setEndAt] = React.useState<string | null>(initial.endAt ?? null);
+  const [startAt, setStartAt] = React.useState<string>(initial.startAt ?? '');
+
+  const [endAt, setEndAt] = React.useState<string>(initial.endAt ?? '');
   const { snackbar, showSnackbar, handleClose } = useFeedbackSnackbar();
+
+  const [fieldErrors, setFieldErrors] = React.useState<FieldErrors>({});
+  const [whenHasErrors, setWhenHasErrors] = React.useState(false);
+  const [actionHasErrors, setActionHasErrors] = React.useState(false);
+
+  function applyServerProblemFromError(e: unknown) {
+    const p = parseProblemFromHttpError(e);
+    if (!p) return false;
+
+    const { field, global } = problemToMaps(p);
+    const { when: whenErr, action: actionErr } = sectionFlags(field);
+
+    // Map only the fields that render as TextField helpers; others are section flags
+    setFieldErrors((prev) => ({
+      ...prev,
+      ...(field.name ? { name: field.name } : {}),
+      ...(field.priority ? { priority: field.priority } : {}),
+      ...(field.startAt ? { startAt: field.startAt } : {}),
+      ...(field.endAt ? { endAt: field.endAt } : {}),
+    }));
+    setWhenHasErrors(whenErr);
+    setActionHasErrors(actionErr);
+
+    const extra = global.length ? ` — ${global[0]}` : '';
+    showSnackbar(`${problemSummary(p)}${extra}`, 'error');
+    return true;
+  }
+
+  const resetValidation = () => {
+    setFieldErrors({});
+    setWhenHasErrors(false);
+    setActionHasErrors(false);
+  };
+
+  const applyZodErrors = (err: z.ZodError) => {
+    const next: FieldErrors = {};
+    let wErr = false;
+    let aErr = false;
+
+    err.issues.forEach((issue) => {
+      const head = issue.path[0];
+      if (head === 'name' || head === 'priority' || head === 'startAt' || head === 'endAt') {
+        if (!next[head]) next[head] = issue.message;
+      } else if (head === 'when') {
+        wErr = true;
+      } else if (head === 'action') {
+        aErr = true;
+      }
+    });
+
+    setFieldErrors(next);
+    setWhenHasErrors(wErr);
+    setActionHasErrors(aErr);
+
+    const summary = [
+      'Please fix the highlighted fields.',
+      wErr ? 'Check “Conditions”.' : '',
+      aErr ? 'Check “Action”.' : '',
+    ]
+      .filter(Boolean)
+      .join(' ');
+    showSnackbar(summary, 'error');
+  };
 
   // WHEN (group root)
   const [uiRoot, setUiRoot] = React.useState<UiGroupAndOr>(() =>
@@ -60,8 +129,8 @@ export default function PromotionDialogFriendly({ open, initial, onClose, onSave
     setPriority(initial.priority ?? 100);
     setActive(initial.active ?? true);
     setCombiningMode(initial.combiningMode ?? 'STACKABLE');
-    setStartAt(initial.startAt ?? null);
-    setEndAt(initial.endAt ?? null);
+    setStartAt(initial.startAt ?? '');
+    setEndAt(initial.endAt ?? '');
     setUiRoot(initial.when ? fromWhenDslSafe(initial.when as WhenNode) : defaultWhenUiRoot());
     setAction(initial.action ? fromActionDsl(initial.action as ActionNode) : defaultActionSelection());
   }, [initial]);
@@ -75,7 +144,22 @@ export default function PromotionDialogFriendly({ open, initial, onClose, onSave
       <DialogContent dividers sx={{ pt: 2 }}>
         <Grid container spacing={2}>
           <Grid size={{ xs: 12, md: 6 }}>
-            <TextField label="Name" fullWidth value={name} onChange={(e) => setName(e.target.value)} />
+            <TextField
+              label="Name"
+              fullWidth
+              value={name}
+              onChange={(e) => {
+                setName(e.target.value);
+                if (fieldErrors.name)
+                  setFieldErrors((s) => {
+                    if (!s.name) return s;
+                    const { name, ...rest } = s;
+                    return rest;
+                  });
+              }}
+              error={!!fieldErrors.name}
+              helperText={fieldErrors.name}
+            />
           </Grid>
 
           <Grid size={{ xs: 6, md: 3 }}>
@@ -84,7 +168,17 @@ export default function PromotionDialogFriendly({ open, initial, onClose, onSave
               type="number"
               fullWidth
               value={priority}
-              onChange={(e) => setPriority(parseInt(e.target.value || '0', 10))}
+              onChange={(e) => {
+                setPriority(parseInt(e.target.value || '0', 10));
+                if (fieldErrors.priority)
+                  setFieldErrors((s) => {
+                    if (!s.priority) return s;
+                    const { priority, ...rest } = s;
+                    return rest;
+                  });
+              }}
+              error={!!fieldErrors.priority}
+              helperText={fieldErrors.priority}
             />
           </Grid>
 
@@ -119,7 +213,17 @@ export default function PromotionDialogFriendly({ open, initial, onClose, onSave
               placeholder="2025-02-01T00:00:00Z"
               fullWidth
               value={startAt ?? ''}
-              onChange={(e) => setStartAt(e.target.value || null)}
+              onChange={(e) => {
+                setStartAt(e.target.value || '');
+                if (fieldErrors.startAt)
+                  setFieldErrors((s) => {
+                    if (!s.startAt) return s;
+                    const { startAt, ...rest } = s;
+                    return rest;
+                  });
+              }}
+              error={!!fieldErrors.startAt}
+              helperText={fieldErrors.startAt}
             />
           </Grid>
 
@@ -129,19 +233,33 @@ export default function PromotionDialogFriendly({ open, initial, onClose, onSave
               placeholder="2025-03-01T00:00:00Z"
               fullWidth
               value={endAt ?? ''}
-              onChange={(e) => setEndAt(e.target.value || null)}
+              onChange={(e) => {
+                setEndAt(e.target.value || '');
+                if (fieldErrors.endAt)
+                  setFieldErrors((s) => {
+                    if (!s.endAt) return s;
+                    const { endAt, ...rest } = s;
+                    return rest;
+                  });
+              }}
+              error={!!fieldErrors.endAt}
+              helperText={fieldErrors.endAt}
             />
           </Grid>
 
           {/* Conditions (tree) */}
           <Grid size={{ xs: 12 }}>
-            <h3 style={{ margin: '16px 0 8px' }}>Conditions</h3>
+            <h3 style={{ margin: '16px 0 8px', color: whenHasErrors ? '#d32f2f' : undefined }}>
+              Conditions {whenHasErrors ? '• has errors' : ''}
+            </h3>
             <ConditionBuilder root={uiRoot} onChange={setUiRoot} />
           </Grid>
 
           {/* Action */}
           <Grid size={{ xs: 12 }}>
-            <h3 style={{ margin: '16px 0 8px' }}>Action</h3>
+            <h3 style={{ margin: '16px 0 8px', color: actionHasErrors ? '#d32f2f' : undefined }}>
+              Action {actionHasErrors ? '• has errors' : ''}
+            </h3>
             <ActionPicker action={action} onChange={setAction} />
           </Grid>
         </Grid>
@@ -156,6 +274,9 @@ export default function PromotionDialogFriendly({ open, initial, onClose, onSave
           onClick={async () => {
             setSaving(true);
             try {
+              resetValidation();
+
+              // Build DSL from UI first (these can throw)
               const when: WhenNode = buildWhenDsl(uiRoot);
               const actionNode: ActionNode = toActionDsl(action);
 
@@ -170,10 +291,20 @@ export default function PromotionDialogFriendly({ open, initial, onClose, onSave
                 action: actionNode,
               };
 
+              // Validate entire payload with Zod
+              const parsed = promotionUpsertSchema.safeParse(dto);
+              if (!parsed.success) {
+                applyZodErrors(parsed.error);
+                return;
+              }
+
               await onSaved(dto);
-            } catch (e) {
-              const msg = e instanceof Error ? e.message : 'Could not build promotion payload.';
-              showSnackbar(msg, 'error');
+              showSnackbar('Promotion saved', 'success');
+            } catch (e: any) {
+              if (!applyServerProblemFromError(e)) {
+                const msg = e instanceof Error ? e.message : 'Could not build promotion payload.';
+                showSnackbar(msg, 'error');
+              }
             } finally {
               setSaving(false);
             }
@@ -183,6 +314,7 @@ export default function PromotionDialogFriendly({ open, initial, onClose, onSave
           {saving ? 'Saving...' : 'Save'}
         </Button>
       </DialogActions>
+
       <FeedbackSnackbar
         open={snackbar.open}
         message={snackbar.message}

@@ -20,6 +20,8 @@ import type { PromotionUpsertDTO } from '@/models/Promotion';
 import type { ActionNode, WhenNode } from '@/models/promotion-dsl';
 
 import { actionSchema, whenSchema } from './friendly/validation/promotion-zod';
+import { parseProblemFromHttpError, problemSummary } from './problem-details';
+import { errorToString } from './utils';
 
 type Props = {
   open: boolean;
@@ -156,10 +158,12 @@ export default function PromotionDialogJson({ open, initial, onClose, onSaved }:
             try {
               await onSaved(dto);
             } catch (e) {
-              const msg = e instanceof Error ? e.message : 'Failed to save promotion.';
-              showSnackbar(msg, 'error');
-            } finally {
-              setSaving(false);
+              const p = parseProblemFromHttpError(e);
+              if (p) {
+                showSnackbar(problemSummary(p), 'error');
+              } else {
+                showSnackbar(errorToString(e), 'error');
+              }
             }
           }}
           disabled={!canSave}
