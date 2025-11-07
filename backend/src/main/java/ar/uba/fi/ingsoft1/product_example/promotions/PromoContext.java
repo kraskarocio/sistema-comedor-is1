@@ -14,8 +14,8 @@ public class PromoContext {
     private final Function<CategoryKey, Long> categoryIdResolver;
 
     public PromoContext(OffsetDateTime now, Set<String> segments,
-            List<CartItemView> items,
-            Function<CategoryKey, Long> categoryIdResolver) {
+                        List<CartItemView> items,
+                        Function<CategoryKey, Long> categoryIdResolver) {
         this.now = now;
         this.customerSegments = Set.copyOf(segments == null ? Set.of() : segments);
         this.items = List.copyOf(items);

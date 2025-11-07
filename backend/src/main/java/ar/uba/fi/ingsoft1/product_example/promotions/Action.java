@@ -58,8 +58,8 @@ public sealed interface Action
 
     /** Fixed off the whole cart, or just a single category (by id or name). */
     public record FixedOff(@PositiveOrZero int amountCents,
-            String scopeCategory,
-            @PositiveOrZero Integer capCents) implements Action {
+                           String scopeCategory,
+                           @PositiveOrZero Integer capCents) implements Action {
         @Override
         public int apply(PricingContext ctx) {
             int base = (scopeCategory == null)

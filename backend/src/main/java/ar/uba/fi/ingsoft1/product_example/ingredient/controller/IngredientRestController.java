@@ -97,11 +97,13 @@ public class IngredientRestController {
     @ApiResponse(responseCode = "403", description = "Forbidden - User does not have ADMIN privileges")
     @ApiResponse(responseCode = "404", description = "Ingredient not found")
     @PatchMapping("/{id}")
-    public Optional<IngredientDTO> updateProduct(
+    public ResponseEntity<IngredientDTO> updateProduct(
             @Parameter(description = "ID of the ingredient to update") @PathVariable Long id,
             @NonNull @RequestBody IngredientUpdateDTO data
     ) {
-        return ingredientService.updateIngredient(id, data);
+        return ingredientService.updateIngredient(id, data)
+                .map(ResponseEntity::ok)
+                .orElseGet(() -> ResponseEntity.notFound().build());
     }
 
     @Operation(
@@ -109,12 +111,15 @@ public class IngredientRestController {
             description = "Deletes an ingredient by its ID. " +
                     "Accessible only to users with the 'ADMIN' role."
     )
-    @ApiResponse(responseCode = "200", description = "Ingredient successfully deleted")
+    @ApiResponse(responseCode = "204", description = "Ingredient successfully deleted")
     @ApiResponse(responseCode = "403", description = "Forbidden - User does not have ADMIN privileges")
     @ApiResponse(responseCode = "404", description = "Ingredient not found")
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteIngredient(@PathVariable Long id) {
-        ingredientService.deleteIngredient(id);
-        return ResponseEntity.noContent().build();
+    public ResponseEntity<Void> deleteIngredient(
+            @Parameter(description = "ID of the ingredient to delete") @PathVariable Long id
+    ) {
+        return ingredientService.deleteIngredient(id)
+                .map(ingredient -> ResponseEntity.noContent().<Void>build())
+                .orElse(ResponseEntity.notFound().build());
     }
 }

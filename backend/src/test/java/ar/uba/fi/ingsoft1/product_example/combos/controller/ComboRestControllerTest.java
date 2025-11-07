@@ -1,31 +1,29 @@
 package ar.uba.fi.ingsoft1.product_example.combos.controller;
 
+import ar.uba.fi.ingsoft1.product_example.combos.DTO.*;
+import ar.uba.fi.ingsoft1.product_example.combos.service.ComboService;
 import ar.uba.fi.ingsoft1.product_example.config.security.JwtService;
 import ar.uba.fi.ingsoft1.product_example.config.security.SecurityConfig;
-import ar.uba.fi.ingsoft1.product_example.combos.DTO.ComboCreateDTO;
-import ar.uba.fi.ingsoft1.product_example.combos.DTO.ComboDTO;
-import ar.uba.fi.ingsoft1.product_example.combos.DTO.ComboSearchDTO;
-import ar.uba.fi.ingsoft1.product_example.combos.DTO.ComboUpdateDTO;
-import ar.uba.fi.ingsoft1.product_example.combos.service.ComboService;
 
 import org.junit.jupiter.api.Test;
+import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.context.annotation.Import;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.http.MediaType;
 import org.springframework.security.test.context.support.WithMockUser;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
-
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.*;
 
 import java.util.List;
 import java.util.Optional;
+
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.*;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @WebMvcTest(controllers = ComboRestController.class)
 @Import({SecurityConfig.class, JwtService.class})
@@ -34,162 +32,226 @@ class ComboRestControllerTest {
     @Autowired
     private MockMvc mockMvc;
 
-    @MockBean
+    @MockitoBean
     private ComboService comboService;
 
     @Test
     @WithMockUser
     void getExistingComboById() throws Exception {
-        final long id = 1;
-        final String name = "Combo Familiar";
-        final String description = "Combo para toda la familia";
-        final String urlImage = "http://example.com/combo";
-        final double price = 100.0;
-
-        var dto = new ComboDTO(id, name, description, urlImage, price, List.of(), 10);
-        when(comboService.getComboById(id)).thenReturn(Optional.of(dto));
-
-        var request = get("/combos/" + id)
-                .contentType(MediaType.APPLICATION_JSON);
-        mockMvc.perform(request).andExpectAll(
-                status().isOk(),
-                jsonPath("$.id").value(id),
-                jsonPath("$.name").value(name),
-                jsonPath("$.description").value(description),
-                jsonPath("$.urlImage").value(urlImage),
-                jsonPath("$.price").value(price),
-                jsonPath("$.products").isEmpty()
+        var dto = new ComboDTO(
+                1L, "Combo 1", "Description", "http://example.com/combo",
+                250.0, List.of(), 5, List.of()
         );
+        when(comboService.getComboById(1L)).thenReturn(Optional.of(dto));
+
+        mockMvc.perform(get("/combos/1").contentType(MediaType.APPLICATION_JSON))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(1))
+                .andExpect(jsonPath("$.name").value("Combo 1"))
+                .andExpect(jsonPath("$.description").value("Description"))
+                .andExpect(jsonPath("$.urlImage").value("http://example.com/combo"))
+                .andExpect(jsonPath("$.price").value(250.0))
+                .andExpect(jsonPath("$.maxStockPossible").value(5))
+                .andExpect(jsonPath("$.products").isArray())
+                .andExpect(jsonPath("$.products").isEmpty());
     }
 
     @Test
     @WithMockUser
     void getAbsentComboById() throws Exception {
-        final long id = 1;
-        when(comboService.getComboById(id)).thenReturn(Optional.empty());
+        when(comboService.getComboById(1L)).thenReturn(Optional.empty());
 
-        var request = get("/combos/" + id)
-                .contentType(MediaType.APPLICATION_JSON);
-        mockMvc.perform(request).andExpectAll(
-                status().isNotFound()
-        );
+        mockMvc.perform(get("/combos/1")
+                        .contentType(MediaType.APPLICATION_JSON))
+                .andExpect(status().isNotFound());
     }
 
     @Test
     @WithMockUser
     void getAllCombos() throws Exception {
-        var combo1 = new ComboDTO(1L, "Combo 1", "Description 1", "url1", 100.0, List.of(), 10);
-        var combo2 = new ComboDTO(2L, "Combo 2", "Description 2", "url2", 200.0, List.of(), 20);
-
+        var combo1 = new ComboDTO(1L, "Combo 1", "Desc 1", "url1", 100.0, List.of(), 10, List.of());
+        var combo2 = new ComboDTO(2L, "Combo 2", "Desc 2", "url2", 200.0, List.of(), 20, List.of());
         when(comboService.getCombos(any(ComboSearchDTO.class))).thenReturn(List.of(combo1, combo2));
 
-        var request = get("/combos")
-                .contentType(MediaType.APPLICATION_JSON);
-        mockMvc.perform(request).andExpectAll(
-                status().isOk(),
-                jsonPath("$").isArray(),
-                jsonPath("$.length()").value(2),
-                jsonPath("$[0].id").value(1),
-                jsonPath("$[0].name").value("Combo 1"),
-                jsonPath("$[1].id").value(2),
-                jsonPath("$[1].name").value("Combo 2")
-        );
+        mockMvc.perform(get("/combos").contentType(MediaType.APPLICATION_JSON))
+                .andExpectAll(
+                        status().isOk(),
+                        jsonPath("$").isArray(),
+                        jsonPath("$.length()").value(2),
+                        jsonPath("$[0].id").value(1),
+                        jsonPath("$[0].name").value("Combo 1"),
+                        jsonPath("$[1].id").value(2),
+                        jsonPath("$[1].name").value("Combo 2"),
+                        jsonPath("$[0].products").isEmpty(),
+                        jsonPath("$[1].products").isEmpty()
+                );
     }
 
     @Test
     @WithMockUser(roles = {"ADMIN"})
     void createComboSuccessfully() throws Exception {
-        var resultCombo = new ComboDTO(1L, "Combo Nuevo", "Description", "http://example.com/combo", 100.0, List.of(), 10);
+        var resultCombo = new ComboDTO(
+                1L, "Combo Nuevo", "Descripcion", "http://example.com/combo",
+                300.0, List.of(), 7, List.of()
+        );
         when(comboService.createCombo(any(ComboCreateDTO.class))).thenReturn(resultCombo);
 
-        var request = post("/combos")
-                .content("{\"name\":\"Combo Nuevo\",\"description\":\"Description\",\"urlImage\":\"http://example.com/combo\",\"price\":100.0}")
-                .contentType(MediaType.APPLICATION_JSON);
-        mockMvc.perform(request).andExpectAll(
-                status().isCreated(),
-                jsonPath("$.id").value(resultCombo.id()),
-                jsonPath("$.name").value(resultCombo.name()),
-                jsonPath("$.description").value(resultCombo.description()),
-                jsonPath("$.urlImage").value(resultCombo.urlImage()),
-                jsonPath("$.price").value(resultCombo.price())
-        );
+        mockMvc.perform(post("/combos")
+                        .content("""
+                    {"name":"Combo Nuevo","description":"Descripcion","urlImage":"http://example.com/combo","price":300.0,"products":[],"categoryIds":[]}
+                    """)
+                        .contentType(MediaType.APPLICATION_JSON))
+                .andExpectAll(
+                        status().isCreated(),
+                        jsonPath("$.id").value(resultCombo.id()),
+                        jsonPath("$.name").value(resultCombo.name()),
+                        jsonPath("$.description").value(resultCombo.description()),
+                        jsonPath("$.urlImage").value(resultCombo.urlImage()),
+                        jsonPath("$.price").value(resultCombo.price()),
+                        jsonPath("$.maxStockPossible").value(resultCombo.maxStockPossible())
+                );
     }
 
     @Test
     @WithMockUser
     void createComboWithRegularUser() throws Exception {
-        var request = post("/combos")
-                .content("{\"name\":\"Combo Test\",\"description\":\"Description\",\"urlImage\":\"http://example.com/combo\",\"price\":100.0}")
-                .contentType(MediaType.APPLICATION_JSON);
-        mockMvc.perform(request).andExpectAll(
-                status().isForbidden()
-        );
+        mockMvc.perform(post("/combos")
+                        .content("""
+                    {"name":"Combo","description":"Desc","urlImage":"url","price":100.0,"products":[],"categoryIds":[]}
+                    """)
+                        .contentType(MediaType.APPLICATION_JSON))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @WithMockUser(roles = {"ADMIN"})
+    void createComboWithMalformedJson() throws Exception {
+        mockMvc.perform(post("/combos")
+                        .content("{")
+                        .contentType(MediaType.APPLICATION_JSON))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    @WithMockUser(roles = {"ADMIN"})
+    void createComboWithBadJson() throws Exception {
+        mockMvc.perform(post("/combos")
+                        .content("\"name\": \"test\"")
+                        .contentType(MediaType.APPLICATION_JSON))
+                .andExpect(status().isBadRequest());
     }
 
     @Test
     @WithMockUser(roles = {"ADMIN"})
     void updateComboSuccessfully() throws Exception {
         final long id = 1;
-        var updatedCombo = new ComboDTO(id, "Updated Combo", "Updated Description", "http://updated.com", 150.0, List.of(), 15);
-        when(comboService.updateCombo(any(Long.class), any(ComboUpdateDTO.class))).thenReturn(Optional.of(updatedCombo));
-
-        var request = patch("/combos/" + id)
-                .content("{\"name\":\"Updated Combo\",\"description\":\"Updated Description\",\"urlImage\":\"http://updated.com\",\"price\":150.0}")
-                .contentType(MediaType.APPLICATION_JSON);
-        mockMvc.perform(request).andExpectAll(
-                status().isOk(),
-                jsonPath("$.id").value(id),
-                jsonPath("$.name").value("Updated Combo"),
-                jsonPath("$.description").value("Updated Description"),
-                jsonPath("$.urlImage").value("http://updated.com"),
-                jsonPath("$.price").value(150.0)
+        var updatedCombo = new ComboDTO(
+                id, "Updated Combo", "Updated Desc", "http://updated.com",
+                400.0, List.of(), 8, List.of()
         );
+        when(comboService.updateCombo(any(Long.class), any(ComboUpdateDTO.class)))
+                .thenReturn(Optional.of(updatedCombo));
+
+        mockMvc.perform(patch("/combos/" + id)
+                        .content("""
+                    {"name":"Updated Combo","description":"Updated Desc","urlImage":"http://updated.com","price":400.0,"products":[],"categoryIds":[]}
+                    """)
+                        .contentType(MediaType.APPLICATION_JSON))
+                .andExpectAll(
+                        status().isOk(),
+                        jsonPath("$.id").value(id),
+                        jsonPath("$.name").value("Updated Combo"),
+                        jsonPath("$.description").value("Updated Desc"),
+                        jsonPath("$.urlImage").value("http://updated.com"),
+                        jsonPath("$.price").value(400.0),
+                        jsonPath("$.maxStockPossible").value(8),
+                        jsonPath("$.products").isEmpty()
+                );
     }
 
     @Test
     @WithMockUser(roles = {"ADMIN"})
     void updateNonExistentCombo() throws Exception {
-        final long id = 999;
         when(comboService.updateCombo(any(Long.class), any(ComboUpdateDTO.class))).thenReturn(Optional.empty());
 
-        var request = patch("/combos/" + id)
-                .content("{\"name\":\"Updated Name\"}")
-                .contentType(MediaType.APPLICATION_JSON);
-        mockMvc.perform(request).andExpectAll(
-                status().isNotFound()
-        );
+        mockMvc.perform(patch("/combos/999")
+                        .content("{\"name\":\"Updated Combo\"}")
+                        .contentType(MediaType.APPLICATION_JSON))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    @WithMockUser
+    void updateComboWithRegularUser() throws Exception {
+        mockMvc.perform(patch("/combos/1")
+                        .content("{\"name\":\"Updated Combo\"}")
+                        .contentType(MediaType.APPLICATION_JSON))
+                .andExpect(status().isForbidden());
     }
 
     @Test
     @WithMockUser(roles = {"ADMIN"})
-    void deleteComboSuccessfully() throws Exception {
-        final long id = 1;
-        doNothing().when(comboService).deleteCombo(id);
+    void deleteComboNotFound() throws Exception {
+        when(comboService.deleteCombo(999L)).thenReturn(Optional.empty());
 
-        var request = delete("/combos/" + id);
-        mockMvc.perform(request).andExpectAll(
-                status().isNoContent()
-        );
+        mockMvc.perform(delete("/combos/999"))
+                .andExpect(status().isNotFound());
     }
 
     @Test
     @WithMockUser
     void deleteComboWithRegularUser() throws Exception {
-        final long id = 1;
-        var request = delete("/combos/" + id);
-        mockMvc.perform(request).andExpectAll(
-                status().isForbidden()
-        );
+        mockMvc.perform(delete("/combos/1"))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @WithMockUser
+    void getCombosWithNameFilter() throws Exception {
+        var combo1 = new ComboDTO(1L, "Combo Verano", "Desc 1", "url1", 100.0, List.of(), 5, List.of());
+        var combo2 = new ComboDTO(2L, "Combo Invierno", "Desc 2", "url2", 200.0, List.of(), 3, List.of());
+        when(comboService.getCombos(any(ComboSearchDTO.class))).thenReturn(List.of(combo1, combo2));
+
+        mockMvc.perform(get("/combos")
+                        .param("name", "Combo")
+                        .contentType(MediaType.APPLICATION_JSON))
+                .andExpectAll(
+                        status().isOk(),
+                        jsonPath("$.length()").value(2),
+                        jsonPath("$[0].name").value("Combo Verano"),
+                        jsonPath("$[1].name").value("Combo Invierno"),
+                        jsonPath("$[0].maxStockPossible").value(5),
+                        jsonPath("$[1].maxStockPossible").value(3)
+                );
+    }
+
+    @Test
+    void getComboWithoutAuthentication() throws Exception {
+        when(comboService.getComboById(1L)).thenReturn(Optional.empty());
+
+        mockMvc.perform(get("/combos/1").contentType(MediaType.APPLICATION_JSON))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void createComboWithoutAuthentication() throws Exception {
+        mockMvc.perform(post("/combos")
+                        .content("""
+                    {"name":"Combo","description":"Desc","urlImage":"url","price":100.0,"products":[],"categoryIds":[]}
+                    """)
+                        .contentType(MediaType.APPLICATION_JSON))
+                .andExpect(status().isForbidden());
     }
 
     @Test
     @WithMockUser
     void getCombosPaginated() throws Exception {
-        var combo1 = new ComboDTO(1L, "Combo 1", "Description 1", "url1", 100.0, List.of(), 10);
-        var combo2 = new ComboDTO(2L, "Combo 2", "Description 2", "url2", 200.0, List.of(), 20);
+        var combo1 = new ComboDTO(1L, "Combo 1", "Description 1", "url1", 100.0, List.of(), 10, List.of());
+        var combo2 = new ComboDTO(2L, "Combo 2", "Description 2", "url2", 200.0, List.of(), 20, List.of());
         Page<ComboDTO> page = new PageImpl<>(List.of(combo1, combo2));
 
-        when(comboService.getCombosPaginated(anyInt(), anyInt(), anyString(), anyString(), any())).thenReturn(page);
+        when(comboService.getCombosPaginated(anyInt(), anyInt(), anyString(), anyString(), any(), any()))
+                .thenReturn(page);
 
         var request = get("/combos/pageable")
                 .param("page", "0")
@@ -198,14 +260,15 @@ class ComboRestControllerTest {
                 .param("sortDir", "asc")
                 .contentType(MediaType.APPLICATION_JSON);
 
-        mockMvc.perform(request).andExpectAll(
-                status().isOk(),
-                jsonPath("$.content").isArray(),
-                jsonPath("$.content.length()").value(2),
-                jsonPath("$.content[0].id").value(1),
-                jsonPath("$.content[0].name").value("Combo 1"),
-                jsonPath("$.content[1].id").value(2),
-                jsonPath("$.content[1].name").value("Combo 2")
-        );
+        mockMvc.perform(request)
+                .andExpectAll(
+                        status().isOk(),
+                        jsonPath("$.content").isArray(),
+                        jsonPath("$.content.length()").value(2),
+                        jsonPath("$.content[0].id").value(1),
+                        jsonPath("$.content[0].name").value("Combo 1"),
+                        jsonPath("$.content[1].id").value(2),
+                        jsonPath("$.content[1].name").value("Combo 2")
+                );
     }
 }

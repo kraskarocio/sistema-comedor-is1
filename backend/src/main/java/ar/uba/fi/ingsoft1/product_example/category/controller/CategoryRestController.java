@@ -24,6 +24,7 @@ import java.util.Optional;
 @RequiredArgsConstructor
 @Tag(name = "Categories")
 public class CategoryRestController {
+
     private final CategoryService categoryService;
 
     @GetMapping
@@ -46,7 +47,7 @@ public class CategoryRestController {
     public ResponseEntity<CategoryDTO> getCategoryById(@PathVariable long id) {
         return categoryService.getCategoryById(id)
                 .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.status(HttpStatus.NOT_FOUND).build());
+                .orElse(ResponseEntity.notFound().build());
     }
 
     @PostMapping
@@ -58,15 +59,19 @@ public class CategoryRestController {
     }
 
     @PatchMapping("/{id}")
-    public Optional<CategoryDTO> updateCategory(
+    public ResponseEntity<CategoryDTO> updateCategory(
             @PathVariable Long id,
             @NonNull @RequestBody CategoryUpdateDTO data
     ) {
-        return categoryService.updateCategory(id, data);
+        return categoryService.updateCategory(id, data)
+                .map(ResponseEntity::ok)
+                .orElse(ResponseEntity.notFound().build());
     }
 
     @DeleteMapping("/{id}")
-    public Optional<CategoryDTO> deleteCategory(@PathVariable Long id) {
-        return categoryService.deleteCategory(id);
+    public ResponseEntity<Void> deleteCategory(@PathVariable Long id) {
+        return categoryService.deleteCategory(id)
+                .map(category -> ResponseEntity.noContent().<Void>build())
+                .orElse(ResponseEntity.notFound().build());
     }
 }
