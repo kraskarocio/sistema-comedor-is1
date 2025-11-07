@@ -1,13 +1,13 @@
 import AddIcon from '@mui/icons-material/Add';
 import RefreshIcon from '@mui/icons-material/Refresh';
 import {
+  Alert,
   Box,
   Button,
   Card,
   CardContent,
   CircularProgress,
   IconButton,
-  Snackbar,
   Stack,
   Tooltip,
   Typography,
@@ -16,37 +16,28 @@ import * as React from 'react';
 
 import { PromotionsTable } from '@/components/Promotions/PromotionTable';
 import { errorToString } from '@/components/Promotions/utils';
-import type { PromotionView } from '@/models/Promotion';
-import { useDeletePromotionMutation, usePromotionsListQuery } from '@/services/usePromotionsQueries';
+import { usePromotionsListQuery } from '@/services/usePromotionsQueries';
 
 type Props = {
   onClickNew: () => void;
   onClickNewJson: () => void;
   onClickEdit: (id: number) => void;
   onClickEditJson: (id: number) => void;
+  onDelete: (id: number) => Promise<void>;
+  deletePending?: boolean;
 };
 
-export default function PromotionsScreen({ onClickNew, onClickNewJson, onClickEdit, onClickEditJson }: Props) {
+export default function PromotionsScreen({
+  onClickNew,
+  onClickNewJson,
+  onClickEdit,
+  onClickEditJson,
+  onDelete,
+  deletePending = false,
+}: Props) {
   const { data: items = [], isLoading, isError, error, refetch } = usePromotionsListQuery();
-  const deleteMutation = useDeletePromotionMutation();
 
-  const [snack, setSnack] = React.useState<string | null>(null);
   const [busyId, setBusyId] = React.useState<number | null>(null);
-  const [localError, setLocalError] = React.useState<string | null>(null);
-
-  const onDelete = async (p: PromotionView) => {
-    try {
-      setBusyId(p.id);
-      await deleteMutation.mutateAsync(p.id);
-      setSnack('Promotion deleted');
-    } catch (e) {
-      setLocalError(errorToString(e));
-    } finally {
-      setBusyId(null);
-    }
-  };
-
-  const queryErrorText = isError ? errorToString(error) : null;
 
   return (
     <Box sx={{ p: 2 }}>
@@ -72,6 +63,12 @@ export default function PromotionsScreen({ onClickNew, onClickNewJson, onClickEd
         </Stack>
       </Stack>
 
+      {isError && (
+        <Alert severity="error" sx={{ mb: 2 }}>
+          {errorToString(error)}
+        </Alert>
+      )}
+
       <Card variant="outlined">
         <CardContent sx={{ p: 0 }}>
           {isLoading ? (
@@ -83,21 +80,20 @@ export default function PromotionsScreen({ onClickNew, onClickNewJson, onClickEd
               items={items}
               onEdit={(p) => onClickEdit(p.id)}
               onEditJson={(p) => onClickEditJson(p.id)}
-              onDelete={onDelete}
-              deletePending={deleteMutation.isPending}
+              onDelete={async (p) => {
+                setBusyId(p.id);
+                try {
+                  await onDelete(p.id);
+                } finally {
+                  setBusyId(null);
+                }
+              }}
+              deletePending={deletePending}
               busyId={busyId}
             />
           )}
         </CardContent>
       </Card>
-
-      <Snackbar open={!!snack} autoHideDuration={2500} onClose={() => setSnack(null)} message={snack ?? ''} />
-      <Snackbar
-        open={!!(localError || queryErrorText)}
-        autoHideDuration={4000}
-        onClose={() => setLocalError(null)}
-        message={localError ?? queryErrorText ?? ''}
-      />
     </Box>
   );
 }
