@@ -1,24 +1,26 @@
 import { ArrowBackIosNew, ArrowForwardIos } from '@mui/icons-material';
-import { Box, CardMedia, Container, IconButton, Skeleton, Typography } from '@mui/material';
+import { Alert, Box, CardMedia, Container, IconButton, Skeleton, Typography } from '@mui/material';
 import MobileStepper from '@mui/material/MobileStepper';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
-//import { usePromotionsListQuery } from "@/services/usePromotionsQueries";
-
-import mockData from '@/mocks/promotions.json';
+//import mockData from '@/mocks/promotions.json';
+import { usePromotionsListQuery } from '@/services/usePromotionsQueries';
 
 // o donde lo tengas
 
 //type Props = {
 //  //onOpenDetail?: (id: number) => void;
 //};
+//
+
+const isHttpUrl = (s: unknown): s is string => typeof s === 'string' && /^https?:\/\//i.test(s);
 
 export function PromotionCarousel() {
-  //const { data, isLoading, isError, error } = usePromotionsListQuery();
+  const { data, isLoading, isError, error } = usePromotionsListQuery();
   //
   //const theme = useTheme();
-  const data = { items: mockData };
-  const isLoading = false;
+  // const data = { items: mockData };
+  // const isLoading = false;
 
   // Breakpoints responsivos de MUI
   //const isXs = useMediaQuery(theme.breakpoints.down('sm'));
@@ -36,22 +38,20 @@ export function PromotionCarousel() {
   //  return 4;
   //}, [isXs, isSm, isMd, isLg]);
   //
-
+  const slides = useMemo(
+    () =>
+      (data ?? []).filter((p) => isHttpUrl(p.urlImage)).map((p) => ({ id: p.id, name: p.name, urlImage: p.urlImage! })),
+    [data],
+  );
   const itemsPerPage = 1;
 
   const [pageIndex, setPageIndex] = useState(0);
-
   useEffect(() => {
-    const preloadNext = () => {
-      const nextIndex = Math.min(pageIndex + 1, data.items.length - 1);
-      const nextItem = data.items[nextIndex];
-      if (nextItem) {
-        const img = new Image();
-        img.src = nextItem.urlImage;
-      }
-    };
-    preloadNext();
-  }, [pageIndex, data.items]);
+    if (slides.length === 0) return;
+    const next = Math.min(pageIndex + 1, slides.length - 1);
+    const img = new Image();
+    img.src = slides[next].urlImage;
+  }, [pageIndex, slides]);
 
   if (isLoading) {
     return (
@@ -65,34 +65,31 @@ export function PromotionCarousel() {
     );
   }
 
-  //if (isError) {
-  //  return (
-  //    <Container maxWidth="lg" sx={{ py: 4 }}>
-  //      <Alert severity="error">
-  //        {error instanceof Error ? error.message : 'Oops, something went wrong'}
-  //      </Alert>
-  //    </Container>
-  //  );
-  //}
+  if (isError) {
+    return (
+      <Container maxWidth="lg" sx={{ py: 4 }}>
+        <Alert severity="error">{error instanceof Error ? error.message : 'Oops, something went wrong'}</Alert>
+      </Container>
+    );
+  }
 
-  if (!data || data.items.length === 0) {
+  if (slides.length === 0) {
     return (
       <Container maxWidth="lg" sx={{ py: 6 }}>
         <Box sx={{ textAlign: 'center' }}>
           <Typography variant="h6" gutterBottom>
-            No items match your filters.
+            No promotions with images to show.
           </Typography>
           <Typography variant="body2" color="text.secondary">
-            Try adjusting the filters or search.
+            Add a promotion image to feature it here.
           </Typography>
         </Box>
       </Container>
     );
   }
-
-  const startIndex = pageIndex * itemsPerPage;
-  const visibleItems = data.items;
-  const maxSteps = Math.ceil(data.items.length / itemsPerPage);
+  const maxSteps = Math.ceil(slides.length / itemsPerPage);
+  const canPrev = pageIndex > 0;
+  const canNext = pageIndex < maxSteps - 1;
 
   return (
     <Box sx={{ py: 3, position: 'relative', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
@@ -106,7 +103,7 @@ export function PromotionCarousel() {
           overflow: 'hidden',
         }}
       >
-        <IconButton onClick={() => setPageIndex(Math.max(pageIndex - 1, 0))} disabled={pageIndex === 0}>
+        <IconButton onClick={() => setPageIndex((i) => Math.max(i - 1, 0))} disabled={!canPrev}>
           <ArrowBackIosNew />
         </IconButton>
 
@@ -121,7 +118,7 @@ export function PromotionCarousel() {
           }}
         >
           <Box
-            key={visibleItems[pageIndex].id}
+            key={slides[pageIndex].id}
             sx={{
               flex: `1 1 calc(${100 / itemsPerPage}% - 16px)`,
               maxWidth: `${100 / itemsPerPage}%`,
@@ -131,19 +128,14 @@ export function PromotionCarousel() {
           >
             <CardMedia
               component="img"
-              image={visibleItems[pageIndex].urlImage}
-              alt={visibleItems[pageIndex].name}
-              sx={{
-                objectFit: 'cover',
-              }}
+              image={slides[pageIndex].urlImage}
+              alt={slides[pageIndex].name}
+              sx={{ objectFit: 'cover' }}
             />
           </Box>
         </Box>
 
-        <IconButton
-          onClick={() => setPageIndex(Math.min(pageIndex + 1, maxSteps - 1))}
-          disabled={startIndex + itemsPerPage >= data.items.length}
-        >
+        <IconButton onClick={() => setPageIndex((i) => Math.min(i + 1, maxSteps - 1))} disabled={!canNext}>
           <ArrowForwardIos />
         </IconButton>
       </Box>
