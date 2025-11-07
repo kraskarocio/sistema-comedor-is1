@@ -112,14 +112,14 @@ export const dayOfWeekIn: BlockDef<DayOfWeekVal> = {
 
 // ---- registry export ----
 export const predicateBlocks = {
-  [subtotalGe.id]: subtotalGe,
-  [categoriesContains.id]: categoriesContains,
-  [segmentIn.id]: segmentIn,
-  [dateBetween.id]: dateBetween,
-  [itemInCategory.id]: itemInCategory,
-  [itemCountInCategoryAtLeast.id]: itemCountInCategoryAtLeast,
-  [itemUnitsInCategoryAtLeast.id]: itemUnitsInCategoryAtLeast,
-  [dayOfWeekIn.id]: dayOfWeekIn,
+  subtotal_ge: subtotalGe,
+  categories_contains: categoriesContains,
+  segment_in: segmentIn,
+  date_between: dateBetween,
+  item_in_category: itemInCategory,
+  item_count_in_category_at_least: itemCountInCategoryAtLeast,
+  item_units_in_category_at_least: itemUnitsInCategoryAtLeast,
+  day_of_week_in: dayOfWeekIn,
 } as const;
 
 export const allBlockOptions = Object.values(predicateBlocks).map((b) => ({
