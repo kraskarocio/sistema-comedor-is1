@@ -30,7 +30,7 @@ import { defaultActionSelection, defaultWhenUiRoot } from './ui/defaults';
 import type { ActionSelection } from './ui/types';
 import { promotionUpsertSchema } from './validation/promotion-upsert-zod';
 
-type FieldErrors = Partial<Record<'name' | 'priority' | 'startAt' | 'endAt', string>>;
+type FieldErrors = Partial<Record<'name' | 'priority' | 'startAt' | 'endAt' | 'urlImage', string>>;
 
 type Props = {
   open: boolean;
@@ -45,6 +45,7 @@ export default function PromotionDialogFriendly({ open, initial, onClose, onSave
   const [priority, setPriority] = React.useState(initial.priority ?? 100);
   const [active, setActive] = React.useState(initial.active ?? true);
   const [combiningMode, setCombiningMode] = React.useState<CombiningMode>(initial.combiningMode ?? 'STACKABLE');
+  const [urlImage, setUrlImage] = React.useState<string>(initial.urlImage ?? '');
   const [startAt, setStartAt] = React.useState<string>(initial.startAt ?? '');
 
   const [endAt, setEndAt] = React.useState<string>(initial.endAt ?? '');
@@ -69,6 +70,7 @@ export default function PromotionDialogFriendly({ open, initial, onClose, onSave
       ...(field.priority ? { priority: field.priority } : {}),
       ...(field.startAt ? { startAt: field.startAt } : {}),
       ...(field.endAt ? { endAt: field.endAt } : {}),
+      ...(field.urlImage ? { urlImage: field.urlImage } : {}),
     }));
     setWhenHasErrors(whenErr);
     setActionHasErrors(actionErr);
@@ -91,7 +93,7 @@ export default function PromotionDialogFriendly({ open, initial, onClose, onSave
 
     err.issues.forEach((issue) => {
       const head = issue.path[0];
-      if (head === 'name' || head === 'priority' || head === 'startAt' || head === 'endAt') {
+      if (head === 'name' || head === 'priority' || head === 'startAt' || head === 'endAt' || head === 'urlImage') {
         if (!next[head]) next[head] = issue.message;
       } else if (head === 'when') {
         wErr = true;
@@ -130,6 +132,7 @@ export default function PromotionDialogFriendly({ open, initial, onClose, onSave
     setPriority(initial.priority ?? 100);
     setActive(initial.active ?? true);
     setCombiningMode(initial.combiningMode ?? 'STACKABLE');
+    setUrlImage(initial.urlImage ?? '');
     setStartAt(initial.startAt ?? '');
     setEndAt(initial.endAt ?? '');
     setUiRoot(initial.when ? fromWhenDslSafe(initial.when as WhenNode) : defaultWhenUiRoot());
@@ -187,6 +190,26 @@ export default function PromotionDialogFriendly({ open, initial, onClose, onSave
             <FormControlLabel
               control={<Switch checked={active} onChange={(e) => setActive(e.target.checked)} />}
               label="Active"
+            />
+          </Grid>
+
+          <Grid size={{ xs: 12, md: 12 }}>
+            <TextField
+              label="Image URL"
+              placeholder="https://…"
+              fullWidth
+              value={urlImage}
+              onChange={(e) => {
+                setUrlImage(e.target.value);
+                if (fieldErrors.urlImage)
+                  setFieldErrors((s) => {
+                    if (!s.urlImage) return s;
+                    const { urlImage, ...rest } = s;
+                    return rest;
+                  });
+              }}
+              error={!!fieldErrors.urlImage}
+              helperText={fieldErrors.urlImage}
             />
           </Grid>
 
@@ -286,6 +309,7 @@ export default function PromotionDialogFriendly({ open, initial, onClose, onSave
                 priority,
                 active,
                 combiningMode,
+                urlImage,
                 startAt,
                 endAt,
                 when,
