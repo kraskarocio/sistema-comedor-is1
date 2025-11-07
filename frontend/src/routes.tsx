@@ -15,6 +15,8 @@ import { DecodedToken, TokenContextData } from '@/services/TokenContext';
 
 import { UserRole } from './common/constants';
 import { MyOrdersScreen } from './screens/MyOrdersScreen';
+import { CategoryAdminScreen } from './screens/admin/CategoryAdminScreen';
+import { CategoryCreateAdminScreen } from './screens/admin/CategoryCreateAdminScreen';
 import { ComboAdminScreen } from './screens/admin/ComboAdminScreen';
 import { ComboCreateAdminScreen } from './screens/admin/ComboCreateAdminScreen';
 import { EmployeeAdminScreen } from './screens/admin/EmployeeAdminScreen';
@@ -64,6 +66,8 @@ export const ROUTES: Routes = {
       { path: '/admin/combos/add', component: <ComboCreateAdminScreen /> },
       { path: '/admin/employees', component: <EmployeeAdminScreen /> },
       { path: '/admin/employees/add', component: <EmployeeCreateAdminScreen /> },
+      { path: '/admin/categories', component: <CategoryAdminScreen /> },
+      { path: '/admin/categories/add', component: <CategoryCreateAdminScreen /> },
       { path: '/products/:id', component: (params: Record<string, string>) => <ProductDetailScreen id={params.id!} /> },
       { path: '/combos', component: <ComboListScreen /> },
       { path: '/combos/:id', component: (params: Record<string, string>) => <ComboDetailScreen id={params.id!} /> },

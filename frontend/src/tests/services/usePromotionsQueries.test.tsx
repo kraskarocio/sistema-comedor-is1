@@ -1,16 +1,18 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { renderHook, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { renderHook, waitFor } from '@testing-library/react';
 import { ReactNode } from 'react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import type { PromotionPatchDTO, PromotionUpsertDTO, PromotionView } from '@/models/Promotion';
+import { HttpError, useAuthedFetch } from '@/services/useAuthedFetch';
+
 import {
-  usePromotionsListQuery,
   useCreatePromotionMutation,
-  useUpdatePromotionMutation,
-  usePatchPromotionMutation,
   useDeletePromotionMutation,
+  usePatchPromotionMutation,
+  usePromotionsListQuery,
+  useUpdatePromotionMutation,
 } from '../../services/usePromotionsQueries';
-import { useAuthedFetch, HttpError } from '@/services/useAuthedFetch';
-import type { PromotionView, PromotionUpsertDTO, PromotionPatchDTO } from '@/models/Promotion';
 
 vi.mock('@/services/useAuthedFetch', () => ({
   useAuthedFetch: vi.fn(),
@@ -59,8 +61,22 @@ describe('usePromotionQueries', () => {
   describe('usePromotionsListQuery', () => {
     it('debe obtener la lista de promociones sin filtro de fecha', async () => {
       const mockPromotions: PromotionView[] = [
-        { id: 1, name: 'Promo 1', description: 'Desc 1', startDate: '2024-01-01', endDate: '2024-12-31', discountPercentage: 10 },
-        { id: 2, name: 'Promo 2', description: 'Desc 2', startDate: '2024-02-01', endDate: '2024-11-30', discountPercentage: 20 },
+        {
+          id: 1,
+          name: 'Promo 1',
+          description: 'Desc 1',
+          startDate: '2024-01-01',
+          endDate: '2024-12-31',
+          discountPercentage: 10,
+        },
+        {
+          id: 2,
+          name: 'Promo 2',
+          description: 'Desc 2',
+          startDate: '2024-02-01',
+          endDate: '2024-11-30',
+          discountPercentage: 20,
+        },
       ];
 
       mockDoFetchJSON.mockResolvedValue(mockPromotions);
@@ -77,7 +93,14 @@ describe('usePromotionQueries', () => {
 
     it('debe obtener la lista de promociones con filtro de fecha', async () => {
       const mockPromotions: PromotionView[] = [
-        { id: 1, name: 'Promo 1', description: 'Desc 1', startDate: '2024-01-01', endDate: '2024-12-31', discountPercentage: 10 },
+        {
+          id: 1,
+          name: 'Promo 1',
+          description: 'Desc 1',
+          startDate: '2024-01-01',
+          endDate: '2024-12-31',
+          discountPercentage: 10,
+        },
       ];
       const atDate = '2024-06-15';
 
@@ -105,9 +128,7 @@ describe('usePromotionQueries', () => {
 
       await waitFor(() => expect(result.current.isSuccess).toBe(true));
 
-      expect(mockDoFetchJSON).toHaveBeenCalledWith(
-        'http://localhost:3000/api/promotions?at=2024-06-15%2010%3A30%3A00'
-      );
+      expect(mockDoFetchJSON).toHaveBeenCalledWith('http://localhost:3000/api/promotions?at=2024-06-15%2010%3A30%3A00');
     });
 
     it('debe manejar errores del servidor (5xx) y reintentar hasta 2 veces', async () => {
@@ -307,14 +328,16 @@ describe('usePromotionQueries', () => {
         discountPercentage: 25,
       };
 
-      const initialPromotions: PromotionView[] = [{ 
-        id: 5, 
-        name: 'Old', 
-        description: 'Old', 
-        startDate: '2024-01-01', 
-        endDate: '2024-12-31', 
-        discountPercentage: 10 
-      }];
+      const initialPromotions: PromotionView[] = [
+        {
+          id: 5,
+          name: 'Old',
+          description: 'Old',
+          startDate: '2024-01-01',
+          endDate: '2024-12-31',
+          discountPercentage: 10,
+        },
+      ];
       const updatedPromotion: PromotionView = { id: 5, ...updateData };
       const refetchedPromotions: PromotionView[] = [updatedPromotion];
 
@@ -404,15 +427,24 @@ describe('usePromotionQueries', () => {
         name: 'Nuevo nombre',
       };
 
-      const initialPromotions: PromotionView[] = [{ 
-        id: 3, 
-        name: 'Old', 
-        description: 'Desc', 
-        startDate: '2024-01-01', 
-        endDate: '2024-12-31', 
-        discountPercentage: 10 
-      }];
-      const patchedPromotion = { id: 3, name: 'Nuevo nombre', description: 'Desc', startDate: '2024-01-01', endDate: '2024-12-31', discountPercentage: 10 };
+      const initialPromotions: PromotionView[] = [
+        {
+          id: 3,
+          name: 'Old',
+          description: 'Desc',
+          startDate: '2024-01-01',
+          endDate: '2024-12-31',
+          discountPercentage: 10,
+        },
+      ];
+      const patchedPromotion = {
+        id: 3,
+        name: 'Nuevo nombre',
+        description: 'Desc',
+        startDate: '2024-01-01',
+        endDate: '2024-12-31',
+        discountPercentage: 10,
+      };
       const refetchedPromotions: PromotionView[] = [patchedPromotion];
 
       mockDoFetchJSON
@@ -478,14 +510,16 @@ describe('usePromotionQueries', () => {
     });
 
     it('debe invalidar la query list después de eliminar', async () => {
-      const initialPromotions: PromotionView[] = [{ 
-        id: 7, 
-        name: 'To Delete', 
-        description: 'Desc', 
-        startDate: '2024-01-01', 
-        endDate: '2024-12-31', 
-        discountPercentage: 10 
-      }];
+      const initialPromotions: PromotionView[] = [
+        {
+          id: 7,
+          name: 'To Delete',
+          description: 'Desc',
+          startDate: '2024-01-01',
+          endDate: '2024-12-31',
+          discountPercentage: 10,
+        },
+      ];
       const refetchedPromotions: PromotionView[] = [];
 
       mockDoFetchJSON

@@ -83,10 +83,7 @@ export function useDecodedToken() {
 export function useHandleResponse() {
   const { mutate } = useRefresh();
 
-  return async function handleResponse<T>(
-    response: Response,
-    parse: (json: unknown) => T
-  ): Promise<T> {
+  return async function handleResponse<T>(response: Response, parse: (json: unknown) => T): Promise<T> {
     const { status, ok } = response;
 
     if (status === 401) {
@@ -103,7 +100,6 @@ export function useHandleResponse() {
     return parse(data);
   };
 }
-
 
 // Verificas si ya estás logueado previamente
 const getInitialTokenState = (): TokenContextData => {

@@ -1,18 +1,17 @@
-import { useMemo, useState } from "react";
-import { useLocation } from "wouter";
+import { Container } from '@mui/material';
+import Divider from '@mui/material/Divider';
+import { useMemo, useState } from 'react';
+import { useLocation } from 'wouter';
 
+import { PromotionCarouselSection } from '@/components/PromotionCarousel/PromotionCarouselSection';
 import { CommonClientLayout } from '@/layouts/CommonClientLayout/CommonClientLayout';
 
 //import { MarketeableCarousel} from '../components/MarketeableCarousel/MarketeableCarrousel';
 import { MarketeableCarouselSection } from '../components/MarketeableCarousel/MarketeableCarouselSection';
 import type { MarketeableFilters } from '../models/Marketeable';
-import { Container } from "@mui/material";
-
-import Divider from '@mui/material/Divider';
-import { PromotionCarouselSection } from "@/components/PromotionCarousel/PromotionCarouselSection";
 
 export function PrincipalMenuScreen() {
-	const q = "";
+  const q = '';
   const [, navigate] = useLocation();
   const [page, setPage] = useState(1);
 
@@ -39,24 +38,24 @@ export function PrincipalMenuScreen() {
   return (
     <CommonClientLayout title="Menu">
       <Container maxWidth="lg" sx={{ py: 3 }}>
-				<PromotionCarouselSection />
-				<Divider />
-					<MarketeableCarouselSection 
-						endpoint="products" 
-						filters={filters} 
-						onOpenDetail={openDetailProducts} 
-						title="Products" 
-						onMore={moreProducts}
-					/>
-				<Divider />
-					<MarketeableCarouselSection 
-						endpoint="combos" 
-						filters={filters} 
-						onOpenDetail={openDetailCombos} 
-						title="Combos" 
-						onMore={moreCombos}
-					/>
-			</Container>
+        <PromotionCarouselSection />
+        <Divider />
+        <MarketeableCarouselSection
+          endpoint="products"
+          filters={filters}
+          onOpenDetail={openDetailProducts}
+          title="Products"
+          onMore={moreProducts}
+        />
+        <Divider />
+        <MarketeableCarouselSection
+          endpoint="combos"
+          filters={filters}
+          onOpenDetail={openDetailCombos}
+          title="Combos"
+          onMore={moreCombos}
+        />
+      </Container>
     </CommonClientLayout>
   );
 }

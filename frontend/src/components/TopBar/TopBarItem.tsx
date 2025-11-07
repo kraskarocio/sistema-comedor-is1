@@ -1,7 +1,7 @@
 // src/components/TopBar/types.ts
-import type { ButtonProps, IconButtonProps } from "@mui/material";
-import type { SxProps, Theme } from "@mui/material/styles";
-import * as React from "react";
+import type { ButtonProps, IconButtonProps } from '@mui/material';
+import type { SxProps, Theme } from '@mui/material/styles';
+import * as React from 'react';
 
 type BaseItem = {
   /** stable key for React lists */
@@ -22,28 +22,28 @@ type ActionTarget = LinkTarget | ClickTarget;
 
 export type TopBarButtonItem = BaseItem &
   ActionTarget & {
-    kind: "button";
+    kind: 'button';
     label: string;
     startIcon?: React.ReactNode;
     endIcon?: React.ReactNode;
-    color?: ButtonProps["color"]; // e.g. "inherit" for AppBar
-    variant?: ButtonProps["variant"]; // "text" | "outlined" | "contained"
-    size?: ButtonProps["size"];
+    color?: ButtonProps['color']; // e.g. "inherit" for AppBar
+    variant?: ButtonProps['variant']; // "text" | "outlined" | "contained"
+    size?: ButtonProps['size'];
     disabled?: boolean;
   };
 
 export type TopBarIconItem = BaseItem &
   ActionTarget & {
-    kind: "icon";
+    kind: 'icon';
     icon: React.ReactNode;
-    "aria-label": string;
-    color?: IconButtonProps["color"];
-    size?: IconButtonProps["size"];
+    'aria-label': string;
+    color?: IconButtonProps['color'];
+    size?: IconButtonProps['size'];
     disabled?: boolean;
   };
 
 export type TopBarCustomItem = BaseItem & {
-  kind: "custom";
+  kind: 'custom';
   node: React.ReactNode;
 };
 

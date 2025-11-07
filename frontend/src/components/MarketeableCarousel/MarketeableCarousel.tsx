@@ -1,12 +1,12 @@
-import { Alert, Box, Container, Skeleton, Typography, IconButton, useMediaQuery, useTheme } from "@mui/material";
 import { ArrowBackIosNew, ArrowForwardIos } from '@mui/icons-material';
-import { useState, useMemo } from "react";
-
-import type { MarketeableFilters } from "@/models/Marketeable";
-import { MarketeableCard } from "../MarketeableCard/MarketeableCard";
-import { Endpoint, useMarketeableList } from "@/services/MenuService";
-
+import { Alert, Box, Container, IconButton, Skeleton, Typography, useMediaQuery, useTheme } from '@mui/material';
 import MobileStepper from '@mui/material/MobileStepper';
+import { useMemo, useState } from 'react';
+
+import type { MarketeableFilters } from '@/models/Marketeable';
+import { Endpoint, useMarketeableList } from '@/services/MenuService';
+
+import { MarketeableCard } from '../MarketeableCard/MarketeableCard';
 
 type Props = {
   endpoint: Endpoint;
@@ -48,9 +48,7 @@ export function MarketeableCarousel({ endpoint, filters, onOpenDetail }: Props) 
   if (isError) {
     return (
       <Container maxWidth="lg" sx={{ py: 4 }}>
-        <Alert severity="error">
-          {error instanceof Error ? error.message : 'Oops, something went wrong'}
-        </Alert>
+        <Alert severity="error">{error instanceof Error ? error.message : 'Oops, something went wrong'}</Alert>
       </Container>
     );
   }
@@ -59,8 +57,12 @@ export function MarketeableCarousel({ endpoint, filters, onOpenDetail }: Props) 
     return (
       <Container maxWidth="lg" sx={{ py: 6 }}>
         <Box sx={{ textAlign: 'center' }}>
-          <Typography variant="h6" gutterBottom>No items to show.</Typography>
-          <Typography variant="body2" color="text.secondary">Try again later.</Typography>
+          <Typography variant="h6" gutterBottom>
+            No items match your filters.
+          </Typography>
+          <Typography variant="body2" color="text.secondary">
+            Try adjusting the filters or search.
+          </Typography>
         </Box>
       </Container>
     );
@@ -82,10 +84,7 @@ export function MarketeableCarousel({ endpoint, filters, onOpenDetail }: Props) 
           overflow: 'hidden',
         }}
       >
-        <IconButton
-          onClick={() => setPageIndex(Math.max(pageIndex - 1, 0))}
-          disabled={pageIndex === 0}
-        >
+        <IconButton onClick={() => setPageIndex(Math.max(pageIndex - 1, 0))} disabled={pageIndex === 0}>
           <ArrowBackIosNew />
         </IconButton>
 
@@ -99,7 +98,7 @@ export function MarketeableCarousel({ endpoint, filters, onOpenDetail }: Props) 
             overflow: 'visible',
           }}
         >
-          {visibleItems.map(item => (
+          {visibleItems.map((item) => (
             <Box
               key={item.id}
               sx={{
@@ -109,10 +108,7 @@ export function MarketeableCarousel({ endpoint, filters, onOpenDetail }: Props) 
                 flexDirection: 'column',
               }}
             >
-              <MarketeableCard
-                marketeable={item}
-                onClick={() => onOpenDetail?.(item.id)}
-              />
+              <MarketeableCard marketeable={item} onClick={() => onOpenDetail?.(item.id)} />
             </Box>
           ))}
         </Box>

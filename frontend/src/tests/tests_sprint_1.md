@@ -8,6 +8,7 @@ As an unregistered student, I want to register in the system so I can access caf
 **Component/Endpoint:** Registration Form (`Register.tsx`)
 
 ### Test 1: Successful registration
+
 - **Test Data:**
   - Name: Juan
   - Last Name: Pérez
@@ -24,15 +25,18 @@ As an unregistered student, I want to register in the system so I can access caf
 - **Expected Result:** User created, welcome message visible
 
 ### Test 2: Invalid email
+
 - **Test Data:** email: "juanperez.com"
 - **Steps:** Fill in form with invalid email
 - **Expected Result:** Error message under email field
 
 ### Test 3: Invalid password
+
 - **Test Data:** password: "123"
 - **Expected Result:** Error message under password field
 
 ### Test 4: Existing email
+
 - **Test Data:** email: "existente@test.com"
 - **Expected Result:** Error message “Email already exists”
 
@@ -43,7 +47,8 @@ As an unregistered student, I want to register in the system so I can access caf
 **Component/Endpoint:** Login Form (`Login.tsx`)
 
 ### Test 1: Successful login
-- **Test Data:** email: juan.perez@test.com, password: Password123  
+
+- **Test Data:** email: juan.perez@test.com, password: Password123
 - **Steps:**
   1. Open login form
   2. Enter email and password
@@ -51,21 +56,26 @@ As an unregistered student, I want to register in the system so I can access caf
 - **Expected Result:** Redirected to main screen, JWT generated and stored in memory/localStorage
 
 ### Test 2: Invalid email
+
 - **Test Data:** email: "juanperez.com"
 - **Expected Result:** Error message under email field
 
 ### Test 3: Empty password
+
 - **Expected Result:** Error message under password field
 
 ### Test 4: Unregistered user
+
 - **Test Data:** email: "noexiste@test.com"
 - **Expected Result:** Error message “User not registered”
 
 ### Test 5: Incorrect password
+
 - **Test Data:** password: "WrongPass123"
 - **Expected Result:** Error message “Incorrect password”
 
 ### Test 6: Logout
+
 - **Steps:**
   1. Click “Logout” button
 - **Expected Result:** Redirected to login, JWT deleted, access to protected routes restricted

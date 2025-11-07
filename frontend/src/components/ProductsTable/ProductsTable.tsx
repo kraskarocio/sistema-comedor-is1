@@ -13,6 +13,7 @@ import { ProductEditAdminScreen } from '@/screens/admin/ProductEditAdminScreen';
 import { usePaginatedProducts, useProductDelete } from '@/services/ProductServices';
 import { formatPrice } from '@/utils/formatter';
 
+import { CategoryScrollableSectionVertical } from '../ScrollableCategorySection/ScrollableCategorySectionVertical';
 import { ActionsTable } from './ActionsTable';
 import { Pagination } from './Pagination';
 import { TableHeader } from './TableHeader';
@@ -87,6 +88,9 @@ export function ProductsTable() {
                     </TableCell>
                     <TableCell align="right">{formatPrice(row.price)}</TableCell>
                     <TableCell align="right">{row.maxStockPossible}</TableCell>
+                    <TableCell align="right">
+                      <CategoryScrollableSectionVertical categories={row.categories} />
+                    </TableCell>
                     <ActionsTable
                       typeItem={'product'}
                       row={row}

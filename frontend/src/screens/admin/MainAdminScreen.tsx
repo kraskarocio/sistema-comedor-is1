@@ -9,6 +9,7 @@ const adminLinks = [
   { label: 'Ingredients', path: '/admin/ingredients' },
   { label: 'Products', path: '/admin/products' },
   { label: 'Combos', path: '/admin/combos' },
+  { label: 'Categories', path: '/admin/categories' },
   { label: 'Employees', path: '/admin/employees' },
   { label: 'Promotions', path: '/admin/promotions' },
 ];

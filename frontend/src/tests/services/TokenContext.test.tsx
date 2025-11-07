@@ -1,19 +1,20 @@
-import { renderHook, waitFor, act } from "@testing-library/react";
-import { ReactNode } from "react";
+import { act, renderHook, waitFor } from '@testing-library/react';
+import { jwtDecode } from 'jwt-decode';
+import { ReactNode } from 'react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
 import {
   TokenProvider,
-  useToken,
   useAccessTokenGetter,
   useDecodedToken,
   useHandleResponse,
-} from "../../services/TokenContext";
-import { useRefresh } from "../../services/UserServices";
-import { jwtDecode } from "jwt-decode";
-import { vi, describe, it, expect, beforeEach, afterEach } from "vitest";
+  useToken,
+} from '../../services/TokenContext';
+import { useRefresh } from '../../services/UserServices';
 
 // Mockear app-query-client ANTES de importar UserServices
-vi.mock("../../config/app-query-client", () => ({
-  BASE_API_URL: "http://localhost:3000/api",
+vi.mock('../../config/app-query-client', () => ({
+  BASE_API_URL: 'http://localhost:3000/api',
   appQueryClient: {
     fetchQuery: vi.fn(),
     prefetchQuery: vi.fn(),
@@ -23,8 +24,8 @@ vi.mock("../../config/app-query-client", () => ({
 }));
 
 // Mocks
-vi.mock("../../services/UserServices");
-vi.mock("jwt-decode");
+vi.mock('../../services/UserServices');
+vi.mock('jwt-decode');
 
 const mockUseRefresh = useRefresh as ReturnType<typeof vi.fn>;
 const mockJwtDecode = jwtDecode as ReturnType<typeof vi.fn>;
@@ -33,17 +34,17 @@ type MockUseRefreshReturn = {
   mutate: ReturnType<typeof vi.fn>;
 };
 
-describe("TokenContext", () => {
+describe('TokenContext', () => {
   const mockTokens = {
-    accessToken: "mock-access-token",
-    refreshToken: "mock-refresh-token",
+    accessToken: 'mock-access-token',
+    refreshToken: 'mock-refresh-token',
   };
 
   const mockDecodedToken = {
-    sub: "user123",
+    sub: 'user123',
     iat: 1234567890,
     exp: 1234567890,
-    role: "admin",
+    role: 'admin',
   };
 
   beforeEach(() => {
@@ -59,99 +60,97 @@ describe("TokenContext", () => {
     localStorage.clear();
   });
 
-  const wrapper = ({ children }: { children: ReactNode }) => (
-    <TokenProvider>{children}</TokenProvider>
-  );
+  const wrapper = ({ children }: { children: ReactNode }) => <TokenProvider>{children}</TokenProvider>;
 
-  describe("TokenProvider", () => {
-    it("should initialize with LOGGED_OUT state when no tokens in localStorage", () => {
+  describe('TokenProvider', () => {
+    it('should initialize with LOGGED_OUT state when no tokens in localStorage', () => {
       const { result } = renderHook(() => useToken(), { wrapper });
       const [state] = result.current;
 
-      expect(state.state).toBe("LOGGED_OUT");
+      expect(state.state).toBe('LOGGED_OUT');
     });
 
-    it("should initialize with LOGGED_IN state when valid tokens in localStorage", () => {
-      localStorage.setItem("tokens", JSON.stringify(mockTokens));
+    it('should initialize with LOGGED_IN state when valid tokens in localStorage', () => {
+      localStorage.setItem('tokens', JSON.stringify(mockTokens));
 
       const { result } = renderHook(() => useToken(), { wrapper });
       const [state] = result.current;
 
-      expect(state.state).toBe("LOGGED_IN");
-      if (state.state === "LOGGED_IN") {
+      expect(state.state).toBe('LOGGED_IN');
+      if (state.state === 'LOGGED_IN') {
         expect(state.tokens).toEqual(mockTokens);
       }
     });
 
-    it("should initialize with LOGGED_OUT state when invalid tokens in localStorage", () => {
-      localStorage.setItem("tokens", "invalid-json");
+    it('should initialize with LOGGED_OUT state when invalid tokens in localStorage', () => {
+      localStorage.setItem('tokens', 'invalid-json');
 
       const { result } = renderHook(() => useToken(), { wrapper });
       const [state] = result.current;
 
-      expect(state.state).toBe("LOGGED_OUT");
+      expect(state.state).toBe('LOGGED_OUT');
     });
 
-    it("should save tokens to localStorage when state changes to LOGGED_IN", () => {
+    it('should save tokens to localStorage when state changes to LOGGED_IN', () => {
       const { result } = renderHook(() => useToken(), { wrapper });
 
       act(() => {
         const [, setState] = result.current;
-        setState({ state: "LOGGED_IN", tokens: mockTokens });
+        setState({ state: 'LOGGED_IN', tokens: mockTokens });
       });
 
-      const stored = localStorage.getItem("tokens");
+      const stored = localStorage.getItem('tokens');
       expect(stored).toBe(JSON.stringify(mockTokens));
 
       const [state] = result.current;
-      expect(state.state).toBe("LOGGED_IN");
+      expect(state.state).toBe('LOGGED_IN');
     });
 
-    it("should remove tokens from localStorage when state changes to LOGGED_OUT", () => {
-      localStorage.setItem("tokens", JSON.stringify(mockTokens));
+    it('should remove tokens from localStorage when state changes to LOGGED_OUT', () => {
+      localStorage.setItem('tokens', JSON.stringify(mockTokens));
 
       const { result } = renderHook(() => useToken(), { wrapper });
 
       act(() => {
         const [, setState] = result.current;
-        setState({ state: "LOGGED_OUT" });
+        setState({ state: 'LOGGED_OUT' });
       });
 
-      const stored = localStorage.getItem("tokens");
+      const stored = localStorage.getItem('tokens');
       expect(stored).toBeNull();
     });
 
-    it("should remove tokens from localStorage when state changes to REFRESHING", () => {
-      localStorage.setItem("tokens", JSON.stringify(mockTokens));
+    it('should remove tokens from localStorage when state changes to REFRESHING', () => {
+      localStorage.setItem('tokens', JSON.stringify(mockTokens));
 
       const { result } = renderHook(() => useToken(), { wrapper });
 
       act(() => {
         const [, setState] = result.current;
         setState({
-          state: "REFRESHING",
+          state: 'REFRESHING',
           tokenPromise: Promise.resolve(mockTokens),
         });
       });
 
-      const stored = localStorage.getItem("tokens");
+      const stored = localStorage.getItem('tokens');
       expect(stored).toBeNull();
     });
   });
 
-  describe("useToken", () => {
-    it("should throw error when used outside TokenProvider", () => {
+  describe('useToken', () => {
+    it('should throw error when used outside TokenProvider', () => {
       // Necesitamos capturar el error del console
-      const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
+      const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
 
       expect(() => {
         renderHook(() => useToken());
-      }).toThrow("React tree should be wrapped in TokenProvider");
+      }).toThrow('React tree should be wrapped in TokenProvider');
 
       consoleError.mockRestore();
     });
 
-    it("should return context value when used inside TokenProvider", () => {
+    it('should return context value when used inside TokenProvider', () => {
       const { result } = renderHook(() => useToken(), { wrapper });
 
       expect(result.current).toBeDefined();
@@ -160,15 +159,15 @@ describe("TokenContext", () => {
     });
   });
 
-  describe("useAccessTokenGetter", () => {
-    it("should throw error when state is LOGGED_OUT", async () => {
+  describe('useAccessTokenGetter', () => {
+    it('should throw error when state is LOGGED_OUT', async () => {
       const { result } = renderHook(() => useAccessTokenGetter(), { wrapper });
 
-      await expect(result.current()).rejects.toThrow("Auth needed for service");
+      await expect(result.current()).rejects.toThrow('Auth needed for service');
     });
 
-    it("should return accessToken when state is LOGGED_IN", async () => {
-      localStorage.setItem("tokens", JSON.stringify(mockTokens));
+    it('should return accessToken when state is LOGGED_IN', async () => {
+      localStorage.setItem('tokens', JSON.stringify(mockTokens));
 
       const { result } = renderHook(() => useAccessTokenGetter(), { wrapper });
 
@@ -176,20 +175,20 @@ describe("TokenContext", () => {
       expect(token).toBe(mockTokens.accessToken);
     });
 
-    it("should wait for tokenPromise and return accessToken when state is REFRESHING", async () => {
+    it('should wait for tokenPromise and return accessToken when state is REFRESHING', async () => {
       const { result } = renderHook(
         () => {
           const [tokenState, setTokenState] = useToken();
           const getAccessToken = useAccessTokenGetter();
           return { tokenState, setTokenState, getAccessToken };
         },
-        { wrapper }
+        { wrapper },
       );
 
       // Cambiar estado a REFRESHING
       await act(async () => {
         result.current.setTokenState({
-          state: "REFRESHING",
+          state: 'REFRESHING',
           tokenPromise: Promise.resolve(mockTokens),
         });
       });
@@ -200,20 +199,20 @@ describe("TokenContext", () => {
     });
   });
 
-  describe("useDecodedToken", () => {
-    it("should return null when state is LOGGED_OUT", () => {
+  describe('useDecodedToken', () => {
+    it('should return null when state is LOGGED_OUT', () => {
       const { result } = renderHook(() => useDecodedToken(), { wrapper });
 
       expect(result.current).toBeNull();
     });
 
-    it("should return null when state is REFRESHING", () => {
+    it('should return null when state is REFRESHING', () => {
       const { result: tokenResult } = renderHook(() => useToken(), { wrapper });
 
       act(() => {
         const [, setState] = tokenResult.current;
         setState({
-          state: "REFRESHING",
+          state: 'REFRESHING',
           tokenPromise: Promise.resolve(mockTokens),
         });
       });
@@ -223,8 +222,8 @@ describe("TokenContext", () => {
       expect(result.current).toBeNull();
     });
 
-    it("should return decoded token when state is LOGGED_IN", () => {
-      localStorage.setItem("tokens", JSON.stringify(mockTokens));
+    it('should return decoded token when state is LOGGED_IN', () => {
+      localStorage.setItem('tokens', JSON.stringify(mockTokens));
 
       const { result } = renderHook(() => useDecodedToken(), { wrapper });
 
@@ -233,7 +232,7 @@ describe("TokenContext", () => {
     });
   });
 
-  describe("useHandleResponse", () => {
+  describe('useHandleResponse', () => {
     const mockParse = vi.fn((json: unknown) => json);
     const mockMutate = vi.fn();
 
@@ -245,7 +244,7 @@ describe("TokenContext", () => {
       mockMutate.mockClear();
     });
 
-    it("should call mutate and throw error when response status is 401", async () => {
+    it('should call mutate and throw error when response status is 401', async () => {
       const { result } = renderHook(() => useHandleResponse(), { wrapper });
 
       const mockResponse = {
@@ -253,18 +252,16 @@ describe("TokenContext", () => {
         ok: false,
       } as Response;
 
-      await expect(result.current(mockResponse, mockParse)).rejects.toThrow(
-        "Attempting token refresh"
-      );
+      await expect(result.current(mockResponse, mockParse)).rejects.toThrow('Attempting token refresh');
 
       expect(mockMutate).toHaveBeenCalled();
       expect(mockParse).not.toHaveBeenCalled();
     });
 
-    it("should parse and return data when response is ok", async () => {
+    it('should parse and return data when response is ok', async () => {
       const { result } = renderHook(() => useHandleResponse(), { wrapper });
 
-      const mockData = { id: 1, name: "Test" };
+      const mockData = { id: 1, name: 'Test' };
       const mockResponse = {
         status: 200,
         ok: true,
@@ -281,31 +278,29 @@ describe("TokenContext", () => {
       expect(mockMutate).not.toHaveBeenCalled();
     });
 
-    it("should throw error when response is not ok and not 401", async () => {
+    it('should throw error when response is not ok and not 401', async () => {
       const { result } = renderHook(() => useHandleResponse(), { wrapper });
 
-      const errorText = "Internal Server Error";
+      const errorText = 'Internal Server Error';
       const mockResponse = {
         status: 500,
         ok: false,
         text: vi.fn().mockResolvedValue(errorText),
       } as unknown as Response;
 
-      await expect(result.current(mockResponse, mockParse)).rejects.toThrow(
-        `Failed with status 500: ${errorText}`
-      );
+      await expect(result.current(mockResponse, mockParse)).rejects.toThrow(`Failed with status 500: ${errorText}`);
 
       expect(mockMutate).not.toHaveBeenCalled();
       expect(mockParse).not.toHaveBeenCalled();
     });
 
-    it("should handle different error status codes", async () => {
+    it('should handle different error status codes', async () => {
       const { result } = renderHook(() => useHandleResponse(), { wrapper });
 
       const testCases = [
-        { status: 400, text: "Bad Request" },
-        { status: 403, text: "Forbidden" },
-        { status: 404, text: "Not Found" },
+        { status: 400, text: 'Bad Request' },
+        { status: 403, text: 'Forbidden' },
+        { status: 404, text: 'Not Found' },
       ];
 
       for (const testCase of testCases) {
@@ -316,64 +311,64 @@ describe("TokenContext", () => {
         } as unknown as Response;
 
         await expect(result.current(mockResponse, mockParse)).rejects.toThrow(
-          `Failed with status ${testCase.status}: ${testCase.text}`
+          `Failed with status ${testCase.status}: ${testCase.text}`,
         );
       }
     });
   });
 
-  describe("State transitions", () => {
-    it("should handle complete login flow", () => {
+  describe('State transitions', () => {
+    it('should handle complete login flow', () => {
       const { result } = renderHook(() => useToken(), { wrapper });
 
       // Initial state: LOGGED_OUT
-      expect(result.current[0].state).toBe("LOGGED_OUT");
+      expect(result.current[0].state).toBe('LOGGED_OUT');
 
       // Transition to LOGGED_IN
       act(() => {
-        result.current[1]({ state: "LOGGED_IN", tokens: mockTokens });
+        result.current[1]({ state: 'LOGGED_IN', tokens: mockTokens });
       });
 
-      expect(result.current[0].state).toBe("LOGGED_IN");
-      if (result.current[0].state === "LOGGED_IN") {
+      expect(result.current[0].state).toBe('LOGGED_IN');
+      if (result.current[0].state === 'LOGGED_IN') {
         expect(result.current[0].tokens).toEqual(mockTokens);
       }
 
       // Transition to LOGGED_OUT
       act(() => {
-        result.current[1]({ state: "LOGGED_OUT" });
+        result.current[1]({ state: 'LOGGED_OUT' });
       });
 
-      expect(result.current[0].state).toBe("LOGGED_OUT");
+      expect(result.current[0].state).toBe('LOGGED_OUT');
     });
 
-    it("should handle refresh flow", async () => {
+    it('should handle refresh flow', async () => {
       const { result } = renderHook(() => useToken(), { wrapper });
 
       const newTokens = {
-        accessToken: "new-access-token",
-        refreshToken: "new-refresh-token",
+        accessToken: 'new-access-token',
+        refreshToken: 'new-refresh-token',
       };
 
       // Transition to REFRESHING
       act(() => {
         result.current[1]({
-          state: "REFRESHING",
+          state: 'REFRESHING',
           tokenPromise: Promise.resolve(newTokens),
         });
       });
 
-      expect(result.current[0].state).toBe("REFRESHING");
+      expect(result.current[0].state).toBe('REFRESHING');
 
       // Wait for promise to resolve and transition to LOGGED_IN
       await waitFor(() => {
         act(() => {
-          result.current[1]({ state: "LOGGED_IN", tokens: newTokens });
+          result.current[1]({ state: 'LOGGED_IN', tokens: newTokens });
         });
       });
 
-      expect(result.current[0].state).toBe("LOGGED_IN");
-      if (result.current[0].state === "LOGGED_IN") {
+      expect(result.current[0].state).toBe('LOGGED_IN');
+      if (result.current[0].state === 'LOGGED_IN') {
         expect(result.current[0].tokens).toEqual(newTokens);
       }
     });

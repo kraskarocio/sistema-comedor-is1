@@ -1,15 +1,10 @@
 {
   "arrowParens": "always",
   "bracketSpacing": true,
-  "importOrder": [
-    "^@/",
-    "^[./]"
-  ],
+  "importOrder": ["^@/", "^[./]"],
   "importOrderSeparation": true,
   "importOrderSortSpecifiers": true,
-  "plugins": [
-    "@trivago/prettier-plugin-sort-imports"
-  ],
+  "plugins": ["@trivago/prettier-plugin-sort-imports"],
   "printWidth": 120,
   "semi": true,
   "singleQuote": true,

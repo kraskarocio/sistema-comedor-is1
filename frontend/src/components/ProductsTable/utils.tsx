@@ -1,7 +1,7 @@
+import { Order } from '@/common/constants';
 import { Product } from '@/models/Product';
 
 import { SortableKeys } from './constants';
-import { Order } from '@/common/constants';
 
 export function descendingComparator<T>(a: T, b: T, orderBy: keyof T) {
   if (b[orderBy] < a[orderBy]) {

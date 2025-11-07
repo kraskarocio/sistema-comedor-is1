@@ -25,6 +25,7 @@ const topbarConfigByRole: Record<UserRole, TopbarConfig> = {
       { label: 'Add New Ingredient', path: '/admin/ingredients/add' },
       { label: 'Add New Product', path: '/admin/products/add' },
       { label: 'Add New Promotion', path: '/admin/promotions/add' },
+      { label: 'Add New Category', path: '/admin/categories/add' },
     ],
   },
   ROLE_EMPLOYEE: {

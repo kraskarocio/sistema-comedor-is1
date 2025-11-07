@@ -1,5 +1,6 @@
-import { SNACKBAR_DURATION_MS } from '@/common/constants';
 import { Alert, Snackbar } from '@mui/material';
+
+import { SNACKBAR_DURATION_MS } from '@/common/constants';
 
 interface FeedbackSnackbarProps {
   open: boolean;

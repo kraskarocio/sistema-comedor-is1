@@ -3,16 +3,16 @@ import { Button, Stack, Typography } from '@mui/material';
 import { BoxForModal } from './ConfirmationMessage.styles.ts';
 
 interface ConfirmDeleteProps {
-	msg: string;
+  msg: string;
   onClose: () => void;
   onConfirm: () => void;
 }
 
-export const ConfirmationMessage = ({msg, onClose, onConfirm }: ConfirmDeleteProps) => {
+export const ConfirmationMessage = ({ msg, onClose, onConfirm }: ConfirmDeleteProps) => {
   return (
     <BoxForModal>
       <Typography variant="h6" component="h2" gutterBottom>
-				{msg}
+        {msg}
       </Typography>
       <Stack direction="row" spacing={2} justifyContent="flex-end">
         <Button variant="outlined" onClick={onClose}>
