@@ -12,7 +12,7 @@ const requiredIsoDateTime = z.preprocess(
 export const promotionUpsertSchema = z
   .object({
     name: z.string().min(1, { error: 'Name is required' }),
-    priority: z.number().int(),
+    priority: z.number().int().min(0, { error: 'Priority must be zero or positive' }),
     active: z.boolean(),
     combiningMode: combiningModeSchema,
     startAt: requiredIsoDateTime,

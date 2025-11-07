@@ -59,6 +59,7 @@ export default function PromotionDialogFriendly({ open, initial, onClose, onSave
     if (!p) return false;
 
     const { field, global } = problemToMaps(p);
+    const firstFieldMsg = Object.values(field)[0];
     const { when: whenErr, action: actionErr } = sectionFlags(field);
 
     // Map only the fields that render as TextField helpers; others are section flags
@@ -72,8 +73,8 @@ export default function PromotionDialogFriendly({ open, initial, onClose, onSave
     setWhenHasErrors(whenErr);
     setActionHasErrors(actionErr);
 
-    const extra = global.length ? ` — ${global[0]}` : '';
-    showSnackbar(`${problemSummary(p)}${extra}`, 'error');
+    const extra = firstFieldMsg ?? global[0] ?? '';
+    showSnackbar(extra ? `${problemSummary(p)} — ${extra}` : problemSummary(p), 'error');
     return true;
   }
 
