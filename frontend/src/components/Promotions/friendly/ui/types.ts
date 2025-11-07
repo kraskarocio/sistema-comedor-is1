@@ -24,4 +24,18 @@ export type ActionSelection =
         capPerLineCents: number | null;
         capTotalCents: number | null;
       };
+    }
+  | {
+      blockId: 'n_for_m_in_selector';
+      value: { n: number; m: number; selector: UiSelector; capTotalCents: number | null };
+    }
+  | {
+      blockId: 'buy_x_get_y';
+      value: {
+        x: number;
+        y: number;
+        qualifier: UiSelector;
+        reward: UiSelector;
+        capTotalCents: number | null;
+      };
     };

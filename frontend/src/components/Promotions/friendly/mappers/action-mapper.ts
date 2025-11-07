@@ -74,6 +74,23 @@ export function toActionDsl(sel: ActionSelection): ActionNode {
         capPerLineCents: sel.value.capPerLineCents ?? null,
         capTotalCents: sel.value.capTotalCents ?? null,
       };
+    case 'n_for_m_in_selector':
+      return {
+        op: 'nForMInSelector',
+        n: Math.max(1, Number(sel.value.n || 1)),
+        m: Math.max(1, Number(sel.value.m || 1)),
+        selector: toItemSelectorDsl(sel.value.selector),
+        capTotalCents: sel.value.capTotalCents ?? null,
+      };
+    case 'buy_x_get_y':
+      return {
+        op: 'buyXGetY',
+        x: Math.max(1, Number(sel.value.x || 1)),
+        y: Math.max(1, Number(sel.value.y || 1)),
+        qualifier: toItemSelectorDsl(sel.value.qualifier),
+        reward: toItemSelectorDsl(sel.value.reward),
+        capTotalCents: sel.value.capTotalCents ?? null,
+      };
   }
 }
 
@@ -121,6 +138,27 @@ export function fromActionDsl(node: ActionNode): ActionSelection {
           selector: fromItemSelectorDsl(node.selector),
           nCheapest: node.nCheapest,
           capPerLineCents: node.capPerLineCents ?? null,
+          capTotalCents: node.capTotalCents ?? null,
+        },
+      };
+    case 'nForMInSelector':
+      return {
+        blockId: 'n_for_m_in_selector',
+        value: {
+          n: node.n,
+          m: node.m,
+          selector: fromItemSelectorDsl(node.selector),
+          capTotalCents: node.capTotalCents ?? null,
+        },
+      };
+    case 'buyXGetY':
+      return {
+        blockId: 'buy_x_get_y',
+        value: {
+          x: node.x,
+          y: node.y,
+          qualifier: fromItemSelectorDsl(node.qualifier),
+          reward: fromItemSelectorDsl(node.reward),
           capTotalCents: node.capTotalCents ?? null,
         },
       };

@@ -56,5 +56,15 @@ function renderBlock(action: ActionSelection, onChange: (a: ActionSelection) => 
         />
       );
     }
+    case 'n_for_m_in_selector': {
+      const { Component } = ACTION_BLOCKS_MAP.n_for_m_in_selector;
+      return (
+        <Component value={action.value} onChange={(v) => onChange({ blockId: 'n_for_m_in_selector', value: v })} />
+      );
+    }
+    case 'buy_x_get_y': {
+      const { Component } = ACTION_BLOCKS_MAP.buy_x_get_y;
+      return <Component value={action.value} onChange={(v) => onChange({ blockId: 'buy_x_get_y', value: v })} />;
+    }
   }
 }

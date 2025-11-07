@@ -133,5 +133,28 @@ export type PercentOffCheapestInSelector = {
   capPerLineCents: number | null;
   capTotalCents: number | null;
 };
+export type NForMInSelector = {
+  op: 'nForMInSelector';
+  n: number; // > 0
+  m: number; // > 0
+  selector: ItemSelector;
+  capTotalCents: number | null;
+};
 
-export type ActionNode = PercentOff | FixedOff | PercentOffOnItems | FixedOffOnItems | PercentOffCheapestInSelector;
+export type BuyXGetY = {
+  op: 'buyXGetY';
+  x: number; // > 0
+  y: number; // > 0
+  qualifier: ItemSelector;
+  reward: ItemSelector;
+  capTotalCents: number | null;
+};
+
+export type ActionNode =
+  | PercentOff
+  | FixedOff
+  | PercentOffOnItems
+  | FixedOffOnItems
+  | PercentOffCheapestInSelector
+  | NForMInSelector
+  | BuyXGetY;

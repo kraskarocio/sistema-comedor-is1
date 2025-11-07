@@ -262,6 +262,71 @@ const PercentOffCheapestUI: ActionBlock<'percent_off_cheapest_in_selector'>['Com
   </Stack>
 );
 
+const NForMInSelectorUI: ActionBlock<'n_for_m_in_selector'>['Component'] = ({ value, onChange }) => (
+  <Stack spacing={1.25}>
+    <TextField
+      label="N (buy)"
+      type="number"
+      value={value.n}
+      onChange={(e) => onChange({ ...value, n: Math.max(1, numOrZero(e.target.value)) })}
+      size="small"
+    />
+    <TextField
+      label="M (pay)"
+      type="number"
+      value={value.m}
+      onChange={(e) => onChange({ ...value, m: Math.max(1, numOrZero(e.target.value)) })}
+      size="small"
+    />
+    <Box>
+      <Box sx={{ mb: 0.5, fontSize: 12, color: 'text.secondary' }}>Selector</Box>
+      <SelectorEditor value={value.selector} onChange={(sel) => onChange({ ...value, selector: sel })} />
+    </Box>
+    <TextField
+      label="Cap total (cents)"
+      type="number"
+      value={value.capTotalCents ?? ''}
+      onChange={(e) => onChange({ ...value, capTotalCents: numOrNull(e.target.value) })}
+      size="small"
+    />
+  </Stack>
+);
+
+// NEW: Buy X get Y (qualifier → reward)
+const BuyXGetYUI: ActionBlock<'buy_x_get_y'>['Component'] = ({ value, onChange }) => (
+  <Stack spacing={1.25}>
+    <TextField
+      label="X (qualifying units)"
+      type="number"
+      value={value.x}
+      onChange={(e) => onChange({ ...value, x: Math.max(1, numOrZero(e.target.value)) })}
+      size="small"
+    />
+    <TextField
+      label="Y (free/reward units)"
+      type="number"
+      value={value.y}
+      onChange={(e) => onChange({ ...value, y: Math.max(1, numOrZero(e.target.value)) })}
+      size="small"
+    />
+    <Box>
+      <Box sx={{ mb: 0.5, fontSize: 12, color: 'text.secondary' }}>Qualifier selector</Box>
+      <SelectorEditor value={value.qualifier} onChange={(sel) => onChange({ ...value, qualifier: sel })} />
+    </Box>
+    <Box>
+      <Box sx={{ mb: 0.5, fontSize: 12, color: 'text.secondary' }}>Reward selector</Box>
+      <SelectorEditor value={value.reward} onChange={(sel) => onChange({ ...value, reward: sel })} />
+    </Box>
+    <TextField
+      label="Cap total (cents)"
+      type="number"
+      value={value.capTotalCents ?? ''}
+      onChange={(e) => onChange({ ...value, capTotalCents: numOrNull(e.target.value) })}
+      size="small"
+    />
+  </Stack>
+);
+
 // -------------------- Registry --------------------
 export const ACTION_BLOCKS_MAP = {
   percent_off: {
@@ -309,6 +374,29 @@ export const ACTION_BLOCKS_MAP = {
       capTotalCents: null,
     }),
     Component: PercentOffCheapestUI,
+  },
+  n_for_m_in_selector: {
+    id: 'n_for_m_in_selector',
+    label: 'N for M in selector',
+    defaultValue: () => ({
+      n: 2,
+      m: 1,
+      selector: { kind: 'any' as const },
+      capTotalCents: null,
+    }),
+    Component: NForMInSelectorUI,
+  },
+  buy_x_get_y: {
+    id: 'buy_x_get_y',
+    label: 'Buy X get Y',
+    defaultValue: () => ({
+      x: 1,
+      y: 1,
+      qualifier: { kind: 'any' as const },
+      reward: { kind: 'any' as const },
+      capTotalCents: null,
+    }),
+    Component: BuyXGetYUI,
   },
 } as const satisfies { [K in ActionSelection['blockId']]: ActionBlock<K> };
 
