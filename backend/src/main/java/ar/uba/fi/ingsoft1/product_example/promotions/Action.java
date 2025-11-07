@@ -2,9 +2,7 @@ package ar.uba.fi.ingsoft1.product_example.promotions;
 
 import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.HashMap;
 import java.util.Map;
-import java.util.stream.Stream;
 
 import com.fasterxml.jackson.annotation.JsonSubTypes;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
@@ -153,7 +151,6 @@ public sealed interface Action
             // Build (lineTotal, item) pairs, cheapest first by LINE TOTAL.
             var cheapest = ctx.match(selector)
                     .map(it -> new Object() {
-                        final CartItemView item = it;
                         final long lineTotal = Math.round((double) it.unitPriceCents() * it.quantity());
                     })
                     .filter(o -> o.lineTotal > 0)

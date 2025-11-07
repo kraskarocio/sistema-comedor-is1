@@ -13,5 +13,4 @@ if (!envWindow._env_) {
   envWindow._env_ = { baseApiUrl: 'http://localhost:3000/api' };
 }
 
-
 afterEach(() => cleanup());

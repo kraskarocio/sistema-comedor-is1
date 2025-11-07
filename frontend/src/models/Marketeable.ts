@@ -1,4 +1,6 @@
 import { MarketeableKind } from '@/common/constants';
+
+import { CategoryDTO } from './CategoryDTO';
 import { Combo } from './Combo';
 import { Product } from './Product';
 import { isProduct } from './ProductDTO';
@@ -18,6 +20,7 @@ export interface Marketeable {
   composedBy: Relation[];
   stock: number;
   kind: MarketeableKind;
+  categories: CategoryDTO[];
 }
 
 export type MarketeableFilters = {
@@ -26,6 +29,7 @@ export type MarketeableFilters = {
   pageSize?: number;
   sort?: 'name' | '-name' | 'price' | '-price';
   onPageChange?: (nextPage: number) => void;
+  categoryId?: number;
 };
 
 export interface PagedResult<T> {
@@ -50,6 +54,10 @@ export function toMarketeable(raw: Product | Combo): Marketeable {
       })),
       stock: raw.maxStockPossible,
       kind: 'PRODUCT',
+      categories: raw.categories.map((c) => ({
+        id: c.id,
+        name: c.name,
+      })),
     };
   }
 
@@ -66,6 +74,10 @@ export function toMarketeable(raw: Product | Combo): Marketeable {
     })),
     stock: raw.maxStockPossible,
     kind: 'COMBO',
+    categories: raw.categories.map((c) => ({
+      id: c.id,
+      name: c.name,
+    })),
   };
 }
 

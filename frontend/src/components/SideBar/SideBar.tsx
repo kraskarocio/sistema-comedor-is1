@@ -1,7 +1,7 @@
-import { CakeSlice, CircleUserRound, Coffee, CupSoda, ForkKnifeCrossed, Hamburger, Home, Salad } from "lucide-react";
+import { CakeSlice, CircleUserRound, Coffee, CupSoda, ForkKnifeCrossed, Hamburger, Home, Salad } from 'lucide-react';
 
-import styles from "./SideBar.module.css";
-import { SideBarItem } from "./SideBarItem";
+import styles from './SideBar.module.css';
+import { SideBarItem } from './SideBarItem';
 
 export function SideBar() {
   return (

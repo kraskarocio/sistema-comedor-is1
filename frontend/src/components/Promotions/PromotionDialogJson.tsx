@@ -19,7 +19,10 @@ import { useFeedbackSnackbar } from '@/hooks/useFeedbackSnackbar';
 import type { PromotionUpsertDTO } from '@/models/Promotion';
 import type { ActionNode, WhenNode } from '@/models/promotion-dsl';
 
+import { promotionUpsertSchema } from './friendly/validation/promotion-upsert-zod';
 import { actionSchema, whenSchema } from './friendly/validation/promotion-zod';
+import { parseProblemFromHttpError, problemSummary } from './problem-details';
+import { errorToString } from './utils';
 
 type Props = {
   open: boolean;
@@ -74,6 +77,15 @@ export default function PromotionDialogJson({ open, initial, onClose, onSaved }:
             <FormControlLabel
               control={<Switch checked={dto.active} onChange={(e) => setDto({ ...dto, active: e.target.checked })} />}
               label="Active"
+            />
+          </Grid>
+          <Grid size={{ xs: 12 }}>
+            <TextField
+              label="Image URL"
+              placeholder="https://…"
+              fullWidth
+              value={dto.urlImage ?? ''}
+              onChange={(e) => setDto({ ...dto, urlImage: e.target.value })}
             />
           </Grid>
 
@@ -153,13 +165,25 @@ export default function PromotionDialogJson({ open, initial, onClose, onSaved }:
               return;
             }
             setSaving(true);
+            const parsed = promotionUpsertSchema.safeParse({
+              ...dto,
+              when: dto.when as WhenNode,
+              action: dto.action as ActionNode,
+            });
+            if (!parsed.success) {
+              showSnackbar(parsed.error.issues[0]?.message ?? 'Please fix validation errors before saving.', 'error');
+              setSaving(false);
+              return;
+            }
             try {
               await onSaved(dto);
             } catch (e) {
-              const msg = e instanceof Error ? e.message : 'Failed to save promotion.';
-              showSnackbar(msg, 'error');
-            } finally {
-              setSaving(false);
+              const p = parseProblemFromHttpError(e);
+              if (p) {
+                showSnackbar(problemSummary(p), 'error');
+              } else {
+                showSnackbar(errorToString(e), 'error');
+              }
             }
           }}
           disabled={!canSave}

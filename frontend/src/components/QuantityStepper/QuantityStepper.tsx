@@ -1,8 +1,8 @@
-import { Minus, Plus } from "lucide-react";
-import React from "react";
+import { Minus, Plus } from 'lucide-react';
+import React from 'react';
 
-import styles from "./QuantityStepper.module.css";
-import { QS_DEFAULTS } from "./constants";
+import styles from './QuantityStepper.module.css';
+import { QS_DEFAULTS } from './constants';
 
 type Props = {
   value: number; // current quantity (>= min)
@@ -26,7 +26,7 @@ export function QuantityStepper({
   const clamp = (n: number) => {
     const floored = Math.floor(n);
     const lower = Math.max(min, floored);
-    return typeof max === "number" ? Math.min(max, lower) : lower;
+    return typeof max === 'number' ? Math.min(max, lower) : lower;
   };
 
   const handleDec: React.MouseEventHandler<HTMLButtonElement> = (e) => {
@@ -42,27 +42,27 @@ export function QuantityStepper({
   // Keyboard accessibility (optional but nice)
   const handleKeyDown: React.KeyboardEventHandler<HTMLDivElement> = (e) => {
     if (stopPropagation) e.stopPropagation();
-    if (e.key === "ArrowDown" || e.key === "ArrowLeft") onChange(clamp(value - 1));
-    if (e.key === "ArrowUp" || e.key === "ArrowRight") onChange(clamp(value + 1));
-    if (e.key === "Home") onChange(clamp(min));
-    if (e.key === "End" && typeof max === "number") onChange(clamp(max));
+    if (e.key === 'ArrowDown' || e.key === 'ArrowLeft') onChange(clamp(value - 1));
+    if (e.key === 'ArrowUp' || e.key === 'ArrowRight') onChange(clamp(value + 1));
+    if (e.key === 'Home') onChange(clamp(min));
+    if (e.key === 'End' && typeof max === 'number') onChange(clamp(max));
   };
 
-  const styleVar: React.CSSProperties & { "--qs-size"?: string } = {
-    "--qs-size": `${size}px`,
+  const styleVar: React.CSSProperties & { '--qs-size'?: string } = {
+    '--qs-size': `${size}px`,
   };
 
   const atMin = value <= min;
-  const atMax = typeof max === "number" ? value >= max : false;
+  const atMax = typeof max === 'number' ? value >= max : false;
 
   return (
     <div
-      className={`${styles.stepper} ${className ?? ""}`}
+      className={`${styles.stepper} ${className ?? ''}`}
       style={styleVar}
       role="spinbutton"
       aria-label="Quantity selector"
       aria-valuemin={min}
-      aria-valuemax={typeof max === "number" ? max : undefined}
+      aria-valuemax={typeof max === 'number' ? max : undefined}
       aria-valuenow={value}
       tabIndex={0}
       onKeyDown={handleKeyDown}
