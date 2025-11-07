@@ -20,6 +20,7 @@ import type { CombiningMode, PromotionUpsertDTO } from '@/models/Promotion';
 import type { ActionNode, WhenNode } from '@/models/promotion-dsl';
 
 import { parseProblemFromHttpError, problemSummary, problemToMaps, sectionFlags } from '../problem-details';
+import { promotionUpsertSchema } from '../validation/promotion-upsert-zod';
 import { ActionPicker } from './ActionPicker';
 import ConditionBuilder from './ConditionBuilder';
 import type { UiGroupAndOr } from './blocks/ui-tree';
@@ -28,7 +29,6 @@ import { fromActionDsl, toActionDsl } from './mappers/action-mapper';
 import { fromWhenDslSafe } from './mappers/when-mapper';
 import { defaultActionSelection, defaultWhenUiRoot } from './ui/defaults';
 import type { ActionSelection } from './ui/types';
-import { promotionUpsertSchema } from './validation/promotion-upsert-zod';
 
 type FieldErrors = Partial<Record<'name' | 'priority' | 'startAt' | 'endAt' | 'urlImage', string>>;
 

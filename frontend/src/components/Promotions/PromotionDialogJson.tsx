@@ -19,10 +19,10 @@ import { useFeedbackSnackbar } from '@/hooks/useFeedbackSnackbar';
 import type { PromotionUpsertDTO } from '@/models/Promotion';
 import type { ActionNode, WhenNode } from '@/models/promotion-dsl';
 
-import { promotionUpsertSchema } from './friendly/validation/promotion-upsert-zod';
-import { actionSchema, whenSchema } from './friendly/validation/promotion-zod';
 import { parseProblemFromHttpError, problemSummary } from './problem-details';
 import { errorToString } from './utils';
+import { promotionUpsertSchema } from './validation/promotion-upsert-zod';
+import { actionSchema, whenSchema } from './validation/promotion-zod';
 
 type Props = {
   open: boolean;
