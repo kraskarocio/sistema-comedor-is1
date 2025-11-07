@@ -5,6 +5,7 @@ import { useLocation, useRoute } from 'wouter';
 import PromotionDialogJson from '@/components/Promotions/PromotionDialogJson';
 import PromotionDialogFriendly from '@/components/Promotions/friendly/PromotionDialogFriendly';
 import { errorToString, viewToUpsert } from '@/components/Promotions/utils';
+import { CommonAdminLayout } from '@/layouts/CommonAdminLayout/CommonAdminLayout';
 import type { PromotionUpsertDTO, PromotionView } from '@/models/Promotion';
 import PromotionsScreen from '@/screens/PromotionsScreen';
 import {
@@ -48,7 +49,7 @@ export default function PromotionRoutes() {
   const openJson = !!matchNewJson || !!matchEditJson;
 
   return (
-    <>
+    <CommonAdminLayout>
       <PromotionsScreen
         onClickNew={() => navigate('/admin/promotions/new')}
         onClickNewJson={() => navigate('/admin/promotions/new-json')}
@@ -97,6 +98,6 @@ export default function PromotionRoutes() {
       )}
 
       <Snackbar open={!!err} onClose={() => setErr(null)} autoHideDuration={3500} message={err ?? ''} />
-    </>
+    </CommonAdminLayout>
   );
 }

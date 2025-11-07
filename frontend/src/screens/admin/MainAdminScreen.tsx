@@ -10,6 +10,7 @@ const adminLinks = [
   { label: 'Products', path: '/admin/products' },
   { label: 'Combos', path: '/admin/combos' },
   { label: 'Employees', path: '/admin/employees' },
+  { label: 'Promotions', path: '/admin/promotions' },
 ];
 
 export const MainAdminScreen = () => {
