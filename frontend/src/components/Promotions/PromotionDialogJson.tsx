@@ -165,18 +165,19 @@ export default function PromotionDialogJson({ open, initial, onClose, onSaved }:
               return;
             }
             setSaving(true);
-            const parsed = promotionUpsertSchema.safeParse({
-              ...dto,
-              when: dto.when as WhenNode,
-              action: dto.action as ActionNode,
-            });
-            if (!parsed.success) {
-              showSnackbar(parsed.error.issues[0]?.message ?? 'Please fix validation errors before saving.', 'error');
-              setSaving(false);
-              return;
-            }
             try {
-              await onSaved(dto);
+              const payload: PromotionUpsertDTO = {
+                ...dto,
+                when: dto.when as WhenNode,
+                action: dto.action as ActionNode,
+                urlImage: dto.urlImage?.trim() ? dto.urlImage.trim() : null,
+              };
+              const parsed = promotionUpsertSchema.safeParse(payload);
+              if (!parsed.success) {
+                showSnackbar(parsed.error.issues[0]?.message ?? 'Please fix validation errors before saving.', 'error');
+                return;
+              }
+              await onSaved(payload);
             } catch (e) {
               const p = parseProblemFromHttpError(e);
               if (p) {
@@ -184,6 +185,8 @@ export default function PromotionDialogJson({ open, initial, onClose, onSaved }:
               } else {
                 showSnackbar(errorToString(e), 'error');
               }
+            } finally {
+              setSaving(false);
             }
           }}
           disabled={!canSave}

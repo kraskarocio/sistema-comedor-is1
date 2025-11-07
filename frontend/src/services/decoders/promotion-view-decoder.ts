@@ -1,4 +1,4 @@
-import { actionSchema, whenSchema } from '@/components/Promotions/friendly/validation/promotion-zod';
+import { actionSchema, whenSchema } from '@/components/Promotions/validation/promotion-zod';
 import type { PromotionView } from '@/models/Promotion';
 import type { ActionNode, ItemSelector, WhenNode } from '@/models/promotion-dsl';
 
