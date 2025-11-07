@@ -4,7 +4,7 @@ import { useLocation, useRoute } from 'wouter';
 
 import PromotionDialogJson from '@/components/Promotions/PromotionDialogJson';
 import PromotionDialogFriendly from '@/components/Promotions/friendly/PromotionDialogFriendly';
-import { errorToString, viewToUpsert } from '@/components/Promotions/utils';
+import { viewToUpsert } from '@/components/Promotions/utils';
 import { CommonAdminLayout } from '@/layouts/CommonAdminLayout/CommonAdminLayout';
 import type { PromotionUpsertDTO, PromotionView } from '@/models/Promotion';
 import PromotionsScreen from '@/screens/PromotionsScreen';
@@ -63,36 +63,27 @@ export default function PromotionRoutes() {
           initial={initial}
           onClose={() => navigate('/admin/promotions')}
           onSaved={async (dto) => {
-            try {
-              if (editingId != null) {
-                await updateMutation.mutateAsync({ id: editingId, dto });
-              } else {
-                await createMutation.mutateAsync(dto);
-              }
-              navigate('/admin/promotions');
-            } catch (e) {
-              setErr(errorToString(e));
+            if (editingId != null) {
+              await updateMutation.mutateAsync({ id: editingId, dto }); // throws HttpError on 4xx/5xx
+            } else {
+              await createMutation.mutateAsync(dto);
             }
+            navigate('/admin/promotions'); // only runs if success
           }}
         />
       )}
-
       {openJson && (
         <PromotionDialogJson
           open
           initial={initial}
           onClose={() => navigate('/admin/promotions')}
           onSaved={async (dto) => {
-            try {
-              if (editingId != null) {
-                await updateMutation.mutateAsync({ id: editingId, dto });
-              } else {
-                await createMutation.mutateAsync(dto);
-              }
-              navigate('/admin/promotions');
-            } catch (e) {
-              setErr(errorToString(e));
+            if (editingId != null) {
+              await updateMutation.mutateAsync({ id: editingId, dto });
+            } else {
+              await createMutation.mutateAsync(dto);
             }
+            navigate('/admin/promotions');
           }}
         />
       )}
