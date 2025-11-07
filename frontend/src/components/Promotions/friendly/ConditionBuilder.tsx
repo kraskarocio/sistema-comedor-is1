@@ -23,6 +23,7 @@ import * as React from 'react';
 import { ensureGroup, newGroup, newId, newLeaf, newNot } from './blocks/ui-tree';
 import type { UiGroupAndOr, UiLeaf, UiNode, UiNot } from './blocks/ui-tree';
 import { allBlockOptions, predicateBlocks } from './blocks/when-blocks';
+import type { PredicateBlockId, PredicateBlockValue } from './blocks/when-types';
 
 // ---- Props (group root) ----
 type Props = {
@@ -30,10 +31,6 @@ type Props = {
   onChange: (next: UiGroupAndOr) => void;
   maxDepth?: number;
 };
-
-type PredicateBlocks = typeof predicateBlocks;
-type PredicateBlockId = keyof PredicateBlocks;
-type PredicateBlockValue<K extends PredicateBlockId> = PredicateBlocks[K]['defaultValue'];
 
 export default function ConditionBuilder({ root, onChange, maxDepth = 6 }: Props) {
   return (
