@@ -157,7 +157,8 @@ export default function PromotionDialogFriendly({ open, initial, onClose, onSave
                 if (fieldErrors.name)
                   setFieldErrors((s) => {
                     if (!s.name) return s;
-                    const { name, ...rest } = s;
+                    const rest = { ...s };
+                    delete rest.name;
                     return rest;
                   });
               }}
@@ -177,7 +178,8 @@ export default function PromotionDialogFriendly({ open, initial, onClose, onSave
                 if (fieldErrors.priority)
                   setFieldErrors((s) => {
                     if (!s.priority) return s;
-                    const { priority, ...rest } = s;
+                    const rest = { ...s };
+                    delete rest.priority;
                     return rest;
                   });
               }}
@@ -204,7 +206,8 @@ export default function PromotionDialogFriendly({ open, initial, onClose, onSave
                 if (fieldErrors.urlImage)
                   setFieldErrors((s) => {
                     if (!s.urlImage) return s;
-                    const { urlImage, ...rest } = s;
+                    const rest = { ...s };
+                    delete rest.urlImage;
                     return rest;
                   });
               }}
@@ -242,7 +245,8 @@ export default function PromotionDialogFriendly({ open, initial, onClose, onSave
                 if (fieldErrors.startAt)
                   setFieldErrors((s) => {
                     if (!s.startAt) return s;
-                    const { startAt, ...rest } = s;
+                    const rest = { ...s };
+                    delete rest.startAt;
                     return rest;
                   });
               }}
@@ -262,7 +266,8 @@ export default function PromotionDialogFriendly({ open, initial, onClose, onSave
                 if (fieldErrors.endAt)
                   setFieldErrors((s) => {
                     if (!s.endAt) return s;
-                    const { endAt, ...rest } = s;
+                    const rest = { ...s };
+                    delete rest.endAt;
                     return rest;
                   });
               }}
@@ -325,7 +330,7 @@ export default function PromotionDialogFriendly({ open, initial, onClose, onSave
 
               await onSaved(dto);
               showSnackbar('Promotion saved', 'success');
-            } catch (e: any) {
+            } catch (e: unknown) {
               if (!applyServerProblemFromError(e)) {
                 const msg = e instanceof Error ? e.message : 'Could not build promotion payload.';
                 showSnackbar(msg, 'error');
