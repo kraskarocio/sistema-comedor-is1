@@ -1,5 +1,4 @@
 import type { ActionBlock } from '../ui/blocks/action-blocks';
-import type { ActionSelection } from '../ui/types';
 import {
   BuyXGetYUI,
   FixedOffOnItemsUI,
@@ -8,7 +7,8 @@ import {
   PercentOffCheapestUI,
   PercentOffOnItemsUI,
   PercentOffUI,
-} from './action-blocks';
+} from '../ui/blocks/action-blocks';
+import type { ActionSelection } from '../ui/types';
 
 export const ACTION_BLOCKS_MAP = {
   percent_off: {

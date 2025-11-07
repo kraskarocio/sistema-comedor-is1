@@ -1,6 +1,6 @@
 import * as React from 'react';
 
-import { ACTION_BLOCKS, ACTION_BLOCKS_MAP } from './blocks/action-blocks';
+import { ACTION_BLOCKS, ACTION_BLOCKS_MAP } from './blocks/action-blocks.registry';
 import { makeDefaultSelection } from './ui/factories';
 import type { ActionSelection } from './ui/types';
 
