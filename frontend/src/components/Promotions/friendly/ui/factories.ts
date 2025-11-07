@@ -1,4 +1,4 @@
-import { ACTION_BLOCKS_MAP } from '../blocks/action-blocks';
+import { ACTION_BLOCKS_MAP } from '../blocks/action-blocks.registry';
 import type { ActionSelection } from './types';
 
 type BlockId = ActionSelection['blockId'];

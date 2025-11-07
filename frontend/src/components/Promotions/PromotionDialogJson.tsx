@@ -19,10 +19,10 @@ import { useFeedbackSnackbar } from '@/hooks/useFeedbackSnackbar';
 import type { PromotionUpsertDTO } from '@/models/Promotion';
 import type { ActionNode, WhenNode } from '@/models/promotion-dsl';
 
-import { promotionUpsertSchema } from './friendly/validation/promotion-upsert-zod';
-import { actionSchema, whenSchema } from './friendly/validation/promotion-zod';
 import { parseProblemFromHttpError, problemSummary } from './problem-details';
 import { errorToString } from './utils';
+import { promotionUpsertSchema } from './validation/promotion-upsert-zod';
+import { actionSchema, whenSchema } from './validation/promotion-zod';
 
 type Props = {
   open: boolean;
@@ -132,9 +132,9 @@ export default function PromotionDialogJson({ open, initial, onClose, onSaved }:
               label="When (Expr DSL)"
               value={dto.when as WhenNode}
               schema={whenSchema}
-              onChange={(j, valid) => {
+              onChange={(j: WhenNode | null, valid) => {
                 setWhenValid(valid);
-                setDto({ ...dto, when: j ?? ({} as any) });
+                if (j) setDto((prev) => ({ ...prev, when: j }));
               }}
             />
           </Grid>
@@ -144,9 +144,9 @@ export default function PromotionDialogJson({ open, initial, onClose, onSaved }:
               label="Action (Action DSL)"
               value={dto.action as ActionNode}
               schema={actionSchema}
-              onChange={(j, valid) => {
+              onChange={(j: ActionNode | null, valid) => {
                 setActionValid(valid);
-                setDto({ ...dto, action: j ?? ({} as any) });
+                if (j) setDto((prev) => ({ ...prev, action: j }));
               }}
             />
           </Grid>
@@ -165,18 +165,19 @@ export default function PromotionDialogJson({ open, initial, onClose, onSaved }:
               return;
             }
             setSaving(true);
-            const parsed = promotionUpsertSchema.safeParse({
-              ...dto,
-              when: dto.when as WhenNode,
-              action: dto.action as ActionNode,
-            });
-            if (!parsed.success) {
-              showSnackbar(parsed.error.issues[0]?.message ?? 'Please fix validation errors before saving.', 'error');
-              setSaving(false);
-              return;
-            }
             try {
-              await onSaved(dto);
+              const payload: PromotionUpsertDTO = {
+                ...dto,
+                when: dto.when as WhenNode,
+                action: dto.action as ActionNode,
+                urlImage: dto.urlImage?.trim() ? dto.urlImage.trim() : null,
+              };
+              const parsed = promotionUpsertSchema.safeParse(payload);
+              if (!parsed.success) {
+                showSnackbar(parsed.error.issues[0]?.message ?? 'Please fix validation errors before saving.', 'error');
+                return;
+              }
+              await onSaved(payload);
             } catch (e) {
               const p = parseProblemFromHttpError(e);
               if (p) {
@@ -184,6 +185,8 @@ export default function PromotionDialogJson({ open, initial, onClose, onSaved }:
               } else {
                 showSnackbar(errorToString(e), 'error');
               }
+            } finally {
+              setSaving(false);
             }
           }}
           disabled={!canSave}

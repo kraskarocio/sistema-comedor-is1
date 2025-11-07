@@ -1,5 +1,7 @@
 import type { PredicateNode } from '@/models/promotion-dsl';
 
+const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object';
+
 export type BlockDef<T> = {
   id: string;
   label: string;
@@ -19,7 +21,8 @@ export const subtotalGe: BlockDef<SubtotalGe> = {
   defaultValue: { amount: 1000 },
   toPredicate: (v) => ({ op: 'ge', path: 'cart.subtotal', value: Number(v.amount) || 0 }),
   validate: (v): asserts v is SubtotalGe => {
-    if (!v || typeof (v as any).amount !== 'number') throw new Error('amount must be number');
+    const amount = isObj(v) ? v['amount'] : undefined;
+    if (typeof amount !== 'number') throw new Error('amount must be number');
   },
 };
 
@@ -31,7 +34,8 @@ export const categoriesContains: BlockDef<CategoriesContains> = {
   defaultValue: { category: '' },
   toPredicate: (v) => ({ op: 'contains', path: 'cart.categories', value: String(v.category ?? '').trim() }),
   validate: (v): asserts v is CategoriesContains => {
-    if (!v || typeof (v as any).category !== 'string') throw new Error('category must be string');
+    const category = isObj(v) ? v['category'] : undefined;
+    if (typeof category !== 'string') throw new Error('category must be string');
   },
 };
 
@@ -107,16 +111,16 @@ export const dayOfWeekIn: BlockDef<DayOfWeekVal> = {
 };
 
 // ---- registry export ----
-export const predicateBlocks: Record<string, BlockDef<any>> = {
-  [subtotalGe.id]: subtotalGe,
-  [categoriesContains.id]: categoriesContains,
-  [segmentIn.id]: segmentIn,
-  [dateBetween.id]: dateBetween,
-  [itemInCategory.id]: itemInCategory,
-  [itemCountInCategoryAtLeast.id]: itemCountInCategoryAtLeast,
-  [itemUnitsInCategoryAtLeast.id]: itemUnitsInCategoryAtLeast,
-  [dayOfWeekIn.id]: dayOfWeekIn,
-};
+export const predicateBlocks = {
+  subtotal_ge: subtotalGe,
+  categories_contains: categoriesContains,
+  segment_in: segmentIn,
+  date_between: dateBetween,
+  item_in_category: itemInCategory,
+  item_count_in_category_at_least: itemCountInCategoryAtLeast,
+  item_units_in_category_at_least: itemUnitsInCategoryAtLeast,
+  day_of_week_in: dayOfWeekIn,
+} as const;
 
 export const allBlockOptions = Object.values(predicateBlocks).map((b) => ({
   id: b.id,

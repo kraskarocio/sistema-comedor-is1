@@ -1,7 +1,7 @@
 import { Box, FormControlLabel, Stack, Switch, TextField, ToggleButton, ToggleButtonGroup } from '@mui/material';
 import * as React from 'react';
 
-import type { ActionSelection, UiSelector } from '../ui/types';
+import type { ActionSelection, UiSelector } from '../types';
 
 // -------------------- helpers --------------------
 const numOrZero = (s: string) => {
@@ -25,7 +25,7 @@ export type ActionBlock<ID extends ActionSelection['blockId']> = {
 };
 
 // -------------------- Selector editor --------------------
-const SelectorEditor: React.FC<{
+export const SelectorEditor: React.FC<{
   value: UiSelector;
   onChange: (v: UiSelector) => void;
 }> = ({ value, onChange }) => {
@@ -118,7 +118,7 @@ const SelectorEditor: React.FC<{
 
 // -------------------- Block UIs --------------------
 
-const PercentOffUI: ActionBlock<'percent_off'>['Component'] = ({ value, onChange }) => (
+export const PercentOffUI: ActionBlock<'percent_off'>['Component'] = ({ value, onChange }) => (
   <Stack spacing={1.25}>
     <TextField
       label="Percent"
@@ -143,7 +143,7 @@ const PercentOffUI: ActionBlock<'percent_off'>['Component'] = ({ value, onChange
   </Stack>
 );
 
-const FixedOffUI: ActionBlock<'fixed_off'>['Component'] = ({ value, onChange }) => (
+export const FixedOffUI: ActionBlock<'fixed_off'>['Component'] = ({ value, onChange }) => (
   <Stack spacing={1.25}>
     <TextField
       label="Amount (cents)"
@@ -168,7 +168,7 @@ const FixedOffUI: ActionBlock<'fixed_off'>['Component'] = ({ value, onChange }) 
   </Stack>
 );
 
-const PercentOffOnItemsUI: ActionBlock<'percent_off_on_items'>['Component'] = ({ value, onChange }) => (
+export const PercentOffOnItemsUI: ActionBlock<'percent_off_on_items'>['Component'] = ({ value, onChange }) => (
   <Stack spacing={1.25}>
     <TextField
       label="Percent"
@@ -198,7 +198,7 @@ const PercentOffOnItemsUI: ActionBlock<'percent_off_on_items'>['Component'] = ({
   </Stack>
 );
 
-const FixedOffOnItemsUI: ActionBlock<'fixed_off_on_items'>['Component'] = ({ value, onChange }) => (
+export const FixedOffOnItemsUI: ActionBlock<'fixed_off_on_items'>['Component'] = ({ value, onChange }) => (
   <Stack spacing={1.25}>
     <TextField
       label="Off per line (cents)"
@@ -225,7 +225,10 @@ const FixedOffOnItemsUI: ActionBlock<'fixed_off_on_items'>['Component'] = ({ val
   </Stack>
 );
 
-const PercentOffCheapestUI: ActionBlock<'percent_off_cheapest_in_selector'>['Component'] = ({ value, onChange }) => (
+export const PercentOffCheapestUI: ActionBlock<'percent_off_cheapest_in_selector'>['Component'] = ({
+  value,
+  onChange,
+}) => (
   <Stack spacing={1.25}>
     <TextField
       label="Percent"
@@ -262,7 +265,7 @@ const PercentOffCheapestUI: ActionBlock<'percent_off_cheapest_in_selector'>['Com
   </Stack>
 );
 
-const NForMInSelectorUI: ActionBlock<'n_for_m_in_selector'>['Component'] = ({ value, onChange }) => (
+export const NForMInSelectorUI: ActionBlock<'n_for_m_in_selector'>['Component'] = ({ value, onChange }) => (
   <Stack spacing={1.25}>
     <TextField
       label="N (buy)"
@@ -292,8 +295,7 @@ const NForMInSelectorUI: ActionBlock<'n_for_m_in_selector'>['Component'] = ({ va
   </Stack>
 );
 
-// NEW: Buy X get Y (qualifier → reward)
-const BuyXGetYUI: ActionBlock<'buy_x_get_y'>['Component'] = ({ value, onChange }) => (
+export const BuyXGetYUI: ActionBlock<'buy_x_get_y'>['Component'] = ({ value, onChange }) => (
   <Stack spacing={1.25}>
     <TextField
       label="X (qualifying units)"
@@ -326,78 +328,3 @@ const BuyXGetYUI: ActionBlock<'buy_x_get_y'>['Component'] = ({ value, onChange }
     />
   </Stack>
 );
-
-// -------------------- Registry --------------------
-export const ACTION_BLOCKS_MAP = {
-  percent_off: {
-    id: 'percent_off',
-    label: 'Percent off (cart/category)',
-    defaultValue: () => ({ percent: 10, scopeCategory: null, capCents: null }),
-    Component: PercentOffUI,
-  },
-  fixed_off: {
-    id: 'fixed_off',
-    label: 'Fixed off (cart/category)',
-    defaultValue: () => ({ amountCents: 100, scopeCategory: null, capCents: null }),
-    Component: FixedOffUI,
-  },
-  percent_off_on_items: {
-    id: 'percent_off_on_items',
-    label: 'Percent off on items',
-    defaultValue: () => ({
-      percent: 10,
-      selector: { kind: 'any' as const },
-      capPerLineCents: null,
-      capTotalCents: null,
-    }),
-    Component: PercentOffOnItemsUI,
-  },
-  fixed_off_on_items: {
-    id: 'fixed_off_on_items',
-    label: 'Fixed off on items',
-    defaultValue: () => ({
-      offPerLineCents: 100,
-      selector: { kind: 'any' as const },
-      perUnit: false,
-      capTotalCents: null,
-    }),
-    Component: FixedOffOnItemsUI,
-  },
-  percent_off_cheapest_in_selector: {
-    id: 'percent_off_cheapest_in_selector',
-    label: 'Percent off cheapest in selector',
-    defaultValue: () => ({
-      percent: 50,
-      selector: { kind: 'any' as const },
-      nCheapest: 1,
-      capPerLineCents: null,
-      capTotalCents: null,
-    }),
-    Component: PercentOffCheapestUI,
-  },
-  n_for_m_in_selector: {
-    id: 'n_for_m_in_selector',
-    label: 'N for M in selector',
-    defaultValue: () => ({
-      n: 2,
-      m: 1,
-      selector: { kind: 'any' as const },
-      capTotalCents: null,
-    }),
-    Component: NForMInSelectorUI,
-  },
-  buy_x_get_y: {
-    id: 'buy_x_get_y',
-    label: 'Buy X get Y',
-    defaultValue: () => ({
-      x: 1,
-      y: 1,
-      qualifier: { kind: 'any' as const },
-      reward: { kind: 'any' as const },
-      capTotalCents: null,
-    }),
-    Component: BuyXGetYUI,
-  },
-} as const satisfies { [K in ActionSelection['blockId']]: ActionBlock<K> };
-
-export const ACTION_BLOCKS = Object.values(ACTION_BLOCKS_MAP);

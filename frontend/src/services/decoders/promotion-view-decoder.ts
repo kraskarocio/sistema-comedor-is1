@@ -1,6 +1,14 @@
-import { actionSchema, whenSchema } from '@/components/Promotions/friendly/validation/promotion-zod';
+import { actionSchema, whenSchema } from '@/components/Promotions/validation/promotion-zod';
 import type { PromotionView } from '@/models/Promotion';
 import type { ActionNode, ItemSelector, WhenNode } from '@/models/promotion-dsl';
+
+type InCategorySelector = Extract<ItemSelector, { op: 'inCategory' }>;
+type WhenAnd = Extract<WhenNode, { op: 'and' }>;
+type WhenOr = Extract<WhenNode, { op: 'or' }>;
+type WhenNot = Extract<WhenNode, { op: 'not' }>;
+type WhenItemInCategory = Extract<WhenNode, { op: 'itemInCategory' }>;
+type WhenItemCountInCategoryAtLeast = Extract<WhenNode, { op: 'itemCountInCategoryAtLeast' }>;
+type WhenItemUnitsInCategoryAtLeast = Extract<WhenNode, { op: 'itemUnitsInCategoryAtLeast' }>;
 
 // ---- helpers ----
 const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object';
@@ -24,7 +32,7 @@ function normalizeSelector(sel: unknown): ItemSelector {
 
   switch (s.op) {
     case 'inCategory':
-      return { op: 'inCategory', category: normalizeCategoryKey(s.category) as any };
+      return { op: 'inCategory', category: normalizeCategoryKey(s.category) as InCategorySelector['category'] };
     default:
       return s as ItemSelector;
   }
@@ -36,18 +44,24 @@ function normalizeWhen(node: unknown): WhenNode {
 
   switch (w.op) {
     case 'itemInCategory':
-      return { ...w, category: normalizeCategoryKey(w.category) as any };
+      return { ...w, category: normalizeCategoryKey(w.category) as WhenItemInCategory['category'] };
     case 'itemCountInCategoryAtLeast':
-      return { ...w, category: normalizeCategoryKey(w.category) as any };
+      return { ...w, category: normalizeCategoryKey(w.category) as WhenItemCountInCategoryAtLeast['category'] };
     case 'itemUnitsInCategoryAtLeast':
-      return { ...w, category: normalizeCategoryKey(w.category) as any };
+      return { ...w, category: normalizeCategoryKey(w.category) as WhenItemUnitsInCategoryAtLeast['category'] };
     // boolean combinators: recurse
-    case 'and':
-      return { ...w, args: w.args.map(normalizeWhen) as any };
-    case 'or':
-      return { ...w, args: w.args.map(normalizeWhen) as any };
-    case 'not':
-      return { ...w, arg: normalizeWhen(w.arg) as any };
+    case 'and': {
+      const n = w as WhenAnd;
+      return { ...n, args: n.args.map(normalizeWhen) };
+    }
+    case 'or': {
+      const n = w as WhenOr;
+      return { ...n, args: n.args.map(normalizeWhen) };
+    }
+    case 'not': {
+      const n = w as WhenNot;
+      return { ...n, arg: normalizeWhen(n.arg) };
+    }
     default:
       return w as WhenNode;
   }
@@ -76,26 +90,26 @@ function normalizeAction(act: unknown): ActionNode {
       return a as ActionNode;
   }
 }
-
 export function decodePromotionViewList(raw: unknown): PromotionView[] {
   const arr = Array.isArray(raw) ? raw : [];
-  return arr.map((p: any): PromotionView => {
-    const whenNormalized = normalizeWhen(p.when);
-    const actionNormalized = normalizeAction(p.action);
+  return arr.map((pRaw): PromotionView => {
+    const p = pRaw as Record<string, unknown>;
+    const whenNormalized = normalizeWhen(p['when']);
+    const actionNormalized = normalizeAction(p['action']);
 
     // Validate polymorphic parts right here (throws early if malformed)
     const when = whenSchema.parse(whenNormalized);
     const action = actionSchema.parse(actionNormalized);
 
     return {
-      id: Number(p.id),
-      name: String(p.name ?? ''),
-      priority: Number(p.priority ?? 0),
-      active: !!p.active,
-      combiningMode: p.combiningMode,
-      startAt: p.startAt ?? null,
-      endAt: p.endAt ?? null,
-      urlImage: p.urlImage ?? null,
+      id: Number(p['id']),
+      name: String(p['name'] ?? ''),
+      priority: Number(p['priority'] ?? 0),
+      active: !!p['active'],
+      combiningMode: p['combiningMode'] as PromotionView['combiningMode'],
+      startAt: (p['startAt'] ?? null) as PromotionView['startAt'],
+      endAt: (p['endAt'] ?? null) as PromotionView['endAt'],
+      urlImage: (p['urlImage'] ?? null) as PromotionView['urlImage'],
       when,
       action,
     };

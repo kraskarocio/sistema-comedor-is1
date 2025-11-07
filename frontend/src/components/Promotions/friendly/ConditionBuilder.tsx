@@ -23,6 +23,7 @@ import * as React from 'react';
 import { ensureGroup, newGroup, newId, newLeaf, newNot } from './blocks/ui-tree';
 import type { UiGroupAndOr, UiLeaf, UiNode, UiNot } from './blocks/ui-tree';
 import { allBlockOptions, predicateBlocks } from './blocks/when-blocks';
+import type { PredicateBlockId, PredicateBlockValue } from './blocks/when-types';
 
 // ---- Props (group root) ----
 type Props = {
@@ -60,7 +61,7 @@ function NodeEditor({ node, depth, maxDepth, onChange }: NodeEditorProps) {
 // ---------------- Leaf editor ----------------
 
 function LeafEditor({ node, onChange }: { node: UiLeaf; onChange: (n: UiNode) => void }) {
-  const [blockId, setBlockId] = React.useState(node.blockId);
+  const [blockId, setBlockId] = React.useState<PredicateBlockId>(node.blockId as PredicateBlockId);
 
   React.useEffect(() => {
     if (blockId !== node.blockId) {
@@ -70,7 +71,7 @@ function LeafEditor({ node, onChange }: { node: UiLeaf; onChange: (n: UiNode) =>
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [blockId]);
 
-  const value = node.value as any;
+  const value = node.value as PredicateBlockValue<PredicateBlockId>;
 
   return (
     <Paper variant="outlined" sx={{ p: 1.5, mb: 1, borderLeft: '3px solid', borderLeftColor: 'divider' }}>
@@ -78,7 +79,7 @@ function LeafEditor({ node, onChange }: { node: UiLeaf; onChange: (n: UiNode) =>
         <Stack direction="row" spacing={1} alignItems="center" sx={{ flexWrap: 'wrap', rowGap: 1 }}>
           <FormControl size="small" sx={{ minWidth: 260 }}>
             <InputLabel>Condition</InputLabel>
-            <Select label="Condition" value={blockId} onChange={(e) => setBlockId(e.target.value)}>
+            <Select label="Condition" value={blockId} onChange={(e) => setBlockId(e.target.value as PredicateBlockId)}>
               {allBlockOptions.map((opt) => (
                 <MenuItem key={opt.id} value={opt.id}>
                   {opt.label}
@@ -87,180 +88,220 @@ function LeafEditor({ node, onChange }: { node: UiLeaf; onChange: (n: UiNode) =>
             </Select>
           </FormControl>
 
-          {/* block-specific editors (unchanged) */}
-          {blockId === 'subtotal_ge' && (
-            <TextField
-              size="small"
-              label="Cents"
-              type="number"
-              value={value?.amount ?? 0}
-              onChange={(e) => onChange({ ...node, value: { amount: Number(e.target.value || 0) } })}
-            />
-          )}
-
-          {blockId === 'categories_contains' && (
-            <TextField
-              size="small"
-              label="Category (id or name)"
-              value={value?.category ?? ''}
-              onChange={(e) => onChange({ ...node, value: { category: e.target.value } })}
-            />
-          )}
-
-          {blockId === 'segment_in' && (
-            <TextField
-              size="small"
-              label="Segments (csv)"
-              value={value?.segmentsCsv ?? ''}
-              onChange={(e) => onChange({ ...node, value: { segmentsCsv: e.target.value } })}
-              sx={{ minWidth: 260 }}
-            />
-          )}
-
-          {blockId === 'date_between' && (
-            <Stack direction="row" spacing={1}>
-              <TextField
-                size="small"
-                label="Start (yyyy-MM-dd)"
-                value={value?.startIso ?? ''}
-                onChange={(e) => onChange({ ...node, value: { ...value, startIso: e.target.value } })}
-              />
-              <TextField
-                size="small"
-                label="End (yyyy-MM-dd)"
-                value={value?.endIso ?? ''}
-                onChange={(e) => onChange({ ...node, value: { ...value, endIso: e.target.value } })}
-              />
-            </Stack>
-          )}
-
-          {blockId === 'item_in_category' && (
-            <Stack direction="row" spacing={1} alignItems="center">
-              <ToggleButtonGroup
-                size="small"
-                exclusive
-                value={value?.by ?? 'id'}
-                onChange={(_, v) => v && onChange({ ...node, value: { by: v, id: 1, name: '' } })}
-              >
-                <ToggleButton value="id">by id</ToggleButton>
-                <ToggleButton value="name">by name</ToggleButton>
-              </ToggleButtonGroup>
-              {value?.by === 'name' ? (
+          {blockId === 'subtotal_ge' &&
+            (() => {
+              const v = value as PredicateBlockValue<'subtotal_ge'>;
+              return (
                 <TextField
                   size="small"
-                  label="Name"
-                  value={value?.name ?? ''}
-                  onChange={(e) => onChange({ ...node, value: { ...value, name: e.target.value } })}
-                />
-              ) : (
-                <TextField
-                  size="small"
-                  label="Id"
+                  label="Cents"
                   type="number"
-                  value={value?.id ?? 1}
-                  onChange={(e) => onChange({ ...node, value: { ...value, id: Number(e.target.value || 0) } })}
+                  value={v?.amount ?? 0}
+                  onChange={(e) => onChange({ ...node, value: { amount: Number(e.target.value || 0) } })}
                 />
-              )}
-            </Stack>
-          )}
+              );
+            })()}
+
+          {blockId === 'categories_contains' &&
+            (() => {
+              const v = value as PredicateBlockValue<'categories_contains'>;
+              return (
+                <TextField
+                  size="small"
+                  label="Category (id or name)"
+                  value={v?.category ?? ''}
+                  onChange={(e) => onChange({ ...node, value: { category: e.target.value } })}
+                />
+              );
+            })()}
+
+          {blockId === 'segment_in' &&
+            (() => {
+              const v = value as PredicateBlockValue<'segment_in'>;
+              return (
+                <TextField
+                  size="small"
+                  label="Segments (csv)"
+                  value={v?.segmentsCsv ?? ''}
+                  onChange={(e) => onChange({ ...node, value: { segmentsCsv: e.target.value } })}
+                  sx={{ minWidth: 260 }}
+                />
+              );
+            })()}
+
+          {blockId === 'date_between' &&
+            (() => {
+              const v = value as PredicateBlockValue<'date_between'>;
+              return (
+                <Stack direction="row" spacing={1}>
+                  <TextField
+                    size="small"
+                    label="Start (yyyy-MM-dd)"
+                    value={v.startIso ?? ''}
+                    onChange={(e) => onChange({ ...node, value: { ...v, startIso: e.target.value } })}
+                  />
+                  <TextField
+                    size="small"
+                    label="End (yyyy-MM-dd)"
+                    value={v.endIso ?? ''}
+                    onChange={(e) => onChange({ ...node, value: { ...v, endIso: e.target.value } })}
+                  />
+                </Stack>
+              );
+            })()}
+
+          {blockId === 'item_in_category' &&
+            (() => {
+              const v = value as PredicateBlockValue<'item_in_category'>;
+              return (
+                <Stack direction="row" spacing={1} alignItems="center">
+                  <ToggleButtonGroup
+                    size="small"
+                    exclusive
+                    value={v?.by ?? 'id'}
+                    onChange={(_, v) => v && onChange({ ...node, value: { by: v, id: 1, name: '' } })}
+                  >
+                    <ToggleButton value="id">by id</ToggleButton>
+                    <ToggleButton value="name">by name</ToggleButton>
+                  </ToggleButtonGroup>
+                  {v?.by === 'name' ? (
+                    <TextField
+                      size="small"
+                      label="Name"
+                      value={v?.name ?? ''}
+                      onChange={(e) => onChange({ ...node, value: { ...v, name: e.target.value } })}
+                    />
+                  ) : (
+                    <TextField
+                      size="small"
+                      label="Id"
+                      type="number"
+                      value={v?.id ?? 1}
+                      onChange={(e) => onChange({ ...node, value: { ...v, id: Number(e.target.value || 0) } })}
+                    />
+                  )}
+                </Stack>
+              );
+            })()}
 
           {blockId === 'item_count_in_category_at_least' && (
             <Stack direction="row" spacing={1} alignItems="center">
-              <ToggleButtonGroup
-                size="small"
-                exclusive
-                value={value?.by ?? 'id'}
-                onChange={(_, v) => v && onChange({ ...node, value: { by: v, id: 1, name: '', minLines: 1 } })}
-              >
-                <ToggleButton value="id">by id</ToggleButton>
-                <ToggleButton value="name">by name</ToggleButton>
-              </ToggleButtonGroup>
-              {value?.by === 'name' ? (
-                <TextField
-                  size="small"
-                  label="Name"
-                  value={value?.name ?? ''}
-                  onChange={(e) => onChange({ ...node, value: { ...value, name: e.target.value } })}
-                />
-              ) : (
-                <TextField
-                  size="small"
-                  label="Id"
-                  type="number"
-                  value={value?.id ?? 1}
-                  onChange={(e) => onChange({ ...node, value: { ...value, id: Number(e.target.value || 0) } })}
-                />
-              )}
-              <TextField
-                size="small"
-                label="Min lines"
-                type="number"
-                value={value?.minLines ?? 1}
-                onChange={(e) => onChange({ ...node, value: { ...value, minLines: Number(e.target.value || 0) } })}
-              />
+              {(() => {
+                const v = value as PredicateBlockValue<'item_count_in_category_at_least'>;
+                return (
+                  <>
+                    <ToggleButtonGroup
+                      size="small"
+                      exclusive
+                      value={v.by ?? 'id'}
+                      onChange={(_, by) => by && onChange({ ...node, value: { by, id: 1, name: '', minLines: 1 } })}
+                    >
+                      <ToggleButton value="id">by id</ToggleButton>
+                      <ToggleButton value="name">by name</ToggleButton>
+                    </ToggleButtonGroup>
+                    {v.by === 'name' ? (
+                      <TextField
+                        size="small"
+                        label="Name"
+                        value={v.name ?? ''}
+                        onChange={(e) => onChange({ ...node, value: { ...v, name: e.target.value } })}
+                      />
+                    ) : (
+                      <TextField
+                        size="small"
+                        label="Id"
+                        type="number"
+                        value={v.id ?? 1}
+                        onChange={(e) => onChange({ ...node, value: { ...v, id: Number(e.target.value || 0) } })}
+                      />
+                    )}
+                    <TextField
+                      size="small"
+                      label="Min lines"
+                      type="number"
+                      value={v.minLines ?? 1}
+                      onChange={(e) => onChange({ ...node, value: { ...v, minLines: Number(e.target.value || 0) } })}
+                    />
+                  </>
+                );
+              })()}
             </Stack>
           )}
 
           {blockId === 'item_units_in_category_at_least' && (
             <Stack direction="row" spacing={1} alignItems="center">
-              <ToggleButtonGroup
-                size="small"
-                exclusive
-                value={value?.by ?? 'id'}
-                onChange={(_, v) => v && onChange({ ...node, value: { by: v, id: 1, name: '', minUnits: 1 } })}
-              >
-                <ToggleButton value="id">by id</ToggleButton>
-                <ToggleButton value="name">by name</ToggleButton>
-              </ToggleButtonGroup>
-              {value?.by === 'name' ? (
-                <TextField
-                  size="small"
-                  label="Name"
-                  value={value?.name ?? ''}
-                  onChange={(e) => onChange({ ...node, value: { ...value, name: e.target.value } })}
-                />
-              ) : (
-                <TextField
-                  size="small"
-                  label="Id"
-                  type="number"
-                  value={value?.id ?? 1}
-                  onChange={(e) => onChange({ ...node, value: { ...value, id: Number(e.target.value || 0) } })}
-                />
-              )}
-              <TextField
-                size="small"
-                label="Min units"
-                type="number"
-                value={value?.minUnits ?? 1}
-                onChange={(e) => onChange({ ...node, value: { ...value, minUnits: Number(e.target.value || 0) } })}
-              />
+              {(() => {
+                const v = value as PredicateBlockValue<'item_units_in_category_at_least'>;
+                return (
+                  <>
+                    <ToggleButtonGroup
+                      size="small"
+                      exclusive
+                      value={v.by ?? 'id'}
+                      onChange={(_, by) => by && onChange({ ...node, value: { by, id: 1, name: '', minUnits: 1 } })}
+                    >
+                      <ToggleButton value="id">by id</ToggleButton>
+                      <ToggleButton value="name">by name</ToggleButton>
+                    </ToggleButtonGroup>
+                    {v.by === 'name' ? (
+                      <TextField
+                        size="small"
+                        label="Name"
+                        value={v.name ?? ''}
+                        onChange={(e) => onChange({ ...node, value: { ...v, name: e.target.value } })}
+                      />
+                    ) : (
+                      <TextField
+                        size="small"
+                        label="Id"
+                        type="number"
+                        value={v.id ?? 1}
+                        onChange={(e) => onChange({ ...node, value: { ...v, id: Number(e.target.value || 0) } })}
+                      />
+                    )}
+                    <TextField
+                      size="small"
+                      label="Min units"
+                      type="number"
+                      value={v.minUnits ?? 1}
+                      onChange={(e) => onChange({ ...node, value: { ...v, minUnits: Number(e.target.value || 0) } })}
+                    />
+                  </>
+                );
+              })()}
             </Stack>
           )}
 
           {blockId === 'day_of_week_in' && (
             <FormControl size="small" sx={{ minWidth: 220 }}>
-              <InputLabel id={`dow-${node.id}`}>Days (1..7)</InputLabel>
-              <Select
-                labelId={`dow-${node.id}`}
-                multiple
-                value={(value?.days1to7 ?? []) as number[]}
-                onChange={(e) => onChange({ ...node, value: { days1to7: e.target.value as number[] } })}
-                label="Days (1..7)"
-                renderValue={(sel) => (
-                  <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
-                    {(sel as number[]).map((d) => (
-                      <Chip key={d} label={d} />
-                    ))}
-                  </Box>
-                )}
-              >
-                {[1, 2, 3, 4, 5, 6, 7].map((d) => (
-                  <MenuItem key={d} value={d}>
-                    {d}
-                  </MenuItem>
-                ))}
-              </Select>
+              {(() => {
+                const v = value as PredicateBlockValue<'day_of_week_in'>;
+                return (
+                  <>
+                    <InputLabel id={`dow-${node.id}`}>Days (1..7)</InputLabel>
+                    <Select
+                      labelId={`dow-${node.id}`}
+                      multiple
+                      value={(v.days1to7 ?? []) as number[]}
+                      onChange={(e) => onChange({ ...node, value: { days1to7: e.target.value as number[] } })}
+                      label="Days (1..7)"
+                      renderValue={(sel) => (
+                        <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
+                          {(sel as number[]).map((d) => (
+                            <Chip key={d} label={d} />
+                          ))}
+                        </Box>
+                      )}
+                    >
+                      {[1, 2, 3, 4, 5, 6, 7].map((d) => (
+                        <MenuItem key={d} value={d}>
+                          {d}
+                        </MenuItem>
+                      ))}
+                    </Select>
+                  </>
+                );
+              })()}
             </FormControl>
           )}
         </Stack>
@@ -307,7 +348,7 @@ function GroupEditor({
   const addLeaf = () => onChange({ ...node, children: [...node.children, newLeaf('subtotal_ge', { amount: 1000 })] });
   const addGroup = () => onChange({ ...node, children: [...node.children, newGroup('and', [])] });
 
-  const toggleOp = (_: any, next: 'and' | 'or' | null) => {
+  const toggleOp = (_: React.MouseEvent<HTMLElement>, next: 'and' | 'or' | null) => {
     if (!next) return;
     onChange({ ...node, op: next });
   };
