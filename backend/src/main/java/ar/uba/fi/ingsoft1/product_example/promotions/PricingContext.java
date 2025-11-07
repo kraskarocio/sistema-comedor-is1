@@ -46,6 +46,22 @@ public final class PricingContext {
         return resolved;
     }
 
+    public int wholeUnitsFor(ItemSelector selector) {
+        return (int) Math.floor(
+                match(selector).mapToDouble(CartItemView::quantity).sum());
+    }
+
+    public Map<Integer, Integer> unitPriceBucketsFor(ItemSelector selector) {
+        var map = new HashMap<Integer, Integer>();
+        match(selector).forEach(it -> {
+            int unit = Math.max(0, it.unitPriceCents());
+            int units = (int) Math.floor(Math.max(0.0, it.quantity()));
+            if (unit > 0 && units > 0)
+                map.merge(unit, units, Integer::sum);
+        });
+        return map; // unitPriceCents -> whole units
+    }
+
     // Convenience helpers (computed on the fly)
     public int cartSubtotalCents() {
         long sum = items.stream()

@@ -1,6 +1,10 @@
 package ar.uba.fi.ingsoft1.product_example.promotions;
 
+import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.stream.Stream;
 
 import com.fasterxml.jackson.annotation.JsonSubTypes;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
@@ -11,6 +15,7 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.PositiveOrZero;
 import jakarta.validation.constraints.DecimalMin;
+import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.DecimalMax;
 
 @JsonTypeInfo(use = JsonTypeInfo.Id.NAME, property = "op")
@@ -20,12 +25,15 @@ import jakarta.validation.constraints.DecimalMax;
         @JsonSubTypes.Type(value = Action.PercentOffOnItems.class, name = "percentOffOnItems"),
         @JsonSubTypes.Type(value = Action.FixedOffOnItems.class, name = "fixedOffOnItems"),
         @JsonSubTypes.Type(value = Action.PercentOffCheapestInSelector.class, name = "percentOffCheapestInSelector"),
+        @JsonSubTypes.Type(value = Action.NForMInSelector.class, name = "nForMInSelector"),
+        @JsonSubTypes.Type(value = Action.BuyXGetY.class, name = "buyXGetY"),
 })
 public sealed interface Action
         permits Action.PercentOff,
         Action.FixedOff,
         Action.PercentOffOnItems,
-        Action.FixedOffOnItems, Action.PercentOffCheapestInSelector {
+        Action.FixedOffOnItems, Action.PercentOffCheapestInSelector,
+        Action.NForMInSelector, Action.BuyXGetY {
 
     /** Return discount in cents (non-negative). */
     int apply(PricingContext ctx);
@@ -160,6 +168,101 @@ public sealed interface Action
                 if (capPerLineCents != null)
                     d = Math.min(d, Math.max(0, capPerLineCents));
                 running += d;
+                if (capTotalCents != null && running >= capTotalCents) {
+                    running = Math.max(0, capTotalCents);
+                    break;
+                }
+            }
+            return clampNonNegativeInt(running);
+        }
+    }
+
+    public record NForMInSelector(
+            @Positive int n,
+            @Positive int m,
+            @NotNull @Valid ItemSelector selector,
+            @PositiveOrZero Integer capTotalCents) implements Action {
+
+        @AssertTrue(message = "m must be < n")
+        public boolean ratioValid() {
+            return m < n;
+        }
+
+        @Override
+        public int apply(PricingContext ctx) {
+            if (n <= 0 || m <= 0 || m >= n)
+                return 0;
+
+            int freePerGroup = n - m;
+
+            // Aggregate units per unit price (cents), using whole units (floor)
+            int totalUnits = ctx.wholeUnitsFor(selector);
+            if (totalUnits < n)
+                return 0;
+
+            long freebies = (totalUnits / n) * (long) freePerGroup;
+            if (freebies <= 0)
+                return 0;
+
+            // Consume the cheapest units first
+            var entries = new ArrayList<Map.Entry<Integer, Integer>>(
+                    ctx.unitPriceBucketsFor(selector).entrySet());
+            entries.sort(java.util.Map.Entry.comparingByKey()); // cheapest first
+            long running = 0L;
+            for (var e : entries) {
+                if (freebies <= 0)
+                    break;
+                int unitPrice = e.getKey();
+                int available = e.getValue();
+                int take = (int) Math.min(freebies, (long) available);
+                running += (long) unitPrice * take;
+                freebies -= take;
+
+                if (capTotalCents != null && running >= capTotalCents) {
+                    running = Math.max(0, capTotalCents);
+                    break;
+                }
+            }
+            return clampNonNegativeInt(running);
+        }
+    }
+
+    public record BuyXGetY(
+            @Positive int x, // e.g., 1 sandwich
+            @Positive int y, // gives 1 coffee free per group of x
+            @NotNull @Valid ItemSelector qualifier, // sandwiches
+            @NotNull @Valid ItemSelector reward, // coffees
+            @PositiveOrZero Integer capTotalCents) implements Action {
+
+        @Override
+        public int apply(PricingContext ctx) {
+            int qualUnits = ctx.wholeUnitsFor(qualifier);
+            if (qualUnits < x)
+                return 0;
+
+            int rewardUnits = ctx.wholeUnitsFor(reward);
+            if (rewardUnits <= 0)
+                return 0;
+
+            long freebies = Math.min(rewardUnits, (qualUnits / x) * (long) y);
+            if (freebies <= 0)
+                return 0;
+
+            // Cheapest reward units go free
+            var entries = new ArrayList<Map.Entry<Integer, Integer>>(
+                    ctx.unitPriceBucketsFor(reward).entrySet());
+            entries.sort(Map.Entry.comparingByKey()); // cheapest reward units first
+
+            long running = 0L;
+            for (var e : entries) {
+                if (freebies <= 0)
+                    break;
+                int unitPrice = e.getKey();
+                int available = e.getValue();
+                int take = (int) Math.min(freebies, (long) available);
+                running += (long) unitPrice * take;
+                freebies -= take;
+
                 if (capTotalCents != null && running >= capTotalCents) {
                     running = Math.max(0, capTotalCents);
                     break;
