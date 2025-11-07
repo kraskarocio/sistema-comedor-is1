@@ -132,9 +132,9 @@ export default function PromotionDialogJson({ open, initial, onClose, onSaved }:
               label="When (Expr DSL)"
               value={dto.when as WhenNode}
               schema={whenSchema}
-              onChange={(j, valid) => {
+              onChange={(j: WhenNode | null, valid) => {
                 setWhenValid(valid);
-                setDto({ ...dto, when: j ?? ({} as any) });
+                if (j) setDto((prev) => ({ ...prev, when: j }));
               }}
             />
           </Grid>
@@ -144,9 +144,9 @@ export default function PromotionDialogJson({ open, initial, onClose, onSaved }:
               label="Action (Action DSL)"
               value={dto.action as ActionNode}
               schema={actionSchema}
-              onChange={(j, valid) => {
+              onChange={(j: ActionNode | null, valid) => {
                 setActionValid(valid);
-                setDto({ ...dto, action: j ?? ({} as any) });
+                if (j) setDto((prev) => ({ ...prev, action: j }));
               }}
             />
           </Grid>
