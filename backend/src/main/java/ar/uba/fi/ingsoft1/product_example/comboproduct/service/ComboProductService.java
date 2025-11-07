@@ -20,64 +20,59 @@ import java.util.Optional;
 @Transactional
 @RequiredArgsConstructor
 public class ComboProductService {
-    
+
     private final ComboProductRepository comboProductRepository;
     private final ComboRepository comboRepository;
     private final ProductRepository productRepository;
-    
+
     public List<ComboProductDTO> getAllComboProducts() {
         return comboProductRepository.findAll()
                 .stream()
                 .map(ComboProductDTO::new)
                 .toList();
     }
-    
+
     public List<ComboProductDTO> getProductsByComboId(Long comboId) {
         return comboProductRepository.findByComboId(comboId)
                 .stream()
                 .map(ComboProductDTO::new)
                 .toList();
     }
-    
+
     public List<ComboProductDTO> getCombosByProductId(Long productId) {
         return comboProductRepository.findByProductId(productId)
                 .stream()
                 .map(ComboProductDTO::new)
                 .toList();
     }
-    
+
     public Optional<ComboProductDTO> addProductToCombo(ComboProductCreateDTO data) {
         return comboRepository.findById(data.comboId())
                 .flatMap(combo -> productRepository.findById(data.productId())
                         .map(product -> {
-                            var comboProduct = new ComboProduct(
-                                    combo, product, data.quantity()
-                            );
-                            return new ComboProductDTO(
-                                    comboProductRepository.save(comboProduct)
-                            );
+                            var comboProduct = new ComboProduct(combo, product, data.quantity());
+                            return new ComboProductDTO(comboProductRepository.save(comboProduct));
                         }));
     }
-    
+
     public Optional<ComboProductDTO> updateComboProduct(
-            Long comboId, 
-            Long productId, 
+            Long comboId,
+            Long productId,
             ComboProductUpdateDTO update) {
-        
+
         var id = new ComboProductId(comboId, productId);
         return comboProductRepository.findById(id)
                 .map(update::applyTo)
                 .map(comboProductRepository::save)
                 .map(ComboProductDTO::new);
     }
-    
-    public boolean removeProductFromCombo(Long comboId, Long productId) {
+
+    public Optional<ComboProductDTO> removeProductFromCombo(Long comboId, Long productId) {
         var id = new ComboProductId(comboId, productId);
         return comboProductRepository.findById(id)
-                .map(comboProduct -> {
-                    comboProductRepository.delete(comboProduct);
-                    return true;
-                })
-                .orElse(false);
+                .map(existing -> {
+                    comboProductRepository.delete(existing);
+                    return new ComboProductDTO(existing);
+                });
     }
 }

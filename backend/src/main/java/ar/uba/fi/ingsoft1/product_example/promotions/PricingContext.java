@@ -13,7 +13,7 @@ public final class PricingContext {
     private final Function<CategoryKey, Long> categoryIdResolver;
 
     public PricingContext(List<CartItemView> items,
-            Function<CategoryKey, Long> categoryIdResolver) {
+                          Function<CategoryKey, Long> categoryIdResolver) {
         this.items = List.copyOf(items);
         this.categoryIdResolver = Objects.requireNonNull(categoryIdResolver);
     }
@@ -26,9 +26,9 @@ public final class PricingContext {
         return switch (selector) {
             case ItemSelector.Any __ -> items.stream();
             case ItemSelector.ProductId p ->
-                items.stream().filter(it -> it.type() == CartItemView.ItemType.PRODUCT && it.referenceId() == p.id());
+                    items.stream().filter(it -> it.type() == CartItemView.ItemType.PRODUCT && it.referenceId() == p.id());
             case ItemSelector.ComboId c ->
-                items.stream().filter(it -> it.type() == CartItemView.ItemType.COMBO && it.referenceId() == c.id());
+                    items.stream().filter(it -> it.type() == CartItemView.ItemType.COMBO && it.referenceId() == c.id());
             case ItemSelector.InCategory ic -> {
                 Long cid = resolveCategoryId(ic.category());
                 yield items.stream().filter(it -> it.categoryIds().contains(cid));

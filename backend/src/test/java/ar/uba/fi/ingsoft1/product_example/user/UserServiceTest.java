@@ -27,11 +27,24 @@ class UserServiceTest {
         var passwordEncoder = new BCryptPasswordEncoder();
         var passwordHash = passwordEncoder.encode(PASSWORD);
 
-        UserRepository userRepository = mock();
-        when(userRepository.findByEmail(anyString()))
-                .thenReturn(Optional.empty());
-        when(userRepository.findByEmail(EMAIL))
-                .thenReturn(Optional.of(new User(USERNAME, EMAIL, passwordHash, "ROLE_USER")));
+        UserRepository userRepository = mock(UserRepository.class);
+
+        // Usuario existente con todos los campos requeridos por el constructor
+        User existingUser = new User(
+                USERNAME,
+                EMAIL,
+                passwordHash,
+                "ROLE_USER",
+                "John",
+                "Doe",
+                25,
+                "M",
+                "123 Street",
+                null
+        );
+
+        when(userRepository.findByEmail(anyString())).thenReturn(Optional.empty());
+        when(userRepository.findByEmail(EMAIL)).thenReturn(Optional.of(existingUser));
 
         var key = "0".repeat(64);
         userService = new UserService(

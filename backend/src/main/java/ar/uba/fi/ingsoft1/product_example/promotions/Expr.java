@@ -58,7 +58,7 @@ public sealed interface Expr
 
     /** Supports: ge("cart.subtotal", centsThreshold) */
     record Ge(@NotBlank @Pattern(regexp = "cart\\.subtotal") String path,
-            @PositiveOrZero double value) implements Expr {
+              @PositiveOrZero double value) implements Expr {
         public boolean eval(PromoContext c) {
             if (!"cart.subtotal".equals(path))
                 return false;
@@ -72,7 +72,7 @@ public sealed interface Expr
 
     /** Supports: contains("cart.categories", "<id or name>") */
     record Contains(@NotBlank @Pattern(regexp = "cart\\.categories") String path,
-            @NotBlank String value) implements Expr {
+                    @NotBlank String value) implements Expr {
         public boolean eval(PromoContext c) {
             if (!"cart.categories".equals(path) || value == null)
                 return false;
@@ -105,7 +105,7 @@ public sealed interface Expr
     }
 
     record DateBetween(@NotBlank @Pattern(regexp = "\\d{4}-\\d{2}-\\d{2}") String startIso,
-            @NotBlank @Pattern(regexp = "\\d{4}-\\d{2}-\\d{2}") String endIso) implements Expr {
+                       @NotBlank @Pattern(regexp = "\\d{4}-\\d{2}-\\d{2}") String endIso) implements Expr {
         @AssertTrue(message = "startIso must be <= endIso")
         public boolean eval(PromoContext c) {
             var t = c.getNow().toInstant();

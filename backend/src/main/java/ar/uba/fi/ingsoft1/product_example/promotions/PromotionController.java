@@ -33,7 +33,7 @@ public class PromotionController {
 
     @PostMapping
     public ResponseEntity<PromotionView> create(@RequestBody @Validated(OnCreate.class) PromotionUpsertDTO dto,
-            UriComponentsBuilder ucb) {
+                                                UriComponentsBuilder ucb) {
         var view = service.create(dto);
         var location = ucb.path("/promotions/{id}").buildAndExpand(view.id()).toUri();
         return ResponseEntity.created(location).body(view);
@@ -41,7 +41,7 @@ public class PromotionController {
 
     @PutMapping("/{id}")
     public PromotionView replace(@PathVariable Long id,
-            @RequestBody @Validated(OnUpdate.class) PromotionUpsertDTO dto) {
+                                 @RequestBody @Validated(OnUpdate.class) PromotionUpsertDTO dto) {
         return service.replace(id, dto);
     }
 
