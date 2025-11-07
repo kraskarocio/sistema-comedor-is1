@@ -7,7 +7,6 @@ import { viewToUpsert } from '@/components/Promotions/utils';
 import { useFeedbackSnackbar } from '@/hooks/useFeedbackSnackbar';
 import { CommonAdminLayout } from '@/layouts/CommonAdminLayout/CommonAdminLayout';
 import type { PromotionUpsertDTO, PromotionView } from '@/models/Promotion';
-import PromotionsScreen from '@/screens/PromotionsScreen';
 import {
   useCreatePromotionMutation,
   useDeletePromotionMutation,
@@ -15,12 +14,14 @@ import {
   useUpdatePromotionMutation,
 } from '@/services/usePromotionsQueries';
 
+import PromotionAdminScreen from './PromotionAdminScreen';
+
 export default function PromotionRoutes() {
   const [, navigate] = useLocation();
   const { data: items = [] } = usePromotionsListQuery();
 
   // match subroutes
-  const [, matchNew] = useRoute('/admin/promotions/new');
+  const [, matchNew] = useRoute('/admin/promotions/add');
   const [, matchNewJson] = useRoute('/admin/promotions/new-json');
   const [matchEdit, paramsEdit] = useRoute('/admin/promotions/:id/edit');
   const [matchEditJson, paramsEditJson] = useRoute('/admin/promotions/:id/edit-json');
@@ -52,8 +53,8 @@ export default function PromotionRoutes() {
 
   return (
     <CommonAdminLayout>
-      <PromotionsScreen
-        onClickNew={() => navigate('/admin/promotions/new')}
+      <PromotionAdminScreen
+        onClickNew={() => navigate('/admin/promotions/add')}
         onClickNewJson={() => navigate('/admin/promotions/new-json')}
         onClickEdit={(id) => navigate(`/admin/promotions/${id}/edit`)}
         onClickEditJson={(id) => navigate(`/admin/promotions/${id}/edit-json`)}

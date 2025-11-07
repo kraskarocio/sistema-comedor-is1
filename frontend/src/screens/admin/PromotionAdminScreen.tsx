@@ -27,7 +27,7 @@ type Props = {
   deletePending?: boolean;
 };
 
-export default function PromotionsScreen({
+export default function PromotionAdminScreen({
   onClickNew,
   onClickNewJson,
   onClickEdit,

@@ -7,14 +7,14 @@ import { ComboDetailScreen } from '@/screens/ComboDetailScreen';
 import { ComboListScreen } from '@/screens/ComboListScreen';
 import { LoginScreen } from '@/screens/LoginScreen';
 import { MainScreen } from '@/screens/MainScreen';
+import { PrincipalMenuScreen } from '@/screens/PrincipalMenuScreen';
 import { ProductDetailScreen } from '@/screens/ProductDetailScreen';
 import { ProductListScreen } from '@/screens/ProductListScreen';
 import { SignupScreen } from '@/screens/SignupScreen';
-import { PrincipalMenuScreen } from '@/screens/PrincipalMenuScreen';
-
 import { DecodedToken, TokenContextData } from '@/services/TokenContext';
 
 import { UserRole } from './common/constants';
+import { MyOrdersScreen } from './screens/MyOrdersScreen';
 import { ComboAdminScreen } from './screens/admin/ComboAdminScreen';
 import { ComboCreateAdminScreen } from './screens/admin/ComboCreateAdminScreen';
 import { EmployeeAdminScreen } from './screens/admin/EmployeeAdminScreen';
@@ -27,7 +27,6 @@ import { ProductCreateAdminScreen } from './screens/admin/ProductCreateAdminScre
 import PromotionRoutes from './screens/admin/PromotionRoutes';
 import { MainEmployeeScreen } from './screens/employee/MainEmployeeScreen';
 import { CartScreen } from './screens/user/CartScreen';
-import { MyOrdersScreen } from './screens/MyOrdersScreen';
 
 export interface RouteConfig {
   path: string;
@@ -69,7 +68,7 @@ export const ROUTES: Routes = {
       { path: '/combos', component: <ComboListScreen /> },
       { path: '/combos/:id', component: (params: Record<string, string>) => <ComboDetailScreen id={params.id!} /> },
       { path: '/admin/promotions', component: <PromotionRoutes /> },
-      { path: '/admin/promotions/new', component: <PromotionRoutes /> },
+      { path: '/admin/promotions/add', component: <PromotionRoutes /> },
       { path: '/admin/promotions/:id/edit', component: () => <PromotionRoutes /> },
       { path: '/admin/promotions/new-json', component: <PromotionRoutes /> },
       { path: '/admin/promotions/:id/edit-json', component: () => <PromotionRoutes /> },
