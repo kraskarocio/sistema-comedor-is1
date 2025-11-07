@@ -42,6 +42,7 @@ export default function PromotionRoutes() {
     combiningMode: 'STACKABLE',
     startAt: null,
     endAt: null,
+    urlImage: '',
     when: { op: 'ge', path: 'cart.subtotal', value: 1000 },
     action: { op: 'percentOff', percent: 10, scopeCategory: null, capCents: null },
   };
