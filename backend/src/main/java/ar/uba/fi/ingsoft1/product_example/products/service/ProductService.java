@@ -15,7 +15,6 @@ import ar.uba.fi.ingsoft1.product_example.common.SearchCriteriaDTO;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
 import org.springframework.data.domain.Page;
 
 import java.util.HashSet;
@@ -67,13 +66,11 @@ public class ProductService {
 
     private void addCategoriesToProduct(Product product, List<Long> categoryIds) {
         if (categoryIds == null || categoryIds.isEmpty()) return;
-        
         categoryIds.forEach(categoryId -> {
             categoryRepository.findById(categoryId)
-                .ifPresent(category -> product.getCategories().add(category));
+                    .ifPresent(category -> product.getCategories().add(category));
         });
     }
-
 
     private void addIngredientsToProduct(Product product, List<ProductIngredientCreateRequestDTO> ingredients)
             throws DuplicatedIngredientException {
@@ -99,9 +96,8 @@ public class ProductService {
                         );
                         product.getProductIngredients().add(productIngredient);
                     });
+        }
     }
-}
-
 
     public Optional<ProductDTO> updateProduct(Long id, ProductUpdateDTO update) throws DuplicatedIngredientException {
         return productRepository.findById(id)
@@ -120,8 +116,11 @@ public class ProductService {
                 .map(ProductDTO::new);
     }
 
-
-    public void deleteProduct(Long id) {
-        productRepository.deleteById(id);
+    public Optional<ProductDTO> deleteProduct(Long id) {
+        return productRepository.findById(id)
+                .map(product -> {
+                    productRepository.delete(product);
+                    return new ProductDTO(product);
+                });
     }
 }

@@ -34,15 +34,15 @@ class ProductRestController {
     private final ProductService productService;
 
     @GetMapping
-    @Operation(summary = "Get all products", 
-    description = "Retrieve a list of all products.")
+    @Operation(summary = "Get all products",
+            description = "Retrieve a list of all products.")
     public List<ProductDTO> getProducts(ProductSearchDTO filter) {
         return productService.getProducts(filter);
     }
 
     @GetMapping(value = "/pageable")
     @Operation(summary = "Get products paginated",
-    description = "Retrieve a paginated list of products. Supports filtering by name, category, sorting, and pagination parameters.")
+            description = "Retrieve a paginated list of products. Supports filtering by name, category, sorting, and pagination parameters.")
     public Page<ProductDTO> getProductsPaginated(
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size,
@@ -52,12 +52,11 @@ class ProductRestController {
             @RequestParam Optional<Long> categoryId
     ) {
         return productService.getProductsPaginated(page, size, sortBy, sortDir, name, categoryId);
-}
-
+    }
 
     @GetMapping(value = "/{id}")
     @Operation(summary = "Get product by ID",
-    description = "Retrieve a specific product by its ID.")
+            description = "Retrieve a specific product by its ID.")
     public ResponseEntity<ProductDTO> getProductById(@PathVariable long id) {
         return productService.getProductById(id)
                 .map(ResponseEntity::ok)
@@ -66,7 +65,7 @@ class ProductRestController {
 
     @PostMapping
     @Operation(summary = "Create a new product",
-    description = "Create a new product with the provided details. Ingredients can be included in the creation request.")
+            description = "Create a new product with the provided details. Ingredients can be included in the creation request.")
     @ResponseStatus(HttpStatus.CREATED)
     public ProductDTO createProduct(@NonNull @RequestBody ProductCreateDTO data) {
         return productService.createProduct(data);
@@ -74,7 +73,7 @@ class ProductRestController {
 
     @PatchMapping("/{id}")
     @Operation(summary = "Update an existing product",
-    description = "Update the details of an existing product identified by its ID. All fields are optional and only provided fields will be updated.")
+            description = "Update the details of an existing product identified by its ID. All fields are optional and only provided fields will be updated.")
     public ResponseEntity<ProductDTO> updateProduct(
             @PathVariable Long id,
             @RequestBody ProductUpdateDTO updateData
@@ -83,12 +82,13 @@ class ProductRestController {
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
     }
-    
+
     @DeleteMapping("/{id}")
     @Operation(summary = "Delete a product",
-    description = "Delete an existing product identified by its ID.")
+            description = "Delete an existing product identified by its ID.")
     public ResponseEntity<Void> deleteProduct(@PathVariable Long id) {
-        productService.deleteProduct(id);
-        return ResponseEntity.noContent().build();
+        return productService.deleteProduct(id)
+                .map(p -> ResponseEntity.noContent().<Void>build())
+                .orElse(ResponseEntity.notFound().build());
     }
 }

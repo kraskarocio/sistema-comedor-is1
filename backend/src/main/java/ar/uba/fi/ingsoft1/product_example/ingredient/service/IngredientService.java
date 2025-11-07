@@ -11,7 +11,6 @@ import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-
 import java.util.List;
 import java.util.Optional;
 
@@ -19,7 +18,8 @@ import java.util.Optional;
 @Transactional
 @RequiredArgsConstructor
 public class IngredientService {
-    final private IngredientRepository ingredientRepository;
+
+    private final IngredientRepository ingredientRepository;
 
     /**
      * Obtiene todos los ingredientes, opcionalmente filtrando por nombre.
@@ -58,7 +58,6 @@ public class IngredientService {
         );
     }
 
-
     /**
      * Obtiene un ingrediente por su ID.
      *
@@ -66,7 +65,8 @@ public class IngredientService {
      * @return Optional con IngredientDTO si se encuentra, vacío si no existe.
      */
     public Optional<IngredientDTO> getIngredientById(long id) {
-        return ingredientRepository.findById(id).map(IngredientDTO::new);
+        return ingredientRepository.findById(id)
+                .map(IngredientDTO::new);
     }
 
     /**
@@ -76,10 +76,9 @@ public class IngredientService {
      * @return IngredientDTO del ingrediente creado.
      */
     public IngredientDTO createIngredient(IngredientCreateDTO data) {
-        var product = data.asIngredient();
-        return new IngredientDTO(ingredientRepository.save(product));
+        var ingredient = data.asIngredient();
+        return new IngredientDTO(ingredientRepository.save(ingredient));
     }
-
 
     /**
      * Actualiza un ingrediente existente.
@@ -90,12 +89,10 @@ public class IngredientService {
      */
     public Optional<IngredientDTO> updateIngredient(Long id, IngredientUpdateDTO update) {
         return ingredientRepository.findById(id)
-                .map(update::applyTo)
+                .map(existing -> update.applyTo(existing))
                 .map(ingredientRepository::save)
                 .map(IngredientDTO::new);
     }
-
-
 
     /**
      * Elimina un ingrediente por su ID.
@@ -105,10 +102,9 @@ public class IngredientService {
      */
     public Optional<IngredientDTO> deleteIngredient(Long id) {
         return ingredientRepository.findById(id)
-                .map(ingredient -> {
-                    ingredientRepository.delete(ingredient);
-                    return new IngredientDTO(ingredient);
+                .map(existing -> {
+                    ingredientRepository.delete(existing);
+                    return new IngredientDTO(existing);
                 });
     }
-
 }

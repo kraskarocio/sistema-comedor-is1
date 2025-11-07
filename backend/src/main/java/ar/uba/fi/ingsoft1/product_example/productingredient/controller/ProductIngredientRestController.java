@@ -19,32 +19,32 @@ import java.util.List;
 @RequiredArgsConstructor
 @Tag(name = "Product Ingredients")
 public class ProductIngredientRestController {
-    
+
     private final ProductIngredientService productIngredientService;
-    
+
     @GetMapping
     public List<ProductIngredientDTO> getAllProductIngredients() {
         return productIngredientService.getAllProductIngredients();
     }
-    
+
     @GetMapping("/product/{productId}")
     public List<ProductIngredientDTO> getIngredientsByProductId(@PathVariable Long productId) {
         return productIngredientService.getIngredientsByProductId(productId);
     }
-    
+
     @GetMapping("/ingredient/{ingredientId}")
     public List<ProductIngredientDTO> getProductsByIngredientId(@PathVariable Long ingredientId) {
         return productIngredientService.getProductsByIngredientId(ingredientId);
     }
-    
-    @PostMapping()
-    @ResponseStatus(HttpStatus.CREATED)
+
+    @PostMapping
     public ResponseEntity<ProductIngredientDTO> addIngredientToProduct(
             @RequestBody ProductIngredientCreateDTO data) {
         return productIngredientService.addIngredientToProduct(data)
                 .map(dto -> ResponseEntity.status(HttpStatus.CREATED).body(dto))
                 .orElse(ResponseEntity.badRequest().build());
     }
+
     @PatchMapping("/{productId}/{ingredientId}")
     public ResponseEntity<ProductIngredientDTO> updateProductIngredient(
             @PathVariable Long productId,
@@ -54,12 +54,13 @@ public class ProductIngredientRestController {
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
     }
-    
+
     @DeleteMapping("/{productId}/{ingredientId}")
-    public ResponseEntity<Void> removeIngredientFromProduct(
+    public ResponseEntity<ProductIngredientDTO> removeIngredientFromProduct(
             @PathVariable Long productId,
             @PathVariable Long ingredientId) {
-        boolean removed = productIngredientService.removeIngredientFromProduct(productId, ingredientId);
-        return removed ? ResponseEntity.noContent().build() : ResponseEntity.notFound().build();
+        return productIngredientService.removeIngredientFromProduct(productId, ingredientId)
+                .map(ResponseEntity::ok)
+                .orElse(ResponseEntity.notFound().build());
     }
 }
