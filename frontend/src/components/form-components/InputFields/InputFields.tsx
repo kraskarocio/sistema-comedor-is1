@@ -28,7 +28,31 @@ export const PasswordField = ({ label }: FieldProps) => {
   return <FieldWithType type="password" label={label} testId="password-input" />;
 };
 
-const FieldWithType = ({ label, type, testId }: { label: string; type: string; testId?: string }) => {
+export const CardNumberField = ({ label, testId }: FieldProps) => {
+  return <FieldWithType label={label} testId={testId} maxLength={16} inputMode="numeric" type="text" />;
+};
+
+export const CardExpiryField = ({ label, testId }: FieldProps) => {
+  return <FieldWithType label={label} testId={testId} maxLength={5} inputMode="numeric" type="text" />;
+};
+
+export const CardCVVField = ({ label, testId }: FieldProps) => {
+  return <FieldWithType label={label} testId={testId} maxLength={4} inputMode="numeric" type="password" />;
+};
+
+const FieldWithType = ({
+  label,
+  type,
+  testId,
+  maxLength,
+  inputMode,
+}: {
+  label: string;
+  type: string;
+  testId?: string;
+  maxLength?: number;
+  inputMode?: 'text' | 'numeric';
+}) => {
   const theme = useTheme();
   const id = useId();
   const field = useFieldContext<string>();
@@ -50,6 +74,10 @@ const FieldWithType = ({ label, type, testId }: { label: string; type: string; t
       helperText={errorMessage || ' '}
       data-testid={testId}
       sx={commonFieldSx}
+      inputProps={{
+        maxLength,
+        inputMode,
+      }}
       slotProps={{
         formHelperText: { sx: { minHeight: '1rem' } },
         input: isPassword
