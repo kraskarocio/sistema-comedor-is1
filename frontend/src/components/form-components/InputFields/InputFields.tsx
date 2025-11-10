@@ -177,7 +177,9 @@ export const PriceField = ({ label, testId }: { label: string; testId?: string }
   };
 
   useEffect(() => {
-    if (field.state.value !== undefined) {
+    if (field.state.value === undefined || field.state.value === '') {
+      setDisplayValue('');
+    } else {
       const raw = String(field.state.value).replace('.', ',');
       const formatted = formatPriceInput(raw);
       setDisplayValue(formatted);
