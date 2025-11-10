@@ -6,7 +6,6 @@ import { Link } from 'wouter';
 import { ErrorBoundary } from '@/components/ErrorBoundary/ErrorBoundary';
 import { type NavItem, SideBar } from '@/components/SideBar/SideBarV2';
 import type { TopBarItem } from '@/components/TopBar/TopBarItem';
-import { TopBar } from '@/components/TopBar/TopBarV2';
 import { renderTopBarItem } from '@/components/TopBar/renderTopBarItem';
 import { theme } from '@/config/theme';
 import { useToken } from '@/services/TokenContext';
@@ -14,6 +13,8 @@ import { useToken } from '@/services/TokenContext';
 import { DEFAULT_ITEMS as DEFAULT_SIDEBAR_ITEMS } from './DefaultNavItems';
 import { DEFAULT_TOPBAR_ITEMS } from './DefaultTopbarItems';
 import { Main, SIDEBAR_DEFAULT_WIDTH } from './MainContent';
+import { USER_ROLES } from '@/common/constants';
+import { TopBar } from '@/components/TopBar/TopBar';
 
 type Props = React.PropsWithChildren<{
   title?: string;
@@ -103,7 +104,7 @@ export function CommonClientLayout({
 
   return (
     <Box sx={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
-      <TopBar title={title} color="brand" onMenuClick={toggle} topbarItems={mergedTopbarItems} rightNode={rightNode} />
+      <TopBar role={USER_ROLES.USER} onMenuClick={toggle} />
       <SideBar
         open={open}
         onClose={close}
