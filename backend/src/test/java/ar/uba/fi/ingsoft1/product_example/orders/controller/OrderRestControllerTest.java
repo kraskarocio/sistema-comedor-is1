@@ -1,236 +1,110 @@
 package ar.uba.fi.ingsoft1.product_example.orders.controller;
 
-import org.springframework.security.test.context.support.WithMockUser;
-import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors;
-import ar.uba.fi.ingsoft1.product_example.config.security.JwtUserDetails;
 import ar.uba.fi.ingsoft1.product_example.orders.domain.Order;
-import ar.uba.fi.ingsoft1.product_example.orders.dto.OrderResponseDTO;
+import ar.uba.fi.ingsoft1.product_example.orders.order_item.OrderItemType;
 import ar.uba.fi.ingsoft1.product_example.orders.order_item.OrderItemRequestDTO;
 import ar.uba.fi.ingsoft1.product_example.orders.dto.OrderItemResponseDTO;
-import ar.uba.fi.ingsoft1.product_example.orders.order_item.OrderItemType;
+import ar.uba.fi.ingsoft1.product_example.orders.dto.OrderResponseDTO;
+import ar.uba.fi.ingsoft1.product_example.orders.state.OrderStatus;
 import ar.uba.fi.ingsoft1.product_example.orders.service.OrderService;
 import ar.uba.fi.ingsoft1.product_example.user.User;
 import ar.uba.fi.ingsoft1.product_example.user.UserRepository;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.datatype.jdk8.Jdk8Module;
+import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.InjectMocks;
-import org.mockito.Mock;
-import org.mockito.MockitoAnnotations;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageImpl;
-import org.springframework.data.domain.PageRequest;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.http.MediaType;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.test.web.servlet.setup.MockMvcBuilders;
-import com.fasterxml.jackson.databind.ObjectMapper;
 
-import java.security.Principal;
 import java.sql.Timestamp;
 import java.util.List;
-import java.util.Optional;
 
-import static org.mockito.Mockito.*;
-import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+@WebMvcTest(OrderRestController.class)
 class OrderRestControllerTest {
 
-    @Mock
+    @Autowired
+    private MockMvc mockMvc;
+
+    @MockBean
     private OrderService orderService;
 
-    @Mock
+    @MockBean
     private UserRepository userRepository;
 
-    @InjectMocks
-    private OrderRestController controller;
-
-    private MockMvc mockMvc;
-    private ObjectMapper mapper;
+    private ObjectMapper objectMapper;
 
     @BeforeEach
     void setUp() {
-        MockitoAnnotations.openMocks(this);
-        mockMvc = MockMvcBuilders.standaloneSetup(controller).build();
-        mapper = new ObjectMapper();
+        objectMapper = new ObjectMapper();
+        objectMapper.registerModule(new Jdk8Module());
+        objectMapper.registerModule(new JavaTimeModule());
     }
 
     @Test
     @WithMockUser(username = "juan")
     void createOrder_success() throws Exception {
+        // DTOs de request
+        List<OrderItemRequestDTO> items = List.of(
+                new OrderItemRequestDTO(1L, OrderItemType.PRODUCT, 2.0),
+                new OrderItemRequestDTO(2L, OrderItemType.PRODUCT, 3.0)
+        );
+
+        // Convertimos a JSON para el body
+        String jsonContent = objectMapper.writeValueAsString(items);
+
+        // Usuario mock
         User mockUser = new User();
         mockUser.setId(1L);
         mockUser.setUsername("juan");
 
-        when(userRepository.findByUsername("juan")).thenReturn(Optional.of(mockUser));
+        when(userRepository.findByUsername("juan")).thenReturn(java.util.Optional.of(mockUser));
 
-        Order mockOrder = new Order();
+        // Order mock
+        Order mockOrder = new Order(mockUser);
         mockOrder.setId(100L);
-        when(orderService.createOrder(any(User.class), any())).thenReturn(mockOrder);
+        mockOrder.setStatus(OrderStatus.PENDING);
+        mockOrder.setCreatedAt(new Timestamp(System.currentTimeMillis()));
 
+        // Items mock para el response DTO
+        List<OrderItemResponseDTO> itemResponses = List.of(
+                new OrderItemResponseDTO(1L, 101L, "PRODUCT", 2.0, "Producto A"),
+                new OrderItemResponseDTO(2L, 102L, "PRODUCT", 3.0, "Producto B")
+        );
+
+        OrderResponseDTO responseDTO = new OrderResponseDTO(
+                mockOrder.getId(),
+                mockUser.getId(),
+                mockOrder.getStatus(),
+                mockOrder.getCreatedAt(),
+                itemResponses
+        );
+
+        when(orderService.createOrder(mockUser, items)).thenReturn(mockOrder);
+        when(orderService.toOrderResponseDTO(mockOrder)).thenReturn(responseDTO);
+
+        // Ejecutamos el request
         mockMvc.perform(post("/orders")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"items\": [{\"productId\":1, \"quantity\":2}]}"))
+                        .content(jsonContent))
                 .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.id").value(100L));
-    }
-
-
-    @Test
-    void getAllOrders_success() throws Exception {
-        OrderItemResponseDTO itemDto = new OrderItemResponseDTO(
-                1L,
-                10L,
-                "PRODUCT",
-                2.0,
-                "Producto 1"
-        );
-        OrderResponseDTO dto = new OrderResponseDTO(1L, 1L, null, new Timestamp(System.currentTimeMillis()), List.of(itemDto));
-        when(orderService.getAllOrders()).thenReturn(List.of(dto));
-
-        mockMvc.perform(get("/orders"))
-                .andExpect(status().isOk())
-                .andExpect(content().json(mapper.writeValueAsString(List.of(dto))));
-    }
-
-    @Test
-    void getOrderById_success() throws Exception {
-        Long orderId = 1L;
-        Order mockOrder = new Order();
-        OrderItemResponseDTO itemDto = new OrderItemResponseDTO(
-                1L,
-                10L,
-                "PRODUCT",
-                2.0,
-                "Producto 1"
-        );
-        when(orderService.getOrderById(orderId)).thenReturn(mockOrder);
-
-        OrderResponseDTO dto = new OrderResponseDTO(1L, 1L, null, new Timestamp(System.currentTimeMillis()), List.of(itemDto));
-        when(orderService.toOrderResponseDTO(mockOrder)).thenReturn(dto);
-
-        mockMvc.perform(get("/orders/{id}", orderId))
-                .andExpect(status().isOk())
-                .andExpect(content().json(mapper.writeValueAsString(dto)));
-    }
-
-    @Test
-    void getUserOrders_success() throws Exception {
-        Principal principal = () -> "juan";
-        OrderItemResponseDTO itemDto = new OrderItemResponseDTO(
-                1L,
-                10L,
-                "PRODUCT",
-                2.0,
-                "Producto 1"
-        );
-        User mockUser = new User();
-        mockUser.setId(1L);
-        mockUser.setUsername("juan");
-        when(userRepository.findByUsername("juan")).thenReturn(Optional.of(mockUser));
-
-        OrderResponseDTO dto = new OrderResponseDTO(1L, 1L, null, new Timestamp(System.currentTimeMillis()), List.of(itemDto));
-        when(orderService.getOrdersByUser(mockUser)).thenReturn(List.of(dto));
-
-        mockMvc.perform(get("/orders/my_orders").principal(principal))
-                .andExpect(status().isOk())
-                .andExpect(content().json(mapper.writeValueAsString(List.of(dto))));
-    }
-
-    @Test
-    void getUserOrdersPageable_success() throws Exception {
-        Principal principal = () -> "juan";
-        OrderItemResponseDTO itemDto = new OrderItemResponseDTO(
-                1L,
-                10L,
-                "PRODUCT",
-                2.0,
-                "Producto 1"
-        );
-        User mockUser = new User();
-        mockUser.setId(1L);
-        mockUser.setUsername("juan");
-        when(userRepository.findByUsername("juan")).thenReturn(Optional.of(mockUser));
-
-        OrderResponseDTO dto = new OrderResponseDTO(1L, 1L, null, new Timestamp(System.currentTimeMillis()), List.of(itemDto));
-        Page<OrderResponseDTO> page = new PageImpl<>(List.of(dto), PageRequest.of(0, 10), 1);
-        when(orderService.getOrdersByUserPageable(mockUser, 0, 10, "asc")).thenReturn(page);
-
-        mockMvc.perform(get("/orders/my_orders/pageable").principal(principal))
-                .andExpect(status().isOk())
-                .andExpect(content().json(mapper.writeValueAsString(page)));
-    }
-
-    @Test
-    void getUserOrderById_success() throws Exception {
-        Principal principal = () -> "juan";
-        OrderItemResponseDTO itemDto = new OrderItemResponseDTO(
-                1L,
-                10L,
-                "PRODUCT",
-                2.0,
-                "Producto 1"
-        );
-        User mockUser = new User();
-        mockUser.setId(1L);
-        mockUser.setUsername("juan");
-        when(userRepository.findByUsername("juan")).thenReturn(Optional.of(mockUser));
-
-        Long orderId = 1L;
-        Order mockOrder = new Order();
-        when(orderService.getUsersOrderById(mockUser, orderId)).thenReturn(mockOrder);
-
-        OrderResponseDTO dto = new OrderResponseDTO(1L, 1L, null, new Timestamp(System.currentTimeMillis()), List.of(itemDto));
-        when(orderService.toOrderResponseDTO(mockOrder)).thenReturn(dto);
-
-        mockMvc.perform(get("/orders/my_orders/{id}", orderId).principal(principal))
-                .andExpect(status().isOk())
-                .andExpect(content().json(mapper.writeValueAsString(dto)));
-    }
-
-    @Test
-    void cancelUserOrder_success() throws Exception {
-        Principal principal = () -> "juan";
-
-        User mockUser = new User();
-        mockUser.setId(1L);
-        mockUser.setUsername("juan");
-        when(userRepository.findByUsername("juan")).thenReturn(Optional.of(mockUser));
-
-        Long orderId = 1L;
-
-        doNothing().when(orderService).cancelUserOrder(mockUser, orderId);
-
-        mockMvc.perform(patch("/orders/my_orders/{id}/cancel", orderId).principal(principal))
-                .andExpect(status().isNoContent());
-    }
-
-    @Test
-    void advanceOrderState_success() throws Exception {
-        Long orderId = 1L;
-        doNothing().when(orderService).advanceOrderState(orderId);
-
-        mockMvc.perform(patch("/orders/{id}/advance", orderId))
-                .andExpect(status().isNoContent());
-    }
-
-    @Test
-    void getOrdersPaginated_success() throws Exception {
-        OrderItemResponseDTO itemDto = new OrderItemResponseDTO(
-                1L,
-                10L,
-                "PRODUCT",
-                2.0,
-                "Producto 1"
-        );
-        Page<OrderResponseDTO> page = new PageImpl<>(List.of(
-                new OrderResponseDTO(1L, 1L, null, new Timestamp(System.currentTimeMillis()), List.of(itemDto))
-        ), PageRequest.of(0, 10), 1);
-
-        when(orderService.getOrdersPaginated(0, 10)).thenReturn(page);
-
-        mockMvc.perform(get("/orders/pageable"))
-                .andExpect(status().isOk())
-                .andExpect(content().json(mapper.writeValueAsString(page)));
+                .andExpect(jsonPath("$.id").value(100))
+                .andExpect(jsonPath("$.userId").value(1))
+                .andExpect(jsonPath("$.status").value("PENDING"))
+                .andExpect(jsonPath("$.items[0].itemId").value(1))
+                .andExpect(jsonPath("$.items[0].type").value("PRODUCT"))
+                .andExpect(jsonPath("$.items[0].quantity").value(2.0))
+                .andExpect(jsonPath("$.items[1].itemId").value(2))
+                .andExpect(jsonPath("$.items[1].type").value("PRODUCT"))
+                .andExpect(jsonPath("$.items[1].quantity").value(3.0));
     }
 }

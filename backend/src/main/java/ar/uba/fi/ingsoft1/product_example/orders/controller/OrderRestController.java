@@ -41,7 +41,9 @@ public class OrderRestController {
     ) {
         User user = getCurrentUser(principal);
         Order createdOrder = orderService.createOrder(user, items);
-        return ResponseEntity.status(201).body(orderService.toOrderResponseDTO(createdOrder));
+
+        OrderResponseDTO response = orderService.toOrderResponseDTO(createdOrder);
+        return ResponseEntity.status(201).body(response);
     }
 
     @GetMapping

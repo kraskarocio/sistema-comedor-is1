@@ -38,29 +38,29 @@ class CategoryServiceTest {
 
     @BeforeEach
     void setup() {
-        category1 = new Category("Verduras");
+        category1 = new Category("Vegetables");
         category1.setId(1L);
     }
 
     @Test
     void createCategory_Successfully() throws UniqueCategoryException {
-        when(categoryRepository.existsByName("Verduras")).thenReturn(false);
+        when(categoryRepository.existsByName("Vegetables")).thenReturn(false);
         when(categoryRepository.save(any(Category.class))).thenReturn(category1);
 
-        CategoryCreateDTO createDTO = new CategoryCreateDTO("Verduras");
+        CategoryCreateDTO createDTO = new CategoryCreateDTO("Vegetables");
 
         CategoryDTO result = categoryService.createCategory(createDTO);
 
         assertEquals(1L, result.id());
-        assertEquals("Verduras", result.name());
+        assertEquals("Vegetables", result.name());
         verify(categoryRepository).save(any(Category.class));
     }
 
     @Test
     void createCategory_ThrowsUniqueCategoryException() {
-        when(categoryRepository.existsByName("Verduras")).thenReturn(true);
+        when(categoryRepository.existsByName("Vegetables")).thenReturn(true);
 
-        CategoryCreateDTO createDTO = new CategoryCreateDTO("Verduras");
+        CategoryCreateDTO createDTO = new CategoryCreateDTO("Vegetables");
 
         assertThrows(UniqueCategoryException.class, () -> categoryService.createCategory(createDTO));
         verify(categoryRepository, never()).save(any());
@@ -74,7 +74,7 @@ class CategoryServiceTest {
 
         assertTrue(result.isPresent());
         assertEquals(1L, result.get().id());
-        assertEquals("Verduras", result.get().name());
+        assertEquals("Vegetables", result.get().name());
     }
 
     @Test
@@ -94,7 +94,7 @@ class CategoryServiceTest {
         List<CategoryDTO> result = categoryService.getCategories(searchDTO);
 
         assertEquals(1, result.size());
-        assertEquals("Verduras", result.get(0).name());
+        assertEquals("Vegetables", result.get(0).name());
     }
 
     @Test
@@ -109,21 +109,21 @@ class CategoryServiceTest {
 
         assertNotNull(result);
         assertEquals(1, result.getContent().size());
-        assertEquals("Verduras", result.getContent().get(0).name());
+        assertEquals("Vegetables", result.getContent().get(0).name());
     }
 
     @Test
     void updateCategory_Existing() throws UniqueCategoryException {
         when(categoryRepository.findById(1L)).thenReturn(Optional.of(category1));
-        when(categoryRepository.existsByName("Hortalizas")).thenReturn(false);
+        when(categoryRepository.existsByName("Greens")).thenReturn(false);
         when(categoryRepository.save(any(Category.class))).thenReturn(category1);
 
-        CategoryUpdateDTO updateDTO = new CategoryUpdateDTO(Optional.of("Hortalizas"));
+        CategoryUpdateDTO updateDTO = new CategoryUpdateDTO(Optional.of("Greens"));
 
         Optional<CategoryDTO> result = categoryService.updateCategory(1L, updateDTO);
 
         assertTrue(result.isPresent());
-        assertEquals("Hortalizas", result.get().name());
+        assertEquals("Greens", result.get().name());
         verify(categoryRepository).save(any(Category.class));
     }
 
@@ -131,7 +131,7 @@ class CategoryServiceTest {
     void updateCategory_NonExisting() throws UniqueCategoryException {
         when(categoryRepository.findById(999L)).thenReturn(Optional.empty());
 
-        CategoryUpdateDTO updateDTO = new CategoryUpdateDTO(Optional.of("Frutas"));
+        CategoryUpdateDTO updateDTO = new CategoryUpdateDTO(Optional.of("Fruits"));
 
         Optional<CategoryDTO> result = categoryService.updateCategory(999L, updateDTO);
 
@@ -146,7 +146,7 @@ class CategoryServiceTest {
         Optional<CategoryDTO> result = categoryService.deleteCategory(1L);
 
         assertTrue(result.isPresent());
-        assertEquals("Verduras", result.get().name());
+        assertEquals("Vegetables", result.get().name());
         verify(categoryRepository).delete(any(Category.class));
     }
 

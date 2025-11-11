@@ -100,7 +100,6 @@ class OrderServiceTest {
         verify(orderRepository).save(order);
     }
 
-
     @Test
     void getUsersOrderById_notOwned_throws() {
         User other = new User();
