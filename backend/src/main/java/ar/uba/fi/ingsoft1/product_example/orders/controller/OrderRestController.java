@@ -5,9 +5,6 @@ import ar.uba.fi.ingsoft1.product_example.orders.domain.Order;
 import ar.uba.fi.ingsoft1.product_example.orders.service.OrderService;
 import ar.uba.fi.ingsoft1.product_example.orders.order_item.OrderItemRequestDTO;
 import ar.uba.fi.ingsoft1.product_example.orders.dto.OrderResponseDTO;
-import ar.uba.fi.ingsoft1.product_example.common.exception.UserNotFoundException;
-import ar.uba.fi.ingsoft1.product_example.user.User;
-import ar.uba.fi.ingsoft1.product_example.user.UserRepository;
 import io.swagger.v3.oas.annotations.Operation;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -26,12 +23,6 @@ import java.util.List;
 public class OrderRestController {
 
     private final OrderService orderService;
-    private final UserRepository userRepository;
-
-    private User getCurrentUser(JwtUserDetails principal) {
-        return userRepository.findByUsername(principal.username())
-                .orElseThrow(() -> new UserNotFoundException(principal.username()));
-    }
 
     @PostMapping
     @Operation(summary = "Create a new order")
@@ -39,8 +30,7 @@ public class OrderRestController {
             @AuthenticationPrincipal JwtUserDetails principal,
             @RequestBody List<OrderItemRequestDTO> items
     ) {
-        User user = getCurrentUser(principal);
-        Order createdOrder = orderService.createOrder(user, items);
+        Order createdOrder = orderService.createOrder(principal, items);
         return ResponseEntity.status(201).body(orderService.toOrderResponseDTO(createdOrder));
     }
 
@@ -62,8 +52,7 @@ public class OrderRestController {
     @GetMapping("/my_orders")
     @Operation(summary = "Get current user's orders")
     public ResponseEntity<List<OrderResponseDTO>> getUserOrders(@AuthenticationPrincipal JwtUserDetails principal) {
-        User user = getCurrentUser(principal);
-        return ResponseEntity.ok(orderService.getOrdersByUser(user));
+        return ResponseEntity.ok(orderService.getOrdersByUser(principal));
     }
 
     @GetMapping("/my_orders/pageable")
@@ -74,8 +63,7 @@ public class OrderRestController {
             @RequestParam(defaultValue = "10") int size,
             @RequestParam(defaultValue = "asc") String sortDir
     ) {
-        User user = getCurrentUser(principal);
-        return ResponseEntity.ok(orderService.getOrdersByUserPageable(user, page, size, sortDir));
+        return ResponseEntity.ok(orderService.getOrdersByUserPageable(principal, page, size, sortDir));
     }
 
     @GetMapping("/my_orders/{id}")
@@ -85,8 +73,7 @@ public class OrderRestController {
             @AuthenticationPrincipal JwtUserDetails principal,
             @PathVariable Long id
     ) {
-        User user = getCurrentUser(principal);
-        Order order = orderService.getUsersOrderById(user, id);
+        Order order = orderService.getUsersOrderById(principal, id);
         return ResponseEntity.ok(orderService.toOrderResponseDTO(order));
     }
 
@@ -97,8 +84,7 @@ public class OrderRestController {
             @AuthenticationPrincipal JwtUserDetails principal,
             @PathVariable Long id
     ) {
-        User user = getCurrentUser(principal);
-        orderService.cancelUserOrder(user, id);
+        orderService.cancelUserOrder(principal, id);
         return ResponseEntity.noContent().build();
     }
 

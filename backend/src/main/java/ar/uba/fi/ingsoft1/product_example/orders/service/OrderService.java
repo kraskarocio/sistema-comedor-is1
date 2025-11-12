@@ -16,9 +16,10 @@ import ar.uba.fi.ingsoft1.product_example.orders.OrderRepository;
 import ar.uba.fi.ingsoft1.product_example.products.ProductRepository;
 import ar.uba.fi.ingsoft1.product_example.combos.ComboRepository;
 import ar.uba.fi.ingsoft1.product_example.user.User;
+import ar.uba.fi.ingsoft1.product_example.user.UserRepository;
 import ar.uba.fi.ingsoft1.product_example.ingredient.service.IngredientStockService;
 import ar.uba.fi.ingsoft1.product_example.common.exception.*;
-
+import ar.uba.fi.ingsoft1.product_example.config.security.JwtUserDetails;
 import ar.uba.fi.ingsoft1.product_example.orders.state.OrderStatus;
 
 import java.util.List;
@@ -32,9 +33,16 @@ public class OrderService {
     private final ProductRepository productRepository;
     private final ComboRepository comboRepository;
     private final IngredientStockService ingredientStockService;
+    private final UserRepository userRepository;
 
-    public Order createOrder(User user, List<OrderItemRequestDTO> itemsRequest) {
-        Order order = new Order(user);
+    private User getCurrentUser(JwtUserDetails principal) {
+        return userRepository.findByUsername(principal.username())
+                .orElseThrow(() -> new UserNotFoundException(principal.username()));
+    }
+
+
+    public Order createOrder(JwtUserDetails principal, List<OrderItemRequestDTO> itemsRequest) {
+        Order order = new Order(getCurrentUser(principal));
 
         for (OrderItemRequestDTO itemRequest : itemsRequest) {
             OrderItem orderItem;
@@ -66,7 +74,8 @@ public class OrderService {
         return orderRepository.findAll(pageable).map(this::toOrderResponseDTO);
     }
 
-    public Page<OrderResponseDTO> getOrdersByUserPageable(User user, int page, int size, String sortDir) {
+    public Page<OrderResponseDTO> getOrdersByUserPageable(JwtUserDetails principal, int page, int size, String sortDir) {
+        User user = getCurrentUser(principal);
         Sort sort = sortDir.equalsIgnoreCase("asc")
                 ? Sort.by("createdAt").ascending()
                 : Sort.by("createdAt").descending();
@@ -75,14 +84,16 @@ public class OrderService {
                 .map(this::toOrderResponseDTO);
     }
 
-    public List<OrderResponseDTO> getOrdersByUser(User user) {
+    public List<OrderResponseDTO> getOrdersByUser(JwtUserDetails principal) {
+        User user = getCurrentUser(principal);
         return orderRepository.findByUserId(user.getId())
                 .stream()
                 .map(this::toOrderResponseDTO)
                 .toList();
     }
 
-    public Order getUsersOrderById(User user, Long orderId) {
+    public Order getUsersOrderById(JwtUserDetails principal, Long orderId) {
+        User user = getCurrentUser(principal);
         Order order = orderRepository.findById(orderId)
                 .orElseThrow(() -> new OrderNotFoundException(orderId));
 
@@ -122,7 +133,8 @@ public class OrderService {
         orderRepository.save(order);
     }
 
-    public void cancelUserOrder(User user, Long orderId) {
+    public void cancelUserOrder(JwtUserDetails principal, Long orderId) {
+        User user = getCurrentUser(principal);
         Order order = orderRepository.findById(orderId)
                 .orElseThrow(() -> new OrderNotFoundException(orderId));
 
