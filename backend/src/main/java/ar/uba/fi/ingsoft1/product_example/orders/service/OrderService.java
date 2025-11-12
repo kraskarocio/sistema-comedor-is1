@@ -62,8 +62,9 @@ public class OrderService {
             order.addItem(orderItem);
         }
 
-        if (!ingredientStockService.validateIngredientsAvailability(order)) {
-            throw new InsufficientIngredientsException();
+        var insufficientIngredients = ingredientStockService.validateIngredientsAvailability(order);
+        if (!insufficientIngredients.isEmpty()) {
+            throw new InsufficientIngredientsException(insufficientIngredients);
         }
 
         return orderRepository.save(order);
