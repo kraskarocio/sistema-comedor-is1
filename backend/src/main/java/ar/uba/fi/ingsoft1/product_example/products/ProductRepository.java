@@ -13,6 +13,7 @@ public interface ProductRepository extends JpaRepository<Product, Long>, JpaSpec
     // Stringly-typed generated query, see
     // https://docs.spring.io/spring-data/jpa/reference/jpa/query-methods.html
     List<Product> findByNameContaining(String namePart);
+    //List<Product> findAllById(List<Long> ids);
     void deleteById(Long id);
     Page<Product> findByNameContainingIgnoreCase(String namePart, Pageable pageable);
 }

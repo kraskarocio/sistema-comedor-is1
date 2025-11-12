@@ -3,6 +3,7 @@ package ar.uba.fi.ingsoft1.product_example.orders.service;
 import ar.uba.fi.ingsoft1.product_example.combos.domain.Combo;
 import ar.uba.fi.ingsoft1.product_example.products.domain.Product;
 import lombok.RequiredArgsConstructor;
+
 import org.springframework.data.domain.*;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -12,6 +13,7 @@ import ar.uba.fi.ingsoft1.product_example.orders.dto.OrderItemResponseDTO;
 import ar.uba.fi.ingsoft1.product_example.orders.dto.OrderResponseDTO;
 import ar.uba.fi.ingsoft1.product_example.orders.order_item.OrderItem;
 import ar.uba.fi.ingsoft1.product_example.orders.order_item.OrderItemRequestDTO;
+import ar.uba.fi.ingsoft1.product_example.orders.order_item.OrderItemType;
 import ar.uba.fi.ingsoft1.product_example.orders.OrderRepository;
 import ar.uba.fi.ingsoft1.product_example.products.ProductRepository;
 import ar.uba.fi.ingsoft1.product_example.combos.ComboRepository;
@@ -23,7 +25,8 @@ import ar.uba.fi.ingsoft1.product_example.config.security.JwtUserDetails;
 import ar.uba.fi.ingsoft1.product_example.orders.state.OrderStatus;
 
 import java.util.List;
-
+import java.util.Map;
+import java.util.stream.Collectors;
 @Service
 @Transactional
 @RequiredArgsConstructor
@@ -41,32 +44,41 @@ public class OrderService {
     }
 
 
+    @Transactional
     public Order createOrder(JwtUserDetails principal, List<OrderItemRequestDTO> itemsRequest) {
         Order order = new Order(getCurrentUser(principal));
-
-        for (OrderItemRequestDTO itemRequest : itemsRequest) {
-            OrderItem orderItem;
-            switch (itemRequest.type()) {
-                case PRODUCT -> {
-                    productRepository.findById(itemRequest.item_id())
-                            .orElseThrow(() -> new IllegalArgumentException("Product not found: " + itemRequest.item_id()));
-                    orderItem = OrderItem.fromProduct(itemRequest.item_id(), itemRequest.quantity());
-                }
-                case COMBO -> {
-                    comboRepository.findById(itemRequest.item_id())
-                            .orElseThrow(() -> new IllegalArgumentException("Combo not found: " + itemRequest.item_id()));
-                    orderItem = OrderItem.fromCombo(itemRequest.item_id(), itemRequest.quantity());
-                }
-                default -> throw new IllegalArgumentException("Invalid item type: " + itemRequest.type());
+        List<Long> productIds = itemsRequest.stream()
+                .filter(dto -> OrderItemType.PRODUCT == dto.type())
+                .map(OrderItemRequestDTO::item_id)
+                .toList();
+        List<Long> comboIds = itemsRequest.stream()
+                .filter(dto -> OrderItemType.COMBO == dto.type())
+                .map(OrderItemRequestDTO::item_id)
+                .toList();
+        Map<Long, Product> productMap = productRepository.findAllById(productIds)
+                .stream()
+                .collect(Collectors.toMap(Product::getId, p -> p));
+        Map<Long, Combo> comboMap = comboRepository.findAllById(comboIds)
+                .stream()
+                .collect(Collectors.toMap(Combo::getId, c -> c));
+        for (OrderItemRequestDTO dto : itemsRequest) {
+            OrderItem item;
+            if (OrderItemType.PRODUCT == dto.type()) {
+                Product product = productMap.get(dto.item_id());
+                item = OrderItem.fromProduct(product.getId(), dto.quantity());
+            } else if (OrderItemType.COMBO == dto.type()) {
+                Combo combo = comboMap.get(dto.item_id());
+                item = OrderItem.fromCombo(combo.getId(), dto.quantity());
+            } else {
+                throw new IllegalArgumentException("Invalid item type: " + dto.type());
             }
-            order.addItem(orderItem);
+            item.setOrder(order);
+            order.getItems().add(item);
         }
-
         var insufficientIngredients = ingredientStockService.validateIngredientsAvailability(order);
         if (!insufficientIngredients.isEmpty()) {
             throw new InsufficientIngredientsException(insufficientIngredients);
         }
-
         return orderRepository.save(order);
     }
 
