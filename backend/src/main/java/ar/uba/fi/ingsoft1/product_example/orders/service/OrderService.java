@@ -23,7 +23,7 @@ import ar.uba.fi.ingsoft1.product_example.ingredient.service.IngredientStockServ
 import ar.uba.fi.ingsoft1.product_example.common.exception.*;
 import ar.uba.fi.ingsoft1.product_example.config.security.JwtUserDetails;
 import ar.uba.fi.ingsoft1.product_example.orders.state.OrderStatus;
-
+import ar.uba.fi.ingsoft1.product_example.orders.dto.OrderRequestDTO;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -45,13 +45,13 @@ public class OrderService {
 
 
     @Transactional
-    public Order createOrder(JwtUserDetails principal, List<OrderItemRequestDTO> itemsRequest) {
-        Order order = new Order(getCurrentUser(principal));
-        List<Long> productIds = itemsRequest.stream()
+    public Order createOrder(JwtUserDetails principal, OrderRequestDTO orderRequestDTO) {
+        Order order = new Order(getCurrentUser(principal), orderRequestDTO);
+        List<Long> productIds = orderRequestDTO.items().stream()
                 .filter(dto -> OrderItemType.PRODUCT == dto.type())
                 .map(OrderItemRequestDTO::item_id)
                 .toList();
-        List<Long> comboIds = itemsRequest.stream()
+        List<Long> comboIds = orderRequestDTO.items().stream()
                 .filter(dto -> OrderItemType.COMBO == dto.type())
                 .map(OrderItemRequestDTO::item_id)
                 .toList();
@@ -61,7 +61,7 @@ public class OrderService {
         Map<Long, Combo> comboMap = comboRepository.findAllById(comboIds)
                 .stream()
                 .collect(Collectors.toMap(Combo::getId, c -> c));
-        for (OrderItemRequestDTO dto : itemsRequest) {
+        for (OrderItemRequestDTO dto : orderRequestDTO.items()) {
             OrderItem item;
             if (OrderItemType.PRODUCT == dto.type()) {
                 Product product = productMap.get(dto.item_id());

@@ -3,8 +3,8 @@ package ar.uba.fi.ingsoft1.product_example.orders.controller;
 import ar.uba.fi.ingsoft1.product_example.config.security.JwtUserDetails;
 import ar.uba.fi.ingsoft1.product_example.orders.domain.Order;
 import ar.uba.fi.ingsoft1.product_example.orders.service.OrderService;
-import ar.uba.fi.ingsoft1.product_example.orders.order_item.OrderItemRequestDTO;
 import ar.uba.fi.ingsoft1.product_example.orders.dto.OrderResponseDTO;
+import ar.uba.fi.ingsoft1.product_example.orders.dto.OrderRequestDTO;
 import io.swagger.v3.oas.annotations.Operation;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -28,9 +28,9 @@ public class OrderRestController {
     @Operation(summary = "Create a new order")
     public ResponseEntity<OrderResponseDTO> createOrder(
             @AuthenticationPrincipal JwtUserDetails principal,
-            @RequestBody List<OrderItemRequestDTO> items
+            @RequestBody OrderRequestDTO orderRequestDTO
     ) {
-        Order createdOrder = orderService.createOrder(principal, items);
+        Order createdOrder = orderService.createOrder(principal, orderRequestDTO);
         return ResponseEntity.status(201).body(orderService.toOrderResponseDTO(createdOrder));
     }
 
