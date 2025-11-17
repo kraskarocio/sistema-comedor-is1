@@ -64,8 +64,8 @@ class OrderRestControllerTest {
 
         when(userRepository.findByUsername("juan")).thenReturn(Optional.of(mockUser));
 
-        Order mockOrder = new Order();
-        mockOrder.setId(100L);
+        Order mockOrder = mock(Order.class);
+        when(mockOrder.getId()).thenReturn(100L);
         when(orderService.createOrder(any(User.class), any())).thenReturn(mockOrder);
 
         mockMvc.perform(post("/orders")

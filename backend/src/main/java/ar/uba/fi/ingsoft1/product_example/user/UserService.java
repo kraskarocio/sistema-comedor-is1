@@ -28,7 +28,7 @@ import java.util.Optional;
 
 @Service
 @Transactional
-class UserService implements UserDetailsService {
+public class UserService implements UserDetailsService {
 
     private final JwtService jwtService;
     private final PasswordEncoder passwordEncoder;
@@ -157,4 +157,10 @@ class UserService implements UserDetailsService {
             throw new DuplicateEmailException(data.email());
         }
     }
+
+    public void changePassword(User user, String newPassword) {
+        user.setPassword(passwordEncoder.encode(newPassword));
+        userRepository.save(user);
+    }
+
 }
