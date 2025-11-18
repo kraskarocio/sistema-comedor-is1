@@ -10,7 +10,7 @@ import type { PromotionUpsertDTO, PromotionView } from '@/models/Promotion';
 import {
   useCreatePromotionMutation,
   useDeletePromotionMutation,
-  usePromotionsListQuery,
+  usePromotionsList,
   useUpdatePromotionMutation,
 } from '@/services/usePromotionsQueries';
 
@@ -18,7 +18,7 @@ import PromotionAdminScreen from './PromotionAdminScreen';
 
 export default function PromotionRoutes() {
   const [, navigate] = useLocation();
-  const { data: items = [] } = usePromotionsListQuery();
+  const { data: items = [] } = usePromotionsList();
 
   // match subroutes
   const [, matchNew] = useRoute('/admin/promotions/add');

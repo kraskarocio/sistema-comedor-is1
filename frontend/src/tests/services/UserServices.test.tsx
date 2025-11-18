@@ -3,7 +3,6 @@ import { renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import * as TokenContext from '@/services/TokenContext';
-// ✅ Cambié el import para que apunte correctamente a src/services
 import { useLogin } from '@/services/UserServices';
 
 vi.mock('@/services/TokenContext', () => ({

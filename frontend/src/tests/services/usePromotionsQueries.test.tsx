@@ -10,7 +10,7 @@ import {
   useCreatePromotionMutation,
   useDeletePromotionMutation,
   usePatchPromotionMutation,
-  usePromotionsListQuery,
+  usePromotionsList,
   useUpdatePromotionMutation,
 } from '../../services/usePromotionsQueries';
 
@@ -58,15 +58,14 @@ describe('usePromotionQueries', () => {
     queryClient?.clear();
   });
 
-  describe('usePromotionsListQuery', () => {
+  describe('usePromotionsList', () => {
     it('debe obtener la lista de promociones sin filtro de fecha', async () => {
       const mockPromotions: PromotionView[] = [
         {
           id: 1,
           name: 'Promo 1',
-          description: 'Desc 1',
-          startDate: '2024-01-01',
-          endDate: '2024-12-31',
+          startAt: '2024-01-01',
+          endAt: '2024-12-31',
           discountPercentage: 10,
         },
         {
@@ -81,7 +80,7 @@ describe('usePromotionQueries', () => {
 
       mockDoFetchJSON.mockResolvedValue(mockPromotions);
 
-      const { result } = renderHook(() => usePromotionsListQuery(), {
+      const { result } = renderHook(() => usePromotionsList(), {
         wrapper: createWrapper(),
       });
 
@@ -106,7 +105,7 @@ describe('usePromotionQueries', () => {
 
       mockDoFetchJSON.mockResolvedValue(mockPromotions);
 
-      const { result } = renderHook(() => usePromotionsListQuery(atDate), {
+      const { result } = renderHook(() => usePromotionsList(atDate), {
         wrapper: createWrapper(),
       });
 
@@ -122,7 +121,7 @@ describe('usePromotionQueries', () => {
 
       mockDoFetchJSON.mockResolvedValue(mockPromotions);
 
-      const { result } = renderHook(() => usePromotionsListQuery(atDate), {
+      const { result } = renderHook(() => usePromotionsList(atDate), {
         wrapper: createWrapper(),
       });
 
@@ -135,7 +134,7 @@ describe('usePromotionQueries', () => {
       const serverError = new HttpError(500, 'Internal Server Error');
       mockDoFetchJSON.mockRejectedValue(serverError);
 
-      const { result } = renderHook(() => usePromotionsListQuery(), {
+      const { result } = renderHook(() => usePromotionsList(), {
         wrapper: createWrapper({ enableRetry: true }),
       });
 
@@ -150,7 +149,7 @@ describe('usePromotionQueries', () => {
       const clientError = new HttpError(404, 'Not Found');
       mockDoFetchJSON.mockRejectedValue(clientError);
 
-      const { result } = renderHook(() => usePromotionsListQuery(), {
+      const { result } = renderHook(() => usePromotionsList(), {
         wrapper: createWrapper(),
       });
 
@@ -165,7 +164,7 @@ describe('usePromotionQueries', () => {
       const genericError = new Error('Network error');
       mockDoFetchJSON.mockRejectedValue(genericError);
 
-      const { result } = renderHook(() => usePromotionsListQuery(), {
+      const { result } = renderHook(() => usePromotionsList(), {
         wrapper: createWrapper(),
       });
 
@@ -179,7 +178,7 @@ describe('usePromotionQueries', () => {
       const mockPromotions: PromotionView[] = [];
       mockDoFetchJSON.mockResolvedValue(mockPromotions);
 
-      const { result } = renderHook(() => usePromotionsListQuery(), {
+      const { result } = renderHook(() => usePromotionsList(), {
         wrapper: createWrapper(),
       });
 
@@ -235,31 +234,26 @@ describe('usePromotionQueries', () => {
       const createdPromotion: PromotionView = { id: 1, ...newPromotion };
       const updatedPromotions: PromotionView[] = [createdPromotion];
 
-      // Mock secuencia: carga inicial -> create -> recarga después de invalidar
       mockDoFetchJSON
-        .mockResolvedValueOnce(initialPromotions) // Query inicial
-        .mockResolvedValueOnce(createdPromotion) // Mutation
-        .mockResolvedValueOnce(updatedPromotions); // Refetch después de invalidar
+        .mockResolvedValueOnce(initialPromotions)
+        .mockResolvedValueOnce(createdPromotion)
+        .mockResolvedValueOnce(updatedPromotions);
 
       const wrapper = createWrapper();
 
-      // Renderizar la query list primero
-      const { result: listResult } = renderHook(() => usePromotionsListQuery(), { wrapper });
+      const { result: listResult } = renderHook(() => usePromotionsList(), { wrapper });
       await waitFor(() => expect(listResult.current.isSuccess).toBe(true));
       expect(listResult.current.data).toEqual(initialPromotions);
 
-      // Renderizar y ejecutar la mutación
       const { result: mutationResult } = renderHook(() => useCreatePromotionMutation(), { wrapper });
       mutationResult.current.mutate(newPromotion);
 
       await waitFor(() => expect(mutationResult.current.isSuccess).toBe(true));
 
-      // Esperar a que la query se refresque automáticamente
       await waitFor(() => {
         expect(listResult.current.data).toEqual(updatedPromotions);
       });
 
-      // Verificar que se llamó a doFetchJSON 3 veces: query inicial + mutation + refetch
       expect(mockDoFetchJSON).toHaveBeenCalledTimes(3);
     });
 
@@ -348,7 +342,7 @@ describe('usePromotionQueries', () => {
 
       const wrapper = createWrapper();
 
-      const { result: listResult } = renderHook(() => usePromotionsListQuery(), { wrapper });
+      const { result: listResult } = renderHook(() => usePromotionsList(), { wrapper });
       await waitFor(() => expect(listResult.current.isSuccess).toBe(true));
       expect(listResult.current.data).toEqual(initialPromotions);
 
@@ -454,7 +448,7 @@ describe('usePromotionQueries', () => {
 
       const wrapper = createWrapper();
 
-      const { result: listResult } = renderHook(() => usePromotionsListQuery(), { wrapper });
+      const { result: listResult } = renderHook(() => usePromotionsList(), { wrapper });
       await waitFor(() => expect(listResult.current.isSuccess).toBe(true));
       expect(listResult.current.data).toEqual(initialPromotions);
 
@@ -523,13 +517,13 @@ describe('usePromotionQueries', () => {
       const refetchedPromotions: PromotionView[] = [];
 
       mockDoFetchJSON
-        .mockResolvedValueOnce(initialPromotions) // Query inicial
-        .mockResolvedValueOnce(undefined) // Mutation DELETE
-        .mockResolvedValueOnce(refetchedPromotions); // Refetch después de invalidar
+        .mockResolvedValueOnce(initialPromotions)
+        .mockResolvedValueOnce(undefined)
+        .mockResolvedValueOnce(refetchedPromotions);
 
       const wrapper = createWrapper();
 
-      const { result: listResult } = renderHook(() => usePromotionsListQuery(), { wrapper });
+      const { result: listResult } = renderHook(() => usePromotionsList(), { wrapper });
       await waitFor(() => expect(listResult.current.isSuccess).toBe(true));
       expect(listResult.current.data).toEqual(initialPromotions);
 
@@ -539,7 +533,6 @@ describe('usePromotionQueries', () => {
 
       await waitFor(() => expect(mutationResult.current.isSuccess).toBe(true));
 
-      // Esperar a que la query se refresque automáticamente
       await waitFor(() => {
         expect(listResult.current.data).toEqual(refetchedPromotions);
       });

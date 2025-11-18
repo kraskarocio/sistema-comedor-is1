@@ -16,7 +16,7 @@ import * as React from 'react';
 
 import { PromotionsTable } from '@/components/Promotions/PromotionTable';
 import { errorToString } from '@/components/Promotions/utils';
-import { usePromotionsListQuery } from '@/services/usePromotionsQueries';
+import { usePromotionsList } from '@/services/usePromotionsQueries';
 
 type Props = {
   onClickNew: () => void;
@@ -35,7 +35,7 @@ export default function PromotionAdminScreen({
   onDelete,
   deletePending = false,
 }: Props) {
-  const { data: items = [], isLoading, isError, error, refetch } = usePromotionsListQuery();
+  const { data: items = [], isLoading, isError, error, refetch } = usePromotionsList();
 
   const [busyId, setBusyId] = React.useState<number | null>(null);
 
