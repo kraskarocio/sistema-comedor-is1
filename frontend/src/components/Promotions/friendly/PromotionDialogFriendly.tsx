@@ -15,6 +15,7 @@ import * as React from 'react';
 import { z } from 'zod';
 
 import { FeedbackSnackbar } from '@/components/FeedbackSnackbar/FeedbackSnackbar';
+import { PromotionImageField } from '@/components/PromotionImageField/PromotionImageField';
 import { useFeedbackSnackbar } from '@/hooks/useFeedbackSnackbar';
 import type { CombiningMode, PromotionUpsertDTO } from '@/models/Promotion';
 import type { ActionNode, WhenNode } from '@/models/promotion-dsl';
@@ -196,24 +197,24 @@ export default function PromotionDialogFriendly({ open, initial, onClose, onSave
           </Grid>
 
           <Grid size={{ xs: 12, md: 12 }}>
-            <TextField
-              label="Image URL"
-              placeholder="https://…"
-              fullWidth
-              value={urlImage}
-              onChange={(e) => {
-                setUrlImage(e.target.value);
-                if (fieldErrors.urlImage)
-                  setFieldErrors((s) => {
-                    if (!s.urlImage) return s;
-                    const rest = { ...s };
-                    delete rest.urlImage;
-                    return rest;
-                  });
-              }}
-              error={!!fieldErrors.urlImage}
-              helperText={fieldErrors.urlImage}
-            />
+            <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 1 }}>
+              <PromotionImageField
+                value={urlImage}
+                onChange={setUrlImage}
+                error={fieldErrors.urlImage}
+                onErrorChange={(err) => {
+                  if (err) {
+                    setFieldErrors((s) => ({ ...s, urlImage: err }));
+                  } else {
+                    setFieldErrors((s) => {
+                      const rest = { ...s };
+                      delete rest.urlImage;
+                      return rest;
+                    });
+                  }
+                }}
+              />
+            </Box>
           </Grid>
 
           <Grid size={{ xs: 12, md: 6 }}>

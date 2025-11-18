@@ -7,6 +7,7 @@ import { forwardRef, useEffect, useImperativeHandle, useState } from 'react';
 
 import { FormRef } from '@/common/constants';
 import { useAppForm } from '@/config/use-app-form';
+import { ImageUploadField } from '@/components/ImageUploadField/ImageUploadField';
 import {
   CategoryForProduct,
   IngredientForProduct,
@@ -149,8 +150,7 @@ const FormProduct = forwardRef<FormRef, FormProductProps>(({ mode, onSubmit, sub
             <formData.AppField
               name="urlImage"
               children={(field) => (
-                <field.ImageField
-                  screen="ADD_PRODUCT"
+                <ImageUploadField
                   label="Upload photo"
                   testId="photo-input"
                   fallbackIcon={<FastfoodIcon fontSize="large" sx={{ color: '#aaa' }} />}
