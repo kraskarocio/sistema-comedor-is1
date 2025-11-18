@@ -18,7 +18,7 @@ public record UserCreateDTO(
         @NotNull @Min(0) Integer age,
         @NotBlank String gender,
         @NotBlank String address,
-        String image
+        String imageUrl
 ) implements UserCredentials {
 
     public User asUser(Function<String, String> encryptPassword) {
@@ -32,7 +32,7 @@ public record UserCreateDTO(
                 age,
                 gender,
                 address,
-                image
+                imageUrl
         );
     }
 
