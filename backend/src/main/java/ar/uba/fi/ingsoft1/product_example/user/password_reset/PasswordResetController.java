@@ -1,6 +1,6 @@
 package ar.uba.fi.ingsoft1.product_example.user.password_reset;
 
-import ar.uba.fi.ingsoft1.product_example.user.password_reset.EmailService;
+import ar.uba.fi.ingsoft1.product_example.common.EmailService.EmailService;
 import ar.uba.fi.ingsoft1.product_example.user.User;
 import ar.uba.fi.ingsoft1.product_example.user.UserRepository;
 import org.springframework.http.HttpStatus;
@@ -9,6 +9,9 @@ import org.springframework.web.server.ResponseStatusException;
 import ar.uba.fi.ingsoft1.product_example.user.UserService;
 import ar.uba.fi.ingsoft1.product_example.user.password_reset.dto.PasswordResetRequestDTO;
 import ar.uba.fi.ingsoft1.product_example.user.password_reset.dto.PasswordResetSubmitDTO;
+import ar.uba.fi.ingsoft1.product_example.common.EmailService.emails.EmailContent;
+import ar.uba.fi.ingsoft1.product_example.common.EmailService.emails.ResetPasswordEmailContent;
+import ar.uba.fi.ingsoft1.product_example.common.EmailService.EmailService;
 
 @RestController
 @RequestMapping("/password-reset")
@@ -37,7 +40,7 @@ public class PasswordResetController {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
         PasswordResetToken token = passwordResetService.createFor(user);
         String link = "https://localhost:20700/reset?token=" + token.value();
-        emailService.sendPasswordResetEmail(dto.email(), link);
+        emailService.sendEmail(new ResetPasswordEmailContent(dto.email(), link));
     }
 
     @PostMapping("/submit")
