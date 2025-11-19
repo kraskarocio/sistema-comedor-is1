@@ -92,7 +92,8 @@ class OrderServiceTest {
     void createOrder_insufficientIngredients_throws() {
 				OrderItemRequestDTO productItem = OrderItemFixture.productItem(1L, 2.0);
 
-        when(productRepository.findById(1L)).thenReturn(Optional.of(ProductFixture.productEntity(1L, "P1")));
+				when(productRepository.findAllById(List.of(1L)))
+						.thenReturn(List.of(ProductFixture.productEntity(1L, "P1")));
 				when(ingredientStockService.validateIngredientsAvailability(any()))
             .thenReturn(List.of(mock(Ingredient.class)));
         when(userRepository.findByUsername("juan")).thenReturn(Optional.of(user));
@@ -135,7 +136,7 @@ class OrderServiceTest {
         User other = otherUserFixture.user();
 				Order order = OrderFixture.orderEntity(1L, other);
 
-        when(orderRepository.findByIdAndUserId(1L, user.getId())).thenReturn(Optional.empty());
+        when(userRepository.findByUsername(user.username())).thenReturn(Optional.of(user));
         when(orderRepository.findById(1L)).thenReturn(Optional.of(order));
 
         assertThrows(OrderNotOwnedException.class, () -> orderService.getUsersOrderById(principal, 1L));
@@ -143,7 +144,7 @@ class OrderServiceTest {
 
     @Test
     void getUsersOrderById_notFound_throws() {
-        when(orderRepository.findByIdAndUserId(1L, user.getId())).thenReturn(Optional.empty());
+        when(userRepository.findByUsername(user.username())).thenReturn(Optional.of(user));
         when(orderRepository.findById(1L)).thenReturn(Optional.empty());
 
         assertThrows(OrderNotFoundException.class, () -> orderService.getUsersOrderById(principal, 1L));

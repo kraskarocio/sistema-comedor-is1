@@ -52,6 +52,7 @@ class OrderRestControllerTest {
         MockitoAnnotations.openMocks(this);
         mockMvc = MockMvcBuilders.standaloneSetup(controller).build();
         mapper = new ObjectMapper();
+				mapper.registerModule(new com.fasterxml.jackson.datatype.jdk8.Jdk8Module());
     }
 
 		@Test
@@ -60,15 +61,17 @@ class OrderRestControllerTest {
 
 
 				Order mockOrder = OrderFixture.orderEntity(1L, userFixture.user());
+        OrderResponseDTO dto = new OrderResponseDTO(1L, 1L, null, new Timestamp(System.currentTimeMillis()), List.of());
 
 				when(orderService.createOrder(any(JwtUserDetails.class), any())).thenReturn(mockOrder);
 
-        OrderResponseDTO dto = new OrderResponseDTO(1L, 1L, null, new Timestamp(System.currentTimeMillis()), List.of());
+				when(orderService.toOrderResponseDTO(mockOrder)).thenReturn(dto);
+
 
 				mockMvc.perform(post("/orders")
 												.with(authentication(userFixture.auth()))
 												.contentType(MediaType.APPLICATION_JSON)
-												.content("{\"items\": [{\"productId\":1, \"quantity\":2}]}"))
+												.content(mapper.writeValueAsString(OrderFixture.request())))
 								.andExpect(status().isCreated())
 								.andExpect(content().json(mapper.writeValueAsString(dto)));
 		}

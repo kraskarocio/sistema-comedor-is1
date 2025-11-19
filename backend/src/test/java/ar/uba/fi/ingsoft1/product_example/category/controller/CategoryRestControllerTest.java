@@ -7,16 +7,13 @@ import ar.uba.fi.ingsoft1.product_example.config.security.SecurityConfig;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.InjectMocks;
-import org.mockito.Mock;
-import org.mockito.MockitoAnnotations;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.security.test.context.support.WithMockUser;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
@@ -31,23 +28,20 @@ import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
+@WebMvcTest(controllers = CategoryRestController.class)
 @Import({SecurityConfig.class, JwtService.class})
 class CategoryRestControllerTest {
 
-    @Mock
+    @MockitoBean
     private CategoryService categoryService;
 
-
-    @InjectMocks
-    private CategoryRestController categoryRestController;
-
+		@Autowired
     private MockMvc mockMvc;
+
     private ObjectMapper objectMapper;
 
     @BeforeEach
     void setup() {
-        MockitoAnnotations.openMocks(this);
-        mockMvc = MockMvcBuilders.standaloneSetup(categoryRestController).build();
 				objectMapper = new ObjectMapper();
 				objectMapper.registerModule(new com.fasterxml.jackson.datatype.jdk8.Jdk8Module());
     }
@@ -125,6 +119,7 @@ class CategoryRestControllerTest {
     }
 
     @Test
+    @WithMockUser(roles = {"USER"})
     void createCategoryWithoutAdminRole() throws Exception {
         mockMvc.perform(post("/category")
                         .content("{\"name\":\"Dairy\"}")
@@ -187,6 +182,7 @@ class CategoryRestControllerTest {
     }
 
     @Test
+    @WithMockUser
     void deleteCategoryWithoutAdminRole() throws Exception {
         mockMvc.perform(delete("/category/1")).andExpect(status().isForbidden());
     }
