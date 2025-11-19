@@ -3,6 +3,7 @@ package ar.uba.fi.ingsoft1.product_example.orders.service;
 import ar.uba.fi.ingsoft1.product_example.combos.domain.Combo;
 import ar.uba.fi.ingsoft1.product_example.products.domain.Product;
 import lombok.RequiredArgsConstructor;
+
 import org.springframework.data.domain.*;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -12,17 +13,21 @@ import ar.uba.fi.ingsoft1.product_example.orders.dto.OrderItemResponseDTO;
 import ar.uba.fi.ingsoft1.product_example.orders.dto.OrderResponseDTO;
 import ar.uba.fi.ingsoft1.product_example.orders.order_item.OrderItem;
 import ar.uba.fi.ingsoft1.product_example.orders.order_item.OrderItemRequestDTO;
+import ar.uba.fi.ingsoft1.product_example.orders.order_item.OrderItemType;
 import ar.uba.fi.ingsoft1.product_example.orders.OrderRepository;
 import ar.uba.fi.ingsoft1.product_example.products.ProductRepository;
 import ar.uba.fi.ingsoft1.product_example.combos.ComboRepository;
 import ar.uba.fi.ingsoft1.product_example.user.User;
+import ar.uba.fi.ingsoft1.product_example.user.UserRepository;
 import ar.uba.fi.ingsoft1.product_example.ingredient.service.IngredientStockService;
 import ar.uba.fi.ingsoft1.product_example.common.exception.*;
+import ar.uba.fi.ingsoft1.product_example.config.security.JwtUserDetails;
 import ar.uba.fi.ingsoft1.product_example.config.security.JwtUserDetails;
 import ar.uba.fi.ingsoft1.product_example.orders.state.OrderStatus;
 import ar.uba.fi.ingsoft1.product_example.user.UserRepository;
 import java.util.List;
-
+import java.util.Map;
+import java.util.stream.Collectors;
 @Service
 @Transactional
 @RequiredArgsConstructor
@@ -56,13 +61,13 @@ public class OrderService {
                 }
                 default -> throw new IllegalArgumentException("Invalid item type: " + itemRequest.type());
             }
-            order.addItem(orderItem);
+            item.setOrder(order);
+            order.getItems().add(item);
         }
-
-        if (!ingredientStockService.validateIngredientsAvailability(order)) {
-            throw new InsufficientIngredientsException();
+        var insufficientIngredients = ingredientStockService.validateIngredientsAvailability(order);
+        if (!insufficientIngredients.isEmpty()) {
+            throw new InsufficientIngredientsException(insufficientIngredients);
         }
-
         return orderRepository.save(order);
     }
 
@@ -81,6 +86,8 @@ public class OrderService {
                 .map(this::toOrderResponseDTO);
     }
 
+    public List<OrderResponseDTO> getOrdersByUser(JwtUserDetails principal) {
+        User user = getCurrentUser(principal);
     public List<OrderResponseDTO> getOrdersByUser(JwtUserDetails principal) {
         User user = getCurrentUser(principal);
         return orderRepository.findByUserId(user.getId())
