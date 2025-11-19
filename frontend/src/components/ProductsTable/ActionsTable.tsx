@@ -23,6 +23,7 @@ interface ActionsTableProps<T> {
 export function ActionsTable<T>({ typeItem, row, EditComponent, onDelete, showSnackbar }: ActionsTableProps<T>) {
   const [openModalEdit, setOpenModalEdit] = useState(false);
   const [openModalDelete, setOpenModalDelete] = useState(false);
+
   const handleDelete = () => {
     onDelete(row, {
       onSuccess: () => {

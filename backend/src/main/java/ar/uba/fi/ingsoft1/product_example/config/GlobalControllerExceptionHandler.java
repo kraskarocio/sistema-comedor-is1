@@ -268,8 +268,14 @@ public class GlobalControllerExceptionHandler {
             example = "Cannot delete item with id '60' because it is in use")
         )
     )
-    public ResponseEntity<String> handleCannotDeleteUsedItem(CannotDeleteUsedItemException ex){
-        return new ResponseEntity<>(ex.getMessage(), HttpStatus.CONFLICT);
+    public ProblemDetail handleCannotDeleteUsedItem(CannotDeleteUsedItemException ex, HttpServletRequest req){
+        ProblemDetail pd = ProblemDetail.forStatus(HttpStatus.CONFLICT);
+        pd.setTitle("Cannot delete item");
+        pd.setType(CONFLICT_TYPE);
+        pd.setInstance(URI.create(req.getRequestURI()));
+        pd.setProperty("code", "ITEM_IN_USE");
+        pd.setDetail(ex.getMessage());
+        return pd;
     }
 
     @ExceptionHandler(InsufficientIngredientsException.class)
