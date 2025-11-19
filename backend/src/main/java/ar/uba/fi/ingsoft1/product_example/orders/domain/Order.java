@@ -10,16 +10,18 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Transient;
-import lombok.AllArgsConstructor;
-import lombok.Data;
 import lombok.NoArgsConstructor;
 import java.sql.Timestamp;
 import jakarta.persistence.CascadeType;
+import ar.uba.fi.ingsoft1.product_example.orders.PaymentMethod;
+import ar.uba.fi.ingsoft1.product_example.orders.dto.OrderRequestDTO;
 import ar.uba.fi.ingsoft1.product_example.orders.order_item.OrderItem;
 import ar.uba.fi.ingsoft1.product_example.orders.state.OrderStatus;
 import ar.uba.fi.ingsoft1.product_example.orders.state.OrderState;
 import ar.uba.fi.ingsoft1.product_example.user.User;
-import ar.uba.fi.ingsoft1.product_example.orders.state.order_states.PendingState;
+import ar.uba.fi.ingsoft1.product_example.orders.dto.OrderRequestDTO;
+import ar.uba.fi.ingsoft1.product_example.orders.state.order_states.PaidState;
+import ar.uba.fi.ingsoft1.product_example.orders.state.order_states.CreatedState;
 import ar.uba.fi.ingsoft1.product_example.orders.state.order_states.InPreparationState;
 import ar.uba.fi.ingsoft1.product_example.orders.state.order_states.ReadyState;
 import ar.uba.fi.ingsoft1.product_example.orders.state.order_states.DeliveredState;
@@ -30,8 +32,6 @@ import jakarta.persistence.PostLoad;
 
 @Entity(name = "orders")
 @NoArgsConstructor
-@AllArgsConstructor
-@Data
 public class Order {
 
     @Id
@@ -48,39 +48,59 @@ public class Order {
     @Column(nullable = false)
     private Timestamp createdAt;
 
+    @Column(nullable = true)
+    private String urlReceipt;
+
+    @Column(nullable = false)
+    private Float totalPrice;
+
+    @Enumerated(EnumType.STRING)
+    private PaymentMethod paymentMethod;
+
     @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<OrderItem> items;
 
     @Transient
     private OrderState state;
 
-    public Order(User user) {
+    public Order(User user, OrderRequestDTO orderRequestDTO) {
         this.user = user;
         this.status = OrderStatus.PENDING;
         this.createdAt = new Timestamp(System.currentTimeMillis());
-        this.state = new PendingState();
+        this.state = new PaidState();
+        this.paymentMethod = orderRequestDTO.paymentMethod();
+        this.urlReceipt = orderRequestDTO.urlReceipt();
+        this.totalPrice = orderRequestDTO.totalPrice();
         this.items = new ArrayList<>();
     }
 
-    @PostLoad
-    private void initState() {
-        switch (this.status) {
-            case PENDING -> this.state = new PendingState();
-            case IN_PREPARATION -> this.state = new InPreparationState();
-            case READY -> this.state = new ReadyState();
-            case DELIVERED -> this.state = new DeliveredState();
-            case CANCELED -> this.state = new CanceledState();
-            default -> throw new IllegalStateException("Unknown order status: " + this.status);
-        }
+    public Timestamp getCreatedAt() {
+        return createdAt;
     }
 
-    public Timestamp getCreatedAt() { return createdAt; }
-    public List<OrderItem> getItems() { return items; }
-    public Long getId() { return id; }
-    public User getUser() { return user; }
-    public OrderStatus getStatus() { return status; }
-    public OrderState getState() { return state; }
-    public void setUser(User user) { this.user = user; }
+    public List<OrderItem> getItems() {
+        return items;
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public User getUser() {
+        return user;
+    }
+
+    public OrderStatus getStatus() {
+        return status;
+    }
+
+    public OrderState getState() {
+        return state;
+    }
+
+    public void setUser(User user) {
+        this.user = user;
+    }
 
     public void addItem(OrderItem item) {
         this.items.add(item);
@@ -92,6 +112,11 @@ public class Order {
         this.status = state.getStatus();
     }
 
-    public void nextState() { this.state.next(this); }
-    public void cancel() { this.state.cancel(this); }
+    public void nextState() {
+        this.state.next(this);
+    }
+
+    public void cancel() {
+        this.state.cancel(this);
+    }
 }

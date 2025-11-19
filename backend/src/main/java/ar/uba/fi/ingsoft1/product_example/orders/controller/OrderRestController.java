@@ -3,8 +3,8 @@ package ar.uba.fi.ingsoft1.product_example.orders.controller;
 import ar.uba.fi.ingsoft1.product_example.config.security.JwtUserDetails;
 import ar.uba.fi.ingsoft1.product_example.orders.domain.Order;
 import ar.uba.fi.ingsoft1.product_example.orders.service.OrderService;
-import ar.uba.fi.ingsoft1.product_example.orders.order_item.OrderItemRequestDTO;
 import ar.uba.fi.ingsoft1.product_example.orders.dto.OrderResponseDTO;
+import ar.uba.fi.ingsoft1.product_example.orders.dto.OrderRequestDTO;
 import io.swagger.v3.oas.annotations.Operation;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -21,17 +21,16 @@ import java.util.List;
 @RequiredArgsConstructor
 @Validated
 public class OrderRestController {
+
     private final OrderService orderService;
 
     @PostMapping
     @Operation(summary = "Create a new order")
     public ResponseEntity<OrderResponseDTO> createOrder(
             @AuthenticationPrincipal JwtUserDetails principal,
-            @RequestBody List<OrderItemRequestDTO> items
-    ) {
-        Order createdOrder = orderService.createOrder(items, principal);
-        OrderResponseDTO response = orderService.toOrderResponseDTO(createdOrder);
-        return ResponseEntity.status(201).body(response);
+            @RequestBody OrderRequestDTO orderRequestDTO) {
+        Order createdOrder = orderService.createOrder(principal, orderRequestDTO);
+        return ResponseEntity.status(201).body(orderService.toOrderResponseDTO(createdOrder));
     }
 
     @GetMapping
@@ -44,8 +43,7 @@ public class OrderRestController {
     @Operation(summary = "Get paginated orders (admin only)")
     public ResponseEntity<Page<OrderResponseDTO>> getOrdersPaginated(
             @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "10") int size
-    ) {
+            @RequestParam(defaultValue = "10") int size) {
         return ResponseEntity.ok(orderService.getOrdersPaginated(page, size));
     }
 
@@ -61,8 +59,7 @@ public class OrderRestController {
             @AuthenticationPrincipal JwtUserDetails principal,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size,
-            @RequestParam(defaultValue = "asc") String sortDir
-    ) {
+            @RequestParam(defaultValue = "asc") String sortDir) {
         return ResponseEntity.ok(orderService.getOrdersByUserPageable(principal, page, size, sortDir));
     }
 
@@ -71,8 +68,7 @@ public class OrderRestController {
     @Operation(summary = "Get user's order by ID")
     public ResponseEntity<OrderResponseDTO> getUserOrderById(
             @AuthenticationPrincipal JwtUserDetails principal,
-            @PathVariable Long id
-    ) {
+            @PathVariable Long id) {
         Order order = orderService.getUsersOrderById(principal, id);
         return ResponseEntity.ok(orderService.toOrderResponseDTO(order));
     }
@@ -82,8 +78,7 @@ public class OrderRestController {
     @Operation(summary = "Cancel user's order")
     public ResponseEntity<Void> cancelUserOrder(
             @AuthenticationPrincipal JwtUserDetails principal,
-            @PathVariable Long id
-    ) {
+            @PathVariable Long id) {
         orderService.cancelUserOrder(principal, id);
         return ResponseEntity.noContent().build();
     }
