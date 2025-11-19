@@ -19,6 +19,7 @@ import { useIngredientDelete, usePaginatedIngredients } from '@/services/Ingredi
 import { ActionsTable } from '../ProductsTable/ActionsTable';
 import { HeadCell, SortableKeys, headCells } from './constants';
 import { useFeedbackSnackbar } from '@/hooks/useFeedbackSnackbar';
+import { FeedbackSnackbar } from '../FeedbackSnackbar/FeedbackSnackbar';
 
 export function IngredientTable() {
   const FIRST_PAGE = 0;
