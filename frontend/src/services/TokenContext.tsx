@@ -93,7 +93,19 @@ export function useHandleResponse() {
 
     if (!ok) {
       const errorText = await response.text();
-      throw new Error(`Failed with status ${status}: ${errorText}`);
+      let errorJson;
+      const error = new Error(`Failed with status ${status}: ${errorText}`);
+      try {
+        errorJson = JSON.parse(errorText);
+      } catch {
+        throw error;
+      }
+
+      if (errorJson.detail) {
+        return errorJson.detail;
+      }
+
+      throw error;
     }
 
     const data = status === 204 ? undefined : await response.json();
