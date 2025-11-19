@@ -19,16 +19,9 @@ import ar.uba.fi.ingsoft1.product_example.orders.order_item.OrderItem;
 import ar.uba.fi.ingsoft1.product_example.orders.state.OrderStatus;
 import ar.uba.fi.ingsoft1.product_example.orders.state.OrderState;
 import ar.uba.fi.ingsoft1.product_example.user.User;
-import ar.uba.fi.ingsoft1.product_example.orders.dto.OrderRequestDTO;
-import ar.uba.fi.ingsoft1.product_example.orders.state.order_states.PaidState;
 import ar.uba.fi.ingsoft1.product_example.orders.state.order_states.CreatedState;
-import ar.uba.fi.ingsoft1.product_example.orders.state.order_states.InPreparationState;
-import ar.uba.fi.ingsoft1.product_example.orders.state.order_states.ReadyState;
-import ar.uba.fi.ingsoft1.product_example.orders.state.order_states.DeliveredState;
-import ar.uba.fi.ingsoft1.product_example.orders.state.order_states.CanceledState;
 import java.util.List;
 import java.util.ArrayList;
-import jakarta.persistence.PostLoad;
 
 @Entity(name = "orders")
 @NoArgsConstructor
