@@ -4,7 +4,7 @@ import MobileStepper from '@mui/material/MobileStepper';
 import { useEffect, useMemo, useState } from 'react';
 
 //import mockData from '@/mocks/promotions.json';
-import { usePromotionsListQuery } from '@/services/usePromotionsQueries';
+import { usePromotionsList } from '@/services/usePromotionsQueries';
 
 // o donde lo tengas
 
@@ -16,7 +16,7 @@ import { usePromotionsListQuery } from '@/services/usePromotionsQueries';
 const isHttpUrl = (s: unknown): s is string => typeof s === 'string' && /^https?:\/\//i.test(s);
 
 export function PromotionCarousel() {
-  const { data, isLoading, isError, error } = usePromotionsListQuery();
+  const { data, isLoading, isError, error } = usePromotionsList();
   //
   //const theme = useTheme();
   // const data = { items: mockData };

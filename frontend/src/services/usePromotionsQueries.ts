@@ -10,13 +10,13 @@ const BASE = join(BASE_API_URL ?? '/api', '/promotions');
 
 const isHttpError = (e: unknown): e is HttpError => typeof (e as HttpError)?.status === 'number';
 
-export function usePromotionsListQuery(at?: string) {
+export function usePromotionsList(at?: string) {
   const { doFetchJSON } = useAuthedFetch();
   return useQuery({
     queryKey: ['promotions', 'list', { at }],
     queryFn: async () => {
       const raw = await doFetchJSON<unknown>(at ? `${BASE}?at=${encodeURIComponent(at)}` : BASE);
-      return decodePromotionViewList(raw); // ← normalize + validate here
+      return decodePromotionViewList(raw);
     },
     staleTime: 30_000,
     retry: (count, err: unknown) => isHttpError(err) && err.status >= 500 && count < 2,

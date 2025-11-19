@@ -47,10 +47,10 @@ class ComboProductServiceTest {
 
     @BeforeEach
     void setup() {
-        combo = new Combo("Combo 1", "Descripción del combo", "http://imagen.com/imagen.jpg", 100.0);
+        combo = new Combo("Combo 1", "Combo description", "http://image.com/image.jpg", 100.0);
         combo.setId(1L);
 
-        product = new Product("Producto 1", "Descripción del producto", "http://imagen.com/producto.jpg", 50.0);
+        product = new Product("Product 1", "Product description", "http://image.com/product.jpg", 50.0);
         product.setId(1L);
 
         comboProduct = new ComboProduct(combo, product, 2.0);

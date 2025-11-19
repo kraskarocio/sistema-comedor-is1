@@ -28,37 +28,37 @@ class IngredientServiceTest {
     @InjectMocks
     private IngredientService ingredientService;
 
-    private Ingredient ingrediente1;
+    private Ingredient ingredient1;
 
     @BeforeEach
     void setup() {
-        ingrediente1 = new Ingredient("Tomate", 50);
-        ingrediente1.setId(1L);
+        ingredient1 = new Ingredient("Tomato", 50);
+        ingredient1.setId(1L);
     }
 
     @Test
     void createIngredient_Successfully() {
-        when(ingredientRepository.save(any(Ingredient.class))).thenReturn(ingrediente1);
+        when(ingredientRepository.save(any(Ingredient.class))).thenReturn(ingredient1);
 
-        IngredientCreateDTO createDTO = new IngredientCreateDTO("Tomate", 50);
+        IngredientCreateDTO createDTO = new IngredientCreateDTO("Tomato", 50);
 
         IngredientDTO result = ingredientService.createIngredient(createDTO);
 
         assertEquals(1L, result.id());
-        assertEquals("Tomate", result.name());
+        assertEquals("Tomato", result.name());
         assertEquals(50, result.stock());
         verify(ingredientRepository).save(any(Ingredient.class));
     }
 
     @Test
     void getIngredientById_Existing() {
-        when(ingredientRepository.findById(1L)).thenReturn(Optional.of(ingrediente1));
+        when(ingredientRepository.findById(1L)).thenReturn(Optional.of(ingredient1));
 
         Optional<IngredientDTO> result = ingredientService.getIngredientById(1L);
 
         assertTrue(result.isPresent());
         assertEquals(1L, result.get().id());
-        assertEquals("Tomate", result.get().name());
+        assertEquals("Tomato", result.get().name());
     }
 
     @Test
@@ -67,24 +67,24 @@ class IngredientServiceTest {
 
         Optional<IngredientDTO> result = ingredientService.getIngredientById(999L);
 
-        assertFalse(result.isPresent());
+        assertTrue(result.isEmpty());
     }
 
     @Test
     void getIngredients_ReturnsList() {
-        when(ingredientRepository.findByNameContaining("")).thenReturn(List.of(ingrediente1));
+        when(ingredientRepository.findByNameContaining("")).thenReturn(List.of(ingredient1));
 
         IngredientSearchDTO searchDTO = new IngredientSearchDTO(Optional.empty());
         List<IngredientDTO> result = ingredientService.getIngredients(searchDTO);
 
         assertEquals(1, result.size());
-        assertEquals("Tomate", result.get(0).name());
+        assertEquals("Tomato", result.get(0).name());
     }
 
     @Test
     void getIngredientsPaginated_ReturnsPage() {
         Pageable pageable = PageRequest.of(0, 10, Sort.by("name").ascending());
-        Page<Ingredient> page = new PageImpl<>(List.of(ingrediente1), pageable, 1);
+        Page<Ingredient> page = new PageImpl<>(List.of(ingredient1), pageable, 1);
 
         when(ingredientRepository.findAll(any(org.springframework.data.jpa.domain.Specification.class),
                 any(Pageable.class)))
@@ -96,20 +96,20 @@ class IngredientServiceTest {
 
         assertNotNull(result);
         assertEquals(1, result.getContent().size());
-        assertEquals("Tomate", result.getContent().get(0).name());
+        assertEquals("Tomato", result.getContent().get(0).name());
     }
 
     @Test
     void updateIngredient_Existing() {
-        when(ingredientRepository.findById(1L)).thenReturn(Optional.of(ingrediente1));
-        when(ingredientRepository.save(any(Ingredient.class))).thenReturn(ingrediente1);
+        when(ingredientRepository.findById(1L)).thenReturn(Optional.of(ingredient1));
+        when(ingredientRepository.save(any(Ingredient.class))).thenReturn(ingredient1);
 
-        IngredientUpdateDTO updateDTO = new IngredientUpdateDTO(Optional.of("Tomate Cherry"), Optional.of(60));
+        IngredientUpdateDTO updateDTO = new IngredientUpdateDTO(Optional.of("Cherry Tomato"), Optional.of(60));
 
         Optional<IngredientDTO> result = ingredientService.updateIngredient(1L, updateDTO);
 
         assertTrue(result.isPresent());
-        assertEquals("Tomate Cherry", result.get().name());
+        assertEquals("Cherry Tomato", result.get().name());
         assertEquals(60, result.get().stock());
         verify(ingredientRepository).save(any(Ingredient.class));
     }
@@ -118,22 +118,22 @@ class IngredientServiceTest {
     void updateIngredient_NonExisting() {
         when(ingredientRepository.findById(999L)).thenReturn(Optional.empty());
 
-        IngredientUpdateDTO updateDTO = new IngredientUpdateDTO(Optional.of("Pepino"), Optional.of(40));
+        IngredientUpdateDTO updateDTO = new IngredientUpdateDTO(Optional.of("Cucumber"), Optional.of(40));
 
         Optional<IngredientDTO> result = ingredientService.updateIngredient(999L, updateDTO);
 
-        assertFalse(result.isPresent());
+        assertTrue(result.isEmpty());
         verify(ingredientRepository, never()).save(any());
     }
 
     @Test
     void deleteIngredient_Existing() {
-        when(ingredientRepository.findById(1L)).thenReturn(Optional.of(ingrediente1));
+        when(ingredientRepository.findById(1L)).thenReturn(Optional.of(ingredient1));
 
         Optional<IngredientDTO> result = ingredientService.deleteIngredient(1L);
 
         assertTrue(result.isPresent());
-        assertEquals("Tomate", result.get().name());
+        assertEquals("Tomato", result.get().name());
 
         verify((CrudRepository<Ingredient, Long>) ingredientRepository).delete(any(Ingredient.class));
     }
@@ -144,7 +144,7 @@ class IngredientServiceTest {
 
         Optional<IngredientDTO> result = ingredientService.deleteIngredient(999L);
 
-        assertFalse(result.isPresent());
+        assertTrue(result.isEmpty());
         verify((CrudRepository<Ingredient, Long>) ingredientRepository, never()).delete(any(Ingredient.class));
     }
 

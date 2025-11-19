@@ -62,13 +62,13 @@ export type PredicateNode =
   | ItemUnitsInCategoryAtLeast
   | DayOfWeekIn;
 
-// ---------------- Boolean combinators (recursive) -------------
-export type And = { op: 'and'; args: WhenNode[] }; // size >= 1
-export type Or = { op: 'or'; args: WhenNode[] }; // size >= 1
+//  Boolean combinators (recursive) 
+export type And = { op: 'and'; args: WhenNode[] };
+export type Or = { op: 'or'; args: WhenNode[] };
 export type Not = { op: 'not'; arg: WhenNode };
 
 export type WhenNode = PredicateNode | And | Or | Not;
-// alias for readability
+
 export type Expr = WhenNode;
 
 // ---------------- ItemSelector (used by Actions) --------------

@@ -28,7 +28,6 @@ export function useAuthedFetch() {
     let res = await fetch(input, attach(token1));
 
     try {
-      // using a clone so handleResponse can consume it
       return await handleResponse(res.clone(), (json) => json as T);
     } catch (err: unknown) {
       if (!(err instanceof Error) || err.message !== 'Attempting token refresh') {
@@ -36,7 +35,6 @@ export function useAuthedFetch() {
         throw new HttpError(res.status, body);
       }
 
-      // retry once with fresh token
       const token2 = await getAccessToken();
       res = await fetch(input, attach(token2));
 
