@@ -105,20 +105,20 @@ class OrderServiceTest {
     }
 
     @Test
-    void advanceOrderState_transitionsCorrectly() {
+    void advanceCreatedState_transitionsCorrectly() {
         Order order = OrderFixture.orderEntity(1L, user);
         when(orderRepository.findById(1L)).thenReturn(Optional.of(order));
         when(orderRepository.save(order)).thenReturn(order);
 
         orderService.advanceOrderState(1L);
 
-        assertEquals(OrderStatus.IN_PREPARATION, order.getStatus());
+        assertEquals(OrderStatus.PAID, order.getStatus());
         verify(orderRepository).save(order);
     }
 
     @Test
-    void cancelUserOrder_pendingState_success() {
-        Order order = OrderFixture.orderPending(1L, user);
+    void cancelUserOrder_createdState_success() {
+        Order order = OrderFixture.orderEntity(1L, user);
 
         when(orderRepository.findById(1L)).thenReturn(Optional.of(order));
         when(orderRepository.save(order)).thenReturn(order);
@@ -129,6 +129,98 @@ class OrderServiceTest {
         assertEquals(OrderStatus.CANCELED, order.getStatus());
         verify(orderRepository).save(order);
     }
+
+    @Test
+    void advancePaidState_transitionsCorrectly() {
+        Order order = OrderFixture.orderPaid(1L, user);
+        when(orderRepository.findById(1L)).thenReturn(Optional.of(order));
+        when(orderRepository.save(order)).thenReturn(order);
+
+        orderService.advanceOrderState(1L);
+
+        assertEquals(OrderStatus.IN_PREPARATION, order.getStatus());
+        verify(orderRepository).save(order);
+    }
+
+    @Test
+    void cancelUserOrder_paidState_throws() {
+        Order order = OrderFixture.orderPaid(1L, user);
+
+        when(orderRepository.findById(1L)).thenReturn(Optional.of(order));
+        when(orderRepository.save(order)).thenReturn(order);
+        when(userRepository.findByUsername("juan")).thenReturn(Optional.of(user));
+
+        assertThrows(OrderCannotBeCancelledException.class, () -> orderService.cancelUserOrder(principal, 1L));
+    }
+
+    @Test
+    void advanceInPreparationState_transitionsCorrectly() {
+        Order order = OrderFixture.orderInPreparation(1L, user);
+        when(orderRepository.findById(1L)).thenReturn(Optional.of(order));
+        when(orderRepository.save(order)).thenReturn(order);
+
+        orderService.advanceOrderState(1L);
+
+        assertEquals(OrderStatus.READY, order.getStatus());
+        verify(orderRepository).save(order);
+    }
+
+    @Test
+    void cancelUserOrder_inPreparationState_throws() {
+        Order order = OrderFixture.orderInPreparation(1L, user);
+
+        when(orderRepository.findById(1L)).thenReturn(Optional.of(order));
+        when(orderRepository.save(order)).thenReturn(order);
+        when(userRepository.findByUsername("juan")).thenReturn(Optional.of(user));
+
+        assertThrows(OrderCannotBeCancelledException.class, () -> orderService.cancelUserOrder(principal, 1L));
+    }
+
+    @Test
+    void advanceReadyState_transitionsCorrectly() {
+        Order order = OrderFixture.orderReady(1L, user);
+        when(orderRepository.findById(1L)).thenReturn(Optional.of(order));
+        when(orderRepository.save(order)).thenReturn(order);
+
+        orderService.advanceOrderState(1L);
+
+        assertEquals(OrderStatus.DELIVERED, order.getStatus());
+        verify(orderRepository).save(order);
+    }
+
+    @Test
+    void cancelUserOrder_readyState_throws() {
+        Order order = OrderFixture.orderReady(1L, user);
+
+        when(orderRepository.findById(1L)).thenReturn(Optional.of(order));
+        when(orderRepository.save(order)).thenReturn(order);
+        when(userRepository.findByUsername("juan")).thenReturn(Optional.of(user));
+
+        assertThrows(OrderCannotBeCancelledException.class, () -> orderService.cancelUserOrder(principal, 1L));
+    }
+
+    @Test
+    void advanceDeliveredState_throws() {
+        Order order = OrderFixture.orderDelivered(1L, user);
+
+        when(orderRepository.findById(1L)).thenReturn(Optional.of(order));
+        when(orderRepository.save(order)).thenReturn(order);
+        when(userRepository.findByUsername("juan")).thenReturn(Optional.of(user));
+
+        assertThrows(OrderCannotBeCancelledException.class, () -> orderService.cancelUserOrder(principal, 1L));
+    }
+
+    @Test
+    void cancelUserOrder_deliveredState_throws() {
+        Order order = OrderFixture.orderDelivered(1L, user);
+
+        when(orderRepository.findById(1L)).thenReturn(Optional.of(order));
+        when(orderRepository.save(order)).thenReturn(order);
+        when(userRepository.findByUsername("juan")).thenReturn(Optional.of(user));
+
+        assertThrows(OrderCannotBeCancelledException.class, () -> orderService.cancelUserOrder(principal, 1L));
+    }
+
 
     @Test
     void getUsersOrderById_notOwned_throws() {

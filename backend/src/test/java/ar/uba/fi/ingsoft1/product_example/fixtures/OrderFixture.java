@@ -5,9 +5,13 @@ import ar.uba.fi.ingsoft1.product_example.orders.dto.OrderRequestDTO;
 import ar.uba.fi.ingsoft1.product_example.orders.state.OrderStatus;
 import ar.uba.fi.ingsoft1.product_example.orders.PaymentMethod;
 import ar.uba.fi.ingsoft1.product_example.user.User;
+import ar.uba.fi.ingsoft1.product_example.orders.state.*;
+import ar.uba.fi.ingsoft1.product_example.orders.state.order_states.*;
 
 import java.lang.reflect.Field;
 import java.util.List;
+
+import javax.swing.plaf.nimbus.State;
 
 public class OrderFixture {
 
@@ -51,15 +55,38 @@ public class OrderFixture {
         }
     }
 
-		public static Order orderPending(Long id, User user) {
+		public static Order orderPaid(Long id, User user) {
 				Order order = orderEntity(id, user);
-				setStatus(order, OrderStatus.PENDING);
+				setState(order, new PaidState());
+				setStatus(order, OrderStatus.PAID);
 				return order;
 		}
 
-		public static Order orderPaid(Long id, User user) {
+		public static Order orderInPreparation(Long id, User user) {
 				Order order = orderEntity(id, user);
-				setStatus(order, OrderStatus.PAID);
+				setState(order, new InPreparationState());
+				setStatus(order, OrderStatus.IN_PREPARATION);
+				return order;
+		}
+
+		public static Order orderReady(Long id, User user) {
+				Order order = orderEntity(id, user);
+				setState(order, new ReadyState());
+				setStatus(order, OrderStatus.READY);
+				return order;
+		}
+
+		public static Order orderDelivered(Long id, User user) {
+				Order order = orderEntity(id, user);
+				setState(order, new DeliveredState());
+				setStatus(order, OrderStatus.DELIVERED);
+				return order;
+		}
+
+		public static Order orderCanceled(Long id, User user) {
+				Order order = orderEntity(id, user);
+				setState(order, new CanceledState());
+				setStatus(order, OrderStatus.CANCELED);
 				return order;
 		}
 
@@ -68,6 +95,16 @@ public class OrderFixture {
 						Field s = Order.class.getDeclaredField("status");
 						s.setAccessible(true);
 						s.set(order, status);
+				} catch (Exception e) {
+						throw new RuntimeException(e);
+				}
+		}
+
+		private static void setState(Order order, OrderState state) {
+				try {
+						Field s = Order.class.getDeclaredField("state");
+						s.setAccessible(true);
+						s.set(order, state);
 				} catch (Exception e) {
 						throw new RuntimeException(e);
 				}
