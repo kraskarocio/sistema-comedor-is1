@@ -69,9 +69,9 @@ public class Order {
 
     public Order(User user, OrderRequestDTO orderRequestDTO) {
         this.user = user;
-        this.status = OrderStatus.PENDING;
+        this.status = OrderStatus.CREATED;
         this.createdAt = new Timestamp(System.currentTimeMillis());
-        this.state = new PaidState();
+        this.state = new CreatedState();
         this.paymentMethod = orderRequestDTO.paymentMethod();
         this.urlReceipt = orderRequestDTO.urlReceipt();
         this.totalPrice = orderRequestDTO.totalPrice();
