@@ -149,7 +149,7 @@ const FormProduct = forwardRef<FormRef, FormProductProps>(({ mode, onSubmit, sub
           <Box display="flex" flexDirection="column" alignItems="center" gap={1}>
             <formData.AppField
               name="urlImage"
-              children={(field) => (
+              children={() => (
                 <ImageUploadField
                   label="Upload photo"
                   testId="photo-input"
