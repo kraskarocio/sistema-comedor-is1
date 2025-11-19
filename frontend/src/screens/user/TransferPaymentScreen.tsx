@@ -1,11 +1,11 @@
-import { Box, Container, Paper, Typography } from '@mui/material';
+import { Box, Button, Container, Modal, Paper, Typography } from '@mui/material';
+import { useState } from 'react';
+import { useLocation } from 'wouter';
 import { z } from 'zod';
 
-import { FeedbackSnackbar } from '@/components/FeedbackSnackbar/FeedbackSnackbar';
 import { theme } from '@/config/theme';
 import { useAppForm } from '@/config/use-app-form';
 import { useCart } from '@/contexts/CartContext';
-import { useFeedbackSnackbar } from '@/hooks/useFeedbackSnackbar';
 import { CommonClientLayout } from '@/layouts/CommonClientLayout/CommonClientLayout';
 import { OrderCreateRequestDTO, OrderItemRequestDTO } from '@/models/Order';
 import { useOrderCreate } from '@/services/OrderServices';
@@ -14,10 +14,17 @@ const TransferPaymentSchema = z.object({
   proofImage: z.string().min(1, 'You must attach the payment receipt.'),
 });
 
+const ALIAS = 'maiz.store.pagos';
+
 export function TransferPaymentScreen() {
   const { mutate: createOrder, error } = useOrderCreate();
   const { cartItems, clearCart, cleanTotalPrice } = useCart();
-  const { showSnackbar, snackbar, handleClose } = useFeedbackSnackbar();
+  const [, setLocation] = useLocation();
+  const [modal, setModal] = useState<{
+    open: boolean;
+    type: 'success' | 'error' | null;
+    message: string;
+  }>({ open: false, type: null, message: '' });
 
   const formData = useAppForm({
     defaultValues: {
@@ -47,20 +54,29 @@ export function TransferPaymentScreen() {
     };
 
     createOrder(orderData, {
-      onSuccess: (order) => {
-        showSnackbar('Order created successfully!', 'success');
-        console.log('Order created:', order);
+      onSuccess: () => {
+        setModal({
+          open: true,
+          type: 'success',
+          message: 'Your order was created successfully!',
+        });
         clearCart();
         cleanTotalPrice();
       },
-      onError: (error) => {
-        showSnackbar('Something went wrong. Please try again.', 'error');
-        console.error(error);
+      onError: () => {
+        setModal({
+          open: true,
+          type: 'error',
+          message: 'Something went wrong. Please try again.',
+        });
       },
     });
   };
 
-  const ALIAS = 'maiz.store.pagos';
+  const handleCloseModal = () => {
+    setModal({ open: false, type: null, message: '' });
+    setLocation('/');
+  };
 
   return (
     <CommonClientLayout title="Transfer Payment">
@@ -107,12 +123,39 @@ export function TransferPaymentScreen() {
           </formData.AppForm>
         </Paper>
       </Container>
-      <FeedbackSnackbar
-        open={snackbar.open}
-        message={snackbar.message}
-        severity={snackbar.severity}
-        onClose={handleClose}
-      />
+      <Modal open={modal.open} onClose={handleCloseModal}>
+        <Box
+          sx={{
+            position: 'absolute',
+            top: '50%',
+            left: '50%',
+            transform: 'translate(-50%, -50%)',
+            p: 4,
+            width: 350,
+            bgcolor: 'background.paper',
+            borderRadius: 2,
+            textAlign: 'center',
+            boxShadow: 24,
+          }}
+        >
+          <Typography variant="h6" sx={{ mb: 2 }}>
+            {modal.type === 'success' ? 'Order Completed' : 'Error'}
+          </Typography>
+
+          <Typography variant="body1" sx={{ mb: 3 }}>
+            {modal.message}
+          </Typography>
+
+          <Button
+            fullWidth
+            variant="contained"
+            color={modal.type === 'success' ? 'primary' : 'error'}
+            onClick={handleCloseModal}
+          >
+            Continue
+          </Button>
+        </Box>
+      </Modal>
     </CommonClientLayout>
   );
 }
