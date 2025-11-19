@@ -11,9 +11,9 @@ import java.time.OffsetDateTime;
 @Entity
 @Getter
 @Setter
-//@NoArgsConstructor(access = AccessLevel.PROTECTED)
-//@AllArgsConstructor(access = AccessLevel.PRIVATE)
-//@Builder(toBuilder = true)
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
+@AllArgsConstructor(access = AccessLevel.PRIVATE)
+@Builder(toBuilder = true)
 @EqualsAndHashCode(of = "id") // avoids including JSON fields or relations
 @ToString(exclude = { "whenJson", "actionJson" })
 public class Promotion {

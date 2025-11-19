@@ -1,6 +1,5 @@
 package ar.uba.fi.ingsoft1.product_example.promotions;
 
-import ar.uba.fi.ingsoft1.product_example.common.exception.ItemNotFoundException;
 import ar.uba.fi.ingsoft1.product_example.common.services.ImageService;
 import ar.uba.fi.ingsoft1.product_example.promotions.errors.DomainValidationException;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -109,7 +108,7 @@ public class PromotionCrudService {
     public void delete(Long id) {
         if (!repo.existsById(id))
             throw notFound(id);
-        
+
         // Get promotion before deletion to delete its image
         Promotion promo = repo.findById(id).orElseThrow(() -> notFound(id));
         if (promo.getUrlImage() != null && !promo.getUrlImage().isEmpty()) {
