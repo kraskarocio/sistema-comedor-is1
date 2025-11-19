@@ -109,14 +109,16 @@ class PromotionCrudServiceTest {
         verify(promotionRepository).save(any(Promotion.class));
     }
 
-    @Test
+   @Test
     void deletePromotion_Existing() {
         when(promotionRepository.existsById(1L)).thenReturn(true);
+        when(promotionRepository.findById(1L)).thenReturn(Optional.of(promotion1));
 
         promotionCrudService.delete(1L);
 
         verify(promotionRepository).deleteById(1L);
     }
+
 
     @Test
     void deletePromotion_NotExisting() {
