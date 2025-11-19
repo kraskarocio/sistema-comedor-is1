@@ -4,7 +4,6 @@ import { Button, Dialog, Grid, Modal, TableCell } from '@mui/material';
 import { useState } from 'react';
 
 import { EntityType } from '@/common/constants';
-import { FeedbackSnackbar } from '@/components/FeedbackSnackbar/FeedbackSnackbar';
 import { useFeedbackSnackbar } from '@/hooks/useFeedbackSnackbar';
 
 import { ConfirmDelete } from '../ConfirmDelete/ConfirmDelete';
@@ -24,7 +23,7 @@ interface ActionsTableProps<T> {
 export function ActionsTable<T>({ typeItem, row, EditComponent, onDelete }: ActionsTableProps<T>) {
   const [openModalEdit, setOpenModalEdit] = useState(false);
   const [openModalDelete, setOpenModalDelete] = useState(false);
-  const { snackbar, showSnackbar, handleClose } = useFeedbackSnackbar();
+  const { showSnackbar } = useFeedbackSnackbar();
 
   const handleDelete = () => {
     onDelete(row, {
@@ -95,13 +94,6 @@ export function ActionsTable<T>({ typeItem, row, EditComponent, onDelete }: Acti
       <Modal open={openModalDelete} onClose={() => setOpenModalDelete(false)}>
         <ConfirmDelete onClose={() => setOpenModalDelete(false)} typeItem={typeItem} onConfirm={handleDelete} />
       </Modal>
-
-      <FeedbackSnackbar
-        open={snackbar.open}
-        message={snackbar.message}
-        severity={snackbar.severity}
-        onClose={handleClose}
-      />
     </>
   );
 }

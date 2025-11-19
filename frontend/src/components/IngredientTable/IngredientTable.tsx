@@ -18,6 +18,7 @@ import { useIngredientDelete, usePaginatedIngredients } from '@/services/Ingredi
 
 import { ActionsTable } from '../ProductsTable/ActionsTable';
 import { HeadCell, SortableKeys, headCells } from './constants';
+import { useFeedbackSnackbar } from '@/hooks/useFeedbackSnackbar';
 
 export function IngredientTable() {
   const FIRST_PAGE = 0;
@@ -27,6 +28,7 @@ export function IngredientTable() {
   const { mutate: deleteIngredient } = useIngredientDelete();
   const [orderMode, setOrderMode] = useState<Order>('asc');
   const [orderBy, setOrderBy] = useState<SortableKeys>('name');
+  const { snackbar, handleClose } = useFeedbackSnackbar();
 
   const { data, isLoading, error } = usePaginatedIngredients(
     page,
@@ -155,6 +157,12 @@ export function IngredientTable() {
           }}
         />
       </Paper>
+      <FeedbackSnackbar
+        open={snackbar.open}
+        message={snackbar.message}
+        severity={snackbar.severity}
+        onClose={handleClose}
+      />
     </Box>
   );
 }
