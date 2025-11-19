@@ -4,6 +4,7 @@ import {
   Button,
   Card,
   CardContent,
+  CircularProgress,
   Container,
   Dialog,
   DialogActions,
@@ -26,7 +27,6 @@ import { useOrderCreate } from '@/services/OrderServices';
 export function CashPaymentScreen() {
   const theme = useTheme();
   const { cartItems, clearCart, cleanTotalPrice } = useCart();
-  const orderId = 12345;
   const { mutate: createOrder } = useOrderCreate();
   const [modal, setModal] = useState<{
     open: boolean;
@@ -34,6 +34,7 @@ export function CashPaymentScreen() {
     message: string;
   }>({ open: false, type: null, message: '' });
   const [, setLocation] = useLocation();
+  const [orderId, setOrderId] = useState<Number>(0);
 
   // const subtotal = cartItems.reduce((acc, item) => acc + item.price * item.quantity, 0);
   const total = cartItems.reduce((acc, item) => acc + item.price * item.quantity * (1 - (item?.discount || 0)), 0);
@@ -60,7 +61,9 @@ export function CashPaymentScreen() {
     };
 
     createOrder(orderData, {
-      onSuccess: () => {
+      onSuccess: (orderCreate) => {
+        setOrderId(orderCreate.id);
+        console.log('orderCreate', orderCreate);
         setModal({
           open: true,
           type: 'success',
@@ -180,7 +183,7 @@ export function CashPaymentScreen() {
                 }}
               >
                 <Typography variant="subtitle1" fontWeight="bold">
-                  Order ID: {orderId}
+                  Order ID: {String(orderId)}
                 </Typography>
               </Box>
             </Box>
