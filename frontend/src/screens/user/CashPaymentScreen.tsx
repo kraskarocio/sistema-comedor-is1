@@ -33,7 +33,7 @@ export function CashPaymentScreen() {
     message: string;
   }>({ open: false, type: null, message: '' });
   const [, setLocation] = useLocation();
-  const [orderId, setOrderId] = useState<Number>(0);
+  const [orderId, setOrderId] = useState<number>(0);
 
   // const subtotal = cartItems.reduce((acc, item) => acc + item.price * item.quantity, 0);
   const total = cartItems.reduce((acc, item) => acc + item.price * item.quantity * (1 - (item?.discount || 0)), 0);

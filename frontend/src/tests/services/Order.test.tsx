@@ -1,9 +1,11 @@
-import { renderHook } from '@testing-library/react';
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import * as OrderServices from '../OrderServices';
-import * as ApiHooks from '../hooks/useApi';
-import * as TokenContext from '../TokenContext';
+import { renderHook, waitFor } from '@testing-library/react';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+import * as ApiHooks from '../../hooks/useApi';
+import * as OrderServices from '../../services/OrderServices';
+import * as TokenContext from '../../services/TokenContext';
 
 const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
 
@@ -17,26 +19,38 @@ describe('OrderServices hooks', () => {
   });
 
   it('useAllOrders returns empty array when DB is empty', async () => {
-    vi.spyOn(ApiHooks, 'default').mockImplementation(() => ({ callApi: async () => [] }));
+    const mockResponse = new Response(JSON.stringify([]), {
+      status: 200,
+      headers: { 'Content-Type': 'application/json' },
+    });
+
+    vi.spyOn(ApiHooks, 'default').mockImplementation(() => ({ callApi: async () => mockResponse }));
     vi.spyOn(TokenContext, 'useHandleResponse').mockImplementation(() => (resp: any, parser: any) => parser(resp));
 
-    const { result, waitForNextUpdate } = renderHook(() => OrderServices.useAllOrders(), { wrapper });
+    const { result } = renderHook(() => OrderServices.useAllOrders(), { wrapper });
 
-    await waitForNextUpdate();
+    await waitFor(() => {
+      expect(result.current.isSuccess).toBe(true);
+    });
 
     expect(result.current.data).toEqual([]);
-    expect(result.current.isSuccess).toBe(true);
   });
 
   it('usePaginatedOrders returns empty result when DB is empty', async () => {
-    vi.spyOn(ApiHooks, 'default').mockImplementation(() => ({ callApi: async () => ({ items: [], total: 0 }) }));
+    const mockResponse = new Response(JSON.stringify({ items: [], total: 0 }), {
+      status: 200,
+      headers: { 'Content-Type': 'application/json' },
+    });
+
+    vi.spyOn(ApiHooks, 'default').mockImplementation(() => ({ callApi: async () => mockResponse }));
     vi.spyOn(TokenContext, 'useHandleResponse').mockImplementation(() => (resp: any, parser: any) => parser(resp));
 
-    const { result, waitForNextUpdate } = renderHook(() => OrderServices.usePaginatedOrders(0), { wrapper });
+    const { result } = renderHook(() => OrderServices.usePaginatedOrders(0), { wrapper });
 
-    await waitForNextUpdate();
+    await waitFor(() => {
+      expect(result.current.isSuccess).toBe(true);
+    });
 
     expect(result.current.data).toEqual({ items: [], total: 0 });
-    expect(result.current.isSuccess).toBe(true);
   });
 });
