@@ -37,6 +37,9 @@ class ProductServiceTest {
     @Mock
     private CategoryRepository categoryRepository;
 
+    @Mock
+		ImageService imageService;
+
     @InjectMocks
     private ProductService productService;
 
@@ -50,67 +53,60 @@ class ProductServiceTest {
 
     @BeforeEach
     void setup() {
-        productRepository = mock(ProductRepository.class);
-        ingredientRepository = mock(IngredientRepository.class);
-        categoryRepository = mock(CategoryRepository.class);
-        ImageService imageService = mock(ImageService.class);
-
-        productService = new ProductService(
-                productRepository,
-                ingredientRepository,
-                categoryRepository,
-                imageService
-        );
-
-        Product mockProduct = new Product(NAME, DESCRIPTION, URL, PRICE);
+        mockProduct = new Product(NAME, DESCRIPTION, URL, PRICE);
         mockProduct.setId(ID);
     }
 
-    @Test
-    void createWritesToDatabase() throws DuplicatedIngredientException {
-        var ingredients = List.of(new ProductIngredientCreateRequestDTO(1L, 1.0));
-        var categoryIds = List.of(10L);
+		@Test
+		void createWritesToDatabase() throws DuplicatedIngredientException {
+				var ingredients = List.of(new ProductIngredientCreateRequestDTO(1L, 1.0));
+				var categoryIds = List.of(10L);
 
-        when(ingredientRepository.findById(1L))
-                .thenReturn(Optional.of(new Ingredient("Sugar", 100)));
+				when(ingredientRepository.findById(1L))
+								.thenReturn(Optional.of(new Ingredient("Sugar", 100)));
 
-        when(categoryRepository.findById(10L))
-                .thenReturn(Optional.of(new Category("Beverages")));
+				when(categoryRepository.findById(10L))
+								.thenReturn(Optional.of(new Category("Beverages")));
 
-        var newProduct = new ProductCreateDTO(
-                NAME, DESCRIPTION, URL, PRICE, ingredients, categoryIds
-        );
+				when(productRepository.save(any(Product.class))).thenReturn(mockProduct);
 
-        productService.createProduct(newProduct);
+				var newProduct = new ProductCreateDTO(
+								NAME, DESCRIPTION, URL, PRICE, ingredients, categoryIds
+				);
 
-        verify(productRepository).save(any(Product.class));
-    }
+				productService.createProduct(newProduct);
 
-    @Test
-    void createReturnsCreatedProduct() throws DuplicatedIngredientException {
-        var ingredients = List.of(new ProductIngredientCreateRequestDTO(1L, 1.0));
-        var categoryIds = List.of(10L);
+				verify(productRepository).save(any(Product.class));
+		}
 
-        when(ingredientRepository.findById(1L))
-                .thenReturn(Optional.of(new Ingredient("Sugar", 100)));
 
-        when(categoryRepository.findById(10L))
-                .thenReturn(Optional.of(new Category("Beverages")));
+		@Test
+		void createReturnsCreatedProduct() throws DuplicatedIngredientException {
+				var ingredients = List.of(new ProductIngredientCreateRequestDTO(1L, 1.0));
+				var categoryIds = List.of(10L);
 
-        var newProduct = new ProductCreateDTO(
-                NAME, DESCRIPTION, URL, PRICE, ingredients, categoryIds
-        );
+				when(ingredientRepository.findById(1L))
+								.thenReturn(Optional.of(new Ingredient("Sugar", 100)));
 
-        var response = productService.createProduct(newProduct);
+				when(categoryRepository.findById(10L))
+								.thenReturn(Optional.of(new Category("Beverages")));
 
-        assertEquals(ID, response.id());
-        assertEquals(NAME, response.name());
-        assertEquals(DESCRIPTION, response.description());
-        assertEquals(URL, response.urlImage());
-        assertEquals(PRICE, response.price());
-        assertNotNull(response.ingredients());
-        assertNotNull(response.categories());
-    }
+				when(productRepository.save(any(Product.class))).thenReturn(mockProduct);
+
+				var newProduct = new ProductCreateDTO(
+								NAME, DESCRIPTION, URL, PRICE, ingredients, categoryIds
+				);
+
+				var response = productService.createProduct(newProduct);
+
+				assertEquals(ID, response.id());
+				assertEquals(NAME, response.name());
+				assertEquals(DESCRIPTION, response.description());
+				assertEquals(URL, response.urlImage());
+				assertEquals(PRICE, response.price());
+				assertNotNull(response.ingredients());
+				assertNotNull(response.categories());
+		}
 
     @Test
     void createThrowsWhenIngredientDuplicated() {

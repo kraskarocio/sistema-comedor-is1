@@ -114,14 +114,17 @@ class PromotionCrudServiceTest {
         verify(promotionRepository).save(any(Promotion.class));
     }
 
-    @Test
-    void deletePromotion_Existing() {
-        when(promotionRepository.existsById(1L)).thenReturn(true);
+		@Test
+		void deletePromotion_Existing() {
+				promotion1.setUrlImage(null); // para evitar interacción con imageService
 
-        promotionCrudService.delete(1L);
+				when(promotionRepository.existsById(1L)).thenReturn(true);
+				when(promotionRepository.findById(1L)).thenReturn(Optional.of(promotion1));
 
-        verify(promotionRepository).deleteById(1L);
-    }
+				promotionCrudService.delete(1L);
+
+				verify(promotionRepository).deleteById(1L);
+		}
 
     @Test
     void deletePromotion_NotExisting() {
@@ -181,7 +184,7 @@ class PromotionCrudServiceTest {
 		@Test
 		void patchPromotion_InvalidPeriod_Throws() {
 				promotion1.setStartAt(OffsetDateTime.now());
-				promotion1.setEndAt(OffsetDateTime.now().minusDays(1)); // invalid
+				promotion1.setEndAt(OffsetDateTime.now().minusDays(1));
 
 				when(promotionRepository.findById(1L)).thenReturn(Optional.of(promotion1));
 
@@ -210,9 +213,9 @@ class PromotionCrudServiceTest {
 						JsonNullable.undefined(),
 						JsonNullable.undefined(),
 						JsonNullable.undefined(),
-						JsonNullable.of(null), // when = null
-						JsonNullable.of(null), // action = null
-						JsonNullable.undefined()
+						JsonNullable.undefined(),
+						JsonNullable.of(null),
+						JsonNullable.of(null)
 				);
 
 				when(promotionRepository.findById(1L)).thenReturn(Optional.of(promotion1));

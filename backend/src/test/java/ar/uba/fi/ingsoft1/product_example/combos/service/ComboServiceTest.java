@@ -12,6 +12,7 @@ import ar.uba.fi.ingsoft1.product_example.combos.DTO.ComboProductCreateRequestDT
 import ar.uba.fi.ingsoft1.product_example.comboproduct.domain.ComboProduct;
 import ar.uba.fi.ingsoft1.product_example.products.ProductRepository;
 import ar.uba.fi.ingsoft1.product_example.products.domain.Product;
+import ar.uba.fi.ingsoft1.product_example.common.services.ImageService;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -41,6 +42,9 @@ class ComboServiceTest {
 
     @Mock
     private ProductRepository productRepository;
+
+    @Mock
+    ImageService imageService;
 
     @InjectMocks
     private ComboService comboService;

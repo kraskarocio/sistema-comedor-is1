@@ -300,10 +300,6 @@ class PromotionPricingServiceTest {
         JsonMappingFixture.stubJson(mapper,pNormal, alwaysTrue, aNor);
         JsonMappingFixture.stubJson(mapper,pStack, alwaysTrue, aStk);
 
-        // combo = 800 + 300 = 1100
-        // subtotal = 1000
-        // Discount should be capped at 1000.
-
         var result = service.applyPromotionsToItems(List.of(item));
 
         assertEquals(1000, result.subtotalCents());
@@ -320,10 +316,9 @@ class PromotionPricingServiceTest {
                 CartItemView.ItemType.PRODUCT,
                 1.0,
                 1000,
-                Set.of() // No category IDs
+                Set.of()
         );
 
-        // This promotion requires category "DRINKS"
         Expr requiresCategory = new Expr.ItemInCategory(CategoryKey.byName("DRINKS"));
         Action action = new Action.FixedOff(100, null, null);
         Promotion promotion = PromotionFixture.promotion(1L, "DRINK_PROMO", CombiningMode.NORMAL);
@@ -333,7 +328,6 @@ class PromotionPricingServiceTest {
             fail("json mapping failed");
         }
 
-        // Category service finds nothing for "DRINKS"
         when(categoryService.getCategories(any(CategorySearchDTO.class))).thenReturn(List.of());
         when(promoRepo.findActiveAt(any())).thenReturn(List.of(promotion));
 
@@ -344,10 +338,8 @@ class PromotionPricingServiceTest {
 
     @Test
     void resolverCategoryById() throws Exception {
-        // Item has category ID 5
         CartItemView item = CartItemFixture.cartItem(1000, Set.of(5L));
 
-        // Promotion requires category ID 5
         Expr requiresCategory = new Expr.ItemInCategory(new CategoryKey(5L, null));
         Action action = new Action.FixedOff(100, null, null);
         Promotion promotion = PromotionFixture.promotion(1L, "CAT_PROMO", CombiningMode.NORMAL);
@@ -357,7 +349,6 @@ class PromotionPricingServiceTest {
 
         var result = service.applyPromotionsToItems(List.of(item));
 
-        // Promotion should be applied
         assertEquals(100, result.discountCents());
         assertEquals(1, result.applied().size());
         verify(categoryService, never()).getCategories(any());
@@ -367,7 +358,6 @@ class PromotionPricingServiceTest {
     void resolverWithNullKeyReturnsNull_throws() throws Exception {
         CartItemView item = CartItemFixture.cartItem(1000, Set.of(1L));
 
-        // This promotion has a bad category key
         Expr requiresCategory = new Expr.ItemInCategory(new CategoryKey(null, null));
         Action action = new Action.FixedOff(100, null, null);
         Promotion promotion = PromotionFixture.promotion(1L, "BAD_KEY_PROMO", CombiningMode.NORMAL);
@@ -393,7 +383,6 @@ class PromotionPricingServiceTest {
 
     @Test
     void safeAdd_handlesNegativeResult() throws Exception {
-        // This case is defensive, as actions shouldn't return negative discounts.
         Method safeAddMethod = PromotionPricingService.class.getDeclaredMethod("safeAdd", int.class, int.class);
         safeAddMethod.setAccessible(true);
 
