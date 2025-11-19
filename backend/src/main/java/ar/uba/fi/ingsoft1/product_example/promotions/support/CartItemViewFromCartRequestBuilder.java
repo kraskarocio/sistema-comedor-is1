@@ -61,7 +61,7 @@ public class CartItemViewFromCartRequestBuilder {
                 case PRODUCT -> {
                     var p = productRepository.findById(refId)
                             .orElseThrow(() -> new IllegalArgumentException("Missing product id=" + refId));
-                    int unitPriceCents = cents(p.getPrice());
+                    int unitPriceCents = toCentsFromUnits(p.getPrice());
                     var catIds = p.getCategories().stream()
                             .map(Category::getId)
                             .collect(Collectors.toSet());
@@ -77,7 +77,7 @@ public class CartItemViewFromCartRequestBuilder {
                 case COMBO -> {
                     var c = comboRepository.findById(refId)
                             .orElseThrow(() -> new IllegalArgumentException("Missing combo id=" + refId));
-                    int unitPriceCents = cents(c.getPrice()); // already in cents, but we clamp
+                    int unitPriceCents = toCentsFromUnits(c.getPrice());
                     var catIds = c.getCategories().stream()
                             .map(Category::getId)
                             .collect(Collectors.toSet());
@@ -96,15 +96,14 @@ public class CartItemViewFromCartRequestBuilder {
         return out;
     }
 
-    /**
-     * Treat Number as “already in cents”; round + clamp, same as
-     * CartItemViewFromDtoBuilder.
-     */
-    private static int cents(Number value) {
-        if (value == null) {
+    private static int toCentsFromUnits(Number units) {
+        if (units == null) {
             return 0;
         }
-        long v = Math.round(value.doubleValue());
+
+        double d = units.doubleValue(); // e.g. 15.80
+        long v = Math.round(d * 100.0d); // → 1580
+
         if (v < 0) {
             return 0;
         }
