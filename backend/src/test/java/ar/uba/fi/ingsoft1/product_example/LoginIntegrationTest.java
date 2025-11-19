@@ -33,7 +33,6 @@ public class LoginIntegrationTest {
     public void setup() {
         userRepository.deleteAll();
 
-        // Crear usuario válido con todos los campos requeridos
         String hashedPassword = passwordEncoder.encode("Password123");
         User user = new User(
                 "testuser",

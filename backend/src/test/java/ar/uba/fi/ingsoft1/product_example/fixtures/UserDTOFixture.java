@@ -2,6 +2,9 @@ package ar.uba.fi.ingsoft1.product_example.fixtures;
 
 import ar.uba.fi.ingsoft1.product_example.user.DTO.UserCreateDTO;
 import ar.uba.fi.ingsoft1.product_example.user.DTO.UserUpdateDTO;
+import ar.uba.fi.ingsoft1.product_example.user.DTO.UserDTO;
+import ar.uba.fi.ingsoft1.product_example.user.User;
+import ar.uba.fi.ingsoft1.product_example.user.TokenDTO;
 
 import java.util.Optional;
 
@@ -29,5 +32,9 @@ public class UserDTOFixture {
                 Optional.empty(), Optional.empty(), Optional.empty(),
                 Optional.empty()
         );
+    }
+
+    public static UserDTO userDTO(User user) {
+			return new UserDTO(user);
     }
 }
