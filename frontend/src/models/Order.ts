@@ -35,6 +35,8 @@ export interface Order {
   status: OrderStatus;
   createdAt: string;
   items: Items[];
+  paymentMethod: PaymentMethod;
+  totalPrice: number;
 }
 
 export interface Items {

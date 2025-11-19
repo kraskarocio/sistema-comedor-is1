@@ -35,9 +35,9 @@ export const headCells: readonly HeadCell[] = [
     isSortable: false,
   },
   {
-    id: 'userId',
+    id: 'createdAt',
     numeric: false,
-    label: 'User ID',
+    label: 'Time created',
     isSortable: false,
   },
   {
@@ -47,9 +47,15 @@ export const headCells: readonly HeadCell[] = [
     isSortable: false,
   },
   {
-    id: 'createdAt',
+    id: 'paymentMethod',
     numeric: false,
-    label: 'Time created',
+    label: 'Payment Method',
+    isSortable: false,
+  },
+  {
+    id: 'totalPrice',
+    numeric: false,
+    label: 'Total price',
     isSortable: false,
   },
   {

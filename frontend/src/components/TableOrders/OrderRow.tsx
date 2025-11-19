@@ -35,7 +35,7 @@ export function OrderRow({ order, refetchOrders }: OrderRowProps) {
     <>
       <TableRow key={order.id}>
         <TableCell>{order.id}</TableCell>
-        <TableCell>{order.userId}</TableCell>
+        <TableCell>{formatTime(order.createdAt)}</TableCell>
         <TableCell>
           {order?.items?.length
             ? order.items.map((item: Items) => (
@@ -45,7 +45,16 @@ export function OrderRow({ order, refetchOrders }: OrderRowProps) {
               ))
             : 'Empty'}
         </TableCell>
-        <TableCell>{formatTime(order.createdAt)}</TableCell>
+        <TableCell>
+          {order.paymentMethod === 'TRANSFER' ? (
+            <Chip label="Transferencia" color="primary" variant="outlined" sx={{ fontWeight: 'bold' }} />
+          ) : order.paymentMethod === 'CASH' ? (
+            <Chip label="Efectivo" color="success" variant="outlined" sx={{ fontWeight: 'bold' }} />
+          ) : (
+            <Chip label={order.paymentMethod} />
+          )}
+        </TableCell>
+
         <TableCell>
           <Box gap={'1rem'} display={'flex'}>
             <Chip label={ORDER_STATUS_LABELS[order.status]} color={ORDER_STATUS_COLORS[order.status]} />
