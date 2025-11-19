@@ -1,9 +1,11 @@
 package ar.uba.fi.ingsoft1.product_example.orders.service;
 
 import ar.uba.fi.ingsoft1.product_example.combos.ComboRepository;
+import ar.uba.fi.ingsoft1.product_example.ingredient.domain.Ingredient;
 import ar.uba.fi.ingsoft1.product_example.ingredient.service.IngredientStockService;
 import ar.uba.fi.ingsoft1.product_example.orders.OrderRepository;
 import ar.uba.fi.ingsoft1.product_example.orders.domain.Order;
+import ar.uba.fi.ingsoft1.product_example.orders.dto.OrderRequestDTO;
 import ar.uba.fi.ingsoft1.product_example.orders.order_item.OrderItemRequestDTO;
 import ar.uba.fi.ingsoft1.product_example.orders.order_item.OrderItemType;
 import ar.uba.fi.ingsoft1.product_example.products.ProductRepository;
@@ -12,13 +14,22 @@ import ar.uba.fi.ingsoft1.product_example.combos.domain.Combo;
 import ar.uba.fi.ingsoft1.product_example.user.User;
 import ar.uba.fi.ingsoft1.product_example.orders.state.OrderStatus;
 import ar.uba.fi.ingsoft1.product_example.common.exception.*;
+import ar.uba.fi.ingsoft1.product_example.config.security.JwtUserDetails;
+import ar.uba.fi.ingsoft1.product_example.fixtures.ComboFixture;
+import ar.uba.fi.ingsoft1.product_example.fixtures.OrderFixture;
+import ar.uba.fi.ingsoft1.product_example.fixtures.OrderItemFixture;
+import ar.uba.fi.ingsoft1.product_example.fixtures.OrderRequestFixture;
+import ar.uba.fi.ingsoft1.product_example.fixtures.ProductFixture;
+import ar.uba.fi.ingsoft1.product_example.fixtures.UserFixture;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
+import org.springframework.security.authentication.TestingAuthenticationToken;
 
+import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 
@@ -40,25 +51,33 @@ class OrderServiceTest {
     private OrderService orderService;
 
     private User user;
+		private JwtUserDetails principal;
+		private TestingAuthenticationToken auth;
 
     @BeforeEach
     void setUp() {
         MockitoAnnotations.openMocks(this);
-        user = new User();
-        user.setId(1L);
+				var bundle = UserFixture.bundle("juan", 1L);
+
+				user = bundle.user();
+				principal = bundle.principal();
+				auth = bundle.auth();
     }
 
     @Test
     void createOrder_withProductAndCombo_success() {
-        OrderItemRequestDTO productItem = new OrderItemRequestDTO(1L, OrderItemType.PRODUCT, 2.0);
-        OrderItemRequestDTO comboItem = new OrderItemRequestDTO(2L, OrderItemType.COMBO, 1.0);
+				OrderItemRequestDTO productItem = OrderItemFixture.productItem(1L, 2.0);
+				OrderItemRequestDTO comboItem   = OrderItemFixture.comboItem(2L, 1.0);
 
-        when(productRepository.findById(1L)).thenReturn(Optional.of(new Product()));
-        when(comboRepository.findById(2L)).thenReturn(Optional.of(new Combo()));
-        when(ingredientStockService.validateIngredientsAvailability(any())).thenReturn(true);
+        when(productRepository.findById(1L)).thenReturn(Optional.of(ProductFixture.productEntity(1L, "P1")));
+        when(comboRepository.findById(2L)).thenReturn(Optional.of(ComboFixture.comboEntity(2L, "C1")));
+
+        when(ingredientStockService.validateIngredientsAvailability(any())).thenReturn(Collections.emptyList());
         when(orderRepository.save(any())).thenAnswer(i -> i.getArgument(0));
 
-        Order order = orderService.createOrder(user, List.of(productItem, comboItem));
+				OrderRequestDTO request = OrderRequestFixture.orderRequest(List.of(productItem, comboItem));
+
+        Order order = orderService.createOrder(principal, request);
 
         assertEquals(2, order.getItems().size());
         verify(orderRepository).save(order);
@@ -66,18 +85,21 @@ class OrderServiceTest {
 
     @Test
     void createOrder_insufficientIngredients_throws() {
-        OrderItemRequestDTO productItem = new OrderItemRequestDTO(1L, OrderItemType.PRODUCT, 2.0);
+				OrderItemRequestDTO productItem = OrderItemFixture.productItem(1L, 2.0);
 
-        when(productRepository.findById(1L)).thenReturn(Optional.of(new Product()));
-        when(ingredientStockService.validateIngredientsAvailability(any())).thenReturn(false);
+        when(productRepository.findById(1L)).thenReturn(Optional.of(ProductFixture.productEntity(1L, "P1")));
+				when(ingredientStockService.validateIngredientsAvailability(any()))
+            .thenReturn(List.of(mock(Ingredient.class)));
+
+				OrderRequestDTO orderRequest = OrderRequestFixture.orderRequest(List.of(productItem));
 
         assertThrows(InsufficientIngredientsException.class, () ->
-                orderService.createOrder(user, List.of(productItem)));
+                orderService.createOrder(principal, orderRequest));
     }
 
     @Test
     void advanceOrderState_transitionsCorrectly() {
-        Order order = new Order(user);
+        Order order = OrderFixture.orderEntity(1L, user);
         when(orderRepository.findById(1L)).thenReturn(Optional.of(order));
         when(orderRepository.save(order)).thenReturn(order);
 
@@ -89,12 +111,12 @@ class OrderServiceTest {
 
     @Test
     void cancelUserOrder_pendingState_success() {
-        Order order = new Order(user);
+        Order order = OrderFixture.orderEntity(1L, user);
 
         when(orderRepository.findById(1L)).thenReturn(Optional.of(order));
         when(orderRepository.save(order)).thenReturn(order);
 
-        orderService.cancelUserOrder(user, 1L);
+        orderService.cancelUserOrder(principal, 1L);
 
         assertEquals(OrderStatus.CANCELED, order.getStatus());
         verify(orderRepository).save(order);
@@ -103,14 +125,14 @@ class OrderServiceTest {
 
     @Test
     void getUsersOrderById_notOwned_throws() {
-        User other = new User();
-        other.setId(2L);
-        Order order = new Order(other);
+				var otherUserFixture = UserFixture.bundle("juan2", 2L);
+        User other = otherUserFixture.user();
+				Order order = OrderFixture.orderEntity(1L, other);
 
         when(orderRepository.findByIdAndUserId(1L, user.getId())).thenReturn(Optional.empty());
         when(orderRepository.findById(1L)).thenReturn(Optional.of(order));
 
-        assertThrows(OrderNotOwnedException.class, () -> orderService.getUsersOrderById(user, 1L));
+        assertThrows(OrderNotOwnedException.class, () -> orderService.getUsersOrderById(principal, 1L));
     }
 
     @Test
@@ -118,6 +140,6 @@ class OrderServiceTest {
         when(orderRepository.findByIdAndUserId(1L, user.getId())).thenReturn(Optional.empty());
         when(orderRepository.findById(1L)).thenReturn(Optional.empty());
 
-        assertThrows(OrderNotFoundException.class, () -> orderService.getUsersOrderById(user, 1L));
+        assertThrows(OrderNotFoundException.class, () -> orderService.getUsersOrderById(principal, 1L));
     }
 }

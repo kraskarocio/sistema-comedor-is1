@@ -1,12 +1,18 @@
 package ar.uba.fi.ingsoft1.product_example.orders.controller;
 
+import org.springframework.security.authentication.TestingAuthenticationToken;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.authentication;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors;
 import ar.uba.fi.ingsoft1.product_example.config.security.JwtUserDetails;
+import ar.uba.fi.ingsoft1.product_example.fixtures.OrderFixture;
+import ar.uba.fi.ingsoft1.product_example.fixtures.UserFixture;
+import ar.uba.fi.ingsoft1.product_example.orders.PaymentMethod;
 import ar.uba.fi.ingsoft1.product_example.orders.domain.Order;
 import ar.uba.fi.ingsoft1.product_example.orders.dto.OrderResponseDTO;
 import ar.uba.fi.ingsoft1.product_example.orders.order_item.OrderItemRequestDTO;
 import ar.uba.fi.ingsoft1.product_example.orders.dto.OrderItemResponseDTO;
+import ar.uba.fi.ingsoft1.product_example.orders.dto.OrderRequestDTO;
 import ar.uba.fi.ingsoft1.product_example.orders.order_item.OrderItemType;
 import ar.uba.fi.ingsoft1.product_example.orders.service.OrderService;
 import ar.uba.fi.ingsoft1.product_example.user.User;
@@ -24,6 +30,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import java.lang.reflect.Field;
 import java.security.Principal;
 import java.sql.Timestamp;
 import java.util.List;
@@ -55,25 +62,22 @@ class OrderRestControllerTest {
         mapper = new ObjectMapper();
     }
 
-    @Test
-    @WithMockUser(username = "juan")
-    void createOrder_success() throws Exception {
-        User mockUser = new User();
-        mockUser.setId(1L);
-        mockUser.setUsername("juan");
+		@Test
+		void createOrder_success() throws Exception {
+				var userFixture = UserFixture.bundle("juan", 1L);
 
-        when(userRepository.findByUsername("juan")).thenReturn(Optional.of(mockUser));
 
-        Order mockOrder = new Order();
-        mockOrder.setId(100L);
-        when(orderService.createOrder(any(User.class), any())).thenReturn(mockOrder);
+				Order mockOrder = OrderFixture.orderEntity(1L, userFixture.user());
 
-        mockMvc.perform(post("/orders")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"items\": [{\"productId\":1, \"quantity\":2}]}"))
-                .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.id").value(100L));
-    }
+				when(orderService.createOrder(any(JwtUserDetails.class), any())).thenReturn(mockOrder);
+
+				mockMvc.perform(post("/orders")
+												.with(authentication(userFixture.auth()))
+												.contentType(MediaType.APPLICATION_JSON)
+												.content("{\"items\": [{\"productId\":1, \"quantity\":2}]}"))
+								.andExpect(status().isCreated())
+								.andExpect(jsonPath("$.id").value(100L));
+		}
 
 
     @Test
@@ -96,7 +100,8 @@ class OrderRestControllerTest {
     @Test
     void getOrderById_success() throws Exception {
         Long orderId = 1L;
-        Order mockOrder = new Order();
+				var mockUser = UserFixture.bundle("juan", 1L).user();
+        Order mockOrder = OrderFixture.orderEntity(1L, mockUser);
         OrderItemResponseDTO itemDto = new OrderItemResponseDTO(
                 1L,
                 10L,
@@ -116,7 +121,6 @@ class OrderRestControllerTest {
 
     @Test
     void getUserOrders_success() throws Exception {
-        Principal principal = () -> "juan";
         OrderItemResponseDTO itemDto = new OrderItemResponseDTO(
                 1L,
                 10L,
@@ -124,22 +128,24 @@ class OrderRestControllerTest {
                 2.0,
                 "Producto 1"
         );
-        User mockUser = new User();
-        mockUser.setId(1L);
-        mockUser.setUsername("juan");
-        when(userRepository.findByUsername("juan")).thenReturn(Optional.of(mockUser));
+
+				var userFixture = UserFixture.bundle("juan", 1L);
+
+        when(userRepository.findByUsername("juan")).thenReturn(Optional.of(userFixture.user()));
 
         OrderResponseDTO dto = new OrderResponseDTO(1L, 1L, null, new Timestamp(System.currentTimeMillis()), List.of(itemDto));
-        when(orderService.getOrdersByUser(mockUser)).thenReturn(List.of(dto));
+        when(orderService.getOrdersByUser(any(JwtUserDetails.class))).thenReturn(List.of(dto));
 
-        mockMvc.perform(get("/orders/my_orders").principal(principal))
+        mockMvc.perform(get("/orders/my_orders")
+						.with(authentication(userFixture.auth())))
                 .andExpect(status().isOk())
                 .andExpect(content().json(mapper.writeValueAsString(List.of(dto))));
     }
 
     @Test
     void getUserOrdersPageable_success() throws Exception {
-        Principal principal = () -> "juan";
+				var userFixture = UserFixture.bundle("juan", 1L);
+
         OrderItemResponseDTO itemDto = new OrderItemResponseDTO(
                 1L,
                 10L,
@@ -147,23 +153,23 @@ class OrderRestControllerTest {
                 2.0,
                 "Producto 1"
         );
-        User mockUser = new User();
-        mockUser.setId(1L);
-        mockUser.setUsername("juan");
-        when(userRepository.findByUsername("juan")).thenReturn(Optional.of(mockUser));
+
+        when(userRepository.findByUsername("juan")).thenReturn(Optional.of(userFixture.user()));
 
         OrderResponseDTO dto = new OrderResponseDTO(1L, 1L, null, new Timestamp(System.currentTimeMillis()), List.of(itemDto));
         Page<OrderResponseDTO> page = new PageImpl<>(List.of(dto), PageRequest.of(0, 10), 1);
-        when(orderService.getOrdersByUserPageable(mockUser, 0, 10, "asc")).thenReturn(page);
+        when(orderService.getOrdersByUserPageable(any(JwtUserDetails.class), 0, 10, "asc")).thenReturn(page);
 
-        mockMvc.perform(get("/orders/my_orders/pageable").principal(principal))
+        mockMvc.perform(get("/orders/my_orders/pageable")
+						.with(authentication(userFixture.auth())))
                 .andExpect(status().isOk())
                 .andExpect(content().json(mapper.writeValueAsString(page)));
     }
 
     @Test
     void getUserOrderById_success() throws Exception {
-        Principal principal = () -> "juan";
+				var userFixture = UserFixture.bundle("juan", 1L);
+
         OrderItemResponseDTO itemDto = new OrderItemResponseDTO(
                 1L,
                 10L,
@@ -171,37 +177,35 @@ class OrderRestControllerTest {
                 2.0,
                 "Producto 1"
         );
-        User mockUser = new User();
-        mockUser.setId(1L);
-        mockUser.setUsername("juan");
-        when(userRepository.findByUsername("juan")).thenReturn(Optional.of(mockUser));
+        when(userRepository.findByUsername("juan")).thenReturn(Optional.of(userFixture.user()));
 
         Long orderId = 1L;
-        Order mockOrder = new Order();
-        when(orderService.getUsersOrderById(mockUser, orderId)).thenReturn(mockOrder);
+
+				Order mockOrder = OrderFixture.orderEntity(1L, userFixture.user());
+
+        when(orderService.getUsersOrderById(any(JwtUserDetails.class), orderId)).thenReturn(mockOrder);
 
         OrderResponseDTO dto = new OrderResponseDTO(1L, 1L, null, new Timestamp(System.currentTimeMillis()), List.of(itemDto));
         when(orderService.toOrderResponseDTO(mockOrder)).thenReturn(dto);
 
-        mockMvc.perform(get("/orders/my_orders/{id}", orderId).principal(principal))
+        mockMvc.perform(get("/orders/my_orders/{id}", orderId)
+						.with(authentication(userFixture.auth())))
                 .andExpect(status().isOk())
                 .andExpect(content().json(mapper.writeValueAsString(dto)));
     }
 
     @Test
     void cancelUserOrder_success() throws Exception {
-        Principal principal = () -> "juan";
+				var userFixture = UserFixture.bundle("juan", 1L);
 
-        User mockUser = new User();
-        mockUser.setId(1L);
-        mockUser.setUsername("juan");
-        when(userRepository.findByUsername("juan")).thenReturn(Optional.of(mockUser));
+        when(userRepository.findByUsername("juan")).thenReturn(Optional.of(userFixture.user()));
 
         Long orderId = 1L;
 
-        doNothing().when(orderService).cancelUserOrder(mockUser, orderId);
+        doNothing().when(orderService).cancelUserOrder(userFixture.principal(), orderId);
 
-        mockMvc.perform(patch("/orders/my_orders/{id}/cancel", orderId).principal(principal))
+        mockMvc.perform(patch("/orders/my_orders/{id}/cancel", orderId)
+						.with(authentication(userFixture.auth())))
                 .andExpect(status().isNoContent());
     }
 
