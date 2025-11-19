@@ -1,4 +1,14 @@
-import { Box, Button, Chip, Dialog, DialogActions, DialogContent, DialogTitle, TableCell, TableRow } from '@mui/material';
+import {
+  Box,
+  Button,
+  Chip,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
+  TableCell,
+  TableRow,
+} from '@mui/material';
 import { useState } from 'react';
 
 import { FeedbackSnackbar } from '@/components/FeedbackSnackbar/FeedbackSnackbar';
@@ -18,7 +28,7 @@ export function OrderRow({ order, refetchOrders }: OrderRowProps) {
   const advanceOrder = useAdvanceOrderState();
   const { snackbar, showSnackbar, handleClose } = useFeedbackSnackbar();
   const [openReceipt, setOpenReceipt] = useState(false);
-
+  console.log('order', order);
   const handleAdvance = () => {
     advanceOrder.mutate(order.id, {
       onSuccess: () => {
@@ -82,7 +92,13 @@ export function OrderRow({ order, refetchOrders }: OrderRowProps) {
         <DialogTitle>Payment Receipt</DialogTitle>
         <DialogContent>
           {order.urlReceipt ? (
-            <img src={order.urlReceipt} alt="Payment receipt" style={{ width: '100%', borderRadius: 8 }} />
+            <img
+              src={
+                'https://sqccfsqynvlxewsfanag.supabase.co/storage/v1/object/public/images/images/1763581114644-comprobante.png'
+              }
+              alt="Payment receipt"
+              style={{ width: '100%', borderRadius: 8 }}
+            />
           ) : (
             <p>No receipt uploaded.</p>
           )}
