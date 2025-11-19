@@ -4,7 +4,7 @@ import { FeedbackSnackbar } from '@/components/FeedbackSnackbar/FeedbackSnackbar
 import { useFeedbackSnackbar } from '@/hooks/useFeedbackSnackbar';
 import { Items, Order, OrderStatus } from '@/models/Order';
 import { useAdvanceOrderState } from '@/services/OrderServices';
-import { formatTime } from '@/utils/formatter';
+import { formatPrice, formatTime } from '@/utils/formatter';
 
 import { ORDER_STATUS_COLORS, ORDER_STATUS_LABELS } from './constants';
 
@@ -54,6 +54,7 @@ export function OrderRow({ order, refetchOrders }: OrderRowProps) {
             <Chip label={order.paymentMethod} />
           )}
         </TableCell>
+        <TableCell>{formatPrice(order.totalPrice)}</TableCell>
 
         <TableCell>
           <Box gap={'1rem'} display={'flex'}>
