@@ -1,4 +1,5 @@
-import { Box, Button, Chip, TableCell, TableRow } from '@mui/material';
+import { Box, Button, Chip, Dialog, DialogActions, DialogContent, DialogTitle, TableCell, TableRow } from '@mui/material';
+import { useState } from 'react';
 
 import { FeedbackSnackbar } from '@/components/FeedbackSnackbar/FeedbackSnackbar';
 import { useFeedbackSnackbar } from '@/hooks/useFeedbackSnackbar';
@@ -16,6 +17,7 @@ interface OrderRowProps {
 export function OrderRow({ order, refetchOrders }: OrderRowProps) {
   const advanceOrder = useAdvanceOrderState();
   const { snackbar, showSnackbar, handleClose } = useFeedbackSnackbar();
+  const [openReceipt, setOpenReceipt] = useState(false);
 
   const handleAdvance = () => {
     advanceOrder.mutate(order.id, {
@@ -67,9 +69,28 @@ export function OrderRow({ order, refetchOrders }: OrderRowProps) {
             >
               Advance
             </Button>
+            {order.paymentMethod === 'TRANSFER' && (
+              <Button variant="outlined" size="small" onClick={() => setOpenReceipt(true)}>
+                View Receipt
+              </Button>
+            )}
           </Box>
         </TableCell>
       </TableRow>
+
+      <Dialog open={openReceipt} onClose={() => setOpenReceipt(false)} maxWidth="sm" fullWidth>
+        <DialogTitle>Payment Receipt</DialogTitle>
+        <DialogContent>
+          {order.urlReceipt ? (
+            <img src={order.urlReceipt} alt="Payment receipt" style={{ width: '100%', borderRadius: 8 }} />
+          ) : (
+            <p>No receipt uploaded.</p>
+          )}
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setOpenReceipt(false)}>Close</Button>
+        </DialogActions>
+      </Dialog>
 
       <FeedbackSnackbar
         open={snackbar.open}
