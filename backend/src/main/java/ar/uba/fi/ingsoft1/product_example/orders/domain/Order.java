@@ -94,9 +94,22 @@ public class Order {
         return status;
     }
 
+    public PaymentMethod getPaymentMethod() {
+        return paymentMethod;
+    }
+
+    public String getUrlReceipt() {
+        return urlReceipt;
+    }
+
+    public Float getTotalPrice() {
+        return totalPrice;
+    }
+
     public OrderState getState() {
         return state;
     }
+
 
     public void setUser(User user) {
         this.user = user;
