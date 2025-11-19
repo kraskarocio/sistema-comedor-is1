@@ -87,6 +87,8 @@ public class SecurityConfig {
                         .requestMatchers("/brands/**", "/api/brands/**").authenticated()
                         .requestMatchers(HttpMethod.GET, "/products/**", "/api/products/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/promotions/**").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/promotions/price-cart", "api/promotions/price-cart")
+                        .permitAll()
                         .requestMatchers(HttpMethod.PUT, "/promotions/**", "/api/promotions/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.PATCH, "/promotions/**", "/api/promotions/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.POST, "/promotions/**", "/api/promotions/**").hasRole("ADMIN")
