@@ -201,8 +201,6 @@ export function CartScreen() {
                             ml: 2,
                           }}
                         >
-                          {/* Line total still uses any per-item discount you might have.
-                             Promo engine discounts are shown in the summary section. */}
                           <Typography variant="h6" color="primary">
                             ${(item.price * item.quantity * (1 - (item?.discount || 0))).toFixed(2)}
                           </Typography>
@@ -228,7 +226,6 @@ export function CartScreen() {
             </Card>
           </Box>
 
-          {/* Right column: summary */}
           <Box sx={{ flex: { md: '1 1 33%' } }}>
             <Card sx={{ borderRadius: 2, position: 'sticky', top: 24 }}>
               <Box sx={{ p: 3 }}>

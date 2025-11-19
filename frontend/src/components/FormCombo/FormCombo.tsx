@@ -79,7 +79,9 @@ export const FormCombo = forwardRef<FormRef, FormComboProps>(({ mode, onSubmit, 
     reset: () => {
       formData.reset();
       setProducts([]);
+      setCategories([]);
       setSelectedProduct('');
+      setSelectedCategoryId('');
     },
   }));
 
