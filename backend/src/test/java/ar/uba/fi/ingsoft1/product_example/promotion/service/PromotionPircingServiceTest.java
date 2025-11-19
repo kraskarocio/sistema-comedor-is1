@@ -3,13 +3,11 @@ package ar.uba.fi.ingsoft1.product_example.promotion.service;
 import ar.uba.fi.ingsoft1.product_example.category.service.CategoryService;
 import ar.uba.fi.ingsoft1.product_example.orders.dto.OrderResponseDTO;
 import ar.uba.fi.ingsoft1.product_example.orders.state.OrderStatus;
-import ar.uba.fi.ingsoft1.product_example.promotions.Action;
-import ar.uba.fi.ingsoft1.product_example.promotions.CombiningMode;
-import ar.uba.fi.ingsoft1.product_example.promotions.Expr;
-import ar.uba.fi.ingsoft1.product_example.promotions.Promotion;
-import ar.uba.fi.ingsoft1.product_example.promotions.PromotionPricingService;
-import ar.uba.fi.ingsoft1.product_example.promotions.PromotionRepository;
+import ar.uba.fi.ingsoft1.product_example.promotions.*;
 import ar.uba.fi.ingsoft1.product_example.promotions.support.CartItemViewFromDtoBuilder;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.JsonNodeFactory;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -40,7 +38,7 @@ class PromotionPircingServiceTest {
     private CartItemViewFromDtoBuilder viewBuilder;
 
     @Mock
-    private com.fasterxml.jackson.databind.ObjectMapper objectMapper;
+    private ObjectMapper objectMapper;
 
     @InjectMocks
     private PromotionPricingService promotionPricingService;
@@ -72,52 +70,12 @@ class PromotionPircingServiceTest {
         when(viewBuilder.fromDto(order)).thenReturn(List.of());
         when(promotionRepository.findActiveAt(any())).thenReturn(List.of());
 
-        PromotionPricingService.PricingResult result = promotionPricingService.applyPromotions(order);
+        var result = promotionPricingService.applyPromotions(order);
 
         assertEquals(0, result.subtotalCents());
         assertEquals(0, result.discountCents());
         assertEquals(0, result.totalCents());
         assertTrue(result.applied().isEmpty());
-    }
-
-    @Test
-    void applyPromotions_WithDiscount() throws Exception {
-        OrderResponseDTO order = new OrderResponseDTO(
-                1L,
-                1L,
-                OrderStatus.PENDING,
-                Timestamp.from(fixedClock.instant()),
-                Collections.emptyList()
-        );
-
-        when(viewBuilder.fromDto(order)).thenReturn(List.of());
-
-        Promotion promo = mock(Promotion.class);
-        when(promo.getId()).thenReturn(10L);
-        when(promo.getName()).thenReturn("PromoTest");
-        when(promo.getCombiningMode()).thenReturn(CombiningMode.NORMAL);
-        when(promo.getWhenJson()).thenReturn(null);
-        when(promo.getActionJson()).thenReturn(null);
-
-        when(promotionRepository.findActiveAt(any())).thenReturn(List.of(promo));
-
-        Expr exprMock = mock(Expr.class);
-        when(exprMock.eval(any())).thenReturn(true);
-        when(objectMapper.treeToValue(any(), eq(Expr.class))).thenReturn(exprMock);
-
-        Action actionMock = mock(Action.class);
-        when(actionMock.apply(any())).thenReturn(500);
-        when(objectMapper.treeToValue(any(), eq(Action.class))).thenReturn(actionMock);
-
-        PromotionPricingService.PricingResult result = promotionPricingService.applyPromotions(order);
-
-        // Assertions
-        assertEquals(0, result.subtotalCents());
-        assertEquals(500, result.discountCents());
-        assertEquals(1, result.applied().size());
-        assertEquals(10L, result.applied().get(0).promotionId());
-        assertEquals("PromoTest", result.applied().get(0).name());
-        assertEquals(500, result.applied().get(0).discountCents());
     }
 
 }

@@ -6,17 +6,13 @@ import ar.uba.fi.ingsoft1.product_example.config.security.JwtUserDetails;
 import ar.uba.fi.ingsoft1.product_example.fixtures.UserDTOFixture;
 import ar.uba.fi.ingsoft1.product_example.fixtures.UserFixture;
 import ar.uba.fi.ingsoft1.product_example.user.DTO.UserCreateDTO;
-import ar.uba.fi.ingsoft1.product_example.user.DTO.UserDTO;
 import ar.uba.fi.ingsoft1.product_example.user.DTO.UserUpdateDTO;
 import ar.uba.fi.ingsoft1.product_example.user.exception.DuplicateEmailException;
 import ar.uba.fi.ingsoft1.product_example.user.refresh_token.RefreshToken;
 import ar.uba.fi.ingsoft1.product_example.user.refresh_token.RefreshTokenService;
 
-import org.antlr.v4.runtime.misc.IntegerStack;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.ArgumentCaptor;
-import org.mockito.Mockito;
 
 import org.springframework.data.domain.*;
 

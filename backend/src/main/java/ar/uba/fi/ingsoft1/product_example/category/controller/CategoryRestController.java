@@ -43,7 +43,7 @@ public class CategoryRestController {
         return categoryService.getCategoriesPaginated(page, size, sortBy, sortDir, name);
     }
 
-    @GetMapping("/{id:[0-9]+}")
+    @GetMapping("/id")
     public ResponseEntity<CategoryDTO> getCategoryById(@PathVariable long id) {
         return categoryService.getCategoryById(id)
                 .map(ResponseEntity::ok)

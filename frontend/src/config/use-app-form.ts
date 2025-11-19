@@ -2,6 +2,9 @@ import { createFormHook } from '@tanstack/react-form';
 
 import { FormContainer } from '@/components/form-components/FormContainer/FormContainer';
 import {
+  CardCVVField,
+  CardExpiryField,
+  CardNumberField,
   ImageField,
   NumberField,
   PasswordField,
@@ -20,6 +23,9 @@ export const { useAppForm } = createFormHook({
     NumberField,
     ImageField,
     PriceField,
+    CardNumberField,
+    CardExpiryField,
+    CardCVVField,
   },
   formComponents: {
     FormContainer,

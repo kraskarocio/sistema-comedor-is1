@@ -37,7 +37,6 @@ public class OrderService {
     private final ComboRepository comboRepository;
     private final IngredientStockService ingredientStockService;
     private final UserRepository userRepository;
-
     private User getCurrentUser(JwtUserDetails principal) {
         return userRepository.findByUsername(principal.username())
                 .orElseThrow(() -> new UserNotFoundException(principal.username()));

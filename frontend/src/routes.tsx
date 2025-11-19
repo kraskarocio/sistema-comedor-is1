@@ -29,6 +29,8 @@ import { ProductCreateAdminScreen } from './screens/admin/ProductCreateAdminScre
 import PromotionRoutes from './screens/admin/PromotionRoutes';
 import { MainEmployeeScreen } from './screens/employee/MainEmployeeScreen';
 import { CartScreen } from './screens/user/CartScreen';
+import { PaymentMethodScreen } from './screens/user/PaymentMethodScreen';
+import { CreditCardFormScreen } from './screens/user/CreditCardFormScreen';
 
 export interface RouteConfig {
   path: string;
@@ -44,6 +46,9 @@ export type Routes = {
 
 export const ROUTES: Routes = {
   LOGGED_OUT: [
+    { path: '/menu', component: <PrincipalMenuScreen /> },
+    { path: '/paymentMethodSelection', component: <PaymentMethodScreen /> },
+    { path: '/creditCard', component: <CreditCardFormScreen /> },
     { path: '/signup', component: <SignupScreen /> },
     { path: '/login', component: <LoginScreen /> },
     { path: '*', redirectIfNotAllowed: '/login' },

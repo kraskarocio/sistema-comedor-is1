@@ -91,14 +91,14 @@ class ComboRestControllerTest {
     @WithMockUser(roles = {"ADMIN"})
     void createComboSuccessfully() throws Exception {
         var resultCombo = new ComboDTO(
-                1L, "Combo Nuevo", "Descripcion", "http://example.com/combo",
+                1L, "New Combo", "Description", "http://example.com/combo",
                 300.0, List.of(), 7, List.of()
         );
         when(comboService.createCombo(any(ComboCreateDTO.class))).thenReturn(resultCombo);
 
         mockMvc.perform(post("/combos")
                         .content("""
-                    {"name":"Combo Nuevo","description":"Descripcion","urlImage":"http://example.com/combo","price":300.0,"products":[],"categoryIds":[]}
+                    {"name":"New Combo","description":"Description","urlImage":"http://example.com/combo","price":300.0,"products":[],"categoryIds":[]}
                     """)
                         .contentType(MediaType.APPLICATION_JSON))
                 .andExpectAll(
@@ -208,8 +208,8 @@ class ComboRestControllerTest {
     @Test
     @WithMockUser
     void getCombosWithNameFilter() throws Exception {
-        var combo1 = new ComboDTO(1L, "Combo Verano", "Desc 1", "url1", 100.0, List.of(), 5, List.of());
-        var combo2 = new ComboDTO(2L, "Combo Invierno", "Desc 2", "url2", 200.0, List.of(), 3, List.of());
+        var combo1 = new ComboDTO(1L, "Summer Combo", "Desc 1", "url1", 100.0, List.of(), 5, List.of());
+        var combo2 = new ComboDTO(2L, "Winter Combo", "Desc 2", "url2", 200.0, List.of(), 3, List.of());
         when(comboService.getCombos(any(ComboSearchDTO.class))).thenReturn(List.of(combo1, combo2));
 
         mockMvc.perform(get("/combos")
@@ -218,8 +218,8 @@ class ComboRestControllerTest {
                 .andExpectAll(
                         status().isOk(),
                         jsonPath("$.length()").value(2),
-                        jsonPath("$[0].name").value("Combo Verano"),
-                        jsonPath("$[1].name").value("Combo Invierno"),
+                        jsonPath("$[0].name").value("Summer Combo"),
+                        jsonPath("$[1].name").value("Winter Combo"),
                         jsonPath("$[0].maxStockPossible").value(5),
                         jsonPath("$[1].maxStockPossible").value(3)
                 );

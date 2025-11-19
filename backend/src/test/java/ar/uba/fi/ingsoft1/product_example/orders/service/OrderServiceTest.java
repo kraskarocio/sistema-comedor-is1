@@ -122,7 +122,6 @@ class OrderServiceTest {
         verify(orderRepository).save(order);
     }
 
-
     @Test
     void getUsersOrderById_notOwned_throws() {
 				var otherUserFixture = UserFixture.bundle("juan2", 2L);

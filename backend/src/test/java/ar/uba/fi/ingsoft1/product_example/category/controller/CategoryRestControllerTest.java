@@ -37,7 +37,7 @@ class CategoryRestControllerTest {
 
     @Test
     void getCategoriesSuccessfully() throws Exception {
-        var c1 = new CategoryDTO(1L, "Bebidas");
+        var c1 = new CategoryDTO(1L, "Drinks");
         var c2 = new CategoryDTO(2L, "Snacks");
         var filter = new CategorySearchDTO(Optional.empty());
         when(categoryService.getCategories(filter)).thenReturn(List.of(c1, c2));
@@ -47,14 +47,14 @@ class CategoryRestControllerTest {
                         status().isOk(),
                         jsonPath("$.length()").value(2),
                         jsonPath("$[0].id").value(1),
-                        jsonPath("$[0].name").value("Bebidas"),
+                        jsonPath("$[0].name").value("Drinks"),
                         jsonPath("$[1].id").value(2)
                 );
     }
 
     @Test
     void getCategoriesPaginatedSuccessfully() throws Exception {
-        var c1 = new CategoryDTO(1L, "Bebidas");
+        var c1 = new CategoryDTO(1L, "Drinks");
         var pageable = PageRequest.of(0, 10);
         var page = new PageImpl<>(List.of(c1), pageable, 1);
         when(categoryService.getCategoriesPaginated(0, 10, "name", "asc", Optional.empty()))
@@ -69,20 +69,20 @@ class CategoryRestControllerTest {
                 .andExpectAll(
                         status().isOk(),
                         jsonPath("$.content[0].id").value(1),
-                        jsonPath("$.content[0].name").value("Bebidas")
+                        jsonPath("$.content[0].name").value("Drinks")
                 );
     }
 
     @Test
     void getCategoryByIdSuccessfully() throws Exception {
-        var c = new CategoryDTO(1L, "Bebidas");
+        var c = new CategoryDTO(1L, "Drinks");
         when(categoryService.getCategoryById(1L)).thenReturn(Optional.of(c));
 
         mockMvc.perform(get("/category/1").contentType(MediaType.APPLICATION_JSON))
                 .andExpectAll(
                         status().isOk(),
                         jsonPath("$.id").value(1),
-                        jsonPath("$.name").value("Bebidas")
+                        jsonPath("$.name").value("Drinks")
                 );
     }
 
@@ -97,23 +97,23 @@ class CategoryRestControllerTest {
     @Test
     @WithMockUser(roles = {"ADMIN"})
     void createCategorySuccessfully() throws Exception {
-        var resultDTO = new CategoryDTO(1L, "Lácteos");
+        var resultDTO = new CategoryDTO(1L, "Dairy");
         when(categoryService.createCategory(any(CategoryCreateDTO.class))).thenReturn(resultDTO);
 
         mockMvc.perform(post("/category")
-                        .content("{\"name\":\"Lácteos\"}")
+                        .content("{\"name\":\"Dairy\"}")
                         .contentType(MediaType.APPLICATION_JSON))
                 .andExpectAll(
                         status().isCreated(),
                         jsonPath("$.id").value(1),
-                        jsonPath("$.name").value("Lácteos")
+                        jsonPath("$.name").value("Dairy")
                 );
     }
 
     @Test
     void createCategoryWithoutAdminRole() throws Exception {
         mockMvc.perform(post("/category")
-                        .content("{\"name\":\"Lácteos\"}")
+                        .content("{\"name\":\"Dairy\"}")
                         .contentType(MediaType.APPLICATION_JSON))
                 .andExpect(status().isForbidden());
     }
@@ -157,7 +157,7 @@ class CategoryRestControllerTest {
     @Test
     @WithMockUser(roles = {"ADMIN"})
     void deleteCategorySuccessfully() throws Exception {
-        when(categoryService.deleteCategory(1L)).thenReturn(Optional.of(new CategoryDTO(1L, "Bebidas")));
+        when(categoryService.deleteCategory(1L)).thenReturn(Optional.of(new CategoryDTO(1L, "Drinks")));
 
         mockMvc.perform(delete("/category/1"))
                 .andExpect(status().isNoContent());

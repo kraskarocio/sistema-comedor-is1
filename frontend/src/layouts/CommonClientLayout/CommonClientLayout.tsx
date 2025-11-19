@@ -1,24 +1,17 @@
-import LogoutIcon from '@mui/icons-material/Logout';
-import { Box, Button, Stack, Toolbar } from '@mui/material';
+import { Box, Toolbar } from '@mui/material';
 import * as React from 'react';
-import { Link } from 'wouter';
 
+import { USER_ROLES } from '@/common/constants';
 import { ErrorBoundary } from '@/components/ErrorBoundary/ErrorBoundary';
 import { type NavItem, SideBar } from '@/components/SideBar/SideBarV2';
-import type { TopBarItem } from '@/components/TopBar/TopBarItem';
-import { TopBar } from '@/components/TopBar/TopBarV2';
-import { renderTopBarItem } from '@/components/TopBar/renderTopBarItem';
-import { theme } from '@/config/theme';
-import { useToken } from '@/services/TokenContext';
+import { TopBar } from '@/components/TopBar/TopBar';
 
 import { DEFAULT_ITEMS as DEFAULT_SIDEBAR_ITEMS } from './DefaultNavItems';
-import { DEFAULT_TOPBAR_ITEMS } from './DefaultTopbarItems';
 import { Main, SIDEBAR_DEFAULT_WIDTH } from './MainContent';
 
 type Props = React.PropsWithChildren<{
   title?: string;
   sidebarItems?: NavItem[];
-  topbarItems?: TopBarItem[];
   sidebarHeader?: React.ReactNode;
   sidebarFooter?: React.ReactNode;
   sidebarAnchor?: 'left' | 'right';
@@ -28,9 +21,7 @@ type Props = React.PropsWithChildren<{
 
 export function CommonClientLayout({
   children,
-  title = 'Products & Combos',
   sidebarItems: extraSidebarItems,
-  topbarItems: extraTopbarItems,
   sidebarHeader,
   sidebarFooter,
   sidebarAnchor: anchor = 'left',
@@ -41,13 +32,7 @@ export function CommonClientLayout({
   const toggle = React.useCallback(() => setOpen((v) => !v), []);
   const close = React.useCallback(() => setOpen(false), []);
   const drawerW = width ?? SIDEBAR_DEFAULT_WIDTH;
-  const [, setToken] = useToken();
 
-  const logOut = () => {
-    setToken({ state: 'LOGGED_OUT' });
-  };
-
-  // Merge sidebar defaults + extras (dedupe by `to`, keep base order)
   const mergedSidebarItems = React.useMemo<NavItem[]>(() => {
     if (!extraSidebarItems?.length) return DEFAULT_SIDEBAR_ITEMS;
     const map = new Map<string, NavItem>();
@@ -57,38 +42,6 @@ export function CommonClientLayout({
     });
     return Array.from(map.values());
   }, [extraSidebarItems]);
-
-  // Merge topbar defaults + extras (dedupe by `key`, keep base order)
-  const mergedTopbarItems = React.useMemo<TopBarItem[]>(() => {
-    if (!extraTopbarItems?.length) return DEFAULT_TOPBAR_ITEMS;
-    const map = new Map<string, TopBarItem>();
-    DEFAULT_TOPBAR_ITEMS.forEach((it) => map.set(it.key, it));
-    extraTopbarItems.forEach((it) => map.set(it.key, it)); // overwrite if same key
-    return Array.from(map.values());
-  }, [extraTopbarItems]);
-
-  const rightNode = (
-    <Stack direction="row" spacing={1} alignItems="center">
-      {mergedTopbarItems.map((it) => renderTopBarItem(it, Link))}
-      <Button
-        component={Link}
-        href="/login"
-        onClick={logOut}
-        color="inherit"
-        startIcon={<LogoutIcon />}
-        sx={{
-          color: theme.palette.turquoise.contrastText,
-          textTransform: 'none',
-          fontWeight: 500,
-          '&:hover': {
-            color: theme.palette.turquoise.light,
-          },
-        }}
-      >
-        Log out
-      </Button>
-    </Stack>
-  );
 
   React.useEffect(() => {
     if (!persistOpenKey) return;
@@ -103,7 +56,7 @@ export function CommonClientLayout({
 
   return (
     <Box sx={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
-      <TopBar title={title} color="brand" onMenuClick={toggle} topbarItems={mergedTopbarItems} rightNode={rightNode} />
+      <TopBar role={USER_ROLES.USER} onMenuClick={toggle} />
       <SideBar
         open={open}
         onClose={close}

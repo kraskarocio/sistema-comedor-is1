@@ -50,11 +50,8 @@ class ProductServiceTest {
 
     @Test
     void createWritesToDatabase() {
-        List<ProductIngredientCreateRequestDTO> ingredients = List.of(
-                new ProductIngredientCreateRequestDTO(1L, 1.0)
-        );
-        List<Long> categoryIds = List.of(10L);
-
+        var ingredients = List.of(new ProductIngredientCreateRequestDTO(1L, 1.0));
+        var categoryIds = List.of(10L);
         var ingredientList = List.of(new Ingredient("Sugar", 100));
         var categoryList = List.of(new Category("Beverages"));
 
@@ -69,11 +66,8 @@ class ProductServiceTest {
 
     @Test
     void createReturnsCreatedProduct() {
-        List<ProductIngredientCreateRequestDTO> ingredients = List.of(
-                new ProductIngredientCreateRequestDTO(1L, 1.0)
-        );
-        List<Long> categoryIds = List.of(10L);
-
+        var ingredients = List.of(new ProductIngredientCreateRequestDTO(1L, 1.0));
+        var categoryIds = List.of(10L);
         var ingredientList = List.of(new Ingredient("Sugar", 100));
         var categoryList = List.of(new Category("Beverages"));
 
@@ -94,7 +88,7 @@ class ProductServiceTest {
 
     @Test
     void createThrowsWhenIngredientDuplicated() {
-        List<ProductIngredientCreateRequestDTO> ingredients = List.of(
+        var ingredients = List.of(
                 new ProductIngredientCreateRequestDTO(1L, 1.0),
                 new ProductIngredientCreateRequestDTO(1L, 2.0)
         );
@@ -106,7 +100,7 @@ class ProductServiceTest {
 
     @Test
     void getProductByIdReturnsProductDTO() {
-        Product product = new Product(NAME, DESCRIPTION, URL, PRICE);
+        var product = new Product(NAME, DESCRIPTION, URL, PRICE);
         product.setId(ID);
         when(productRepository.findById(ID)).thenReturn(Optional.of(product));
 
@@ -118,6 +112,7 @@ class ProductServiceTest {
     @Test
     void getProductByIdReturnsEmptyWhenNotFound() {
         when(productRepository.findById(99L)).thenReturn(Optional.empty());
+
         var result = productService.getProductById(99L);
         assertTrue(result.isEmpty());
     }

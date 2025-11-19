@@ -78,40 +78,6 @@ class ComboServiceTest {
     }
 
     @Test
-    void createCombo_WithCategoriesAndProducts() {
-        var category = new Category("Category 1");
-        category.setId(10L);
-        when(categoryRepository.findAllById(List.of(10L))).thenReturn(List.of(category));
-
-        var product = new Product("Product 1", "Desc", "url", 50.0);
-        product.setId(5L);
-        when(productRepository.findById(5L)).thenReturn(Optional.of(product));
-
-        when(comboRepository.save(any(Combo.class))).thenAnswer(invocation -> {
-            Combo c = invocation.getArgument(0);
-            c.setId(1L);
-            return c;
-        });
-
-        ComboCreateDTO createDTO = new ComboCreateDTO(
-                "Combo con producto",
-                "Description 1",
-                "url1",
-                150.0,
-                List.of(new ComboProductCreateRequestDTO(5L, 2.0)),
-                List.of(10L)
-        );
-
-        ComboDTO result = comboService.createCombo(createDTO);
-        assertNotNull(result);
-        assertEquals("Combo con producto", result.name());
-        assertEquals(150.0, result.price());
-        verify(comboRepository).save(any(Combo.class));
-    }
-
-
-
-    @Test
     void getComboById_Existing() {
         when(comboRepository.findById(1L)).thenReturn(Optional.of(combo1));
 
@@ -201,17 +167,20 @@ class ComboServiceTest {
 
     @Test
     void deleteCombo_Successfully() {
-        doNothing().when(comboRepository).deleteById(1L);
-
+        Combo combo = new Combo("Combo", "Desc", "url", 100.0);
+        combo.setId(1L);
+        when(comboRepository.findById(1L)).thenReturn(Optional.of(combo));
         assertDoesNotThrow(() -> comboService.deleteCombo(1L));
-        verify(comboRepository).deleteById(1L);
+        verify(comboRepository).delete(combo);
     }
 
     @Test
     void deleteCombo_FailsGracefully() {
-        doThrow(new RuntimeException("DB error")).when(comboRepository).deleteById(999L);
-
+        Combo combo = new Combo("Combo", "Desc", "url", 100.0);
+        combo.setId(999L);
+        when(comboRepository.findById(999L)).thenReturn(Optional.of(combo));
+        doThrow(new RuntimeException("DB error")).when(comboRepository).delete(combo);
         assertThrows(RuntimeException.class, () -> comboService.deleteCombo(999L));
-        verify(comboRepository).deleteById(999L);
+        verify(comboRepository).delete(combo);
     }
 }

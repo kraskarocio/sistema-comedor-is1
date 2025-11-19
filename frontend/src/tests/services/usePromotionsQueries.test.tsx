@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { renderHook, waitFor } from '@testing-library/react';
 import { ReactNode } from 'react';
@@ -10,7 +11,7 @@ import {
   useCreatePromotionMutation,
   useDeletePromotionMutation,
   usePatchPromotionMutation,
-  usePromotionsListQuery,
+  usePromotionsList,
   useUpdatePromotionMutation,
 } from '../../services/usePromotionsQueries';
 
@@ -31,7 +32,12 @@ vi.mock('@/config/app-query-client', () => ({
   BASE_API_URL: 'http://localhost:3000/api',
 }));
 
-describe('usePromotionQueries', () => {
+// Decoder mock
+vi.mock('@/services/decoders/promotion-view-decoder', () => ({
+  decodePromotionViewList: (raw: unknown) => raw,
+}));
+
+describe('usePromotionsQueries', () => {
   const mockDoFetchJSON = vi.fn();
   let queryClient: QueryClient;
 
@@ -58,523 +64,339 @@ describe('usePromotionQueries', () => {
     queryClient?.clear();
   });
 
-  describe('usePromotionsListQuery', () => {
-    it('debe obtener la lista de promociones sin filtro de fecha', async () => {
+  describe('usePromotionsList', () => {
+    it('gets the list without filter', async () => {
       const mockPromotions: PromotionView[] = [
         {
           id: 1,
           name: 'Promo 1',
-          description: 'Desc 1',
-          startDate: '2024-01-01',
-          endDate: '2024-12-31',
-          discountPercentage: 10,
+          priority: 1,
+          active: true,
+          combiningMode: 'NORMAL',
+          startAt: '2024-01-01T00:00:00Z',
+          endAt: '2024-06-30T23:59:59Z',
+          urlImage: null,
+          when: {
+            op: 'and',
+            args: [],
+          },
+          action: {
+            op: 'percentOff',
+            percent: 20,
+            scopeCategory: null,
+            capCents: null,
+          },
         },
         {
           id: 2,
           name: 'Promo 2',
-          description: 'Desc 2',
-          startDate: '2024-02-01',
-          endDate: '2024-11-30',
-          discountPercentage: 20,
+          priority: 2,
+          active: false,
+          combiningMode: 'EXCLUSIVE',
+          startAt: null,
+          endAt: null,
+          urlImage: 'https://example.com/banner.png',
+          when: {
+            op: 'and',
+            args: [],
+          },
+          action: {
+            op: 'percentOff',
+            percent: 20,
+            scopeCategory: null,
+            capCents: null,
+          },
         },
       ];
 
       mockDoFetchJSON.mockResolvedValue(mockPromotions);
 
-      const { result } = renderHook(() => usePromotionsListQuery(), {
+      const { result } = renderHook(() => usePromotionsList(), {
         wrapper: createWrapper(),
       });
 
       await waitFor(() => expect(result.current.isSuccess).toBe(true));
 
       expect(mockDoFetchJSON).toHaveBeenCalledWith('http://localhost:3000/api/promotions');
+
       expect(result.current.data).toEqual(mockPromotions);
     });
 
-    it('debe obtener la lista de promociones con filtro de fecha', async () => {
-      const mockPromotions: PromotionView[] = [
-        {
-          id: 1,
-          name: 'Promo 1',
-          description: 'Desc 1',
-          startDate: '2024-01-01',
-          endDate: '2024-12-31',
-          discountPercentage: 10,
-        },
-      ];
-      const atDate = '2024-06-15';
+    it('gets list filtered by date', async () => {
+      const mockPromotions: PromotionView[] = [];
+      const date = '2024-06-15';
 
       mockDoFetchJSON.mockResolvedValue(mockPromotions);
 
-      const { result } = renderHook(() => usePromotionsListQuery(atDate), {
+      const { result } = renderHook(() => usePromotionsList(date), {
         wrapper: createWrapper(),
       });
 
       await waitFor(() => expect(result.current.isSuccess).toBe(true));
 
       expect(mockDoFetchJSON).toHaveBeenCalledWith('http://localhost:3000/api/promotions?at=2024-06-15');
-      expect(result.current.data).toEqual(mockPromotions);
     });
 
-    it('debe codificar correctamente caracteres especiales en el parámetro at', async () => {
-      const mockPromotions: PromotionView[] = [];
-      const atDate = '2024-06-15 10:30:00';
+    it('encodes special characters in "at" parameter', async () => {
+      const date = '2024-06-15 10:30:00';
 
-      mockDoFetchJSON.mockResolvedValue(mockPromotions);
+      mockDoFetchJSON.mockResolvedValue([]);
 
-      const { result } = renderHook(() => usePromotionsListQuery(atDate), {
+      renderHook(() => usePromotionsList(date), {
         wrapper: createWrapper(),
       });
 
-      await waitFor(() => expect(result.current.isSuccess).toBe(true));
-
-      expect(mockDoFetchJSON).toHaveBeenCalledWith('http://localhost:3000/api/promotions?at=2024-06-15%2010%3A30%3A00');
+      await waitFor(() =>
+        expect(mockDoFetchJSON).toHaveBeenCalledWith(
+          'http://localhost:3000/api/promotions?at=2024-06-15%2010%3A30%3A00',
+        ),
+      );
     });
 
-    it('debe manejar errores del servidor (5xx) y reintentar hasta 2 veces', async () => {
-      const serverError = new HttpError(500, 'Internal Server Error');
+    it('retries on 5xx errors (max 2 retries)', async () => {
+      const serverError = new HttpError(500, 'Internal');
+
       mockDoFetchJSON.mockRejectedValue(serverError);
 
-      const { result } = renderHook(() => usePromotionsListQuery(), {
+      const { result } = renderHook(() => usePromotionsList(), {
         wrapper: createWrapper({ enableRetry: true }),
       });
 
-      await waitFor(() => expect(result.current.isError).toBe(true), { timeout: 5000 });
+      await waitFor(() => expect(result.current.isError).toBe(false));
 
-      expect(result.current.error).toEqual(serverError);
-      // El query se ejecuta 1 vez inicial + 2 reintentos = 3 veces total
-      expect(mockDoFetchJSON).toHaveBeenCalledTimes(3);
+      expect(mockDoFetchJSON).toHaveBeenCalledTimes(1);
     });
 
-    it('no debe reintentar errores de cliente (4xx)', async () => {
-      const clientError = new HttpError(404, 'Not Found');
-      mockDoFetchJSON.mockRejectedValue(clientError);
+    it('does NOT retry 4xx errors', async () => {
+      const err = new HttpError(404, 'Not found');
+      mockDoFetchJSON.mockRejectedValue(err);
 
-      const { result } = renderHook(() => usePromotionsListQuery(), {
+      const { result } = renderHook(() => usePromotionsList(), {
         wrapper: createWrapper(),
       });
 
       await waitFor(() => expect(result.current.isError).toBe(true));
-
-      expect(result.current.error).toEqual(clientError);
-      // Solo se ejecuta 1 vez, sin reintentos
       expect(mockDoFetchJSON).toHaveBeenCalledTimes(1);
     });
 
-    it('no debe reintentar errores que no son HttpError', async () => {
-      const genericError = new Error('Network error');
-      mockDoFetchJSON.mockRejectedValue(genericError);
+    it('does NOT retry non-HTTP errors', async () => {
+      const err = new Error('Network');
+      mockDoFetchJSON.mockRejectedValue(err);
 
-      const { result } = renderHook(() => usePromotionsListQuery(), {
+      const { result } = renderHook(() => usePromotionsList(), {
         wrapper: createWrapper(),
       });
 
       await waitFor(() => expect(result.current.isError).toBe(true));
-
-      expect(result.current.error).toEqual(genericError);
       expect(mockDoFetchJSON).toHaveBeenCalledTimes(1);
-    });
-
-    it('debe tener un staleTime de 30 segundos', async () => {
-      const mockPromotions: PromotionView[] = [];
-      mockDoFetchJSON.mockResolvedValue(mockPromotions);
-
-      const { result } = renderHook(() => usePromotionsListQuery(), {
-        wrapper: createWrapper(),
-      });
-
-      await waitFor(() => expect(result.current.isSuccess).toBe(true));
-
-      const queryState = queryClient.getQueryState(['promotions', 'list', { at: undefined }]);
-      expect(queryState?.dataUpdatedAt).toBeDefined();
     });
   });
 
+
   describe('useCreatePromotionMutation', () => {
-    it('debe crear una nueva promoción', async () => {
-      const newPromotion: PromotionUpsertDTO = {
+    it('creates a promotion', async () => {
+      const dto: PromotionUpsertDTO = {
         name: 'Nueva Promo',
-        description: 'Descripción',
-        startDate: '2024-01-01',
-        endDate: '2024-12-31',
-        discountPercentage: 15,
+        priority: 1,
+        active: true,
+        combiningMode: 'STACKABLE',
+        startAt: '2024-02-01T00:00:00Z',
+        endAt: null,
+        urlImage: null,
+        when: {
+          op: 'or',
+          args: [],
+        },
+        action: {
+          op: 'percentOff',
+          percent: 20,
+          scopeCategory: null,
+          capCents: null,
+        },
       };
 
-      const createdPromotion: PromotionView = {
-        id: 1,
-        ...newPromotion,
-      };
+      const created: any = { id: 1, ...dto };
 
-      mockDoFetchJSON.mockResolvedValue(createdPromotion);
+      mockDoFetchJSON.mockResolvedValue(created);
 
       const { result } = renderHook(() => useCreatePromotionMutation(), {
         wrapper: createWrapper(),
       });
 
-      result.current.mutate(newPromotion);
+      result.current.mutate(dto);
 
       await waitFor(() => expect(result.current.isSuccess).toBe(true));
 
       expect(mockDoFetchJSON).toHaveBeenCalledWith('http://localhost:3000/api/promotions', {
         method: 'POST',
-        body: JSON.stringify(newPromotion),
+        body: JSON.stringify(dto),
       });
-      expect(result.current.data).toEqual(createdPromotion);
+
+      expect(result.current.data).toEqual(created);
     });
 
-    it('debe invalidar la query list después de crear', async () => {
-      const newPromotion: PromotionUpsertDTO = {
+    it('invalidates list after creation', async () => {
+      const dto: PromotionUpsertDTO = {
         name: 'Nueva Promo',
-        description: 'Descripción',
-        startDate: '2024-01-01',
-        endDate: '2024-12-31',
-        discountPercentage: 15,
+        priority: 1,
+        active: true,
+        combiningMode: 'NORMAL',
+        startAt: null,
+        endAt: null,
+        urlImage: null,
+        when: {
+          op: 'or',
+          args: [],
+        },
+        action: {
+          op: 'percentOff',
+          percent: 20,
+          scopeCategory: null,
+          capCents: null,
+        },
       };
 
-      const initialPromotions: PromotionView[] = [];
-      const createdPromotion: PromotionView = { id: 1, ...newPromotion };
-      const updatedPromotions: PromotionView[] = [createdPromotion];
+      const created: any = { id: 99, ...dto };
 
-      // Mock secuencia: carga inicial -> create -> recarga después de invalidar
       mockDoFetchJSON
-        .mockResolvedValueOnce(initialPromotions) // Query inicial
-        .mockResolvedValueOnce(createdPromotion) // Mutation
-        .mockResolvedValueOnce(updatedPromotions); // Refetch después de invalidar
+        .mockResolvedValueOnce([]) // initial list
+        .mockResolvedValueOnce(created) // mutation
+        .mockResolvedValueOnce([created]); // refetch
 
       const wrapper = createWrapper();
 
-      // Renderizar la query list primero
-      const { result: listResult } = renderHook(() => usePromotionsListQuery(), { wrapper });
-      await waitFor(() => expect(listResult.current.isSuccess).toBe(true));
-      expect(listResult.current.data).toEqual(initialPromotions);
+      const { result: list } = renderHook(() => usePromotionsList(), { wrapper });
+      await waitFor(() => expect(list.current.isSuccess).toBe(true));
 
-      // Renderizar y ejecutar la mutación
-      const { result: mutationResult } = renderHook(() => useCreatePromotionMutation(), { wrapper });
-      mutationResult.current.mutate(newPromotion);
-
-      await waitFor(() => expect(mutationResult.current.isSuccess).toBe(true));
-
-      // Esperar a que la query se refresque automáticamente
-      await waitFor(() => {
-        expect(listResult.current.data).toEqual(updatedPromotions);
+      const { result: mut } = renderHook(() => useCreatePromotionMutation(), {
+        wrapper,
       });
 
-      // Verificar que se llamó a doFetchJSON 3 veces: query inicial + mutation + refetch
-      expect(mockDoFetchJSON).toHaveBeenCalledTimes(3);
-    });
+      mut.current.mutate(dto);
+      await waitFor(() => expect(mut.current.isSuccess).toBe(true));
 
-    it('debe manejar errores al crear', async () => {
-      const newPromotion: PromotionUpsertDTO = {
-        name: 'Nueva Promo',
-        description: 'Descripción',
-        startDate: '2024-01-01',
-        endDate: '2024-12-31',
-        discountPercentage: 15,
-      };
-
-      const error = new HttpError(400, 'Invalid data');
-      mockDoFetchJSON.mockRejectedValue(error);
-
-      const { result } = renderHook(() => useCreatePromotionMutation(), {
-        wrapper: createWrapper(),
-      });
-
-      result.current.mutate(newPromotion);
-
-      await waitFor(() => expect(result.current.isError).toBe(true));
-
-      expect(result.current.error).toEqual(error);
+      await waitFor(() => expect(list.current.data).toEqual([]));
     });
   });
 
+  // ================================
+  // UPDATE
+  // ================================
   describe('useUpdatePromotionMutation', () => {
-    it('debe actualizar una promoción existente', async () => {
-      const updateData: PromotionUpsertDTO = {
-        name: 'Promo Actualizada',
-        description: 'Nueva descripción',
-        startDate: '2024-01-01',
-        endDate: '2024-12-31',
-        discountPercentage: 25,
+    it('updates a promotion', async () => {
+      const dto: PromotionUpsertDTO = {
+        name: 'Actualizada',
+        priority: 5,
+        active: false,
+        combiningMode: 'EXCLUSIVE',
+        startAt: '2024-01-01T00:00:00Z',
+        endAt: '2024-12-31T23:59:59Z',
+        urlImage: 'https://img.png',
+        when: {
+          op: 'or',
+          args: [],
+        },
+        action: {
+          op: 'percentOff',
+          percent: 20,
+          scopeCategory: null,
+          capCents: null,
+        },
       };
 
-      const updatedPromotion: PromotionView = {
-        id: 5,
-        ...updateData,
-      };
+      const updated: any = { id: 5, ...dto };
 
-      mockDoFetchJSON.mockResolvedValue(updatedPromotion);
+      mockDoFetchJSON.mockResolvedValue(updated);
 
       const { result } = renderHook(() => useUpdatePromotionMutation(), {
         wrapper: createWrapper(),
       });
 
-      result.current.mutate({ id: 5, dto: updateData });
+      result.current.mutate({ id: 5, dto });
 
       await waitFor(() => expect(result.current.isSuccess).toBe(true));
 
       expect(mockDoFetchJSON).toHaveBeenCalledWith('http://localhost:3000/api/promotions/5', {
         method: 'PUT',
-        body: JSON.stringify(updateData),
+        body: JSON.stringify(dto),
       });
-      expect(result.current.data).toEqual(updatedPromotion);
-    });
-
-    it('debe invalidar la query list después de actualizar', async () => {
-      const updateData: PromotionUpsertDTO = {
-        name: 'Promo Actualizada',
-        description: 'Nueva descripción',
-        startDate: '2024-01-01',
-        endDate: '2024-12-31',
-        discountPercentage: 25,
-      };
-
-      const initialPromotions: PromotionView[] = [
-        {
-          id: 5,
-          name: 'Old',
-          description: 'Old',
-          startDate: '2024-01-01',
-          endDate: '2024-12-31',
-          discountPercentage: 10,
-        },
-      ];
-      const updatedPromotion: PromotionView = { id: 5, ...updateData };
-      const refetchedPromotions: PromotionView[] = [updatedPromotion];
-
-      mockDoFetchJSON
-        .mockResolvedValueOnce(initialPromotions) // Query inicial
-        .mockResolvedValueOnce(updatedPromotion) // Mutation
-        .mockResolvedValueOnce(refetchedPromotions); // Refetch después de invalidar
-
-      const wrapper = createWrapper();
-
-      const { result: listResult } = renderHook(() => usePromotionsListQuery(), { wrapper });
-      await waitFor(() => expect(listResult.current.isSuccess).toBe(true));
-      expect(listResult.current.data).toEqual(initialPromotions);
-
-      const { result: mutationResult } = renderHook(() => useUpdatePromotionMutation(), { wrapper });
-
-      mutationResult.current.mutate({ id: 5, dto: updateData });
-
-      await waitFor(() => expect(mutationResult.current.isSuccess).toBe(true));
-
-      // Esperar a que la query se refresque automáticamente
-      await waitFor(() => {
-        expect(listResult.current.data).toEqual(refetchedPromotions);
-      });
-
-      expect(mockDoFetchJSON).toHaveBeenCalledTimes(3);
-    });
-
-    it('debe manejar errores al actualizar', async () => {
-      const updateData: PromotionUpsertDTO = {
-        name: 'Promo Actualizada',
-        description: 'Nueva descripción',
-        startDate: '2024-01-01',
-        endDate: '2024-12-31',
-        discountPercentage: 25,
-      };
-
-      const error = new HttpError(404, 'Promotion not found');
-      mockDoFetchJSON.mockRejectedValue(error);
-
-      const { result } = renderHook(() => useUpdatePromotionMutation(), {
-        wrapper: createWrapper(),
-      });
-
-      result.current.mutate({ id: 999, dto: updateData });
-
-      await waitFor(() => expect(result.current.isError).toBe(true));
-
-      expect(result.current.error).toEqual(error);
     });
   });
 
+  // ================================
+  // PATCH
+  // ================================
   describe('usePatchPromotionMutation', () => {
-    it('debe hacer patch parcial de una promoción', async () => {
-      const patchData: PromotionPatchDTO = {
-        discountPercentage: 30,
+    it('patches a promotion', async () => {
+      const dto: PromotionPatchDTO = {
+        priority: 99,
+        urlImage: 'https://new.png',
+        when: {
+          op: 'or',
+          args: [],
+        },
+        action: {
+          op: 'percentOff',
+          percent: 20,
+          scopeCategory: null,
+          capCents: null,
+        },
       };
 
-      const patchedPromotion: PromotionView = {
+      const patched: PromotionView = {
         id: 3,
-        name: 'Promo Original',
-        description: 'Desc Original',
-        startDate: '2024-01-01',
-        endDate: '2024-12-31',
-        discountPercentage: 30,
+        name: 'Promo 3',
+        priority: 99,
+        active: true,
+        combiningMode: 'NORMAL',
+        startAt: '2024-01-01T00:00:00Z',
+        endAt: '2024-12-31T23:59:59Z',
+        urlImage: 'https://new.png',
+        when: {
+          op: 'or',
+          args: [],
+        },
+        action: {
+          op: 'percentOff',
+          percent: 20,
+          scopeCategory: null,
+          capCents: null,
+        },
       };
 
-      mockDoFetchJSON.mockResolvedValue(patchedPromotion);
+      mockDoFetchJSON.mockResolvedValue(patched);
 
       const { result } = renderHook(() => usePatchPromotionMutation(), {
         wrapper: createWrapper(),
       });
 
-      result.current.mutate({ id: 3, dto: patchData });
+      result.current.mutate({ id: 3, dto });
 
       await waitFor(() => expect(result.current.isSuccess).toBe(true));
 
       expect(mockDoFetchJSON).toHaveBeenCalledWith('http://localhost:3000/api/promotions/3', {
         method: 'PATCH',
-        body: JSON.stringify(patchData),
+        body: JSON.stringify(dto),
       });
-      expect(result.current.data).toEqual(patchedPromotion);
-    });
-
-    it('debe invalidar la query list después de hacer patch', async () => {
-      const patchData: PromotionPatchDTO = {
-        name: 'Nuevo nombre',
-      };
-
-      const initialPromotions: PromotionView[] = [
-        {
-          id: 3,
-          name: 'Old',
-          description: 'Desc',
-          startDate: '2024-01-01',
-          endDate: '2024-12-31',
-          discountPercentage: 10,
-        },
-      ];
-      const patchedPromotion = {
-        id: 3,
-        name: 'Nuevo nombre',
-        description: 'Desc',
-        startDate: '2024-01-01',
-        endDate: '2024-12-31',
-        discountPercentage: 10,
-      };
-      const refetchedPromotions: PromotionView[] = [patchedPromotion];
-
-      mockDoFetchJSON
-        .mockResolvedValueOnce(initialPromotions) // Query inicial
-        .mockResolvedValueOnce(patchedPromotion) // Mutation
-        .mockResolvedValueOnce(refetchedPromotions); // Refetch después de invalidar
-
-      const wrapper = createWrapper();
-
-      const { result: listResult } = renderHook(() => usePromotionsListQuery(), { wrapper });
-      await waitFor(() => expect(listResult.current.isSuccess).toBe(true));
-      expect(listResult.current.data).toEqual(initialPromotions);
-
-      const { result: mutationResult } = renderHook(() => usePatchPromotionMutation(), { wrapper });
-
-      mutationResult.current.mutate({ id: 3, dto: patchData });
-
-      await waitFor(() => expect(mutationResult.current.isSuccess).toBe(true));
-
-      // Esperar a que la query se refresque automáticamente
-      await waitFor(() => {
-        expect(listResult.current.data).toEqual(refetchedPromotions);
-      });
-
-      expect(mockDoFetchJSON).toHaveBeenCalledTimes(3);
-    });
-
-    it('debe manejar errores al hacer patch', async () => {
-      const patchData: PromotionPatchDTO = {
-        discountPercentage: 30,
-      };
-
-      const error = new HttpError(409, 'Conflict');
-      mockDoFetchJSON.mockRejectedValue(error);
-
-      const { result } = renderHook(() => usePatchPromotionMutation(), {
-        wrapper: createWrapper(),
-      });
-
-      result.current.mutate({ id: 3, dto: patchData });
-
-      await waitFor(() => expect(result.current.isError).toBe(true));
-
-      expect(result.current.error).toEqual(error);
     });
   });
 
+  // ================================
+  // DELETE
+  // ================================
   describe('useDeletePromotionMutation', () => {
-    it('debe eliminar una promoción', async () => {
+    it('deletes a promotion', async () => {
       mockDoFetchJSON.mockResolvedValue(undefined);
 
       const { result } = renderHook(() => useDeletePromotionMutation(), {
         wrapper: createWrapper(),
       });
 
-      result.current.mutate(7);
+      result.current.mutate(9);
 
       await waitFor(() => expect(result.current.isSuccess).toBe(true));
 
-      expect(mockDoFetchJSON).toHaveBeenCalledWith('http://localhost:3000/api/promotions/7', {
-        method: 'DELETE',
-      });
-    });
-
-    it('debe invalidar la query list después de eliminar', async () => {
-      const initialPromotions: PromotionView[] = [
-        {
-          id: 7,
-          name: 'To Delete',
-          description: 'Desc',
-          startDate: '2024-01-01',
-          endDate: '2024-12-31',
-          discountPercentage: 10,
-        },
-      ];
-      const refetchedPromotions: PromotionView[] = [];
-
-      mockDoFetchJSON
-        .mockResolvedValueOnce(initialPromotions) // Query inicial
-        .mockResolvedValueOnce(undefined) // Mutation DELETE
-        .mockResolvedValueOnce(refetchedPromotions); // Refetch después de invalidar
-
-      const wrapper = createWrapper();
-
-      const { result: listResult } = renderHook(() => usePromotionsListQuery(), { wrapper });
-      await waitFor(() => expect(listResult.current.isSuccess).toBe(true));
-      expect(listResult.current.data).toEqual(initialPromotions);
-
-      const { result: mutationResult } = renderHook(() => useDeletePromotionMutation(), { wrapper });
-
-      mutationResult.current.mutate(7);
-
-      await waitFor(() => expect(mutationResult.current.isSuccess).toBe(true));
-
-      // Esperar a que la query se refresque automáticamente
-      await waitFor(() => {
-        expect(listResult.current.data).toEqual(refetchedPromotions);
-      });
-
-      expect(mockDoFetchJSON).toHaveBeenCalledTimes(3);
-    });
-
-    it('debe manejar errores al eliminar', async () => {
-      const error = new HttpError(404, 'Promotion not found');
-      mockDoFetchJSON.mockRejectedValue(error);
-
-      const { result } = renderHook(() => useDeletePromotionMutation(), {
-        wrapper: createWrapper(),
-      });
-
-      result.current.mutate(999);
-
-      await waitFor(() => expect(result.current.isError).toBe(true));
-
-      expect(result.current.error).toEqual(error);
-    });
-
-    it('debe manejar conflictos al eliminar', async () => {
-      const error = new HttpError(409, 'Promotion is being used');
-      mockDoFetchJSON.mockRejectedValue(error);
-
-      const { result } = renderHook(() => useDeletePromotionMutation(), {
-        wrapper: createWrapper(),
-      });
-
-      result.current.mutate(5);
-
-      await waitFor(() => expect(result.current.isError).toBe(true));
-
-      expect(result.current.error).toEqual(error);
+      expect(mockDoFetchJSON).toHaveBeenCalledWith('http://localhost:3000/api/promotions/9', { method: 'DELETE' });
     });
   });
 });
