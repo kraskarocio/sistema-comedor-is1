@@ -10,10 +10,12 @@ import TextField from '@mui/material/TextField';
 import { useState } from 'react';
 
 import { Order, SIZE_CELL, SortableKeys } from '@/common/constants';
+import { useFeedbackSnackbar } from '@/hooks/useFeedbackSnackbar';
 import { ComboEditAdminScreen } from '@/screens/admin/ComboEditAdminScreen';
 import { useComboDelete, usePaginatedCombos } from '@/services/ComboServices';
 import { formatPrice } from '@/utils/formatter';
 
+import { FeedbackSnackbar } from '../FeedbackSnackbar/FeedbackSnackbar';
 import { ActionsTable } from '../ProductsTable/ActionsTable';
 import { TableHeader } from '../ProductsTable/TableHeader';
 import { CategoryScrollableSectionVertical } from '../ScrollableCategorySection/ScrollableCategorySectionVertical';
@@ -26,6 +28,7 @@ export function CombosTable() {
   const [rowsPerPage, setRowsPerPage] = useState(5);
   const [search, setSearch] = useState('');
   const { mutate: deleteCombo } = useComboDelete();
+  const { snackbar, showSnackbar, handleClose } = useFeedbackSnackbar();
 
   const { data, isLoading, error } = usePaginatedCombos(
     page,
@@ -95,7 +98,23 @@ export function CombosTable() {
                       typeItem="combo"
                       row={row}
                       EditComponent={ComboEditAdminScreen}
-                      onDelete={(item, options = {}) => deleteCombo({ id: item.id }, options)}
+                      onDelete={(item, options = {}) =>
+                        deleteCombo(
+                          { id: item.id },
+                          {
+                            ...options,
+                            onSuccess: () => {
+                              showSnackbar('Combo deleted successfully', 'success');
+                              options?.onSuccess?.();
+                            },
+                            onError: (err) => {
+                              showSnackbar('Error combo  ingredient', 'error');
+                              options?.onError?.(err);
+                            },
+                          },
+                        )
+                      }
+                      showSnackbar={showSnackbar}
                     />
                   </TableRow>
                 ))
@@ -125,6 +144,12 @@ export function CombosTable() {
           }}
         />
       </Paper>
+      <FeedbackSnackbar
+        open={snackbar.open}
+        message={snackbar.message}
+        severity={snackbar.severity}
+        onClose={handleClose}
+      />
     </Box>
   );
 }

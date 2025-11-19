@@ -20,11 +20,11 @@ public class OrderItem {
     @JoinColumn(name = "order_id")
     private Order order;
 
-    @Column(name = "reference_id", nullable = false)
-    private Long referenceId;
+    @Column(name = "product_id")
+    private Long productId;
 
-    @Column(name = "type", nullable = false)
-    private String type;
+    @Column(name = "combo_id")
+    private Long comboId;
 
     @Column(name = "quantity", nullable = false)
     @Min(value = 1, message = "Quantity must be 1 or more.")
@@ -32,16 +32,16 @@ public class OrderItem {
 
     public static OrderItem fromProduct(Long productId, Double quantity) {
         OrderItem item = new OrderItem();
-        item.referenceId = productId;
-        item.type = "PRODUCT";
+        item.productId = productId;
+        item.comboId = null;
         item.quantity = quantity;
         return item;
     }
 
     public static OrderItem fromCombo(Long comboId, Double quantity) {
         OrderItem item = new OrderItem();
-        item.referenceId = comboId;
-        item.type = "COMBO";
+        item.comboId = comboId;
+        item.productId = null;
         item.quantity = quantity;
         return item;
     }
@@ -54,15 +54,25 @@ public class OrderItem {
         return id;
     }
 
-    public Long getReferenceId() {
-        return referenceId;
+    public Long getProductId() {
+        return productId;
     }
 
-    public String getType() {
-        return type;
+    public Long getComboId() {
+        return comboId;
     }
 
     public Double getQuantity() {
         return quantity;
+    }
+
+    public String getType() {
+        if (productId != null) return "PRODUCT";
+        if (comboId != null) return "COMBO";
+        return null;
+    }
+
+    public Long getReferenceId() {
+        return productId != null ? productId : comboId;
     }
 }

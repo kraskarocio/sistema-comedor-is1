@@ -2,13 +2,11 @@ package ar.uba.fi.ingsoft1.product_example.orders.state.order_states;
 import ar.uba.fi.ingsoft1.product_example.orders.state.OrderState;
 import ar.uba.fi.ingsoft1.product_example.orders.domain.Order;
 import ar.uba.fi.ingsoft1.product_example.orders.state.OrderStatus;
-import org.springframework.stereotype.Component;
-@Component
-public class PendingState implements OrderState {
 
+public class CreatedState implements OrderState {
     @Override
     public void next(Order order) {
-        order.setState(new InPreparationState());
+        order.setState(new PaidState());
     }
 
     @Override
@@ -18,6 +16,7 @@ public class PendingState implements OrderState {
 
     @Override
     public OrderStatus getStatus() {
-        return OrderStatus.PENDING;
+        return OrderStatus.CREATED;
     }
+
 }

@@ -12,7 +12,7 @@ public record UserDTO(
         int age,
         String gender,
         String address,
-        String image
+        String imageUrl
 ) {
     public UserDTO(User user) {
         this(
@@ -25,7 +25,7 @@ public record UserDTO(
             user.getAge(),
             user.getGender(),
             user.getAddress(),
-            user.getImage()
+            user.getImageUrl()
         );
     }
 }

@@ -4,6 +4,7 @@ import { useTheme } from '@mui/material/styles';
 import { useEffect, useId, useState } from 'react';
 
 import { useFieldContext } from '@/config/form-context';
+import { uploadImage } from '@/services/uploadImage';
 import { formatPriceInput } from '@/utils/formatter';
 
 import { BoxIcon, commonFieldSx } from './inputFields.styles';
@@ -144,19 +145,41 @@ export const NumberField = ({ label, testId }: FieldProps) => {
 
 export const ImageField = ({ label, testId, fallbackIcon, screen }: FieldImageProps) => {
   const [photoPreview, setPhotoPreview] = useState<string | null>(null);
+  const [isUploading, setIsUploading] = useState(false);
   const id = useId();
   const field = useFieldContext<string>();
+  const errorMessage = field.state.meta.errors[0]?.message || '';
 
-  const handlePhotoUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
+  useEffect(() => {
+    if (!field.state.value) {
+      setPhotoPreview(null);
+    }
+  }, [field.state.value]);
+
+  const handlePhotoUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (file) {
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        const result = reader.result as string;
-        setPhotoPreview(result);
-        field.handleChange(result);
-      };
-      reader.readAsDataURL(file);
+      try {
+        // Show preview immediately
+        const reader = new FileReader();
+        reader.onloadend = () => {
+          const result = reader.result as string;
+          setPhotoPreview(result);
+        };
+        reader.readAsDataURL(file);
+
+        // Upload to Supabase
+        setIsUploading(true);
+        const result = await uploadImage(file);
+        field.handleChange(result.url);
+        field.handleBlur();
+      } catch (error) {
+        console.error('Error uploading image:', error);
+        // Keep the preview but don't set the field value if upload fails
+        setPhotoPreview(null);
+      } finally {
+        setIsUploading(false);
+      }
     }
   };
 
@@ -173,16 +196,23 @@ export const ImageField = ({ label, testId, fallbackIcon, screen }: FieldImagePr
         id={id}
         type="file"
         onChange={handlePhotoUpload}
+        onBlur={field.handleBlur}
+        disabled={isUploading}
         data-testid={testId}
       />
       <label htmlFor={id}>
-        <IconButton color="primary" component="span" sx={{ color: '#29c4b5' }}>
+        <IconButton color="primary" component="span" sx={{ color: '#29c4b5' }} disabled={isUploading}>
           <PhotoCamera />
         </IconButton>
       </label>
       <Typography variant="caption" color="textSecondary">
-        {label}
+        {isUploading ? 'Uploading...' : label}
       </Typography>
+      {errorMessage && (
+        <Typography variant="caption" color="error">
+          {errorMessage}
+        </Typography>
+      )}
     </>
   );
 };

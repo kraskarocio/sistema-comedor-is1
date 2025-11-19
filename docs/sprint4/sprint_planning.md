@@ -1,4 +1,4 @@
-# Sprint 2 – Planning 
+# Sprint 4 – Planning 
 
 ## Session Info
 

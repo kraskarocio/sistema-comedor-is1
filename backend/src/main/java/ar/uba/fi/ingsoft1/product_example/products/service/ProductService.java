@@ -1,6 +1,7 @@
 package ar.uba.fi.ingsoft1.product_example.products.service;
 
 import ar.uba.fi.ingsoft1.product_example.common.exception.DuplicatedIngredientException;
+import ar.uba.fi.ingsoft1.product_example.common.services.ImageService;
 import ar.uba.fi.ingsoft1.product_example.ingredient.IngredientRepository;
 import ar.uba.fi.ingsoft1.product_example.productingredient.domain.ProductIngredient;
 import ar.uba.fi.ingsoft1.product_example.products.ProductRepository;
@@ -31,6 +32,7 @@ public class ProductService {
     private final ProductRepository productRepository;
     private final IngredientRepository ingredientRepository;
     private final CategoryRepository categoryRepository;
+    private final ImageService imageService;
 
     public List<ProductDTO> getProducts(ProductSearchDTO filter) {
         return productRepository
@@ -119,6 +121,10 @@ public class ProductService {
     public Optional<ProductDTO> deleteProduct(Long id) {
         return productRepository.findById(id)
                 .map(product -> {
+                    // Delete associated image from Supabase if exists
+                    if (product.getUrlImage() != null && !product.getUrlImage().isEmpty()) {
+                        imageService.deleteImageFromUrl(product.getUrlImage());
+                    }
                     productRepository.delete(product);
                     return new ProductDTO(product);
                 });

@@ -29,8 +29,9 @@ import { ProductCreateAdminScreen } from './screens/admin/ProductCreateAdminScre
 import PromotionRoutes from './screens/admin/PromotionRoutes';
 import { MainEmployeeScreen } from './screens/employee/MainEmployeeScreen';
 import { CartScreen } from './screens/user/CartScreen';
+import { CashPaymentScreen } from './screens/user/CashPaymentScreen';
 import { PaymentMethodScreen } from './screens/user/PaymentMethodScreen';
-import { CreditCardFormScreen } from './screens/user/CreditCardFormScreen';
+import { TransferPaymentScreen } from './screens/user/TransferPaymentScreen';
 
 export interface RouteConfig {
   path: string;
@@ -46,9 +47,12 @@ export type Routes = {
 
 export const ROUTES: Routes = {
   LOGGED_OUT: [
+    { path: '/employee', component: <MainEmployeeScreen /> },
     { path: '/menu', component: <PrincipalMenuScreen /> },
     { path: '/paymentMethodSelection', component: <PaymentMethodScreen /> },
-    { path: '/creditCard', component: <CreditCardFormScreen /> },
+    { path: '/transferPaymentMethod', component: <TransferPaymentScreen /> },
+    { path: '/cashPaymentMethod', component: <CashPaymentScreen /> },
+    { path: '/creditCard', component: <CashPaymentScreen /> },
     { path: '/signup', component: <SignupScreen /> },
     { path: '/login', component: <LoginScreen /> },
     { path: '*', redirectIfNotAllowed: '/login' },
@@ -85,6 +89,9 @@ export const ROUTES: Routes = {
     ROLE_USER: [
       { path: '/', component: <PrincipalMenuScreen /> },
       { path: '/cart', component: <CartScreen /> },
+      { path: '/transferPaymentMethod', component: <TransferPaymentScreen /> },
+      { path: '/paymentMethodSelection', component: <PaymentMethodScreen /> },
+      { path: '/cashPaymentMethod', component: <CashPaymentScreen /> },
       { path: '/products', component: <ProductListScreen /> },
       { path: '/products/:id', component: (params: Record<string, string>) => <ProductDetailScreen id={params.id!} /> },
       { path: '/products/:category', component: <ProductListScreen /> },

@@ -11,10 +11,12 @@ import TextField from '@mui/material/TextField';
 import { useState } from 'react';
 
 import { Order, SIZE_CELL } from '@/common/constants';
+import { useFeedbackSnackbar } from '@/hooks/useFeedbackSnackbar';
 import { Employee } from '@/models/Employee';
 import { EmployeeEditAdminScreen } from '@/screens/admin/EmployeeEditAdminScreen';
 import { useAllEmployees, useEmployeeDelete } from '@/services/EmployeeService';
 
+import { FeedbackSnackbar } from '../FeedbackSnackbar/FeedbackSnackbar';
 import { ActionsTable } from '../ProductsTable/ActionsTable';
 import { HeadCell, SortableKeys, headCells } from './constants';
 
@@ -26,6 +28,7 @@ export function TableEmployee() {
   const { mutate: deleteEmployee } = useEmployeeDelete();
   const [orderMode, setOrderMode] = useState<Order>('asc');
   const [orderBy, setOrderBy] = useState<SortableKeys>('name');
+  const { snackbar, showSnackbar, handleClose } = useFeedbackSnackbar();
 
   /* const { data, isLoading, error } = usePaginatedEmployees(
     page,
@@ -121,10 +124,26 @@ export function TableEmployee() {
                     <TableCell>{employee.surname}</TableCell>
                     <TableCell align="right">{employee.email}</TableCell>
                     <ActionsTable
-                      typeItem={'employee'}
+                      typeItem="employee"
                       row={employee}
                       EditComponent={EmployeeEditAdminScreen}
-                      onDelete={(item, options = {}) => deleteEmployee({ id: item.id }, options)}
+                      onDelete={(item, options = {}) =>
+                        deleteEmployee(
+                          { id: item.id },
+                          {
+                            ...options,
+                            onSuccess: () => {
+                              showSnackbar('Employee deleted successfully', 'success');
+                              options?.onSuccess?.();
+                            },
+                            onError: (err) => {
+                              showSnackbar('Error deleting employee', 'error');
+                              options?.onError?.(err);
+                            },
+                          },
+                        )
+                      }
+                      showSnackbar={showSnackbar}
                     />
                   </TableRow>
                 ))
@@ -156,6 +175,12 @@ export function TableEmployee() {
           }}
         />
       </Paper>
+      <FeedbackSnackbar
+        open={snackbar.open}
+        message={snackbar.message}
+        severity={snackbar.severity}
+        onClose={handleClose}
+      />
     </Box>
   );
 }

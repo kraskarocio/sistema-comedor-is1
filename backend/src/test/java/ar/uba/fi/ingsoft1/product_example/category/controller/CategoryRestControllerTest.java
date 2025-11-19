@@ -5,15 +5,18 @@ import ar.uba.fi.ingsoft1.product_example.category.service.CategoryService;
 import ar.uba.fi.ingsoft1.product_example.config.security.JwtService;
 import ar.uba.fi.ingsoft1.product_example.config.security.SecurityConfig;
 
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.security.test.context.support.WithMockUser;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.data.domain.Page;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 
@@ -29,11 +32,19 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @Import({SecurityConfig.class, JwtService.class})
 class CategoryRestControllerTest {
 
-    @Autowired
+    @MockitoBean
+    private CategoryService categoryService;
+
+		@Autowired
     private MockMvc mockMvc;
 
-    @MockBean
-    private CategoryService categoryService;
+    private ObjectMapper objectMapper;
+
+    @BeforeEach
+    void setup() {
+				objectMapper = new ObjectMapper();
+				objectMapper.registerModule(new com.fasterxml.jackson.datatype.jdk8.Jdk8Module());
+    }
 
     @Test
     void getCategoriesSuccessfully() throws Exception {
@@ -73,18 +84,15 @@ class CategoryRestControllerTest {
                 );
     }
 
-    @Test
-    void getCategoryByIdSuccessfully() throws Exception {
-        var c = new CategoryDTO(1L, "Drinks");
-        when(categoryService.getCategoryById(1L)).thenReturn(Optional.of(c));
+		@Test
+		void getCategoryByIdSuccessfully() throws Exception {
+				var c = new CategoryDTO(1L, "Drinks");
+				when(categoryService.getCategoryById(1L)).thenReturn(Optional.of(c));
 
-        mockMvc.perform(get("/category/1").contentType(MediaType.APPLICATION_JSON))
-                .andExpectAll(
-                        status().isOk(),
-                        jsonPath("$.id").value(1),
-                        jsonPath("$.name").value("Drinks")
-                );
-    }
+				mockMvc.perform(get("/category/1").contentType(MediaType.APPLICATION_JSON))
+								.andExpect(status().isOk())
+								.andExpect(content().json(objectMapper.writeValueAsString(c)));
+		}
 
     @Test
     void getCategoryByIdNotFound() throws Exception {
@@ -111,6 +119,7 @@ class CategoryRestControllerTest {
     }
 
     @Test
+    @WithMockUser(roles = {"USER"})
     void createCategoryWithoutAdminRole() throws Exception {
         mockMvc.perform(post("/category")
                         .content("{\"name\":\"Dairy\"}")
@@ -173,6 +182,7 @@ class CategoryRestControllerTest {
     }
 
     @Test
+    @WithMockUser
     void deleteCategoryWithoutAdminRole() throws Exception {
         mockMvc.perform(delete("/category/1")).andExpect(status().isForbidden());
     }

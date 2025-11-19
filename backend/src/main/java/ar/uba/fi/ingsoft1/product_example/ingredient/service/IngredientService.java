@@ -1,5 +1,6 @@
 package ar.uba.fi.ingsoft1.product_example.ingredient.service;
 
+import ar.uba.fi.ingsoft1.product_example.common.exception.CannotDeleteUsedItemException;
 import ar.uba.fi.ingsoft1.product_example.ingredient.DTO.IngredientCreateDTO;
 import ar.uba.fi.ingsoft1.product_example.ingredient.DTO.IngredientDTO;
 import ar.uba.fi.ingsoft1.product_example.ingredient.DTO.IngredientSearchDTO;
@@ -103,6 +104,9 @@ public class IngredientService {
     public Optional<IngredientDTO> deleteIngredient(Long id) {
         return ingredientRepository.findById(id)
                 .map(existing -> {
+                    if (existing.hasProducts()) {
+                        throw new CannotDeleteUsedItemException(id);
+                    }
                     ingredientRepository.delete(existing);
                     return new IngredientDTO(existing);
                 });

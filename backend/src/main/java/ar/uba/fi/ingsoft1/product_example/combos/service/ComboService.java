@@ -3,6 +3,7 @@ package ar.uba.fi.ingsoft1.product_example.combos.service;
 import ar.uba.fi.ingsoft1.product_example.common.PaginationUtils;
 import ar.uba.fi.ingsoft1.product_example.common.SearchCriteriaDTO;
 import ar.uba.fi.ingsoft1.product_example.common.exception.DuplicatedProductException;
+import ar.uba.fi.ingsoft1.product_example.common.services.ImageService;
 import ar.uba.fi.ingsoft1.product_example.combos.ComboRepository;
 import ar.uba.fi.ingsoft1.product_example.combos.DTO.*;
 import ar.uba.fi.ingsoft1.product_example.combos.domain.Combo;
@@ -27,6 +28,7 @@ public class ComboService {
     private final ComboRepository comboRepository;
     private final ProductRepository productRepository;
     private final CategoryRepository categoryRepository;
+    private final ImageService imageService;
 
     public List<ComboDTO> getCombos(ComboSearchDTO filter) {
         return comboRepository
@@ -122,6 +124,10 @@ public class ComboService {
     public Optional<ComboDTO> deleteCombo(Long id) {
         return comboRepository.findById(id)
                 .map(existing -> {
+                    // Delete associated image from Supabase if exists
+                    if (existing.getUrlImage() != null && !existing.getUrlImage().isEmpty()) {
+                        imageService.deleteImageFromUrl(existing.getUrlImage());
+                    }
                     comboRepository.delete(existing);
                     return new ComboDTO(existing);
                 });
