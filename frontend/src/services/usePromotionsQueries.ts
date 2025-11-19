@@ -4,8 +4,6 @@ import { BASE_API_URL } from '@/config/app-query-client';
 import type { PromotionPatchDTO, PromotionUpsertDTO, PromotionView } from '@/models/Promotion';
 import { decodePromotionViewList } from '@/services/decoders/promotion-view-decoder';
 import { HttpError, useAuthedFetch } from '@/services/useAuthedFetch';
-import { useHandleResponse } from './TokenContext';
-import useApi from '@/hooks/useApi';
 
 const join = (base: string, path: string) => `${(base ?? '/api').replace(/\/$/, '')}/${path.replace(/^\//, '')}`;
 const BASE = join(BASE_API_URL ?? '/api', '/promotions');
@@ -13,19 +11,12 @@ const BASE = join(BASE_API_URL ?? '/api', '/promotions');
 const isHttpError = (e: unknown): e is HttpError => typeof (e as HttpError)?.status === 'number';
 
 export function usePromotionsList(at?: string) {
-  const handleResponse = useHandleResponse();
-  const { callApi } = useApi();
-
-
-  return useQuery<PromotionView[]>({
+  const { doFetchJSON } = useAuthedFetch();
+  return useQuery({
     queryKey: ['promotions', 'list', { at }],
-    queryFn: async (): Promise<PromotionView[]> => {
-      const response = await callApi({
-        method: 'GET',
-        endpoint: `${BASE}`,
-        queryParams: at ? { at: encodeURIComponent(at) } : undefined,
-      });
-      return handleResponse(response, (json: unknown) => decodePromotionViewList(json));
+    queryFn: async () => {
+      const raw = await doFetchJSON<unknown>(at ? `${BASE}?at=${encodeURIComponent(at)}` : BASE);
+      return decodePromotionViewList(raw);
     },
     staleTime: 30_000,
     retry: (count, err: unknown) => isHttpError(err) && err.status >= 500 && count < 2,

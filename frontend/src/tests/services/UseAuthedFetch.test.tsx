@@ -1,3 +1,4 @@
+/* eslint-disable no-unused-vars */
 import { renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -15,10 +16,24 @@ type MockResponse = Partial<Response> & {
   status: number;
   json?: () => Promise<unknown>;
   text?: () => Promise<string>;
+  clone?: () => Response;
 };
 
+function makeMockResponse(partial: Partial<MockResponse>): MockResponse {
+  const resp: MockResponse = {
+    ok: partial.ok ?? true,
+    status: partial.status ?? 200,
+    json: partial.json ?? vi.fn().mockResolvedValue(null),
+    text: partial.text ?? vi.fn().mockResolvedValue(''),
+    clone: partial.clone ?? (() => resp as unknown as Response),
+    ...partial,
+  };
+  resp.clone = partial.clone ?? (() => resp as unknown as Response);
+  return resp;
+}
+
 describe('HttpError', () => {
-  it('debe crear un error con status y body', () => {
+  it('should create an error with status and body', () => {
     const error = new HttpError(404, 'Not Found');
 
     expect(error).toBeInstanceOf(Error);
@@ -27,7 +42,7 @@ describe('HttpError', () => {
     expect(error.message).toBe('HTTP 404');
   });
 
-  it('debe crear un error sin body', () => {
+  it('should create an error without body', () => {
     const error = new HttpError(500);
 
     expect(error.status).toBe(500);
@@ -43,9 +58,8 @@ describe('useAuthedFetch', () => {
   beforeEach(() => {
     vi.mocked(useAccessTokenGetter).mockReturnValue(mockGetAccessToken);
     vi.mocked(useHandleResponse).mockReturnValue(mockHandleResponse);
-    global.fetch = mockFetch;
+    global.fetch = mockFetch as unknown as typeof global.fetch;
 
-    // Reset mocks
     mockGetAccessToken.mockReset();
     mockHandleResponse.mockReset();
     mockFetch.mockReset();
@@ -56,19 +70,19 @@ describe('useAuthedFetch', () => {
   });
 
   describe('doFetchJSON', () => {
-    it('debe realizar un fetch exitoso con token', async () => {
+    it('should perform a successful fetch with token', async () => {
       const mockToken = 'test-token-123';
       const mockData = { id: 1, name: 'Test' };
-      const mockResponse: MockResponse = {
+      const mockResponse = makeMockResponse({
         ok: true,
         status: 200,
         json: vi.fn().mockResolvedValue(mockData),
         text: vi.fn().mockResolvedValue(''),
-      };
+      });
 
       mockGetAccessToken.mockResolvedValue(mockToken);
-      mockFetch.mockResolvedValue(mockResponse);
-      mockHandleResponse.mockImplementation((res, callback) => callback(mockData));
+      mockFetch.mockResolvedValue(mockResponse as unknown as Response);
+      mockHandleResponse.mockImplementation((_res, callback) => callback(mockData));
 
       const { result } = renderHook(() => useAuthedFetch());
       const data = await result.current.doFetchJSON('/api/test');
@@ -83,18 +97,18 @@ describe('useAuthedFetch', () => {
       expect(data).toEqual(mockData);
     });
 
-    it('debe incluir headers personalizados', async () => {
+    it('should include custom headers', async () => {
       const mockToken = 'test-token';
       const mockData = { success: true };
-      const mockResponse: MockResponse = {
+      const mockResponse = makeMockResponse({
         ok: true,
         status: 200,
         json: vi.fn().mockResolvedValue(mockData),
-      };
+      });
 
       mockGetAccessToken.mockResolvedValue(mockToken);
-      mockFetch.mockResolvedValue(mockResponse);
-      mockHandleResponse.mockImplementation((res, callback) => callback(mockData));
+      mockFetch.mockResolvedValue(mockResponse as unknown as Response);
+      mockHandleResponse.mockImplementation((_res, callback) => callback(mockData));
 
       const { result } = renderHook(() => useAuthedFetch());
       await result.current.doFetchJSON('/api/test', {
@@ -112,19 +126,19 @@ describe('useAuthedFetch', () => {
       });
     });
 
-    it('debe incluir opciones de RequestInit (method, body, etc)', async () => {
+    it('should include RequestInit options (method, body, etc)', async () => {
       const mockToken = 'test-token';
       const mockData = { created: true };
-      const mockResponse: MockResponse = {
+      const mockResponse = makeMockResponse({
         ok: true,
         status: 200,
         json: vi.fn().mockResolvedValue(mockData),
-      };
+      });
       const requestBody = { name: 'New Item' };
 
       mockGetAccessToken.mockResolvedValue(mockToken);
-      mockFetch.mockResolvedValue(mockResponse);
-      mockHandleResponse.mockImplementation((res, callback) => callback(mockData));
+      mockFetch.mockResolvedValue(mockResponse as unknown as Response);
+      mockHandleResponse.mockImplementation((_res, callback) => callback(mockData));
 
       const { result } = renderHook(() => useAuthedFetch());
       await result.current.doFetchJSON('/api/test', {
@@ -142,16 +156,16 @@ describe('useAuthedFetch', () => {
       });
     });
 
-    it('debe lanzar HttpError cuando handleResponse falla sin ser refresh', async () => {
+    it('should throw HttpError when handleResponse fails without being a refresh', async () => {
       const mockToken = 'test-token';
-      const mockResponse: MockResponse = {
+      const mockResponse = makeMockResponse({
         ok: false,
         status: 404,
         text: vi.fn().mockResolvedValue('Not Found'),
-      };
+      });
 
       mockGetAccessToken.mockResolvedValue(mockToken);
-      mockFetch.mockResolvedValue(mockResponse);
+      mockFetch.mockResolvedValue(mockResponse as unknown as Response);
       mockHandleResponse.mockRejectedValue(new Error('Some other error'));
 
       const { result } = renderHook(() => useAuthedFetch());
@@ -163,26 +177,28 @@ describe('useAuthedFetch', () => {
       });
     });
 
-    it('debe reintentar con nuevo token cuando handleResponse señala refresh', async () => {
+    it('should retry with new token when handleResponse signals refresh', async () => {
       const mockToken1 = 'old-token';
       const mockToken2 = 'new-token';
       const mockData = { id: 1, refreshed: true };
 
-      const mockResponse1: MockResponse = {
+      const mockResponse1 = makeMockResponse({
         ok: false,
         status: 401,
         text: vi.fn().mockResolvedValue('Unauthorized'),
-      };
+      });
 
-      const mockResponse2: MockResponse = {
+      const mockResponse2 = makeMockResponse({
         ok: true,
         status: 200,
         json: vi.fn().mockResolvedValue(mockData),
-      };
+      });
 
       mockGetAccessToken.mockResolvedValueOnce(mockToken1).mockResolvedValueOnce(mockToken2);
 
-      mockFetch.mockResolvedValueOnce(mockResponse1).mockResolvedValueOnce(mockResponse2);
+      mockFetch
+        .mockResolvedValueOnce(mockResponse1 as unknown as Response)
+        .mockResolvedValueOnce(mockResponse2 as unknown as Response);
 
       mockHandleResponse.mockRejectedValueOnce(new Error('Attempting token refresh'));
 
@@ -192,7 +208,6 @@ describe('useAuthedFetch', () => {
       expect(mockGetAccessToken).toHaveBeenCalledTimes(2);
       expect(mockFetch).toHaveBeenCalledTimes(2);
 
-      // Primera llamada con token viejo
       expect(mockFetch).toHaveBeenNthCalledWith(1, '/api/test', {
         headers: {
           'Content-Type': 'application/json',
@@ -200,7 +215,6 @@ describe('useAuthedFetch', () => {
         },
       });
 
-      // Segunda llamada con token nuevo
       expect(mockFetch).toHaveBeenNthCalledWith(2, '/api/test', {
         headers: {
           'Content-Type': 'application/json',
@@ -211,47 +225,48 @@ describe('useAuthedFetch', () => {
       expect(data).toEqual(mockData);
     });
 
-    it('debe lanzar HttpError cuando el retry también falla', async () => {
+    it('should throw HttpError when the retry also fails', async () => {
       const mockToken1 = 'old-token';
       const mockToken2 = 'new-token';
 
-      const mockResponse1: MockResponse = {
+      const mockResponse1 = makeMockResponse({
         ok: false,
         status: 401,
         text: vi.fn().mockResolvedValue('Unauthorized'),
-      };
+      });
 
-      const mockResponse2: MockResponse = {
+      const mockResponse2 = makeMockResponse({
         ok: false,
         status: 403,
         text: vi.fn().mockResolvedValue('Forbidden'),
-      };
+      });
 
       mockGetAccessToken.mockResolvedValueOnce(mockToken1).mockResolvedValueOnce(mockToken2);
 
-      mockFetch.mockResolvedValueOnce(mockResponse1).mockResolvedValueOnce(mockResponse2);
+      mockFetch
+        .mockResolvedValueOnce(mockResponse1 as unknown as Response)
+        .mockResolvedValueOnce(mockResponse2 as unknown as Response);
 
       mockHandleResponse.mockRejectedValueOnce(new Error('Attempting token refresh'));
 
       const { result } = renderHook(() => useAuthedFetch());
 
-      const error = await result.current.doFetchJSON('/api/test').catch((e) => e);
-
+      const error: any = await result.current.doFetchJSON('/api/test').catch((e) => e);
       expect(error).toBeInstanceOf(HttpError);
       expect(error.status).toBe(403);
       expect(error.body).toBe('Forbidden');
     });
 
-    it('debe manejar error cuando response.text() falla', async () => {
+    it('should handle error when response.text() fails', async () => {
       const mockToken = 'test-token';
-      const mockResponse: MockResponse = {
+      const mockResponse = makeMockResponse({
         ok: false,
         status: 500,
         text: vi.fn().mockRejectedValue(new Error('Cannot read body')),
-      };
+      });
 
       mockGetAccessToken.mockResolvedValue(mockToken);
-      mockFetch.mockResolvedValue(mockResponse);
+      mockFetch.mockResolvedValue(mockResponse as unknown as Response);
       mockHandleResponse.mockRejectedValue(new Error('Server Error'));
 
       const { result } = renderHook(() => useAuthedFetch());
@@ -262,17 +277,17 @@ describe('useAuthedFetch', () => {
       });
     });
 
-    it('debe manejar respuestas vacías correctamente', async () => {
+    it('should handle empty responses correctly', async () => {
       const mockToken = 'test-token';
-      const mockResponse: MockResponse = {
+      const mockResponse = makeMockResponse({
         ok: true,
         status: 200,
         json: vi.fn().mockResolvedValue(null),
-      };
+      });
 
       mockGetAccessToken.mockResolvedValue(mockToken);
-      mockFetch.mockResolvedValue(mockResponse);
-      mockHandleResponse.mockImplementation((res, callback) => callback(null));
+      mockFetch.mockResolvedValue(mockResponse as unknown as Response);
+      mockHandleResponse.mockImplementation((_res, callback) => callback(null));
 
       const { result } = renderHook(() => useAuthedFetch());
       const data = await result.current.doFetchJSON('/api/test');
@@ -280,7 +295,7 @@ describe('useAuthedFetch', () => {
       expect(data).toBeNull();
     });
 
-    it('debe tipar correctamente la respuesta genérica', async () => {
+    it('should type the generic response correctly', async () => {
       interface TestData {
         id: number;
         name: string;
@@ -288,15 +303,15 @@ describe('useAuthedFetch', () => {
 
       const mockToken = 'test-token';
       const mockData: TestData = { id: 1, name: 'Test' };
-      const mockResponse: MockResponse = {
+      const mockResponse = makeMockResponse({
         ok: true,
         status: 200,
         json: vi.fn().mockResolvedValue(mockData),
-      };
+      });
 
       mockGetAccessToken.mockResolvedValue(mockToken);
-      mockFetch.mockResolvedValue(mockResponse);
-      mockHandleResponse.mockImplementation((res, callback) => callback(mockData));
+      mockFetch.mockResolvedValue(mockResponse as unknown as Response);
+      mockHandleResponse.mockImplementation((_res, callback) => callback(mockData));
 
       const { result } = renderHook(() => useAuthedFetch());
       const data = await result.current.doFetchJSON<TestData>('/api/test');
