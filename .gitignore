@@ -21,7 +21,6 @@ dist/
 ./idea
 
 # docs
-/docs/**/*.png
 /docs/**/*.jpg
 /docs/**/*.jpeg
 /docs/**/*.pdf

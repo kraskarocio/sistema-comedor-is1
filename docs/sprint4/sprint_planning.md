@@ -48,18 +48,6 @@
 
 --- 
 
-## Data Models (source of truth for BE & FE)
-
-* **Ingredient**: `{ id (pk), name (unique), description, stock:int ≥ 0 }`
-* **Product**: `{ id, name, description, image_url, price:decimal ≥ 0, items:[{ ingredient_id, qty:int ≥1 }] }`
-
-  * **Stock (computed):** `min( floor(ingredient.stock / qty) for each item )`. Not editable in UI.
-* **Combo**: `{ id, name, description, image_url, price:decimal ≥ 0, items:[{ product_id, qty:int ≥1 }] }`
-
-  * **Stock (computed):** `min( floor(product.stock / qty) for each item )`. Not editable in UI.
-
----
-
 ## API Surface (high-level)
 
 **1) `GET order/:id`**
