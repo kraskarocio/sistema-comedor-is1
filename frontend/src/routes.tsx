@@ -29,9 +29,14 @@ import { ProductCreateAdminScreen } from './screens/admin/ProductCreateAdminScre
 import PromotionRoutes from './screens/admin/PromotionRoutes';
 import { MainEmployeeScreen } from './screens/employee/MainEmployeeScreen';
 import { CartScreen } from './screens/user/CartScreen';
+<<<<<<< HEAD
 import { CashPaymentScreen } from './screens/user/CashPaymentScreen';
 import { PaymentMethodScreen } from './screens/user/PaymentMethodScreen';
 import { TransferPaymentScreen } from './screens/user/TransferPaymentScreen';
+=======
+import { ForgotPasswordScreen } from '@/screens/ForgotPasswordScreen.tsx';
+import { ResetPasswordScreen } from '@/screens/ResetPasswordScreen.tsx';
+>>>>>>> 9-forgotPasswordScreen
 
 export interface RouteConfig {
   path: string;
@@ -55,6 +60,8 @@ export const ROUTES: Routes = {
     { path: '/creditCard', component: <CashPaymentScreen /> },
     { path: '/signup', component: <SignupScreen /> },
     { path: '/login', component: <LoginScreen /> },
+    { path: '/forgot-password', component: <ForgotPasswordScreen /> },
+    { path: '/reset', component: <ResetPasswordScreen /> },
     { path: '*', redirectIfNotAllowed: '/login' },
   ],
   REFRESHING: [

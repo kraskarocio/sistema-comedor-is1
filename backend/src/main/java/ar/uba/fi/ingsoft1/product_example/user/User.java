@@ -9,6 +9,7 @@ import lombok.NoArgsConstructor;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
+import java.util.function.Function;
 
 import java.util.Collection;
 import java.util.List;
@@ -105,6 +106,10 @@ public class User implements UserDetails, UserCredentials {
 
     public boolean isEmployee() {
         return "ROLE_EMPLOYEE".equals(this.role);
+    }
+
+    public void newPassword(String newPassword) {
+        this.password = newPassword;
     }
 
     @Override

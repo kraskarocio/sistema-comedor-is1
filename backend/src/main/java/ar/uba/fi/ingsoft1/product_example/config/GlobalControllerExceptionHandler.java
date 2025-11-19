@@ -246,15 +246,6 @@ public class GlobalControllerExceptionHandler {
     }
 
     @ExceptionHandler(CannotDeleteUsedItemException.class)
-    @ApiResponse(
-        responseCode = "409", 
-        description = "Cannot delete used item error", 
-        content = @Content( 
-            mediaType = "text/plain",
-            schema = @Schema(implementation = String.class, 
-            example = "Cannot delete item with id '60' because it is in use")
-        )
-    )
     public ProblemDetail handleCannotDeleteUsedItem(CannotDeleteUsedItemException ex, HttpServletRequest req){
         ProblemDetail pd = ProblemDetail.forStatus(HttpStatus.CONFLICT);
         pd.setTitle("Cannot delete item");

@@ -29,3 +29,4 @@ dist/
 package-lock.json
 
 docs/informe/out
+.env
