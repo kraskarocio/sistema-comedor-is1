@@ -37,13 +37,13 @@ class IngredientRestControllerTest {
     @Test
     @WithMockUser(roles = {"ADMIN"})
     void getExistingIngredientById() throws Exception {
-        var dto = new IngredientDTO(1L, "Tomate", 50);
+        var dto = new IngredientDTO(1L, "Tomato", 50);
         when(ingredientService.getIngredientById(1L)).thenReturn(Optional.of(dto));
 
         mockMvc.perform(get("/ingredients/1").contentType(MediaType.APPLICATION_JSON))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(1))
-                .andExpect(jsonPath("$.name").value("Tomate"))
+                .andExpect(jsonPath("$.name").value("Tomato"))
                 .andExpect(jsonPath("$.stock").value(50));
     }
 
@@ -65,8 +65,8 @@ class IngredientRestControllerTest {
     @Test
     @WithMockUser(roles = {"ADMIN"})
     void getAllIngredients() throws Exception {
-        var i1 = new IngredientDTO(1L, "Tomate", 50);
-        var i2 = new IngredientDTO(2L, "Lechuga", 30);
+        var i1 = new IngredientDTO(1L, "Tomato", 50);
+        var i2 = new IngredientDTO(2L, "Lettuce", 30);
         when(ingredientService.getIngredients(any(IngredientSearchDTO.class))).thenReturn(List.of(i1, i2));
 
         mockMvc.perform(get("/ingredients").contentType(MediaType.APPLICATION_JSON))
@@ -74,8 +74,8 @@ class IngredientRestControllerTest {
                         status().isOk(),
                         jsonPath("$").isArray(),
                         jsonPath("$.length()").value(2),
-                        jsonPath("$[0].name").value("Tomate"),
-                        jsonPath("$[1].name").value("Lechuga")
+                        jsonPath("$[0].name").value("Tomato"),
+                        jsonPath("$[1].name").value("Lettuce")
                 );
     }
 
@@ -88,18 +88,18 @@ class IngredientRestControllerTest {
     @Test
     @WithMockUser(roles = {"ADMIN"})
     void createIngredientSuccessfully() throws Exception {
-        var result = new IngredientDTO(1L, "Tomate", 50);
+        var result = new IngredientDTO(1L, "Tomato", 50);
         when(ingredientService.createIngredient(any(IngredientCreateDTO.class))).thenReturn(result);
 
         mockMvc.perform(post("/ingredients")
                         .content("""
-                            {"name":"Tomate","stock":50}
+                            {"name":"Tomato","stock":50}
                         """)
                         .contentType(MediaType.APPLICATION_JSON))
                 .andExpectAll(
                         status().isCreated(),
                         jsonPath("$.id").value(1),
-                        jsonPath("$.name").value("Tomate"),
+                        jsonPath("$.name").value("Tomato"),
                         jsonPath("$.stock").value(50)
                 );
     }
@@ -109,7 +109,7 @@ class IngredientRestControllerTest {
     void createIngredientWithRegularUser() throws Exception {
         mockMvc.perform(post("/ingredients")
                         .content("""
-                            {"name":"Tomate","stock":50}
+                            {"name":"Tomato","stock":50}
                         """)
                         .contentType(MediaType.APPLICATION_JSON))
                 .andExpect(status().isForbidden());
@@ -119,7 +119,7 @@ class IngredientRestControllerTest {
     void createIngredientWithoutAuthentication() throws Exception {
         mockMvc.perform(post("/ingredients")
                         .content("""
-                            {"name":"Tomate","stock":50}
+                            {"name":"Tomato","stock":50}
                         """)
                         .contentType(MediaType.APPLICATION_JSON))
                 .andExpect(status().isForbidden());
@@ -128,19 +128,19 @@ class IngredientRestControllerTest {
     @Test
     @WithMockUser(roles = {"ADMIN"})
     void updateIngredientSuccessfully() throws Exception {
-        var updated = new IngredientDTO(1L, "Tomate Cherry", 60);
+        var updated = new IngredientDTO(1L, "Cherry Tomato", 60);
         when(ingredientService.updateIngredient(any(Long.class), any(IngredientUpdateDTO.class)))
                 .thenReturn(Optional.of(updated));
 
         mockMvc.perform(patch("/ingredients/1")
                         .content("""
-                            {"name":"Tomate Cherry","stock":60}
+                            {"name":"Cherry Tomato","stock":60}
                         """)
                         .contentType(MediaType.APPLICATION_JSON))
                 .andExpectAll(
                         status().isOk(),
                         jsonPath("$.id").value(1),
-                        jsonPath("$.name").value("Tomate Cherry"),
+                        jsonPath("$.name").value("Cherry Tomato"),
                         jsonPath("$.stock").value(60)
                 );
     }
@@ -152,7 +152,7 @@ class IngredientRestControllerTest {
                 .thenReturn(Optional.empty());
 
         mockMvc.perform(patch("/ingredients/999")
-                        .content("{\"name\":\"Pepino\"}")
+                        .content("{\"name\":\"Cucumber\"}")
                         .contentType(MediaType.APPLICATION_JSON))
                 .andExpect(status().isNotFound());
     }
@@ -161,7 +161,7 @@ class IngredientRestControllerTest {
     @WithMockUser
     void updateIngredientWithRegularUser() throws Exception {
         mockMvc.perform(patch("/ingredients/1")
-                        .content("{\"name\":\"Pepino\"}")
+                        .content("{\"name\":\"Cucumber\"}")
                         .contentType(MediaType.APPLICATION_JSON))
                 .andExpect(status().isForbidden());
     }
@@ -169,7 +169,7 @@ class IngredientRestControllerTest {
     @Test
     void updateIngredientWithoutAuthentication() throws Exception {
         mockMvc.perform(patch("/ingredients/1")
-                        .content("{\"name\":\"Pepino\"}")
+                        .content("{\"name\":\"Cucumber\"}")
                         .contentType(MediaType.APPLICATION_JSON))
                 .andExpect(status().isForbidden());
     }
@@ -177,7 +177,7 @@ class IngredientRestControllerTest {
     @Test
     @WithMockUser(roles = {"ADMIN"})
     void deleteIngredientSuccessfully() throws Exception {
-        var dto = new IngredientDTO(1L, "Tomate", 50);
+        var dto = new IngredientDTO(1L, "Tomato", 50);
         when(ingredientService.deleteIngredient(1L)).thenReturn(Optional.of(dto));
 
         mockMvc.perform(delete("/ingredients/1"))
@@ -218,8 +218,8 @@ class IngredientRestControllerTest {
     @Test
     @WithMockUser(roles = {"ADMIN"})
     void getIngredientsPaginated() throws Exception {
-        var i1 = new IngredientDTO(1L, "Tomate", 50);
-        var i2 = new IngredientDTO(2L, "Lechuga", 30);
+        var i1 = new IngredientDTO(1L, "Tomato", 50);
+        var i2 = new IngredientDTO(2L, "Lettuce", 30);
         Page<IngredientDTO> page = new PageImpl<>(List.of(i1, i2));
 
         when(ingredientService.getIngredientsPaginated(anyInt(), anyInt(), anyString(), anyString(), any()))
@@ -235,8 +235,8 @@ class IngredientRestControllerTest {
                         status().isOk(),
                         jsonPath("$.content").isArray(),
                         jsonPath("$.content.length()").value(2),
-                        jsonPath("$.content[0].name").value("Tomate"),
-                        jsonPath("$.content[1].name").value("Lechuga")
+                        jsonPath("$.content[0].name").value("Tomato"),
+                        jsonPath("$.content[1].name").value("Lettuce")
                 );
     }
 

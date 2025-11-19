@@ -54,6 +54,7 @@ export function CreditCardFormScreen() {
           setLocation('/orders');
         }, 2000); */
       } catch (error) {
+        console.log("Payment processing error:", error);
         setShowErrorModal(true);
       }
     },

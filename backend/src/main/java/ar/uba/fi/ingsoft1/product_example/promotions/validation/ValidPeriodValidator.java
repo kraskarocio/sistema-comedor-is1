@@ -3,7 +3,6 @@ package ar.uba.fi.ingsoft1.product_example.promotions.validation;
 import jakarta.validation.ConstraintValidator;
 import jakarta.validation.ConstraintValidatorContext;
 
-import java.lang.reflect.Method;
 import java.time.OffsetDateTime;
 
 public class ValidPeriodValidator implements ConstraintValidator<ValidPeriod, Object> {

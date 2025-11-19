@@ -41,7 +41,7 @@ class ProductRestControllerTest {
     @WithMockUser
     void getExistingProductById() throws Exception {
         var dto = new ProductDTO(
-                1L, "Coca Cola", "Lata 330ml", "http://example.com/cocacola",
+                1L, "Coca Cola", "Can 330ml", "http://example.com/cocacola",
                 150.0, List.of(), 10, List.of()
         );
         Mockito.when(productService.getProductById(1L)).thenReturn(Optional.of(dto));
@@ -50,7 +50,7 @@ class ProductRestControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(1))
                 .andExpect(jsonPath("$.name").value("Coca Cola"))
-                .andExpect(jsonPath("$.description").value("Lata 330ml"))
+                .andExpect(jsonPath("$.description").value("Can 330ml"))
                 .andExpect(jsonPath("$.urlImage").value("http://example.com/cocacola"))
                 .andExpect(jsonPath("$.price").value(150.0))
                 .andExpect(jsonPath("$.maxStockPossible").value(10))
@@ -71,8 +71,8 @@ class ProductRestControllerTest {
     @Test
     @WithMockUser
     void getAllProducts() throws Exception {
-        var product1 = new ProductDTO(1L, "Coca Cola", "Lata 330ml", "url1", 150.0, List.of(), 10, List.of());
-        var product2 = new ProductDTO(2L, "Doritos", "Sabor Queso", "url2", 250.0, List.of(), 5, List.of());
+        var product1 = new ProductDTO(1L, "Coca Cola", "Can 330ml", "url1", 150.0, List.of(), 10, List.of());
+        var product2 = new ProductDTO(2L, "Doritos", "Cheese Flavor", "url2", 250.0, List.of(), 5, List.of());
 
         when(productService.getProducts(any(ProductSearchDTO.class))).thenReturn(List.of(product1, product2));
 
@@ -95,14 +95,14 @@ class ProductRestControllerTest {
     @WithMockUser(roles = {"ADMIN"})
     void createProductSuccessfully() throws Exception {
         var resultProduct = new ProductDTO(
-                1L, "Papas Lays", "Sabor Original", "http://example.com/papaslays",
+                1L, "Lays Chips", "Original Flavor", "http://example.com/papaslays",
                 200.0, List.of(), 8, List.of()
         );
         when(productService.createProduct(any(ProductCreateDTO.class))).thenReturn(resultProduct);
 
         mockMvc.perform(post("/products")
                         .content("""
-                    {"name":"Papas Lays","description":"Sabor Original","urlImage":"http://example.com/papaslays","price":200.0,"ingredients":[],"categoryIds":[]}
+                    {"name":"Lays Chips","description":"Original Flavor","urlImage":"http://example.com/papaslays","price":200.0,"ingredients":[],"categoryIds":[]}
                     """)
                         .contentType(MediaType.APPLICATION_JSON))
                 .andExpectAll(
@@ -121,7 +121,7 @@ class ProductRestControllerTest {
     void createProductWithRegularUser() throws Exception {
         mockMvc.perform(post("/products")
                         .content("""
-                    {"name":"Papas Lays","description":"Sabor Original","urlImage":"http://example.com/papaslays","price":200.0,"ingredients":[],"categoryIds":[]}
+                    {"name":"Lays Chips","description":"Original Flavor","urlImage":"http://example.com/papaslays","price":200.0,"ingredients":[],"categoryIds":[]}
                     """)
                         .contentType(MediaType.APPLICATION_JSON))
                 .andExpect(status().isForbidden());
@@ -150,7 +150,7 @@ class ProductRestControllerTest {
     void updateProductSuccessfully() throws Exception {
         final long id = 1;
         var updatedProduct = new ProductDTO(
-                id, "Coca Cola Zero", "Lata 330ml sin azúcar", "http://example.com/cocacolazero",
+                id, "Coca Cola Zero", "Can 330ml sugar-free", "http://example.com/cocacolazero",
                 160.0, List.of(), 12, List.of()
         );
         when(productService.updateProduct(any(Long.class), any(ProductUpdateDTO.class)))
@@ -158,14 +158,14 @@ class ProductRestControllerTest {
 
         mockMvc.perform(patch("/products/" + id)
                         .content("""
-                    {"name":"Coca Cola Zero","description":"Lata 330ml sin azúcar","urlImage":"http://example.com/cocacolazero","price":160.0,"ingredients":[],"categoryIds":[]}
+                    {"name":"Coca Cola Zero","description":"Can 330ml sugar-free","urlImage":"http://example.com/cocacolazero","price":160.0,"ingredients":[],"categoryIds":[]}
                     """)
                         .contentType(MediaType.APPLICATION_JSON))
                 .andExpectAll(
                         status().isOk(),
                         jsonPath("$.id").value(id),
                         jsonPath("$.name").value("Coca Cola Zero"),
-                        jsonPath("$.description").value("Lata 330ml sin azúcar"),
+                        jsonPath("$.description").value("Can 330ml sugar-free"),
                         jsonPath("$.urlImage").value("http://example.com/cocacolazero"),
                         jsonPath("$.price").value(160.0),
                         jsonPath("$.maxStockPossible").value(12),
@@ -203,7 +203,7 @@ class ProductRestControllerTest {
         ProductDTO dummyProduct = new ProductDTO(
                 id,
                 "Doritos",
-                "Sabor Queso",
+                "Cheese Flavor",
                 "image_url",
                 250.0,
                 List.of(),
@@ -236,9 +236,9 @@ class ProductRestControllerTest {
     @Test
     @WithMockUser
     void getProductsWithNameFilter() throws Exception {
-        var product1 = new ProductDTO(1L, "Coca Cola", "Lata 330ml", "url1", 150.0, List.of(), 10, List.of());
-        var product2 = new ProductDTO(2L, "Doritos", "Sabor Queso", "url2", 250.0, List.of(), 5, List.of());
-        var product3 = new ProductDTO(3L, "Papas Lays", "Sabor Original", "url3", 200.0, List.of(), 8, List.of());
+        var product1 = new ProductDTO(1L, "Coca Cola", "Can 330ml", "url1", 150.0, List.of(), 10, List.of());
+        var product2 = new ProductDTO(2L, "Doritos", "Cheese Flavor", "url2", 250.0, List.of(), 5, List.of());
+        var product3 = new ProductDTO(3L, "Lays Chips", "Original Flavor", "url3", 200.0, List.of(), 8, List.of());
 
         when(productService.getProducts(any(ProductSearchDTO.class)))
                 .thenReturn(List.of(product1, product2, product3));
@@ -252,7 +252,7 @@ class ProductRestControllerTest {
                         jsonPath("$.length()").value(3),
                         jsonPath("$[0].name").value("Coca Cola"),
                         jsonPath("$[1].name").value("Doritos"),
-                        jsonPath("$[2].name").value("Papas Lays"),
+                        jsonPath("$[2].name").value("Lays Chips"),
                         jsonPath("$[0].maxStockPossible").value(10),
                         jsonPath("$[1].maxStockPossible").value(5),
                         jsonPath("$[2].maxStockPossible").value(8)
@@ -271,7 +271,7 @@ class ProductRestControllerTest {
     void createProductWithoutAuthentication() throws Exception {
         mockMvc.perform(post("/products")
                         .content("""
-                    {"name":"Coca Cola","description":"Lata 330ml","urlImage":"http://example.com","price":150.0,"ingredients":[],"categoryIds":[]}
+                    {"name":"Coca Cola","description":"Can 330ml","urlImage":"http://example.com","price":150.0,"ingredients":[],"categoryIds":[]}
                     """)
                         .contentType(MediaType.APPLICATION_JSON))
                 .andExpect(status().isForbidden());

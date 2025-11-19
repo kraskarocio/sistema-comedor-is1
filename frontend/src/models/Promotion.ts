@@ -8,15 +8,10 @@ export interface PromotionView {
   priority: number;
   active: boolean;
   combiningMode: CombiningMode;
-  /** ISO8601 or null */
   startAt: string | null;
-  /** ISO8601 or null */
   endAt: string | null;
-  /** optional remote image; backend allows http/https URL */
   urlImage: string | null;
-  /** TYPED (polymorphic) expression */
   when: WhenNode;
-  /** TYPED (polymorphic) action */
   action: ActionNode;
 }
 

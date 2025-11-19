@@ -31,7 +31,6 @@ export function useAllEmployees(): UseQueryResult<Employee[]> {
         },
       });
 
-      console.log('response', response);
       return handleResponse(response, (json) => EmployeeSchema.array().parse(json));
     },
   });
