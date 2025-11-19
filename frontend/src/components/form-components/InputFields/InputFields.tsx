@@ -163,8 +163,8 @@ export const ImageField = ({ label, testId, fallbackIcon, screen }: FieldImagePr
 
         // Upload to Supabase
         setIsUploading(true);
-        const imageUrl = await uploadImage(file);
-        field.handleChange(imageUrl);
+        const result = await uploadImage(file);
+        field.handleChange(result.url);
       } catch (error) {
         console.error('Error uploading image:', error);
         // Keep the preview but don't set the field value if upload fails
