@@ -29,8 +29,7 @@ public class OrderRestController {
     @Operation(summary = "Create a new order")
     public ResponseEntity<OrderResponseDTO> createOrder(
             @AuthenticationPrincipal JwtUserDetails principal,
-            @RequestBody OrderRequestDTO orderRequestDTO
-    ) {
+            @RequestBody OrderRequestDTO orderRequestDTO) {
         Order createdOrder = orderService.createOrder(principal, orderRequestDTO);
         return ResponseEntity.status(201).body(orderService.toOrderResponseDTO(createdOrder));
     }
@@ -45,8 +44,7 @@ public class OrderRestController {
     @Operation(summary = "Get paginated orders (admin only)")
     public ResponseEntity<Page<OrderResponseDTO>> getOrdersPaginated(
             @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "10") int size
-    ) {
+            @RequestParam(defaultValue = "10") int size) {
         return ResponseEntity.ok(orderService.getOrdersPaginated(page, size));
     }
 
@@ -62,8 +60,7 @@ public class OrderRestController {
             @AuthenticationPrincipal JwtUserDetails principal,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size,
-            @RequestParam(defaultValue = "asc") String sortDir
-    ) {
+            @RequestParam(defaultValue = "asc") String sortDir) {
         return ResponseEntity.ok(orderService.getOrdersByUserPageable(principal, page, size, sortDir));
     }
 
@@ -72,8 +69,7 @@ public class OrderRestController {
     @Operation(summary = "Get user's order by ID")
     public ResponseEntity<OrderResponseDTO> getUserOrderById(
             @AuthenticationPrincipal JwtUserDetails principal,
-            @PathVariable Long id
-    ) {
+            @PathVariable Long id) {
         Order order = orderService.getUsersOrderById(principal, id);
         return ResponseEntity.ok(orderService.toOrderResponseDTO(order));
     }
@@ -83,8 +79,7 @@ public class OrderRestController {
     @Operation(summary = "Cancel user's order")
     public ResponseEntity<Void> cancelUserOrder(
             @AuthenticationPrincipal JwtUserDetails principal,
-            @PathVariable Long id
-    ) {
+            @PathVariable Long id) {
         orderService.cancelUserOrder(principal, id);
         return ResponseEntity.noContent().build();
     }

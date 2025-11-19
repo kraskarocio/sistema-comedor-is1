@@ -53,7 +53,7 @@ public class Order {
 
     @Column(nullable = false)
     private Float totalPrice;
-    
+
     @Enumerated(EnumType.STRING)
     private PaymentMethod paymentMethod;
 
@@ -74,13 +74,33 @@ public class Order {
         this.items = new ArrayList<>();
     }
 
-    public Timestamp getCreatedAt() { return createdAt; }
-    public List<OrderItem> getItems() { return items; }
-    public Long getId() { return id; }
-    public User getUser() { return user; }
-    public OrderStatus getStatus() { return status; }
-    public OrderState getState() { return state; }
-    public void setUser(User user) { this.user = user; }
+    public Timestamp getCreatedAt() {
+        return createdAt;
+    }
+
+    public List<OrderItem> getItems() {
+        return items;
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public User getUser() {
+        return user;
+    }
+
+    public OrderStatus getStatus() {
+        return status;
+    }
+
+    public OrderState getState() {
+        return state;
+    }
+
+    public void setUser(User user) {
+        this.user = user;
+    }
 
     public void addItem(OrderItem item) {
         this.items.add(item);
@@ -92,6 +112,11 @@ public class Order {
         this.status = state.getStatus();
     }
 
-    public void nextState() { this.state.next(this); }
-    public void cancel() { this.state.cancel(this); }
+    public void nextState() {
+        this.state.next(this);
+    }
+
+    public void cancel() {
+        this.state.cancel(this);
+    }
 }

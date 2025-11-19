@@ -18,19 +18,55 @@ import {
   useTheme,
 } from '@mui/material';
 import { useLocation } from 'wouter';
+import { useEffect } from 'react';
 
 import { useCart } from '@/contexts/CartContext';
 import { CommonClientLayout } from '@/layouts/CommonClientLayout/CommonClientLayout';
+import { OrderItemRequestDTO } from '@/models/Order';
+import type { CartPricingRequestDTO } from '@/models/PromotionPricing';
+import { useOrderCreate } from '@/services/OrderServices';
+import { useCartPricingMutation } from '@/services/usePromotionsPricing';
 import { formatPrice } from '@/utils/formatter';
 
 export function CartScreen() {
   const { cartItems, removeFromCart, updateQuantity } = useCart();
   const theme = useTheme();
-  const [, navigate] = useLocation();
-  const subtotal = cartItems.reduce((acc, item) => acc + item.price * item.quantity, 0);
-  const total = cartItems.reduce((acc, item) => acc + item.price * item.quantity * (1 - (item?.discount || 0)), 0);
+
+  // --- backend cart pricing -------------------------------------------
+  const { mutate: priceCart, data: cartPricing, isPending: isPricing, reset: resetPricing } = useCartPricingMutation();
+
+  const fallbackSubtotal = cartItems.reduce((acc, item) => acc + item.price * item.quantity, 0);
+  // For fallback, we keep total = subtotal (no promos applied locally)
+  const fallbackTotal = fallbackSubtotal;
+
+  const subtotal = cartPricing ? cartPricing.subtotalCents : fallbackSubtotal;
+  const total = cartPricing ? cartPricing.totalCents : fallbackTotal;
+  const discount = cartPricing ? cartPricing.discountCents : 0;
+
   const isCartEmpty = cartItems.length === 0;
   const isCartWithOneItem = cartItems.length === 1;
+
+  useEffect(() => {
+    if (cartItems.length === 0) {
+      // No items, clear pricing state
+      resetPricing();
+      return;
+    }
+
+    const request: CartPricingRequestDTO = {
+      items: cartItems.map((item) => ({
+        referenceId: item.id,
+        type: item.typeItem,
+        quantity: item.quantity,
+      })),
+    };
+
+    // Fire pricing request whenever cart changes.
+    // We rely on backend prices/categories, not client-side ones.
+    priceCart(request);
+  }, [cartItems, priceCart, resetPricing]);
+
+  // -------------------------------------------------------------------------
 
   const handleQuantityChange = (id: number, value: string) => {
     const qty = Number(value);
@@ -64,6 +100,7 @@ export function CartScreen() {
     <CommonClientLayout title="Cart">
       <Container maxWidth="lg" sx={{ py: 4 }}>
         <Box sx={{ display: 'flex', flexDirection: { xs: 'column', md: 'row' }, gap: 4 }}>
+          {/* Left column: items */}
           <Box sx={{ flex: { md: '1 1 66%' } }}>
             <Card sx={{ mb: 4, borderRadius: 2 }}>
               <Box sx={{ p: 3 }}>
@@ -167,6 +204,8 @@ export function CartScreen() {
                             ml: 2,
                           }}
                         >
+                          {/* Line total still uses any per-item discount you might have.
+                             Promo engine discounts are shown in the summary section. */}
                           <Typography variant="h6" color="primary">
                             ${(item.price * item.quantity * (1 - (item?.discount || 0))).toFixed(2)}
                           </Typography>
@@ -192,6 +231,7 @@ export function CartScreen() {
             </Card>
           </Box>
 
+          {/* Right column: summary */}
           <Box sx={{ flex: { md: '1 1 33%' } }}>
             <Card sx={{ borderRadius: 2, position: 'sticky', top: 24 }}>
               <Box sx={{ p: 3 }}>
@@ -203,19 +243,41 @@ export function CartScreen() {
                     <Typography color="text.secondary">Subtotal</Typography>
                     <Typography>${subtotal.toFixed(2)}</Typography>
                   </Box>
-                  {subtotal !== total && (
+
+                  {discount > 0 && (
                     <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
-                      <Typography color="success.main">Discounts</Typography>
-                      <Typography color="success.main">-${(subtotal - total).toFixed(2)}</Typography>
+                      <Typography color="success.main">
+                        Discounts
+                        {cartPricing?.applied?.length ? ` (${cartPricing.applied.length} promos)` : ''}
+                      </Typography>
+                      <Typography color="success.main">-${discount.toFixed(2)}</Typography>
                     </Box>
                   )}
+
+                  {/* show which promotions were applied */}
+                  {cartPricing?.applied?.length ? (
+                    <Box sx={{ mt: 1 }}>
+                      {cartPricing.applied.map((p) => (
+                        <Typography key={p.promotionId} variant="body2" color="text.secondary">
+                          {p.name}: -${p.discountCents.toFixed(2)}
+                        </Typography>
+                      ))}
+                    </Box>
+                  ) : null}
+
                   <Divider />
-                  <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
+
+                  <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                     <Typography variant="h6">Total</Typography>
                     <Typography variant="h6" color="primary">
-                      ${total.toFixed(2)}
+                      {isPricing && !isCartEmpty ? (
+                        <CircularProgress size={20} color="inherit" />
+                      ) : (
+                        `$${total.toFixed(2)}`
+                      )}
                     </Typography>
                   </Box>
+
                   <Button
                     variant="contained"
                     size="large"

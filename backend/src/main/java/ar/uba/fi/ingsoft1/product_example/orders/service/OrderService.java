@@ -27,6 +27,7 @@ import ar.uba.fi.ingsoft1.product_example.orders.dto.OrderRequestDTO;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
+
 @Service
 @Transactional
 @RequiredArgsConstructor
@@ -42,7 +43,6 @@ public class OrderService {
         return userRepository.findByUsername(principal.username())
                 .orElseThrow(() -> new UserNotFoundException(principal.username()));
     }
-
 
     @Transactional
     public Order createOrder(JwtUserDetails principal, OrderRequestDTO orderRequestDTO) {
@@ -87,7 +87,8 @@ public class OrderService {
         return orderRepository.findAll(pageable).map(this::toOrderResponseDTO);
     }
 
-    public Page<OrderResponseDTO> getOrdersByUserPageable(JwtUserDetails principal, int page, int size, String sortDir) {
+    public Page<OrderResponseDTO> getOrdersByUserPageable(JwtUserDetails principal, int page, int size,
+            String sortDir) {
         User user = getCurrentUser(principal);
         Sort sort = sortDir.equalsIgnoreCase("asc")
                 ? Sort.by("createdAt").ascending()
@@ -179,8 +180,7 @@ public class OrderService {
                 item.getReferenceId(),
                 item.getType(),
                 item.getQuantity(),
-                name
-        );
+                name);
     }
 
     public OrderResponseDTO toOrderResponseDTO(Order order) {
@@ -193,7 +193,6 @@ public class OrderService {
                 order.getUser().getId(),
                 order.getStatus(),
                 order.getCreatedAt(),
-                items
-        );
+                items);
     }
 }
