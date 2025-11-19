@@ -9,10 +9,12 @@ import TextField from '@mui/material/TextField';
 import { useState } from 'react';
 
 import { Order, SIZE_CELL, SortableKeys } from '@/common/constants';
+import { useFeedbackSnackbar } from '@/hooks/useFeedbackSnackbar';
 import { ProductEditAdminScreen } from '@/screens/admin/ProductEditAdminScreen';
 import { usePaginatedProducts, useProductDelete } from '@/services/ProductServices';
 import { formatPrice } from '@/utils/formatter';
 
+import { FeedbackSnackbar } from '../FeedbackSnackbar/FeedbackSnackbar';
 import { CategoryScrollableSectionVertical } from '../ScrollableCategorySection/ScrollableCategorySectionVertical';
 import { ActionsTable } from './ActionsTable';
 import { Pagination } from './Pagination';
@@ -26,6 +28,7 @@ export function ProductsTable() {
   const [rowsPerPage, setRowsPerPage] = useState(10);
   const [search, setSearch] = useState('');
   const { mutate: deleteProduct } = useProductDelete();
+  const { snackbar, showSnackbar, handleClose } = useFeedbackSnackbar();
 
   const { data, isLoading, error } = usePaginatedProducts(
     page,
@@ -92,10 +95,26 @@ export function ProductsTable() {
                       <CategoryScrollableSectionVertical categories={row.categories} />
                     </TableCell>
                     <ActionsTable
-                      typeItem={'product'}
+                      typeItem="product"
                       row={row}
                       EditComponent={ProductEditAdminScreen}
-                      onDelete={(item, options = {}) => deleteProduct({ id: item.id }, options)}
+                      onDelete={(item, options = {}) =>
+                        deleteProduct(
+                          { id: item.id },
+                          {
+                            ...options,
+                            onSuccess: () => {
+                              showSnackbar('Product deleted successfully', 'success');
+                              options?.onSuccess?.();
+                            },
+                            onError: (err) => {
+                              showSnackbar('Error deleting product', 'error');
+                              options?.onError?.(err);
+                            },
+                          },
+                        )
+                      }
+                      showSnackbar={showSnackbar}
                     />
                   </TableRow>
                 ))
@@ -121,6 +140,12 @@ export function ProductsTable() {
           setRowsPerPage={setRowsPerPage}
         />
       </Paper>
+      <FeedbackSnackbar
+        open={snackbar.open}
+        message={snackbar.message}
+        severity={snackbar.severity}
+        onClose={handleClose}
+      />
     </Box>
   );
 }

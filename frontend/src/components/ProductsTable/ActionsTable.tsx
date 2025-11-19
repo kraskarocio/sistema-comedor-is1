@@ -4,7 +4,6 @@ import { Button, Dialog, Grid, Modal, TableCell } from '@mui/material';
 import { useState } from 'react';
 
 import { EntityType } from '@/common/constants';
-import { useFeedbackSnackbar } from '@/hooks/useFeedbackSnackbar';
 
 import { ConfirmDelete } from '../ConfirmDelete/ConfirmDelete';
 
@@ -18,13 +17,12 @@ interface ActionsTableProps<T> {
     onError?: () => void;
   }>;
   onDelete: (item: T, options?: { onSuccess?: () => void; onError?: (err: Error) => void }) => void;
+  showSnackbar: (message: string, severity?: 'success' | 'error' | 'info' | 'warning') => void;
 }
 
-export function ActionsTable<T>({ typeItem, row, EditComponent, onDelete }: ActionsTableProps<T>) {
+export function ActionsTable<T>({ typeItem, row, EditComponent, onDelete, showSnackbar }: ActionsTableProps<T>) {
   const [openModalEdit, setOpenModalEdit] = useState(false);
   const [openModalDelete, setOpenModalDelete] = useState(false);
-  const { showSnackbar } = useFeedbackSnackbar();
-
   const handleDelete = () => {
     onDelete(row, {
       onSuccess: () => {
