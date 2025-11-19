@@ -7,7 +7,7 @@ import { useAppForm } from '@/config/use-app-form';
 import { useCart } from '@/contexts/CartContext';
 import { useFeedbackSnackbar } from '@/hooks/useFeedbackSnackbar';
 import { CommonClientLayout } from '@/layouts/CommonClientLayout/CommonClientLayout';
-import { OrderItemRequestDTO } from '@/models/Order';
+import { OrderCreateRequestDTO, OrderItemRequestDTO } from '@/models/Order';
 import { useOrderCreate } from '@/services/OrderServices';
 
 const TransferPaymentSchema = z.object({
@@ -16,7 +16,7 @@ const TransferPaymentSchema = z.object({
 
 export function TransferPaymentScreen() {
   const { mutate: createOrder, error } = useOrderCreate();
-  const { cartItems, clearCart } = useCart();
+  const { cartItems, clearCart, cleanTotalPrice } = useCart();
   const { showSnackbar, snackbar, handleClose } = useFeedbackSnackbar();
 
   const formData = useAppForm({
@@ -28,24 +28,32 @@ export function TransferPaymentScreen() {
     },
     onSubmit: async ({ value }) => {
       const parsed = TransferPaymentSchema.parse(value);
-      handleConfirmOrder();
+      handleConfirmOrder(parsed?.proofImage);
       console.log('Parsed transfer payment data:', parsed);
       console.log('Submitting transfer payment:', value);
     },
   });
 
-  const handleConfirmOrder = () => {
+  const handleConfirmOrder = (image: string) => {
     const orderItems: OrderItemRequestDTO[] = cartItems.map((item) => ({
       item_id: item.id,
       type: item.typeItem,
       quantity: item.quantity,
     }));
 
-    createOrder(orderItems, {
+    const orderData: OrderCreateRequestDTO = {
+      paymentMethod: 'TRANSFER',
+      urlRecepit: image,
+      items: orderItems,
+      totalPrice: cartItems.reduce((acc, item) => acc + item.price * item.quantity, 0),
+    };
+
+    createOrder(orderData, {
       onSuccess: (order) => {
         showSnackbar('Order created successfully!', 'success');
         console.log('Order created:', order);
         clearCart();
+        cleanTotalPrice();
       },
       onError: (error) => {
         showSnackbar('Something went wrong. Please try again.', 'error');

@@ -6,8 +6,8 @@ import { useLocation } from 'wouter';
 
 import { theme } from '@/config/theme';
 import { CommonClientLayout } from '@/layouts/CommonClientLayout/CommonClientLayout';
+import { PaymentMethod } from '@/common/constants';
 
-type PaymentMethod = 'TRANSFER' | 'CASH';
 
 const paymentMethods = [
   {

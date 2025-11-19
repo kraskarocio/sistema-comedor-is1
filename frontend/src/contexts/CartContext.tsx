@@ -19,17 +19,26 @@ interface CartContextValue {
   removeFromCart: (id: number) => void;
   updateQuantity: (id: number, quantity: number) => void;
   clearCart: () => void;
+  totalPrice: number | undefined;
+  setTotalPrice: (price: number) => void;
+  cleanTotalPrice: () => void;
 }
 
 const LOCAL_STORAGE_KEY = 'cartItems';
+const LOCAL_STORAGE_KEY_PRICE = 'totalPrice';
 
 const CartContext = createContext<CartContextValue | undefined>(undefined);
 
 export function CartProvider({ children }: { children: ReactNode }) {
   const [cartItems, setCartItems] = useState<CartItem[]>([]);
+  const [totalPrice, setTotalCartPrice] = useState<number>();
 
   useEffect(() => {
     const stored = localStorage.getItem(LOCAL_STORAGE_KEY);
+    const storedPrice = localStorage.getItem(LOCAL_STORAGE_KEY_PRICE);
+    if (storedPrice) {
+      setTotalCartPrice(JSON.parse(storedPrice));
+    }
     if (stored) {
       try {
         setCartItems(JSON.parse(stored));
@@ -42,6 +51,16 @@ export function CartProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(cartItems));
   }, [cartItems]);
+
+  const setTotalPrice = (price: number) => {
+    localStorage.setItem(LOCAL_STORAGE_KEY_PRICE, JSON.stringify(cartItems));
+    setTotalCartPrice(price);
+  };
+
+  const cleanTotalPrice = () => {
+    localStorage.removeItem(LOCAL_STORAGE_KEY_PRICE);
+    setTotalCartPrice(undefined);
+  };
 
   const addToCart = (newItem: CartItem) => {
     setCartItems((prev) => {
@@ -71,7 +90,18 @@ export function CartProvider({ children }: { children: ReactNode }) {
   };
 
   return (
-    <CartContext.Provider value={{ cartItems, addToCart, removeFromCart, updateQuantity, clearCart }}>
+    <CartContext.Provider
+      value={{
+        cartItems,
+        addToCart,
+        removeFromCart,
+        updateQuantity,
+        clearCart,
+        totalPrice,
+        setTotalPrice,
+        cleanTotalPrice,
+      }}
+    >
       {children}
     </CartContext.Provider>
   );

@@ -90,7 +90,7 @@ export const ROUTES: Routes = {
       { path: '/cart', component: <CartScreen /> },
       { path: '/transferPaymentMethod', component: <TransferPaymentScreen /> },
       { path: '/paymentMethodSelection', component: <PaymentMethodScreen /> },
-      { path: '/cashPaymentMethod', component: <PaymentMethodScreen /> },
+      { path: '/cashPaymentMethod', component: <CashPaymentScreen /> },
       { path: '/products', component: <ProductListScreen /> },
       { path: '/products/:id', component: (params: Record<string, string>) => <ProductDetailScreen id={params.id!} /> },
       { path: '/products/:category', component: <ProductListScreen /> },

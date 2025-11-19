@@ -27,15 +27,12 @@ import { useCartPricingMutation } from '@/services/usePromotionsPricing';
 import { formatPrice } from '@/utils/formatter';
 
 export function CartScreen() {
-  const { cartItems, removeFromCart, updateQuantity } = useCart();
+  const { cartItems, removeFromCart, updateQuantity, setTotalPrice } = useCart();
   const theme = useTheme();
   const [, navigate] = useLocation();
-
-  // --- backend cart pricing -------------------------------------------
   const { mutate: priceCart, data: cartPricing, isPending: isPricing, reset: resetPricing } = useCartPricingMutation();
 
   const fallbackSubtotal = cartItems.reduce((acc, item) => acc + item.price * item.quantity, 0);
-  // For fallback, we keep total = subtotal (no promos applied locally)
   const fallbackTotal = fallbackSubtotal;
 
   const subtotal = cartPricing ? cartPricing.subtotalCents : fallbackSubtotal;
@@ -47,7 +44,6 @@ export function CartScreen() {
 
   useEffect(() => {
     if (cartItems.length === 0) {
-      // No items, clear pricing state
       resetPricing();
       return;
     }
@@ -73,24 +69,7 @@ export function CartScreen() {
 
   const handleSelectPaymentMethod = () => {
     navigate(`/paymentMethodSelection`);
-
-    /* const orderItems: OrderItemRequestDTO[] = cartItems.map((item) => ({
-      item_id: item.id,
-      type: item.typeItem,
-      quantity: item.quantity,
-    }));
-
-    createOrder(orderItems, {
-      onSuccess: (order) => {
-        showSnackbar('Order created successfully!', 'success');
-        console.log('Order created:', order);
-        clearCart();
-      },
-      onError: (error) => {
-        showSnackbar('Something went wrong. Please try again.', 'error');
-        console.error(error);
-      },
-    }); */
+    setTotalPrice(total);
   };
 
   return (

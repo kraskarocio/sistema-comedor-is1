@@ -1,6 +1,6 @@
 import { UseMutationResult, UseQueryResult, useMutation, useQuery } from '@tanstack/react-query';
 
-import { Order, OrderItemRequestDTO, OrderPagedResult } from '@/models/Order';
+import { Order, OrderCreateRequestDTO, OrderPagedResult } from '@/models/Order';
 
 import useApi from '../hooks/useApi';
 import { useHandleResponse } from './TokenContext';
@@ -8,11 +8,11 @@ import { useHandleResponse } from './TokenContext';
 const ORDER_ENDPOINT = '/orders';
 const NUMBER_ORDERS_PER_PAGE = 10;
 
-export function useOrderCreate(): UseMutationResult<Order, Error, OrderItemRequestDTO[]> {
+export function useOrderCreate(): UseMutationResult<Order, Error, OrderCreateRequestDTO> {
   const handleResponse = useHandleResponse();
   const { callApi } = useApi();
 
-  return useMutation<Order, Error, OrderItemRequestDTO[]>({
+  return useMutation<Order, Error, OrderCreateRequestDTO>({
     mutationFn: async (items) => {
       const response = await callApi({
         method: 'POST',
