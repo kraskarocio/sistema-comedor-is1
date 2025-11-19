@@ -9,6 +9,7 @@ import ar.uba.fi.ingsoft1.product_example.promotions.model.CategoryKey;
 import ar.uba.fi.ingsoft1.product_example.promotions.support.CartItemViewFromDtoBuilder;
 import ar.uba.fi.ingsoft1.product_example.promotions.*;
 import ar.uba.fi.ingsoft1.product_example.promotions.PromotionPricingService.*;
+import ar.uba.fi.ingsoft1.product_example.fixtures.*;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -20,8 +21,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
 import org.mockito.InjectMocks;
-import org.mockito.Mock;
-import org.mockito.junit.jupiter.MockitoExtension;
+import org.mockito.Mock; import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.lang.reflect.Method;
 import java.time.Clock;
@@ -95,9 +95,9 @@ class PromotionPricingServiceTest {
 
     @Test
     void invalidJson_skipped() throws Exception {
-        CartItemView item = createCartItemView(1000, Set.of(1L));
+        CartItemView item = CartItemFixture.cartItem(1000, Set.of(1L));
 
-        Promotion p = createPromotion(10L, "BAD", CombiningMode.NORMAL);
+        Promotion p = PromotionFixture.promotion(10L, "BAD", CombiningMode.NORMAL);
 
         when(promoRepo.findActiveAt(any())).thenReturn(List.of(p));
 
@@ -113,15 +113,15 @@ class PromotionPricingServiceTest {
 
     @Test
     void promotionWithFalseCondition_notApplied() throws Exception {
-        CartItemView item = createCartItemView(1000, Set.of(1L));
+        CartItemView item = CartItemFixture.cartItem(1000, Set.of(1L));
         
-        Promotion promotion = createPromotion(1L, "TEST", CombiningMode.NORMAL);
+        Promotion promotion = PromotionFixture.promotion(1L, "TEST", CombiningMode.NORMAL);
         when(promoRepo.findActiveAt(any())).thenReturn(List.of(promotion));
 
         Expr alwaysFalse = new Expr.DayOfWeekIn(Set.of());
         Action action = new Action.FixedOff(100, null, null);
 
-        stubJsonMapping(promotion, alwaysFalse, action);
+        JsonMappingFixture.stubJson(mapper, promotion, alwaysFalse, action);
 
         var result = service.applyPromotionsToItems(List.of(item));
 
@@ -131,15 +131,15 @@ class PromotionPricingServiceTest {
 
     @Test
     void percentOffPromotion() throws Exception {
-        CartItemView item = createCartItemView(1000, Set.of(1L));
+        CartItemView item = CartItemFixture.cartItem(1000, Set.of(1L));
         
-        Promotion promotion = createPromotion(1L, "20PCT", CombiningMode.NORMAL);
+        Promotion promotion = PromotionFixture.promotion(1L, "20PCT", CombiningMode.NORMAL);
         when(promoRepo.findActiveAt(any())).thenReturn(List.of(promotion));
 
-        Expr alwaysTrue = createAlwaysTrueExpr();
+        Expr alwaysTrue = ExprFixture.alwaysTrue();
         Action percentAction = new Action.PercentOff(20.0, null, null);
 
-        stubJsonMapping(promotion, alwaysTrue, percentAction);
+        JsonMappingFixture.stubJson(mapper, promotion, alwaysTrue, percentAction);
 
         var result = service.applyPromotionsToItems(List.of(item));
 
@@ -151,8 +151,8 @@ class PromotionPricingServiceTest {
 
     @Test
     void multipleItemsSubtotalCalculation() throws Exception {
-        CartItemView item1 = createCartItemView(1000, Set.of(1L));
-        CartItemView item2 = createCartItemView(500, Set.of(2L));
+        CartItemView item1 = CartItemFixture.cartItem(1000, Set.of(1L));
+        CartItemView item2 = CartItemFixture.cartItem(500, Set.of(2L));
         
         when(promoRepo.findActiveAt(any())).thenReturn(List.of());
 
@@ -178,13 +178,13 @@ class PromotionPricingServiceTest {
 
     @Test
     void actionReturnsZeroDiscount_isNotApplied() throws Exception {
-        CartItemView item = createCartItemView(1000, Set.of(1L));
-        Promotion p = createPromotion(1L, "ZERO", CombiningMode.NORMAL);
+        CartItemView item = CartItemFixture.cartItem(1000, Set.of(1L));
+        Promotion p = PromotionFixture.promotion(1L, "ZERO", CombiningMode.NORMAL);
         when(promoRepo.findActiveAt(any())).thenReturn(List.of(p));
 
-        Expr alwaysTrue = createAlwaysTrueExpr();
+        Expr alwaysTrue = ExprFixture.alwaysTrue();
         Action zeroAction = new Action.FixedOff(0, null, null);
-        stubJsonMapping(p, alwaysTrue, zeroAction);
+        JsonMappingFixture.stubJson(mapper, p, alwaysTrue, zeroAction);
 
         var result = service.applyPromotionsToItems(List.of(item));
 
@@ -195,23 +195,23 @@ class PromotionPricingServiceTest {
 
     @Test
     void comboDiscountBeatsExclusive_comboShouldWin() throws Exception {
-        CartItemView item = createCartItemView(1000, Set.of(1L));
+        CartItemView item = CartItemFixture.cartItem(1000, Set.of(1L));
         
-        Promotion pExclusive = createPromotion(1L, "EXC", CombiningMode.EXCLUSIVE);
-        Promotion pNormal = createPromotion(2L, "NOR", CombiningMode.NORMAL);
-        Promotion pStack = createPromotion(3L, "STK", CombiningMode.STACKABLE);
+        Promotion pExclusive = PromotionFixture.promotion(1L, "EXC", CombiningMode.EXCLUSIVE);
+        Promotion pNormal = PromotionFixture.promotion(2L, "NOR", CombiningMode.NORMAL);
+        Promotion pStack = PromotionFixture.promotion(3L, "STK", CombiningMode.STACKABLE);
 
         when(promoRepo.findActiveAt(any())).thenReturn(List.of(pExclusive, pNormal, pStack));
 
-        Expr alwaysTrue = createAlwaysTrueExpr();
+        Expr alwaysTrue = ExprFixture.alwaysTrue();
         
         Action aExc = new Action.FixedOff(300, null, null);
         Action aNor = new Action.FixedOff(250, null, null);
         Action aStk = new Action.FixedOff(150, null, null);
 
-        stubJsonMapping(pExclusive, alwaysTrue, aExc);
-        stubJsonMapping(pNormal, alwaysTrue, aNor);
-        stubJsonMapping(pStack, alwaysTrue, aStk);
+        JsonMappingFixture.stubJson(mapper,pExclusive, alwaysTrue, aExc);
+        JsonMappingFixture.stubJson(mapper,pNormal, alwaysTrue, aNor);
+        JsonMappingFixture.stubJson(mapper,pStack, alwaysTrue, aStk);
 
         var result = service.applyPromotionsToItems(List.of(item));
 
@@ -225,23 +225,23 @@ class PromotionPricingServiceTest {
 
     @Test
     void exclusiveDiscountBeatsCombo_exclusiveShouldWin() throws Exception {
-        CartItemView item = createCartItemView(1000, Set.of(1L));
+        CartItemView item = CartItemFixture.cartItem(1000, Set.of(1L));
         
-        Promotion pExclusive = createPromotion(1L, "EXC", CombiningMode.EXCLUSIVE);
-        Promotion pNormal = createPromotion(2L, "NOR", CombiningMode.NORMAL);
-        Promotion pStack = createPromotion(3L, "STK", CombiningMode.STACKABLE);
+        Promotion pExclusive = PromotionFixture.promotion(1L, "EXC", CombiningMode.EXCLUSIVE);
+        Promotion pNormal = PromotionFixture.promotion(2L, "NOR", CombiningMode.NORMAL);
+        Promotion pStack = PromotionFixture.promotion(3L, "STK", CombiningMode.STACKABLE);
 
         when(promoRepo.findActiveAt(any())).thenReturn(List.of(pExclusive, pNormal, pStack));
 
-        Expr alwaysTrue = createAlwaysTrueExpr();
+        Expr alwaysTrue = ExprFixture.alwaysTrue();
         
         Action aExc = new Action.FixedOff(500, null, null);
         Action aNor = new Action.FixedOff(250, null, null);
         Action aStk = new Action.FixedOff(150, null, null);
 
-        stubJsonMapping(pExclusive, alwaysTrue, aExc);
-        stubJsonMapping(pNormal, alwaysTrue, aNor);
-        stubJsonMapping(pStack, alwaysTrue, aStk);
+        JsonMappingFixture.stubJson(mapper,pExclusive, alwaysTrue, aExc);
+        JsonMappingFixture.stubJson(mapper,pNormal, alwaysTrue, aNor);
+        JsonMappingFixture.stubJson(mapper,pStack, alwaysTrue, aStk);
 
         var result = service.applyPromotionsToItems(List.of(item));
 				System.out.println("Applied: " + result.applied());
@@ -256,23 +256,23 @@ class PromotionPricingServiceTest {
 
     @Test
     void exclusiveEqualsCombo_exclusiveWins() throws Exception {
-        CartItemView item = createCartItemView(1000, Set.of(1L));
+        CartItemView item = CartItemFixture.cartItem(1000, Set.of(1L));
         
-        Promotion pExclusive = createPromotion(1L, "EXC", CombiningMode.EXCLUSIVE);
-        Promotion pNormal = createPromotion(2L, "NOR", CombiningMode.NORMAL);
-        Promotion pStack = createPromotion(3L, "STK", CombiningMode.STACKABLE);
+        Promotion pExclusive = PromotionFixture.promotion(1L, "EXC", CombiningMode.EXCLUSIVE);
+        Promotion pNormal = PromotionFixture.promotion(2L, "NOR", CombiningMode.NORMAL);
+        Promotion pStack = PromotionFixture.promotion(3L, "STK", CombiningMode.STACKABLE);
 
         when(promoRepo.findActiveAt(any())).thenReturn(List.of(pExclusive, pNormal, pStack));
 
-        Expr alwaysTrue = createAlwaysTrueExpr();
+        Expr alwaysTrue = ExprFixture.alwaysTrue();
         
         Action aExc = new Action.FixedOff(400, null, null);
         Action aNor = new Action.FixedOff(250, null, null);
         Action aStk = new Action.FixedOff(150, null, null);
 
-        stubJsonMapping(pExclusive, alwaysTrue, aExc);
-        stubJsonMapping(pNormal, alwaysTrue, aNor);
-        stubJsonMapping(pStack, alwaysTrue, aStk);
+        JsonMappingFixture.stubJson(mapper,pExclusive, alwaysTrue, aExc);
+        JsonMappingFixture.stubJson(mapper,pNormal, alwaysTrue, aNor);
+        JsonMappingFixture.stubJson(mapper,pStack, alwaysTrue, aStk);
 
         var result = service.applyPromotionsToItems(List.of(item));
 
@@ -285,20 +285,20 @@ class PromotionPricingServiceTest {
 
     @Test
     void totalDiscountCappedAtSubtotal() throws Exception {
-        CartItemView item = createCartItemView(1000, Set.of(1L));
+        CartItemView item = CartItemFixture.cartItem(1000, Set.of(1L));
         
-        Promotion pNormal = createPromotion(2L, "NOR", CombiningMode.NORMAL);
-        Promotion pStack = createPromotion(3L, "STK", CombiningMode.STACKABLE);
+        Promotion pNormal = PromotionFixture.promotion(2L, "NOR", CombiningMode.NORMAL);
+        Promotion pStack = PromotionFixture.promotion(3L, "STK", CombiningMode.STACKABLE);
 
         when(promoRepo.findActiveAt(any())).thenReturn(List.of(pNormal, pStack));
 
-        Expr alwaysTrue = createAlwaysTrueExpr();
+        Expr alwaysTrue = ExprFixture.alwaysTrue();
         
         Action aNor = new Action.FixedOff(800, null, null);
         Action aStk = new Action.FixedOff(300, null, null);
 
-        stubJsonMapping(pNormal, alwaysTrue, aNor);
-        stubJsonMapping(pStack, alwaysTrue, aStk);
+        JsonMappingFixture.stubJson(mapper,pNormal, alwaysTrue, aNor);
+        JsonMappingFixture.stubJson(mapper,pStack, alwaysTrue, aStk);
 
         // combo = 800 + 300 = 1100
         // subtotal = 1000
@@ -326,9 +326,9 @@ class PromotionPricingServiceTest {
         // This promotion requires category "DRINKS"
         Expr requiresCategory = new Expr.ItemInCategory(CategoryKey.byName("DRINKS"));
         Action action = new Action.FixedOff(100, null, null);
-        Promotion promotion = createPromotion(1L, "DRINK_PROMO", CombiningMode.NORMAL);
+        Promotion promotion = PromotionFixture.promotion(1L, "DRINK_PROMO", CombiningMode.NORMAL);
         try {
-            stubJsonMapping(promotion, requiresCategory, action);
+            JsonMappingFixture.stubJson(mapper,promotion, requiresCategory, action);
         } catch (Exception e) {
             fail("json mapping failed");
         }
@@ -345,13 +345,13 @@ class PromotionPricingServiceTest {
     @Test
     void resolverCategoryById() throws Exception {
         // Item has category ID 5
-        CartItemView item = createCartItemView(1000, Set.of(5L));
+        CartItemView item = CartItemFixture.cartItem(1000, Set.of(5L));
 
         // Promotion requires category ID 5
         Expr requiresCategory = new Expr.ItemInCategory(new CategoryKey(5L, null));
         Action action = new Action.FixedOff(100, null, null);
-        Promotion promotion = createPromotion(1L, "CAT_PROMO", CombiningMode.NORMAL);
-        stubJsonMapping(promotion, requiresCategory, action);
+        Promotion promotion = PromotionFixture.promotion(1L, "CAT_PROMO", CombiningMode.NORMAL);
+        JsonMappingFixture.stubJson(mapper,promotion, requiresCategory, action);
 
         when(promoRepo.findActiveAt(any())).thenReturn(List.of(promotion));
 
@@ -365,13 +365,14 @@ class PromotionPricingServiceTest {
 
     @Test
     void resolverWithNullKeyReturnsNull_throws() throws Exception {
-        CartItemView item = createCartItemView(1000, Set.of(1L));
+        CartItemView item = CartItemFixture.cartItem(1000, Set.of(1L));
 
         // This promotion has a bad category key
         Expr requiresCategory = new Expr.ItemInCategory(new CategoryKey(null, null));
         Action action = new Action.FixedOff(100, null, null);
-        Promotion promotion = createPromotion(1L, "BAD_KEY_PROMO", CombiningMode.NORMAL);
-        stubJsonMapping(promotion, requiresCategory, action);
+        Promotion promotion = PromotionFixture.promotion(1L, "BAD_KEY_PROMO", CombiningMode.NORMAL);
+
+        JsonMappingFixture.stubJson(mapper,promotion, requiresCategory, action);
 
         when(promoRepo.findActiveAt(any())).thenReturn(List.of(promotion));
 
@@ -399,33 +400,5 @@ class PromotionPricingServiceTest {
         int result = (int) safeAddMethod.invoke(null, 100, -200);
 
         assertEquals(0, result);
-    }
-
-    private CartItemView createCartItemView(int priceCents, Set<Long> categoryIds) {
-        return new CartItemView(1L, "Test Product", CartItemView.ItemType.PRODUCT, 1.0, priceCents, categoryIds);
-    }
-
-    private Promotion createPromotion(Long id, String name, CombiningMode mode) {
-        Promotion p = mock(Promotion.class);
-        
-        lenient().when(p.getId()).thenReturn(id);
-        lenient().when(p.getName()).thenReturn(name);
-        lenient().when(p.getCombiningMode()).thenReturn(mode);
-
-				ObjectNode when = JsonNodeFactory.instance.objectNode().put("id", id);
-				ObjectNode act = JsonNodeFactory.instance.objectNode().put("id", id);
-        when(p.getWhenJson()).thenReturn(when);
-        lenient().when(p.getActionJson()).thenReturn(act);
-        
-        return p;
-    }
-
-    private void stubJsonMapping(Promotion p, Expr expr, Action action) throws Exception {
-        when(mapper.treeToValue(p.getWhenJson(), Expr.class)).thenReturn(expr);
-        lenient().when(mapper.treeToValue(p.getActionJson(), Action.class)).thenReturn(action);
-    }
-
-    private Expr createAlwaysTrueExpr() {
-        return new Expr.DayOfWeekIn(Set.of(1, 2, 3, 4, 5, 6, 7));
     }
 }
