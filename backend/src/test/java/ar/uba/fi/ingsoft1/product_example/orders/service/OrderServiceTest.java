@@ -1,17 +1,23 @@
 package ar.uba.fi.ingsoft1.product_example.orders.service;
 
 import ar.uba.fi.ingsoft1.product_example.combos.ComboRepository;
+import ar.uba.fi.ingsoft1.product_example.ingredient.domain.Ingredient;
 import ar.uba.fi.ingsoft1.product_example.ingredient.service.IngredientStockService;
 import ar.uba.fi.ingsoft1.product_example.orders.OrderRepository;
+import ar.uba.fi.ingsoft1.product_example.orders.PaymentMethod;
 import ar.uba.fi.ingsoft1.product_example.orders.domain.Order;
+import ar.uba.fi.ingsoft1.product_example.orders.dto.OrderRequestDTO;
 import ar.uba.fi.ingsoft1.product_example.orders.order_item.OrderItemRequestDTO;
 import ar.uba.fi.ingsoft1.product_example.orders.order_item.OrderItemType;
 import ar.uba.fi.ingsoft1.product_example.products.ProductRepository;
 import ar.uba.fi.ingsoft1.product_example.products.domain.Product;
 import ar.uba.fi.ingsoft1.product_example.combos.domain.Combo;
 import ar.uba.fi.ingsoft1.product_example.user.User;
+import ar.uba.fi.ingsoft1.product_example.user.UserRepository;
 import ar.uba.fi.ingsoft1.product_example.orders.state.OrderStatus;
 import ar.uba.fi.ingsoft1.product_example.common.exception.*;
+
+import ar.uba.fi.ingsoft1.product_example.config.security.JwtUserDetails;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -19,46 +25,64 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
 
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 class OrderServiceTest {
 
-    @Mock
-    private ProductRepository productRepository;
-    @Mock
-    private ComboRepository comboRepository;
-    @Mock
-    private OrderRepository orderRepository;
-    @Mock
-    private IngredientStockService ingredientStockService;
+    @Mock private ProductRepository productRepository;
+    @Mock private ComboRepository comboRepository;
+    @Mock private OrderRepository orderRepository;
+    @Mock private IngredientStockService ingredientStockService;
+    @Mock private UserRepository userRepository;
 
-    @InjectMocks
-    private OrderService orderService;
+    @InjectMocks private OrderService orderService;
 
     private User user;
+    private JwtUserDetails principal;
 
     @BeforeEach
     void setUp() {
         MockitoAnnotations.openMocks(this);
+
         user = new User();
         user.setId(1L);
+        user.setUsername("testUser");
+
+        principal = new JwtUserDetails("testUser", "ROLE_USER");
+
+        when(userRepository.findByUsername("testUser"))
+                .thenReturn(Optional.of(user));
     }
 
     @Test
     void createOrder_withProductAndCombo_success() {
+
         OrderItemRequestDTO productItem = new OrderItemRequestDTO(1L, OrderItemType.PRODUCT, 2.0);
         OrderItemRequestDTO comboItem = new OrderItemRequestDTO(2L, OrderItemType.COMBO, 1.0);
 
-        when(productRepository.findById(1L)).thenReturn(Optional.of(new Product()));
-        when(comboRepository.findById(2L)).thenReturn(Optional.of(new Combo()));
-        when(ingredientStockService.validateIngredientsAvailability(any())).thenReturn(true);
+        OrderRequestDTO request = new OrderRequestDTO(
+                PaymentMethod.CASH,
+                null,
+                List.of(productItem, comboItem),
+                100f
+        );
+
+        Product product = new Product();
+        product.setId(1L);
+
+        Combo combo = new Combo();
+        combo.setId(2L);
+
+        when(productRepository.findAllById(List.of(1L))).thenReturn(List.of(product));
+        when(comboRepository.findAllById(List.of(2L))).thenReturn(List.of(combo));
+        when(ingredientStockService.validateIngredientsAvailability(any()))
+                .thenReturn((List<Ingredient>) Map.of());
         when(orderRepository.save(any())).thenAnswer(i -> i.getArgument(0));
 
-        Order order = orderService.createOrder(user, List.of(productItem, comboItem));
+        Order order = orderService.createOrder(principal, request);
 
         assertEquals(2, order.getItems().size());
         verify(orderRepository).save(order);
@@ -68,16 +92,34 @@ class OrderServiceTest {
     void createOrder_insufficientIngredients_throws() {
         OrderItemRequestDTO productItem = new OrderItemRequestDTO(1L, OrderItemType.PRODUCT, 2.0);
 
-        when(productRepository.findById(1L)).thenReturn(Optional.of(new Product()));
-        when(ingredientStockService.validateIngredientsAvailability(any())).thenReturn(false);
+        OrderRequestDTO request = new OrderRequestDTO(
+                PaymentMethod.CASH,
+                null,
+                List.of(productItem),
+                100f
+        );
+        Product product = new Product();
+        product.setId(1L);
 
-        assertThrows(InsufficientIngredientsException.class, () ->
-                orderService.createOrder(user, List.of(productItem)));
+        when(productRepository.findAllById(List.of(1L))).thenReturn(List.of(product));
+        when(comboRepository.findAllById(any())).thenReturn(List.of());
+        when(ingredientStockService.validateIngredientsAvailability(any()))
+                .thenReturn((List<Ingredient>) Map.of("tomato", 2.0));
+
+        assertThrows(InsufficientIngredientsException.class,
+                () -> orderService.createOrder(principal, request));
     }
 
     @Test
     void advanceOrderState_transitionsCorrectly() {
-        Order order = new Order(user);
+        OrderRequestDTO dto = new OrderRequestDTO(
+                PaymentMethod.CASH,
+                null,
+                List.of(),
+                0f
+        );
+        Order order = new Order(user, dto);
+
         when(orderRepository.findById(1L)).thenReturn(Optional.of(order));
         when(orderRepository.save(order)).thenReturn(order);
 
@@ -89,12 +131,21 @@ class OrderServiceTest {
 
     @Test
     void cancelUserOrder_pendingState_success() {
-        Order order = new Order(user);
+        OrderRequestDTO dto = new OrderRequestDTO(
+                PaymentMethod.CASH,
+                null,
+                List.of(),
+                0f
+        );
+        Order order = new Order(user, dto);
+
+        when(userRepository.findByUsername("testUser")).thenReturn(Optional.of(user));
+        JwtUserDetails principal = new JwtUserDetails("testUser", "ROLE_USER");
 
         when(orderRepository.findById(1L)).thenReturn(Optional.of(order));
         when(orderRepository.save(order)).thenReturn(order);
 
-        orderService.cancelUserOrder(user, 1L);
+        orderService.cancelUserOrder(principal, 1L);
 
         assertEquals(OrderStatus.CANCELED, order.getStatus());
         verify(orderRepository).save(order);
@@ -103,20 +154,31 @@ class OrderServiceTest {
     @Test
     void getUsersOrderById_notOwned_throws() {
         User other = new User();
-        other.setId(2L);
-        Order order = new Order(other);
+        other.setId(999L);
+        other.setUsername("other");
 
-        when(orderRepository.findByIdAndUserId(1L, user.getId())).thenReturn(Optional.empty());
+        OrderRequestDTO dtoForOther = new OrderRequestDTO(
+                PaymentMethod.CASH,
+                null,
+                List.of(),
+                0f
+        );
+        Order order = new Order(other, dtoForOther);
+
+        JwtUserDetails principal = new JwtUserDetails("testUser", "ROLE_USER");
+        when(userRepository.findByUsername("testUser")).thenReturn(Optional.of(user));
+
         when(orderRepository.findById(1L)).thenReturn(Optional.of(order));
 
-        assertThrows(OrderNotOwnedException.class, () -> orderService.getUsersOrderById(user, 1L));
+        assertThrows(OrderNotOwnedException.class,
+                () -> orderService.getUsersOrderById(principal, 1L));
     }
 
     @Test
     void getUsersOrderById_notFound_throws() {
-        when(orderRepository.findByIdAndUserId(1L, user.getId())).thenReturn(Optional.empty());
         when(orderRepository.findById(1L)).thenReturn(Optional.empty());
 
-        assertThrows(OrderNotFoundException.class, () -> orderService.getUsersOrderById(user, 1L));
+        assertThrows(OrderNotFoundException.class,
+                () -> orderService.getUsersOrderById(principal, 1L));
     }
 }

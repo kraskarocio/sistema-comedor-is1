@@ -31,6 +31,7 @@ import { MainEmployeeScreen } from './screens/employee/MainEmployeeScreen';
 import { CartScreen } from './screens/user/CartScreen';
 import { CashPaymentScreen } from './screens/user/CashPaymentScreen';
 import { PaymentMethodScreen } from './screens/user/PaymentMethodScreen';
+import { TransferPaymentScreen } from './screens/user/TransferPaymentScreen';
 
 export interface RouteConfig {
   path: string;
@@ -48,6 +49,7 @@ export const ROUTES: Routes = {
   LOGGED_OUT: [
     { path: '/menu', component: <PrincipalMenuScreen /> },
     { path: '/paymentMethodSelection', component: <PaymentMethodScreen /> },
+    { path: '/transferPaymentMethod', component: <TransferPaymentScreen /> },
     { path: '/cashPaymentMethod', component: <CashPaymentScreen /> },
     { path: '/creditCard', component: <CashPaymentScreen /> },
     { path: '/signup', component: <SignupScreen /> },
@@ -86,6 +88,7 @@ export const ROUTES: Routes = {
     ROLE_USER: [
       { path: '/', component: <PrincipalMenuScreen /> },
       { path: '/cart', component: <CartScreen /> },
+      { path: '/transferPaymentMethod', component: <TransferPaymentScreen /> },
       { path: '/paymentMethodSelection', component: <PaymentMethodScreen /> },
       { path: '/cashPaymentMethod', component: <PaymentMethodScreen /> },
       { path: '/products', component: <ProductListScreen /> },

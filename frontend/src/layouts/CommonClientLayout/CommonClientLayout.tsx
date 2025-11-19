@@ -1,4 +1,4 @@
-import { Box, Toolbar } from '@mui/material';
+import { Box } from '@mui/material';
 import * as React from 'react';
 
 import { USER_ROLES } from '@/common/constants';
@@ -67,7 +67,6 @@ export function CommonClientLayout({
         width={drawerW}
       />
       <Box sx={{ display: 'flex', flex: 1, width: '100%', flexDirection: 'column' }}>
-        <Toolbar />
         <Main open={open} drawerWidth={drawerW} anchor={anchor}>
           <Box
             sx={{

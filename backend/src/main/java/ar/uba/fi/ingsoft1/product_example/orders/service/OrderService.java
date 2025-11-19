@@ -22,9 +22,8 @@ import ar.uba.fi.ingsoft1.product_example.user.UserRepository;
 import ar.uba.fi.ingsoft1.product_example.ingredient.service.IngredientStockService;
 import ar.uba.fi.ingsoft1.product_example.common.exception.*;
 import ar.uba.fi.ingsoft1.product_example.config.security.JwtUserDetails;
-import ar.uba.fi.ingsoft1.product_example.config.security.JwtUserDetails;
 import ar.uba.fi.ingsoft1.product_example.orders.state.OrderStatus;
-import ar.uba.fi.ingsoft1.product_example.user.UserRepository;
+import ar.uba.fi.ingsoft1.product_example.orders.dto.OrderRequestDTO;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -38,28 +37,40 @@ public class OrderService {
     private final ComboRepository comboRepository;
     private final IngredientStockService ingredientStockService;
     private final UserRepository userRepository;
-    
+
     private User getCurrentUser(JwtUserDetails principal) {
         return userRepository.findByUsername(principal.username())
                 .orElseThrow(() -> new UserNotFoundException(principal.username()));
     }
 
-    public Order createOrder(List<OrderItemRequestDTO> itemsRequest, JwtUserDetails principal) {
-        Order order = new Order(getCurrentUser(principal));
-        for (OrderItemRequestDTO itemRequest : itemsRequest) {
-            OrderItem orderItem;
-            switch (itemRequest.type()) {
-                case PRODUCT -> {
-                    productRepository.findById(itemRequest.item_id())
-                            .orElseThrow(() -> new IllegalArgumentException("Product not found: " + itemRequest.item_id()));
-                    orderItem = OrderItem.fromProduct(itemRequest.item_id(), itemRequest.quantity());
-                }
-                case COMBO -> {
-                    comboRepository.findById(itemRequest.item_id())
-                            .orElseThrow(() -> new IllegalArgumentException("Combo not found: " + itemRequest.item_id()));
-                    orderItem = OrderItem.fromCombo(itemRequest.item_id(), itemRequest.quantity());
-                }
-                default -> throw new IllegalArgumentException("Invalid item type: " + itemRequest.type());
+
+    @Transactional
+    public Order createOrder(JwtUserDetails principal, OrderRequestDTO orderRequestDTO) {
+        Order order = new Order(getCurrentUser(principal), orderRequestDTO);
+        List<Long> productIds = orderRequestDTO.items().stream()
+                .filter(dto -> OrderItemType.PRODUCT == dto.type())
+                .map(OrderItemRequestDTO::item_id)
+                .toList();
+        List<Long> comboIds = orderRequestDTO.items().stream()
+                .filter(dto -> OrderItemType.COMBO == dto.type())
+                .map(OrderItemRequestDTO::item_id)
+                .toList();
+        Map<Long, Product> productMap = productRepository.findAllById(productIds)
+                .stream()
+                .collect(Collectors.toMap(Product::getId, p -> p));
+        Map<Long, Combo> comboMap = comboRepository.findAllById(comboIds)
+                .stream()
+                .collect(Collectors.toMap(Combo::getId, c -> c));
+        for (OrderItemRequestDTO dto : orderRequestDTO.items()) {
+            OrderItem item;
+            if (OrderItemType.PRODUCT == dto.type()) {
+                Product product = productMap.get(dto.item_id());
+                item = OrderItem.fromProduct(product.getId(), dto.quantity());
+            } else if (OrderItemType.COMBO == dto.type()) {
+                Combo combo = comboMap.get(dto.item_id());
+                item = OrderItem.fromCombo(combo.getId(), dto.quantity());
+            } else {
+                throw new IllegalArgumentException("Invalid item type: " + dto.type());
             }
             item.setOrder(order);
             order.getItems().add(item);
@@ -77,17 +88,15 @@ public class OrderService {
     }
 
     public Page<OrderResponseDTO> getOrdersByUserPageable(JwtUserDetails principal, int page, int size, String sortDir) {
+        User user = getCurrentUser(principal);
         Sort sort = sortDir.equalsIgnoreCase("asc")
                 ? Sort.by("createdAt").ascending()
                 : Sort.by("createdAt").descending();
         Pageable pageable = PageRequest.of(page, size, sort);
-        User user = getCurrentUser(principal);
         return orderRepository.findByUserId(user.getId(), pageable)
                 .map(this::toOrderResponseDTO);
     }
 
-    public List<OrderResponseDTO> getOrdersByUser(JwtUserDetails principal) {
-        User user = getCurrentUser(principal);
     public List<OrderResponseDTO> getOrdersByUser(JwtUserDetails principal) {
         User user = getCurrentUser(principal);
         return orderRepository.findByUserId(user.getId())
@@ -97,10 +106,10 @@ public class OrderService {
     }
 
     public Order getUsersOrderById(JwtUserDetails principal, Long orderId) {
+        User user = getCurrentUser(principal);
         Order order = orderRepository.findById(orderId)
                 .orElseThrow(() -> new OrderNotFoundException(orderId));
 
-        User user = getCurrentUser(principal);
         if (!order.getUser().getId().equals(user.getId())) {
             throw new OrderNotOwnedException(orderId, user.getId());
         }
@@ -138,10 +147,10 @@ public class OrderService {
     }
 
     public void cancelUserOrder(JwtUserDetails principal, Long orderId) {
+        User user = getCurrentUser(principal);
         Order order = orderRepository.findById(orderId)
                 .orElseThrow(() -> new OrderNotFoundException(orderId));
 
-        User user = getCurrentUser(principal);
         if (!order.getUser().getId().equals(user.getId())) {
             throw new OrderNotOwnedException(orderId, user.getId());
         }

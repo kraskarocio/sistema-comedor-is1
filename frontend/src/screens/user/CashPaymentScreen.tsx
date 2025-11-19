@@ -1,9 +1,9 @@
-import { Box, Card, CardContent, Container, Divider, Typography } from '@mui/material';
+import { Box, Card, CardContent, Container, Divider, Paper, Typography } from '@mui/material';
 import { useTheme } from '@mui/material/styles';
+import { useEffect } from 'react';
 
 import { useCart } from '@/contexts/CartContext';
 import { CommonClientLayout } from '@/layouts/CommonClientLayout/CommonClientLayout';
-import { useEffect } from 'react';
 
 export function CashPaymentScreen() {
   const theme = useTheme();
@@ -23,27 +23,46 @@ export function CashPaymentScreen() {
   return (
     <CommonClientLayout title="Cash Payment">
       <Container maxWidth="sm" sx={{ py: 4 }}>
-        <Card sx={{ borderRadius: 3, p: 3, textAlign: 'center' }}>
+        <Paper
+          elevation={6}
+          sx={{
+            p: 4,
+            borderRadius: 4,
+            textAlign: 'center',
+            backdropFilter: 'blur(8px)',
+            gap: '1.5rem',
+            display: 'flex',
+            flexDirection: 'column',
+          }}
+        >
+          <Box>
+            <Typography fontWeight="bold" variant="h4" sx={{ color: theme.palette.turquoise.dark }}>
+              Cash Payment
+            </Typography>
+          </Box>
           <Box
             sx={{
-              border: `2px solid ${theme.palette.grey[400]}`,
               borderRadius: 2,
-              p: 1,
-              mb: 3,
               display: 'inline-block',
             }}
           >
-            <Typography variant="subtitle1" fontWeight="bold">
-              Order ID: {orderId}
-            </Typography>
+            <Box
+              sx={{
+                p: 2,
+                borderRadius: 2,
+                background: theme.palette.turquoise.dark,
+                fontWeight: 'bold',
+                textAlign: 'center',
+              }}
+            >
+              <Typography variant="subtitle1" fontWeight="bold">
+                Order ID: {orderId}
+              </Typography>
+            </Box>
           </Box>
-
           <Box
             sx={{
-              border: `2px solid ${theme.palette.grey[400]}`,
               borderRadius: 2,
-              p: 2,
-              mb: 4,
             }}
           >
             <Typography variant="body1" fontWeight="medium">
@@ -86,15 +105,14 @@ export function CashPaymentScreen() {
                 <Typography variant="h6" fontWeight="bold" sx={{ mb: 2 }}>
                   ${subtotal.toFixed(2)}
                 </Typography> */}
-
                 <Typography variant="body1">Final Price</Typography>
-                <Typography variant="h6" color="primary" fontWeight="bold">
+                <Typography variant="h6" fontWeight="bold" sx={{ color: theme.palette.turquoise.dark }}>
                   ${total.toFixed(2)}
                 </Typography>
               </Box>
             </CardContent>
           </Card>
-        </Card>
+        </Paper>
       </Container>
     </CommonClientLayout>
   );
