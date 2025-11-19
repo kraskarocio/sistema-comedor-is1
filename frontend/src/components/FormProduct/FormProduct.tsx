@@ -39,15 +39,12 @@ const FormProduct = forwardRef<FormRef, FormProductProps>(({ mode, onSubmit, sub
   const [ingredients, setIngredients] = useState<IngredientForProduct[]>(
     ((mode === 'edit' ? initialData.ingredients : initialData?.ingredients) as IngredientForProduct[]) ?? [],
   );
-
-  const { data: availableIngredients = [], isLoading } = useAllIngredients();
-
   const [selectedCategoryId, setSelectedCategoryId] = useState<number | ''>('');
-
   const [categories, setCategories] = useState<CategoryForProduct[]>(
     mode === 'edit' ? (initialData.categories ?? []) : [],
   );
 
+  const { data: availableIngredients = [], isLoading } = useAllIngredients();
   const { data: availableCategories = [], isLoading: isLoadingCategories } = useAllCategories();
 
   const formData = useAppForm({
@@ -78,7 +75,9 @@ const FormProduct = forwardRef<FormRef, FormProductProps>(({ mode, onSubmit, sub
     reset: () => {
       formData.reset();
       setIngredients([]);
+      setCategories([]);
       setSelectedIngredient('');
+      setSelectedCategoryId('');
     },
   }));
 
@@ -114,6 +113,7 @@ const FormProduct = forwardRef<FormRef, FormProductProps>(({ mode, onSubmit, sub
   const handleChangeDropdownOption = (value: string) => {
     setSelectedIngredient(value);
   };
+
   const handleAddCategory = () => {
     if (!selectedCategoryId) return;
     const selectedCat = availableCategories.find((c) => c.id === selectedCategoryId);
