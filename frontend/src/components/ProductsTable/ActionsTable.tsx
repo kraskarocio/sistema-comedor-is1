@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import DeleteIcon from '@mui/icons-material/Delete';
 import ModeEditIcon from '@mui/icons-material/ModeEdit';
 import { Button, Dialog, Grid, Modal, TableCell } from '@mui/material';
@@ -30,9 +31,10 @@ export function ActionsTable<T>({ typeItem, row, EditComponent, onDelete, showSn
         showSnackbar(`${typeItem} deleted successfully.`, 'success');
         setOpenModalDelete(false);
       },
-      onError: () => {
-        showSnackbar('Something went wrong. Please try again.', 'error');
-        // showSnackbar(`Failed to delete ${typeItem}. ${error.message}`, 'error');
+      onError: (error) => {
+        const errorMessage = (error as any)?.detail || `Failed to delete ${typeItem}. Please try again.`;
+        showSnackbar(errorMessage, 'error');
+        setOpenModalDelete(false);
       },
     });
   };
