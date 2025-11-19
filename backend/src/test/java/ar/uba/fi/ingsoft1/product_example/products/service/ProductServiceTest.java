@@ -12,6 +12,10 @@ import ar.uba.fi.ingsoft1.product_example.products.DTO.ProductIngredientCreateRe
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.List;
 import java.util.Optional;
@@ -20,12 +24,19 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 import static org.mockito.ArgumentMatchers.any;
 
+@ExtendWith(MockitoExtension.class)
 class ProductServiceTest {
 
+    @Mock
     private ProductRepository productRepository;
+
+    @Mock
     private IngredientRepository ingredientRepository;
+
+    @Mock
     private CategoryRepository categoryRepository;
 
+    @InjectMocks
     private ProductService productService;
 
     private static final long ID = 1L;
@@ -34,31 +45,23 @@ class ProductServiceTest {
     private static final String URL = "http://example.com/cocacola";
     private static final Double PRICE = 150.0;
 
+    private Product mockProduct;
+
     @BeforeEach
     void setup() {
-        productRepository = mock(ProductRepository.class);
-        ingredientRepository = mock(IngredientRepository.class);
-        categoryRepository = mock(CategoryRepository.class);
-
-        productService = new ProductService(productRepository, ingredientRepository, categoryRepository);
-
-        Product mockProduct = new Product(NAME, DESCRIPTION, URL, PRICE);
+        mockProduct = new Product(NAME, DESCRIPTION, URL, PRICE);
         mockProduct.setId(ID);
-
-        when(productRepository.save(any(Product.class))).thenReturn(mockProduct);
     }
 
     @Test
     void createWritesToDatabase() {
         var ingredients = List.of(new ProductIngredientCreateRequestDTO(1L, 1.0));
         var categoryIds = List.of(10L);
-        var ingredientList = List.of(new Ingredient("Sugar", 100));
-        var categoryList = List.of(new Category("Beverages"));
 
-        when(ingredientRepository.findAllById(List.of(1L))).thenReturn(ingredientList);
-        when(categoryRepository.findAllById(categoryIds)).thenReturn(categoryList);
+        when(productRepository.save(any(Product.class))).thenReturn(mockProduct);
 
         var newProduct = new ProductCreateDTO(NAME, DESCRIPTION, URL, PRICE, ingredients, categoryIds);
+        
         productService.createProduct(newProduct);
 
         verify(productRepository).save(any(Product.class));
@@ -68,13 +71,11 @@ class ProductServiceTest {
     void createReturnsCreatedProduct() {
         var ingredients = List.of(new ProductIngredientCreateRequestDTO(1L, 1.0));
         var categoryIds = List.of(10L);
-        var ingredientList = List.of(new Ingredient("Sugar", 100));
-        var categoryList = List.of(new Category("Beverages"));
 
-        when(ingredientRepository.findAllById(List.of(1L))).thenReturn(ingredientList);
-        when(categoryRepository.findAllById(categoryIds)).thenReturn(categoryList);
+        when(productRepository.save(any(Product.class))).thenReturn(mockProduct);
 
         var newProduct = new ProductCreateDTO(NAME, DESCRIPTION, URL, PRICE, ingredients, categoryIds);
+
         var response = productService.createProduct(newProduct);
 
         assertEquals(ID, response.id());
@@ -86,25 +87,26 @@ class ProductServiceTest {
         assertNotNull(response.categories());
     }
 
-    @Test
-    void createThrowsWhenIngredientDuplicated() {
-        var ingredients = List.of(
-                new ProductIngredientCreateRequestDTO(1L, 1.0),
-                new ProductIngredientCreateRequestDTO(1L, 2.0)
-        );
-        var dto = new ProductCreateDTO(NAME, DESCRIPTION, URL, PRICE, ingredients, List.of());
+		@Test
+		void createThrowsWhenIngredientDuplicated() {
+				var ingredients = List.of(
+								new ProductIngredientCreateRequestDTO(1L, 1.0),
+								new ProductIngredientCreateRequestDTO(1L, 2.0)
+				);
+				var dto = new ProductCreateDTO(NAME, DESCRIPTION, URL, PRICE, ingredients, List.of());
 
-        assertThrows(DuplicatedIngredientException.class,
-                () -> productService.createProduct(dto));
-    }
+				when(productRepository.save(any(Product.class))).thenReturn(mockProduct);
+
+				assertThrows(DuplicatedIngredientException.class,
+								() -> productService.createProduct(dto));
+		}
 
     @Test
     void getProductByIdReturnsProductDTO() {
-        var product = new Product(NAME, DESCRIPTION, URL, PRICE);
-        product.setId(ID);
-        when(productRepository.findById(ID)).thenReturn(Optional.of(product));
+        when(productRepository.findById(ID)).thenReturn(Optional.of(mockProduct));
 
         var result = productService.getProductById(ID);
+
         assertTrue(result.isPresent());
         assertEquals(NAME, result.get().name());
     }
@@ -114,6 +116,7 @@ class ProductServiceTest {
         when(productRepository.findById(99L)).thenReturn(Optional.empty());
 
         var result = productService.getProductById(99L);
+
         assertTrue(result.isEmpty());
     }
 }
