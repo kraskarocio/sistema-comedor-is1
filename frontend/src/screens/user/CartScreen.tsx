@@ -17,20 +17,16 @@ import {
   Typography,
   useTheme,
 } from '@mui/material';
+import { useLocation } from 'wouter';
 
-import { FeedbackSnackbar } from '@/components/FeedbackSnackbar/FeedbackSnackbar';
 import { useCart } from '@/contexts/CartContext';
-import { useFeedbackSnackbar } from '@/hooks/useFeedbackSnackbar';
 import { CommonClientLayout } from '@/layouts/CommonClientLayout/CommonClientLayout';
-import { OrderItemRequestDTO } from '@/models/Order';
-import { useOrderCreate } from '@/services/OrderServices';
 import { formatPrice } from '@/utils/formatter';
 
 export function CartScreen() {
-  const { cartItems, removeFromCart, updateQuantity, clearCart } = useCart();
-  const { mutate: createOrder, isPending } = useOrderCreate();
-  const { showSnackbar, snackbar, handleClose } = useFeedbackSnackbar();
+  const { cartItems, removeFromCart, updateQuantity } = useCart();
   const theme = useTheme();
+  const [, navigate] = useLocation();
   const subtotal = cartItems.reduce((acc, item) => acc + item.price * item.quantity, 0);
   const total = cartItems.reduce((acc, item) => acc + item.price * item.quantity * (1 - (item?.discount || 0)), 0);
   const isCartEmpty = cartItems.length === 0;
@@ -42,8 +38,10 @@ export function CartScreen() {
     updateQuantity(id, qty);
   };
 
-  const handleConfirmOrder = () => {
-    const orderItems: OrderItemRequestDTO[] = cartItems.map((item) => ({
+  const handleSelectPaymentMethod = () => {
+    navigate(`/paymentMethodSelection`);
+
+    /* const orderItems: OrderItemRequestDTO[] = cartItems.map((item) => ({
       item_id: item.id,
       type: item.typeItem,
       quantity: item.quantity,
@@ -59,7 +57,7 @@ export function CartScreen() {
         showSnackbar('Something went wrong. Please try again.', 'error');
         console.error(error);
       },
-    });
+    }); */
   };
 
   return (
@@ -222,11 +220,11 @@ export function CartScreen() {
                     variant="contained"
                     size="large"
                     fullWidth
-                    onClick={handleConfirmOrder}
-                    disabled={isPending || isCartEmpty}
+                    onClick={handleSelectPaymentMethod}
+                    disabled={isCartEmpty}
                     sx={{ mt: 2 }}
                   >
-                    {isPending ? <CircularProgress size={24} color="inherit" /> : 'Proceed to Checkout'}
+                    Proceed to Checkout
                   </Button>
                 </Stack>
               </Box>
@@ -234,13 +232,6 @@ export function CartScreen() {
           </Box>
         </Box>
       </Container>
-
-      <FeedbackSnackbar
-        open={snackbar.open}
-        message={snackbar.message}
-        severity={snackbar.severity}
-        onClose={handleClose}
-      />
     </CommonClientLayout>
   );
 }
