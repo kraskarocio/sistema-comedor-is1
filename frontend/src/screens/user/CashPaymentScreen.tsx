@@ -104,11 +104,9 @@ export function CashPaymentScreen() {
               Cash Payment
             </Typography>
           </Box>
-
           <Typography variant="subtitle1" sx={{ textAlign: 'left', mb: 1 }}>
             Purchase Details
           </Typography>
-
           <Card
             sx={{
               borderRadius: 2,
@@ -145,19 +143,27 @@ export function CashPaymentScreen() {
                   ${total.toFixed(2)}
                 </Typography>
               </Box>
-              <Box sx={{ minWidth: 120 }}>
-                <ButtonStyled fullWidth variant="contained" type="submit" onClick={handleConfirmOrder}>
-                  {'Confirm Order'}
-                </ButtonStyled>
-              </Box>
             </CardContent>
           </Card>
+          <Box sx={{ minWidth: 120 }}>
+            <ButtonStyled fullWidth variant="contained" type="submit" onClick={handleConfirmOrder}>
+              {'Confirm Order'}
+            </ButtonStyled>
+          </Box>
         </Paper>
       </Container>
       <Dialog open={modal.open} onClose={handleCloseModal} maxWidth="sm" fullWidth>
         <DialogTitle>{modal.message}</DialogTitle>
         {modal.type === 'success' && (
-          <DialogContent>
+          <DialogContent
+            sx={{
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              justifyContent: 'center',
+              textAlign: 'center',
+            }}
+          >
             <Box
               sx={{
                 borderRadius: 2,
@@ -166,7 +172,7 @@ export function CashPaymentScreen() {
             >
               <Box
                 sx={{
-                  p: 2,
+                  padding: '10px',
                   borderRadius: 2,
                   background: theme.palette.turquoise.dark,
                   fontWeight: 'bold',
