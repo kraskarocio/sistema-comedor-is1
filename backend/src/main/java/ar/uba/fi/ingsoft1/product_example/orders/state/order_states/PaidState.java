@@ -8,7 +8,7 @@ public class PaidState implements OrderState {
 
     @Override
     public void next(Order order) {
-        order.setState(new ReadyState());
+        order.setState(new InPreparationState());
     }
 
     @Override

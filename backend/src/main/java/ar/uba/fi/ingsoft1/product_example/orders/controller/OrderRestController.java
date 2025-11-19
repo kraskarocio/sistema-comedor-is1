@@ -30,7 +30,8 @@ public class OrderRestController {
     @Operation(summary = "Create a new order")
     public ResponseEntity<OrderResponseDTO> createOrder(
             @AuthenticationPrincipal JwtUserDetails principal,
-            @RequestBody OrderRequestDTO orderRequestDTO) {
+            @RequestBody OrderRequestDTO orderRequestDTO
+    ) {
         Order createdOrder = orderService.createOrder(principal, orderRequestDTO);
         return ResponseEntity.status(201).body(orderService.toOrderResponseDTO(createdOrder));
     }
