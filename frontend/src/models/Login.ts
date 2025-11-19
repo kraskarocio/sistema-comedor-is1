@@ -20,7 +20,7 @@ export const SignupRequestSchema = z.object({
     .min(1, 'Should be positive number'),
   gender: z.string().nonempty('Required field'),
   address: z.string().nonempty('Required field'),
-  image: z.string(),
+  imageUrl: z.string(),
 });
 
 export type SignupRequest = z.infer<typeof SignupRequestSchema>;

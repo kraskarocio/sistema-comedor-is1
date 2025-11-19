@@ -7,6 +7,7 @@ import { forwardRef, useEffect, useImperativeHandle, useState } from 'react';
 
 import { FormRef } from '@/common/constants';
 import { useAppForm } from '@/config/use-app-form';
+import { ImageUploadField } from '@/components/ImageUploadField/ImageUploadField';
 import {
   CategoryForCombo,
   ComboCreate,
@@ -152,9 +153,8 @@ export const FormCombo = forwardRef<FormRef, FormComboProps>(({ mode, onSubmit, 
           <Box display="flex" flexDirection="column" alignItems="center" gap={1}>
             <formData.AppField
               name="urlImage"
-              children={(field) => (
-                <field.ImageField
-                  screen="ADD_COMBO"
+              children={() => (
+                <ImageUploadField
                   label="Upload photo"
                   testId="photo-input"
                   fallbackIcon={<FastfoodIcon fontSize="large" sx={{ color: '#aaa' }} />}
