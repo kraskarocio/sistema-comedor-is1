@@ -71,6 +71,7 @@ public class ProductService {
         categoryIds.forEach(categoryId -> {
             categoryRepository.findById(categoryId)
                     .ifPresent(category -> product.getCategories().add(category));
+                    .ifPresent(category -> product.getCategories().add(category));
         });
     }
 
@@ -98,6 +99,8 @@ public class ProductService {
                         );
                         product.getProductIngredients().add(productIngredient);
                     });
+        }
+    }
         }
     }
 
