@@ -150,6 +150,12 @@ export const ImageField = ({ label, testId, fallbackIcon, screen }: FieldImagePr
   const field = useFieldContext<string>();
   const errorMessage = field.state.meta.errors[0]?.message || '';
 
+  useEffect(() => {
+    if (!field.state.value) {
+      setPhotoPreview(null);
+    }
+  }, [field.state.value]);
+
   const handlePhotoUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (file) {
@@ -190,7 +196,6 @@ export const ImageField = ({ label, testId, fallbackIcon, screen }: FieldImagePr
         id={id}
         type="file"
         onChange={handlePhotoUpload}
-        value={field.state.value ?? ''}
         onBlur={field.handleBlur}
         disabled={isUploading}
         data-testid={testId}
