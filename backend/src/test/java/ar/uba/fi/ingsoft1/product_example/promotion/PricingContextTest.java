@@ -30,10 +30,6 @@ class PricingContextTest {
         assertNotSame(ctx.items(), ctx.items());
     }
 
-    // -----------------------------------------------------------
-    // match()
-    // -----------------------------------------------------------
-
     @Test
     void match_any_returnsAllItems() {
         var resolver = mock(Function.class);
@@ -91,10 +87,6 @@ class PricingContextTest {
         assertEquals(1, out.get(0).referenceId());
     }
 
-    // -----------------------------------------------------------
-    // resolveCategoryId()
-    // -----------------------------------------------------------
-
     @Test
     void resolveCategoryId_directId_returnsId() {
         var resolver = mock(Function.class);
@@ -127,10 +119,6 @@ class PricingContextTest {
         );
     }
 
-    // -----------------------------------------------------------
-    // wholeUnitsFor()
-    // -----------------------------------------------------------
-
     @Test
     void wholeUnitsFor_sumsFlooredQuantities() {
         var resolver = mock(Function.class);
@@ -143,10 +131,6 @@ class PricingContextTest {
         int out = ctx.wholeUnitsFor(new ItemSelector.ProductId(1));
         assertEquals(4, out);
     }
-
-    // -----------------------------------------------------------
-    // unitPriceBucketsFor()
-    // -----------------------------------------------------------
 
     @Test
     void unitPriceBucketsFor_groupsByUnitPrice() {
@@ -161,13 +145,9 @@ class PricingContextTest {
         Map<Integer, Integer> out = ctx.unitPriceBucketsFor(new ItemSelector.ProductId(1));
 
         assertEquals(2, out.size());
-        assertEquals(3, out.get(100)); // (floor 2.2 = 2) + (floor 1.1 = 1)
-        assertEquals(3, out.get(200)); // floor 3.0 = 3
+        assertEquals(3, out.get(100));
+        assertEquals(3, out.get(200));
     }
-
-    // -----------------------------------------------------------
-    // subtotalForCategoryId()
-    // -----------------------------------------------------------
 
     @Test
     void subtotalForCategoryId_sumsMatchingItems() {
@@ -182,10 +162,6 @@ class PricingContextTest {
         int subtotal = ctx.subtotalForCategoryId(10L);
         assertEquals( (int)(2*100 + 1*200) , subtotal);
     }
-
-    // -----------------------------------------------------------
-    // cartSubtotalCents()
-    // -----------------------------------------------------------
 
     @Test
     void cartSubtotalCents_sumsEverything() {
