@@ -4,8 +4,8 @@ import { useTheme } from '@mui/material/styles';
 import { useEffect, useId, useState } from 'react';
 
 import { useFieldContext } from '@/config/form-context';
-import { formatPriceInput } from '@/utils/formatter';
 import { uploadImage } from '@/services/uploadImage';
+import { formatPriceInput } from '@/utils/formatter';
 
 import { BoxIcon, commonFieldSx } from './inputFields.styles';
 
@@ -148,6 +148,7 @@ export const ImageField = ({ label, testId, fallbackIcon, screen }: FieldImagePr
   const [isUploading, setIsUploading] = useState(false);
   const id = useId();
   const field = useFieldContext<string>();
+  const errorMessage = field.state.meta.errors[0]?.message || '';
 
   const handlePhotoUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -165,6 +166,7 @@ export const ImageField = ({ label, testId, fallbackIcon, screen }: FieldImagePr
         setIsUploading(true);
         const result = await uploadImage(file);
         field.handleChange(result.url);
+        field.handleBlur();
       } catch (error) {
         console.error('Error uploading image:', error);
         // Keep the preview but don't set the field value if upload fails
@@ -188,6 +190,8 @@ export const ImageField = ({ label, testId, fallbackIcon, screen }: FieldImagePr
         id={id}
         type="file"
         onChange={handlePhotoUpload}
+        value={field.state.value ?? ''}
+        onBlur={field.handleBlur}
         disabled={isUploading}
         data-testid={testId}
       />
@@ -199,6 +203,11 @@ export const ImageField = ({ label, testId, fallbackIcon, screen }: FieldImagePr
       <Typography variant="caption" color="textSecondary">
         {isUploading ? 'Uploading...' : label}
       </Typography>
+      {errorMessage && (
+        <Typography variant="caption" color="error">
+          {errorMessage}
+        </Typography>
+      )}
     </>
   );
 };

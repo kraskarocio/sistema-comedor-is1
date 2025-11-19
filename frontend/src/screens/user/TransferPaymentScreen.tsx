@@ -29,8 +29,6 @@ export function TransferPaymentScreen() {
     onSubmit: async ({ value }) => {
       const parsed = TransferPaymentSchema.parse(value);
       handleConfirmOrder(parsed?.proofImage);
-      console.log('Parsed transfer payment data:', parsed);
-      console.log('Submitting transfer payment:', value);
     },
   });
 
