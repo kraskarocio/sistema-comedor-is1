@@ -1,15 +1,12 @@
 package ar.uba.fi.ingsoft1.product_example.combos.service;
 
 import ar.uba.fi.ingsoft1.product_example.category.CategoryRepository;
-import ar.uba.fi.ingsoft1.product_example.category.domain.Category;
 import ar.uba.fi.ingsoft1.product_example.combos.ComboRepository;
 import ar.uba.fi.ingsoft1.product_example.combos.DTO.ComboCreateDTO;
 import ar.uba.fi.ingsoft1.product_example.combos.DTO.ComboDTO;
 import ar.uba.fi.ingsoft1.product_example.combos.DTO.ComboSearchDTO;
 import ar.uba.fi.ingsoft1.product_example.combos.DTO.ComboUpdateDTO;
 import ar.uba.fi.ingsoft1.product_example.combos.domain.Combo;
-import ar.uba.fi.ingsoft1.product_example.combos.DTO.ComboProductCreateRequestDTO;
-import ar.uba.fi.ingsoft1.product_example.comboproduct.domain.ComboProduct;
 import ar.uba.fi.ingsoft1.product_example.products.ProductRepository;
 import ar.uba.fi.ingsoft1.product_example.products.domain.Product;
 import ar.uba.fi.ingsoft1.product_example.common.services.ImageService;
@@ -44,7 +41,7 @@ class ComboServiceTest {
     private ProductRepository productRepository;
 
     @Mock
-    ImageService imageService;
+    private ImageService imageService;
 
     @InjectMocks
     private ComboService comboService;
@@ -127,7 +124,6 @@ class ComboServiceTest {
         assertEquals(combo1.getName(), result.getContent().get(0).name());
     }
 
-
     @Test
     void updateCombo_Existing() {
         when(comboRepository.findById(1L)).thenReturn(Optional.of(combo1));
@@ -173,18 +169,33 @@ class ComboServiceTest {
     void deleteCombo_Successfully() {
         Combo combo = new Combo("Combo", "Desc", "url", 100.0);
         combo.setId(1L);
+
         when(comboRepository.findById(1L)).thenReturn(Optional.of(combo));
+
         assertDoesNotThrow(() -> comboService.deleteCombo(1L));
         verify(comboRepository).delete(combo);
     }
 
     @Test
-    void deleteCombo_FailsGracefully() {
+    void deleteCombo_FailsGracefully_NotFound() {
+        when(comboRepository.findById(999L)).thenReturn(Optional.empty());
+
+        assertDoesNotThrow(() -> comboService.deleteCombo(999L));
+
+        verify(comboRepository, never()).delete((Combo) any());
+    }
+
+    @Test
+    void deleteCombo_ThrowsException_WhenDeleteFails() {
         Combo combo = new Combo("Combo", "Desc", "url", 100.0);
-        combo.setId(999L);
-        when(comboRepository.findById(999L)).thenReturn(Optional.of(combo));
+        combo.setId(2L);
+
+        when(comboRepository.findById(2L)).thenReturn(Optional.of(combo));
         doThrow(new RuntimeException("DB error")).when(comboRepository).delete(combo);
-        assertThrows(RuntimeException.class, () -> comboService.deleteCombo(999L));
+
+        assertThrows(RuntimeException.class, () -> comboService.deleteCombo(2L));
+
         verify(comboRepository).delete(combo);
     }
 }
+

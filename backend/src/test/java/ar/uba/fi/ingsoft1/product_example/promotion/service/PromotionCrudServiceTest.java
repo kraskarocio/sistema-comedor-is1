@@ -114,9 +114,11 @@ class PromotionCrudServiceTest {
         verify(promotionRepository).save(any(Promotion.class));
     }
 
-		@Test
-		void deletePromotion_Existing() {
-				promotion1.setUrlImage(null); // para evitar interacción con imageService
+   @Test
+    void deletePromotion_Existing() {
+				promotion1.setUrlImage(null);
+        when(promotionRepository.existsById(1L)).thenReturn(true);
+        when(promotionRepository.findById(1L)).thenReturn(Optional.of(promotion1));
 
 				when(promotionRepository.existsById(1L)).thenReturn(true);
 				when(promotionRepository.findById(1L)).thenReturn(Optional.of(promotion1));
@@ -125,6 +127,7 @@ class PromotionCrudServiceTest {
 
 				verify(promotionRepository).deleteById(1L);
 		}
+
 
     @Test
     void deletePromotion_NotExisting() {
