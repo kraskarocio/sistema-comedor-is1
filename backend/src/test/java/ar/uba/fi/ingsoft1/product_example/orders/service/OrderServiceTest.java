@@ -4,6 +4,7 @@ import ar.uba.fi.ingsoft1.product_example.combos.ComboRepository;
 import ar.uba.fi.ingsoft1.product_example.ingredient.domain.Ingredient;
 import ar.uba.fi.ingsoft1.product_example.ingredient.service.IngredientStockService;
 import ar.uba.fi.ingsoft1.product_example.orders.OrderRepository;
+import ar.uba.fi.ingsoft1.product_example.orders.PaymentMethod;
 import ar.uba.fi.ingsoft1.product_example.orders.domain.Order;
 import ar.uba.fi.ingsoft1.product_example.orders.dto.OrderRequestDTO;
 import ar.uba.fi.ingsoft1.product_example.orders.order_item.OrderItemRequestDTO;
@@ -48,8 +49,7 @@ class OrderServiceTest {
 		@Mock
 		private UserRepository userRepository;
 
-    @InjectMocks
-    private OrderService orderService;
+    @InjectMocks private OrderService orderService;
 
     private User user;
 		private JwtUserDetails principal;

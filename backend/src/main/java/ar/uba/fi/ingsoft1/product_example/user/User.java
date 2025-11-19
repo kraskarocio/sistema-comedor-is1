@@ -50,11 +50,11 @@ public class User implements UserDetails, UserCredentials {
     private String address;
 
     @Column
-    private String image;
+    private String imageUrl;
 
     public User(String username, String email, String password, String role,
                 String name, String surname, int age, String gender,
-                String address, String image) {
+                String address, String imageUrl) {
         this.username = username;
         this.email = email;
         this.password = password;
@@ -64,7 +64,7 @@ public class User implements UserDetails, UserCredentials {
         this.age = age;
         this.gender = gender;
         this.address = address;
-        this.image = image;
+        this.imageUrl = imageUrl;
     }
 
     @Override

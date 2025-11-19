@@ -2,13 +2,17 @@ import { Box, Container } from '@mui/material';
 
 import { USER_ROLES } from '@/common/constants';
 import { ErrorBoundary } from '@/components/ErrorBoundary/ErrorBoundary';
+import { ProfileMenu } from '@/components/ProfileMenu/ProfileMenu';
 import { TopBar } from '@/components/TopBar/TopBar';
 import { theme } from '@/config/theme';
 
 export const CommonEmployeeLayout = ({ children }: React.PropsWithChildren) => {
   return (
     <Box sx={{ minHeight: '100vh', background: theme.palette.turquoise.gradientDark }}>
-      <TopBar role={USER_ROLES.EMPLOYEE} />
+      <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', p: 1 }}>
+        <TopBar role={USER_ROLES.EMPLOYEE} />
+        <ProfileMenu role={USER_ROLES.EMPLOYEE} />
+      </Box>
       <ErrorBoundary>{children}</ErrorBoundary>
     </Box>
   );

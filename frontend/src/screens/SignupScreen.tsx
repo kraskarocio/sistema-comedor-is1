@@ -13,7 +13,7 @@ export const SignupScreen = () => {
 
   const formData = useAppForm({
     defaultValues: {
-      image: '',
+      imageUrl: '',
       username: '',
       name: '',
       surname: '',
@@ -62,7 +62,7 @@ export const SignupScreen = () => {
             <formData.FormContainer extraError={error}>
               <Box display="flex" flexDirection="column" alignItems="center" gap={2}>
                 <formData.AppField
-                  name="image"
+                  name="imageUrl"
                   children={(field) => (
                     <field.ImageField screen="SIGN_UP" label="Upload photo (optional)" testId="photo-input" />
                   )}

@@ -1,4 +1,4 @@
-import { MarketeableKind } from '@/common/constants';
+import { MarketeableKind, PaymentMethod } from '@/common/constants';
 
 export enum OrderStatus {
   PENDING = 'PENDING',
@@ -12,6 +12,13 @@ export interface OrderItemRequestDTO {
   item_id: number;
   type: MarketeableKind;
   quantity: number;
+}
+
+export interface OrderCreateRequestDTO {
+  paymentMethod: PaymentMethod;
+  urlRecepit: string;
+  items: OrderItemRequestDTO[];
+  totalPrice: number;
 }
 
 export interface OrderPagedResult {

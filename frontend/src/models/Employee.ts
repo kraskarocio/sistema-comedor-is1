@@ -15,7 +15,7 @@ export const EmployeeSchema = z.object({
     .int('Stock must be an integer')
     .min(1, 'Should be positive number'),
   gender: z.string().nonempty('Required field'),
-  image: z.string(),
+  imageUrl: z.string(),
 });
 
 export const EmployeeCreateSchema = EmployeeSchema.omit({

@@ -39,7 +39,6 @@ export function QuantityStepper({
     onChange(clamp(value + 1));
   };
 
-  // Keyboard accessibility (optional but nice)
   const handleKeyDown: React.KeyboardEventHandler<HTMLDivElement> = (e) => {
     if (stopPropagation) e.stopPropagation();
     if (e.key === 'ArrowDown' || e.key === 'ArrowLeft') onChange(clamp(value - 1));

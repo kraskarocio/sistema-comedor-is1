@@ -34,7 +34,7 @@ export function ProductEditAdminScreen({
   return (
     <Container
       component="main"
-      maxWidth="sm"
+      maxWidth="md"
       sx={{
         display: 'flex',
         flexDirection: 'column',

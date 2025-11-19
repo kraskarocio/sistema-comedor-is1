@@ -32,7 +32,7 @@ const FormEmployee = forwardRef<FormRef, EmployeeFormProps>(({ mode, onSubmit, s
         password: '',
       }),
       age: initialData?.age ?? 0,
-      image: initialData?.image ?? '',
+      imageUrl: initialData?.imageUrl ?? '',
       gender: initialData?.gender ?? '',
       address: initialData?.address ?? '',
       role: 'ROLE_EMPLOYEE',
@@ -59,7 +59,7 @@ const FormEmployee = forwardRef<FormRef, EmployeeFormProps>(({ mode, onSubmit, s
         <formData.FormContainer extraError={submitError}>
           <Box display="flex" flexDirection="column" alignItems="center" gap={1}>
             <formData.AppField
-              name="image"
+              name="imageUrl"
               children={(field) => (
                 <field.ImageField screen="SIGN_UP" label="Upload photo (optional)" testId="photo-input" />
               )}

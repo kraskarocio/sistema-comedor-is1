@@ -19,7 +19,6 @@ export function useCartPricingMutation() {
         method: 'POST',
         body: JSON.stringify(request),
       }),
-    // retry only server errors, limited times
     retry: (count, err: unknown) => isHttpError(err) && err.status >= 500 && count < 2,
   });
 }
