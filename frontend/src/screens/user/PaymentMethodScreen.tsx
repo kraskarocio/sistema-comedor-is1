@@ -7,12 +7,12 @@ import { useLocation } from 'wouter';
 import { theme } from '@/config/theme';
 import { CommonClientLayout } from '@/layouts/CommonClientLayout/CommonClientLayout';
 
-type PaymentMethod = 'CARD' | 'CASH';
+type PaymentMethod = 'TRANSFER' | 'CASH';
 
 const paymentMethods = [
   {
-    id: 'CARD',
-    name: 'Credit/Debit Card',
+    id: 'TRANSFER',
+    name: 'Transfer',
     icon: (
       <CreditCardIcon
         sx={{
@@ -21,7 +21,7 @@ const paymentMethods = [
         }}
       />
     ),
-    description: 'Pay securely with your credit or debit card',
+    description: 'Pay easily via bank transfer',
   },
   {
     id: 'CASH',
