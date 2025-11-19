@@ -1,22 +1,15 @@
-import { ProductForTable } from '@/models/ProductsAdmin';
+import { Combo } from '@/models/Combo';
+import { Product } from '@/models/Product';
 
-export type ProductKeys = keyof ProductForTable | 'actions';
-export type Order = 'asc' | 'desc';
-export type SortableKeys = Exclude<ProductKeys, 'actions'>;
+export type Keys = keyof Product | keyof Combo | 'actions';
 
-export interface EnhancedTableProps {
-  numSelected: number;
-  onRequestSort: (event: React.MouseEvent<unknown>, property: ProductKeys) => void;
-  onSelectAllClick: (event: React.ChangeEvent<HTMLInputElement>) => void;
-  order: Order;
-  orderBy: string;
-  rowCount: number;
-}
+export type SortableKeys = 'name' | 'price';
 
 export interface HeadCell {
-  id: ProductKeys;
+  id: Keys;
   label: string;
   numeric: boolean;
+  isSortable: boolean;
 }
 
 export const headCells: readonly HeadCell[] = [
@@ -24,25 +17,36 @@ export const headCells: readonly HeadCell[] = [
     id: 'name',
     numeric: false,
     label: 'Name',
+    isSortable: true,
   },
   {
     id: 'description',
     numeric: false,
     label: 'Description',
+    isSortable: false,
   },
   {
     id: 'price',
     numeric: true,
     label: 'Price ($)',
+    isSortable: false,
   },
   {
-    id: 'stock',
+    id: 'maxStockPossible',
     numeric: true,
     label: 'Stock',
+    isSortable: false,
+  },
+  {
+    id: 'categories',
+    numeric: true,
+    label: 'Categories',
+    isSortable: false,
   },
   {
     id: 'actions',
     numeric: true,
     label: 'Actions',
+    isSortable: false,
   },
 ];

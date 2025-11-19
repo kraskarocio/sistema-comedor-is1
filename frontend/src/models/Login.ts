@@ -10,11 +10,16 @@ export const SignupRequestSchema = z.object({
     .regex(/^[A-Za-z0-9]+$/, 'Password must contain only letters and numbers')
     .regex(/\d/, 'Password must contain at least one number'),
   role: z.string(),
-  nombre: z.string().nonempty('Required field'),
-  apellido: z.string().nonempty('Required field'),
-  edad: z.string().nonempty('Required field'),
-  genero: z.string().nonempty('Required field'),
-  domicilio: z.string().nonempty('Required field'),
+  name: z.string().nonempty('Required field'),
+  surname: z.string().nonempty('Required field'),
+  age: z
+    .number({
+      message: 'Required field',
+    })
+    .int('Stock must be an integer')
+    .min(1, 'Should be positive number'),
+  gender: z.string().nonempty('Required field'),
+  address: z.string().nonempty('Required field'),
   image: z.string(),
 });
 

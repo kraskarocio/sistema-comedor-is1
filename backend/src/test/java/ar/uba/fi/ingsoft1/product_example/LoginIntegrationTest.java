@@ -33,9 +33,21 @@ public class LoginIntegrationTest {
     public void setup() {
         userRepository.deleteAll();
 
-        // Crear usuario válido con contraseña codificada
+        // Crear usuario válido con todos los campos requeridos
         String hashedPassword = passwordEncoder.encode("Password123");
-        User user = new User("testuser", "test@fi.uba.ar", hashedPassword, "ROLE_USER");
+        User user = new User(
+                "testuser",
+                "test@fi.uba.ar",
+                hashedPassword,
+                "ROLE_USER",
+                "Test",
+                "User",
+                30,
+                "M",
+                "123 Main St",
+                null
+        );
+
         userRepository.save(user);
     }
 

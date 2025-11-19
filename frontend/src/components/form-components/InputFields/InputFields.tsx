@@ -1,27 +1,60 @@
 import { PhotoCamera, Visibility, VisibilityOff } from '@mui/icons-material';
-import { Avatar, IconButton, InputAdornment, Typography } from '@mui/material';
-import TextFieldMUI from '@mui/material/TextField';
-import { useState } from 'react';
+import { Avatar, IconButton, InputAdornment, TextField as TextFieldMUI, Typography } from '@mui/material';
+import { useTheme } from '@mui/material/styles';
+import { useEffect, useId, useState } from 'react';
 
 import { useFieldContext } from '@/config/form-context';
+import { formatPriceInput } from '@/utils/formatter';
 
-export const TextField = ({ label, testId }: { label: string; testId?: string }) => {
+import { BoxIcon, commonFieldSx } from './inputFields.styles';
+
+type FieldImageProps = {
+  screen: string;
+  label: string;
+  testId?: string;
+  fallbackIcon?: React.ReactNode;
+};
+
+type FieldProps = {
+  label: string;
+  testId?: string;
+};
+
+export const TextField = ({ label, testId }: FieldProps) => {
   return <FieldWithType type="text" label={label} testId={testId} />;
 };
 
-export const NumberField = ({ label, testId }: { label: string; testId?: string }) => {
-  return <FieldWithType type="number" label={label} testId={testId} />;
-};
-
-export const PasswordField = ({ label }: { label: string }) => {
+export const PasswordField = ({ label }: FieldProps) => {
   return <FieldWithType type="password" label={label} testId="password-input" />;
 };
 
-export const ImageField = ({ label, testId }: { label: string; testId?: string }) => {
-  return <FieldImage label={label} testId={testId} />;
+export const CardNumberField = ({ label, testId }: FieldProps) => {
+  return <FieldWithType label={label} testId={testId} maxLength={16} inputMode="numeric" type="text" />;
 };
 
-const FieldWithType = ({ label, type, testId }: { label: string; type: string; testId?: string }) => {
+export const CardExpiryField = ({ label, testId }: FieldProps) => {
+  return <FieldWithType label={label} testId={testId} maxLength={5} inputMode="numeric" type="text" />;
+};
+
+export const CardCVVField = ({ label, testId }: FieldProps) => {
+  return <FieldWithType label={label} testId={testId} maxLength={4} inputMode="numeric" type="password" />;
+};
+
+const FieldWithType = ({
+  label,
+  type,
+  testId,
+  maxLength,
+  inputMode,
+}: {
+  label: string;
+  type: string;
+  testId?: string;
+  maxLength?: number;
+  inputMode?: 'text' | 'numeric';
+}) => {
+  const theme = useTheme();
+  const id = useId();
   const field = useFieldContext<string>();
   const errorMessage = field.state.meta.errors[0]?.message || '';
   const [showPassword, setShowPassword] = useState(false);
@@ -31,7 +64,7 @@ const FieldWithType = ({ label, type, testId }: { label: string; type: string; t
   return (
     <TextFieldMUI
       type={isPassword ? (showPassword ? 'text' : 'password') : type}
-      id="outlined-required"
+      id={id}
       label={label}
       fullWidth
       onBlur={field.handleBlur}
@@ -40,6 +73,11 @@ const FieldWithType = ({ label, type, testId }: { label: string; type: string; t
       error={!!errorMessage}
       helperText={errorMessage || ' '}
       data-testid={testId}
+      sx={commonFieldSx}
+      inputProps={{
+        maxLength,
+        inputMode,
+      }}
       slotProps={{
         formHelperText: { sx: { minHeight: '1rem' } },
         input: isPassword
@@ -50,6 +88,10 @@ const FieldWithType = ({ label, type, testId }: { label: string; type: string; t
                     onClick={() => setShowPassword((prev: boolean) => !prev)}
                     edge="end"
                     aria-label="toggle password visibility"
+                    sx={{
+                      color: theme.palette.turquoise.main,
+                      '&:hover': { color: theme.palette.turquoise.dark },
+                    }}
                   >
                     {showPassword ? <Visibility /> : <VisibilityOff />}
                   </IconButton>
@@ -62,15 +104,57 @@ const FieldWithType = ({ label, type, testId }: { label: string; type: string; t
   );
 };
 
-const FieldImage = ({ label, testId }: { label: string; testId?: string }) => {
+export const NumberField = ({ label, testId }: FieldProps) => {
+  const id = useId();
+  const field = useFieldContext<number | string | undefined>();
+  const errorMessage = field.state.meta.errors[0]?.message || '';
+  const displayValue = field.state.value !== undefined ? String(field.state.value) : '';
+
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = e.target.value;
+    const cleaned = value.replace(/[^\d]/g, '');
+
+    if (cleaned === '') {
+      field.handleChange('');
+    } else {
+      const parsed = parseInt(cleaned, 10);
+      field.handleChange(parsed);
+    }
+  };
+
+  return (
+    <TextFieldMUI
+      type="text"
+      id={id}
+      label={label}
+      fullWidth
+      value={displayValue}
+      onChange={handleChange}
+      onBlur={field.handleBlur}
+      error={!!errorMessage}
+      helperText={errorMessage || ' '}
+      data-testid={testId}
+      sx={commonFieldSx}
+      slotProps={{
+        formHelperText: { sx: { minHeight: '1rem' } },
+      }}
+    />
+  );
+};
+
+export const ImageField = ({ label, testId, fallbackIcon, screen }: FieldImageProps) => {
   const [photoPreview, setPhotoPreview] = useState<string | null>(null);
+  const id = useId();
+  const field = useFieldContext<string>();
 
   const handlePhotoUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (file) {
       const reader = new FileReader();
       reader.onloadend = () => {
-        setPhotoPreview(reader.result as string);
+        const result = reader.result as string;
+        setPhotoPreview(result);
+        field.handleChange(result);
       };
       reader.readAsDataURL(file);
     }
@@ -78,16 +162,20 @@ const FieldImage = ({ label, testId }: { label: string; testId?: string }) => {
 
   return (
     <>
-      <Avatar src={photoPreview || undefined} sx={{ width: 100, height: 100 }} data-testid="photo-preview" />
+      {screen === 'SIGN_UP' || photoPreview ? (
+        <Avatar src={photoPreview || undefined} sx={{ width: 100, height: 100 }} data-testid="photo-preview" />
+      ) : (
+        <BoxIcon data-testid="photo-placeholder">{fallbackIcon}</BoxIcon>
+      )}
       <input
         accept="image/jpeg,image/png,image/jpg"
         style={{ display: 'none' }}
-        id="photo-upload"
+        id={id}
         type="file"
         onChange={handlePhotoUpload}
         data-testid={testId}
       />
-      <label htmlFor="photo-upload">
+      <label htmlFor={id}>
         <IconButton color="primary" component="span" sx={{ color: '#29c4b5' }}>
           <PhotoCamera />
         </IconButton>
@@ -96,5 +184,57 @@ const FieldImage = ({ label, testId }: { label: string; testId?: string }) => {
         {label}
       </Typography>
     </>
+  );
+};
+
+export const PriceField = ({ label, testId }: { label: string; testId?: string }) => {
+  const id = useId();
+  const field = useFieldContext<number | string | undefined>();
+  const errorMessage = field.state.meta.errors[0]?.message || '';
+  const [displayValue, setDisplayValue] = useState('');
+
+  const handleChange = (value: string) => {
+    const formatted = formatPriceInput(value);
+    setDisplayValue(formatted);
+    if (formatted === '') {
+      field.handleChange('');
+    } else {
+      const numericValue = parseFloat(value.replace(/\./g, '').replace(',', '.'));
+      field.handleChange(numericValue);
+    }
+  };
+
+  useEffect(() => {
+    if (field.state.value === undefined || field.state.value === '') {
+      setDisplayValue('');
+    } else {
+      const raw = String(field.state.value).replace('.', ',');
+      const formatted = formatPriceInput(raw);
+      setDisplayValue(formatted);
+    }
+  }, [field.state.value]);
+
+  return (
+    <TextFieldMUI
+      type="text"
+      id={id}
+      label={label}
+      fullWidth
+      value={displayValue}
+      onChange={(e) => handleChange(e.target.value)}
+      onBlur={field.handleBlur}
+      error={!!errorMessage}
+      helperText={errorMessage || ' '}
+      data-testid={testId}
+      sx={commonFieldSx}
+      slotProps={{
+        input: {
+          startAdornment: <InputAdornment position="start">$</InputAdornment>,
+        },
+        formHelperText: {
+          sx: { minHeight: '1rem' },
+        },
+      }}
+    />
   );
 };

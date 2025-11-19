@@ -1,7 +1,7 @@
-import { BrandList } from "@/components/BrandList/BrandList";
-import { useBrandList } from "@/services/BrandServices";
+import { BrandList } from '@/components/BrandList/BrandList';
+import { useBrandList } from '@/services/BrandServices';
 
-import { CommonLayout } from "../components/CommonLayout/CommonLayout";
+import { CommonLayout } from '../components/CommonLayout/CommonLayout';
 
 export const BrandListScreen = () => {
   const brandData = useBrandList();
@@ -9,9 +9,9 @@ export const BrandListScreen = () => {
   return (
     <CommonLayout>
       {brandData.isLoading ? (
-        "Loading..."
+        'Loading...'
       ) : !brandData.data ? (
-        "Data load failed"
+        'Data load failed'
       ) : (
         <BrandList brands={brandData.data} />
       )}

@@ -15,13 +15,13 @@ import ar.uba.fi.ingsoft1.product_example.common.SearchCriteriaDTO;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
 import org.springframework.data.domain.Page;
 
 import java.util.HashSet;
 import java.util.Set;
 import java.util.List;
 import java.util.Optional;
+import ar.uba.fi.ingsoft1.product_example.category.CategoryRepository;
 
 @Service
 @Transactional
@@ -30,6 +30,7 @@ public class ProductService {
 
     private final ProductRepository productRepository;
     private final IngredientRepository ingredientRepository;
+    private final CategoryRepository categoryRepository;
 
     public List<ProductDTO> getProducts(ProductSearchDTO filter) {
         return productRepository
@@ -39,8 +40,8 @@ public class ProductService {
                 .toList();
     }
 
-    public Page<ProductDTO> getProductsPaginated(int page, int size, String sortBy, String sortDir, Optional<String> name) {
-        SearchCriteriaDTO searchCriteria = new SearchCriteriaDTO(name);
+    public Page<ProductDTO> getProductsPaginated(int page, int size, String sortBy, String sortDir, Optional<String> name, Optional<Long> categoryId) {
+        SearchCriteriaDTO searchCriteria = new SearchCriteriaDTO(name, categoryId);
         return PaginationUtils.getPaginatedResults(
                 productRepository,
                 ProductDTO::new,
@@ -59,9 +60,17 @@ public class ProductService {
     public ProductDTO createProduct(ProductCreateDTO data) throws DuplicatedIngredientException {
         var product = productRepository.save(data.asProduct());
         addIngredientsToProduct(product, data.ingredients());
+        addCategoriesToProduct(product, data.categoryIds());
         return new ProductDTO(product);
     }
 
+    private void addCategoriesToProduct(Product product, List<Long> categoryIds) {
+        if (categoryIds == null || categoryIds.isEmpty()) return;
+        categoryIds.forEach(categoryId -> {
+            categoryRepository.findById(categoryId)
+                    .ifPresent(category -> product.getCategories().add(category));
+        });
+    }
 
     private void addIngredientsToProduct(Product product, List<ProductIngredientCreateRequestDTO> ingredients)
             throws DuplicatedIngredientException {
@@ -75,7 +84,7 @@ public class ProductService {
             Long ingredientId = ingredientRequest.ingredientId();
 
             if (!seenIngredientIds.add(ingredientId)) {
-                throw new DuplicatedIngredientException(product.getId(), ingredientId);
+                throw new DuplicatedIngredientException(product.getId());
             }
 
             ingredientRepository.findById(ingredientId)
@@ -87,9 +96,8 @@ public class ProductService {
                         );
                         product.getProductIngredients().add(productIngredient);
                     });
+        }
     }
-}
-
 
     public Optional<ProductDTO> updateProduct(Long id, ProductUpdateDTO update) throws DuplicatedIngredientException {
         return productRepository.findById(id)
@@ -99,13 +107,20 @@ public class ProductService {
                         product.getProductIngredients().clear();
                         addIngredientsToProduct(product, ingredients);
                     });
+                    update.categoryIds().ifPresent(categoryIds -> {
+                        product.getCategories().clear();
+                        addCategoriesToProduct(product, categoryIds);
+                    });
                     return productRepository.save(product);
                 })
                 .map(ProductDTO::new);
     }
 
-
-    public void deleteProduct(Long id) {
-        productRepository.deleteById(id);
+    public Optional<ProductDTO> deleteProduct(Long id) {
+        return productRepository.findById(id)
+                .map(product -> {
+                    productRepository.delete(product);
+                    return new ProductDTO(product);
+                });
     }
 }

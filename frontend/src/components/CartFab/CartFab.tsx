@@ -1,6 +1,6 @@
-import { ShoppingCart } from "lucide-react";
+import { ShoppingCart } from 'lucide-react';
 
-import styles from "./CartFab.module.css";
+import styles from './CartFab.module.css';
 
 type Props = {
   count?: number; //(items in cart)
@@ -12,7 +12,7 @@ export function CartFab({ count = 0, onClick }: Props) {
     <button
       type="button"
       className={styles.fab}
-      aria-label={count > 0 ? `Open cart, ${count} items` : "Open cart"}
+      aria-label={count > 0 ? `Open cart, ${count} items` : 'Open cart'}
       onClick={onClick}
     >
       <ShoppingCart size={22} aria-hidden="true" />

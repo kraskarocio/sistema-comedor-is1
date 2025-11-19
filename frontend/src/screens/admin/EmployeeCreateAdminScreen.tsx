@@ -1,0 +1,79 @@
+import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline';
+import { Avatar, Box, Paper, Typography } from '@mui/material';
+import { useRef } from 'react';
+
+import { FormRef } from '@/common/constants';
+import { FeedbackSnackbar } from '@/components/FeedbackSnackbar/FeedbackSnackbar';
+import FormEmployee from '@/components/FormEmployee/FormEmployee';
+import { theme } from '@/config/theme';
+import { useFeedbackSnackbar } from '@/hooks/useFeedbackSnackbar';
+import { ScreenAdminLayout } from '@/layouts/CommonAdminLayout/CommonAdminLayout';
+import { EmployeeCreate } from '@/models/Employee';
+import { useEmployeeCreate } from '@/services/EmployeeService';
+
+export function EmployeeCreateAdminScreen() {
+  const { mutate, error } = useEmployeeCreate();
+  const { snackbar, showSnackbar, handleClose } = useFeedbackSnackbar();
+  const formRef = useRef<FormRef>(null);
+
+  const handleSubmit = (data: EmployeeCreate) => {
+    mutate(data, {
+      onSuccess: () => {
+        showSnackbar('Employee created successfully.', 'success');
+        formRef.current?.reset();
+      },
+      onError: () => showSnackbar('Something went wrong. Please try again.', 'error'),
+    });
+  };
+
+  return (
+    <>
+      <ScreenAdminLayout>
+        <Paper
+          elevation={6}
+          sx={{
+            mt: 3,
+            p: 4,
+            borderRadius: 4,
+            textAlign: 'center',
+            width: '100%',
+            backdropFilter: 'blur(8px)',
+          }}
+        >
+          <Avatar
+            sx={{
+              m: '0 auto 1rem',
+              bgcolor: theme.palette.turquoise.main,
+              width: 56,
+              height: 56,
+            }}
+          >
+            <AddCircleOutlineIcon fontSize="medium" />
+          </Avatar>
+          <Typography fontWeight="bold" variant="h4" sx={{ color: theme.palette.turquoise.dark }}>
+            Add employee
+          </Typography>
+          <Typography
+            variant="subtitle1"
+            sx={{
+              color: theme.palette.text.secondary,
+              mb: 3,
+            }}
+          >
+            Fill out the form below to register a new employee
+          </Typography>
+          <Box mt={2}>
+            <FormEmployee ref={formRef} mode="create" onSubmit={handleSubmit} submitError={error} />
+          </Box>
+        </Paper>
+      </ScreenAdminLayout>
+
+      <FeedbackSnackbar
+        open={snackbar.open}
+        message={snackbar.message}
+        severity={snackbar.severity}
+        onClose={handleClose}
+      />
+    </>
+  );
+}

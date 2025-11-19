@@ -1,0 +1,46 @@
+[
+  {
+    "id": 101,
+    "userId": "user_001",
+    "createdAt": "2025-11-04T14:30:00Z",
+    "status": "PENDING",
+    "items": [
+      {
+        "id": 1,
+        "referenceId": "ref_abc123",
+        "type": "book",
+        "quantity": 2,
+        "name": "Clean Code"
+      },
+      {
+        "id": 2,
+        "referenceId": "ref_def456",
+        "type": "electronics",
+        "quantity": 1,
+        "name": "Wireless Mouse"
+      }
+    ]
+  },
+  {
+    "id": 102,
+    "userId": "user_002",
+    "createdAt": "2025-11-04T16:45:00Z",
+    "status": "PENDING",
+    "items": [
+      {
+        "id": 3,
+        "referenceId": "ref_ghi789",
+        "type": "clothing",
+        "quantity": 3,
+        "name": "T-shirt"
+      },
+      {
+        "id": 4,
+        "referenceId": "ref_jkl012",
+        "type": "accessory",
+        "quantity": 1,
+        "name": "Leather Wallet"
+      }
+    ]
+  }
+]

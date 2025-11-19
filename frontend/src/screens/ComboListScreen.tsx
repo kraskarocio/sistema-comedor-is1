@@ -1,6 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
+import { useLocation } from 'wouter';
+
 import { CommonClientLayout } from '@/layouts/CommonClientLayout/CommonClientLayout';
-import { useLocation } from "wouter";
+import { useAllCategories } from '@/services/CategoryServices';
+
 import { CartFab } from '../components/CartFab/CartFab';
 import { MarketeableList } from '../components/MarketeableList/MarketeableList';
 import type { MarketeableFilters } from '../models/Marketeable';
@@ -12,11 +15,15 @@ export function ComboListScreen() {
 
   const [page, setPage] = useState(1);
 
+  const [categoryId, setCategoryId] = useState<number | undefined>(undefined);
+
   useEffect(() => setPage(1), [q, sort]);
 
+  const { data: categories, isLoading: categoriesLoading } = useAllCategories();
+
   const filters = useMemo<MarketeableFilters & { onPageChange: (p: number) => void }>(() => {
-    return { q, sort, page, pageSize: 12, onPageChange: setPage };
-  }, [q, sort, page]);
+    return { q, sort, page, pageSize: 12, categoryId, onPageChange: setPage };
+  }, [q, sort, page, categoryId]);
 
   const [cartCount] = useState(0);
 
@@ -30,7 +37,7 @@ export function ComboListScreen() {
 
   return (
     <CommonClientLayout title="Combos">
-      <section style={{ display: "flex", gap: 12, flexWrap: "wrap", alignItems: "center", height: "100%" }}>
+      <section style={{ display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'center', height: '100%' }}>
         <input
           value={q}
           onChange={(e) => setQ(e.target.value)}
@@ -38,6 +45,21 @@ export function ComboListScreen() {
           aria-label="Search"
           style={{ padding: '10px 12px', borderRadius: 10, border: '1px solid #ccc', minWidth: 240 }}
         />
+
+        <select
+          value={categoryId ?? ''}
+          onChange={(e) => setCategoryId(e.currentTarget.value ? Number(e.target.value) : undefined)}
+          aria-label="Filter by category"
+          style={{ padding: '10px 12px', borderRadius: 10, border: '1px solid #ccc' }}
+        >
+          <option value="">All categories</option>
+          {!categoriesLoading &&
+            categories?.map((cat) => (
+              <option key={cat.id} value={cat.id}>
+                {cat.name}
+              </option>
+            ))}
+        </select>
 
         <select
           value={sort}

@@ -1,34 +1,30 @@
-import { Box, Toolbar } from "@mui/material";
-import * as React from "react";
+import { Box, Toolbar } from '@mui/material';
+import * as React from 'react';
 
-import { ErrorBoundary } from "@/components/ErrorBoundary/ErrorBoundary";
-import { type NavItem, SideBar } from "@/components/SideBar/SideBarV2";
-import type { TopBarItem } from "@/components/TopBar/TopBarItem";
-import { TopBar } from "@/components/TopBar/TopBarV2";
+import { USER_ROLES } from '@/common/constants';
+import { ErrorBoundary } from '@/components/ErrorBoundary/ErrorBoundary';
+import { type NavItem, SideBar } from '@/components/SideBar/SideBarV2';
+import { TopBar } from '@/components/TopBar/TopBar';
 
-import { DEFAULT_ITEMS as DEFAULT_SIDEBAR_ITEMS } from "./DefaultNavItems";
-import { DEFAULT_TOPBAR_ITEMS } from "./DefaultTopbarItems";
-import { Main, SIDEBAR_DEFAULT_WIDTH } from "./MainContent";
+import { DEFAULT_ITEMS as DEFAULT_SIDEBAR_ITEMS } from './DefaultNavItems';
+import { Main, SIDEBAR_DEFAULT_WIDTH } from './MainContent';
 
 type Props = React.PropsWithChildren<{
   title?: string;
   sidebarItems?: NavItem[];
-  topbarItems?: TopBarItem[];
   sidebarHeader?: React.ReactNode;
   sidebarFooter?: React.ReactNode;
-  sidebarAnchor?: "left" | "right";
+  sidebarAnchor?: 'left' | 'right';
   sidebarWidth?: number;
   persistOpenKey?: string | null;
 }>;
 
 export function CommonClientLayout({
   children,
-  title = "Products & Combos",
   sidebarItems: extraSidebarItems,
-  topbarItems: extraTopbarItems,
   sidebarHeader,
   sidebarFooter,
-  sidebarAnchor: anchor = "left",
+  sidebarAnchor: anchor = 'left',
   sidebarWidth: width,
   persistOpenKey = null,
 }: Props) {
@@ -37,7 +33,6 @@ export function CommonClientLayout({
   const close = React.useCallback(() => setOpen(false), []);
   const drawerW = width ?? SIDEBAR_DEFAULT_WIDTH;
 
-  // Merge sidebar defaults + extras (dedupe by `to`, keep base order)
   const mergedSidebarItems = React.useMemo<NavItem[]>(() => {
     if (!extraSidebarItems?.length) return DEFAULT_SIDEBAR_ITEMS;
     const map = new Map<string, NavItem>();
@@ -48,29 +43,20 @@ export function CommonClientLayout({
     return Array.from(map.values());
   }, [extraSidebarItems]);
 
-  // Merge topbar defaults + extras (dedupe by `key`, keep base order)
-  const mergedTopbarItems = React.useMemo<TopBarItem[]>(() => {
-    if (!extraTopbarItems?.length) return DEFAULT_TOPBAR_ITEMS;
-    const map = new Map<string, TopBarItem>();
-    DEFAULT_TOPBAR_ITEMS.forEach((it) => map.set(it.key, it));
-    extraTopbarItems.forEach((it) => map.set(it.key, it)); // overwrite if same key
-    return Array.from(map.values());
-  }, [extraTopbarItems]);
-
   React.useEffect(() => {
     if (!persistOpenKey) return;
     const saved = localStorage.getItem(persistOpenKey);
-    if (saved != null) setOpen(saved === "1");
+    if (saved != null) setOpen(saved === '1');
   }, [persistOpenKey]);
 
   React.useEffect(() => {
     if (!persistOpenKey) return;
-    localStorage.setItem(persistOpenKey, open ? "1" : "0");
+    localStorage.setItem(persistOpenKey, open ? '1' : '0');
   }, [persistOpenKey, open]);
 
   return (
-    <Box sx={{ minHeight: "100vh", display: "flex", flexDirection: "column" }}>
-      <TopBar title={title} color="brand" onMenuClick={toggle} topbarItems={mergedTopbarItems} />
+    <Box sx={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
+      <TopBar role={USER_ROLES.USER} onMenuClick={toggle} />
       <SideBar
         open={open}
         onClose={close}
@@ -80,20 +66,20 @@ export function CommonClientLayout({
         anchor={anchor}
         width={drawerW}
       />
-      <Box sx={{ display: "flex", flex: 1, width: "100%", flexDirection: "column" }}>
+      <Box sx={{ display: 'flex', flex: 1, width: '100%', flexDirection: 'column' }}>
         <Toolbar />
         <Main open={open} drawerWidth={drawerW} anchor={anchor}>
           <Box
             sx={{
-              width: "100%",
+              width: '100%',
               maxWidth: 1200,
-              mx: "auto",
+              mx: 'auto',
               px: 2,
               py: 2,
-              display: "flex",
-              flexDirection: "column",
-              alignItems: "center",
-              textAlign: "center",
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              textAlign: 'center',
               gap: 2,
             }}
           >

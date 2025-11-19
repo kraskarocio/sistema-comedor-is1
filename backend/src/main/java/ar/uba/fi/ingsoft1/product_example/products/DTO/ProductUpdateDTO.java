@@ -10,7 +10,8 @@ public record ProductUpdateDTO(
         Optional<String> description,
         Optional<String> urlImage,
         Optional<Double> price,
-        Optional<List<ProductIngredientCreateRequestDTO>> ingredients
+        Optional<List<ProductIngredientCreateRequestDTO>> ingredients,
+        Optional<List<Long>> categoryIds
 ) {
     public Product applyTo(Product product) {
         name.ifPresent(product::setName);

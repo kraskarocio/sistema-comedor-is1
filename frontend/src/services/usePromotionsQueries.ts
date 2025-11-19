@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { BASE_API_URL } from '@/config/app-query-client';
 import type { PromotionPatchDTO, PromotionUpsertDTO, PromotionView } from '@/models/Promotion';
+import { decodePromotionViewList } from '@/services/decoders/promotion-view-decoder';
 import { HttpError, useAuthedFetch } from '@/services/useAuthedFetch';
 
 const join = (base: string, path: string) => `${(base ?? '/api').replace(/\/$/, '')}/${path.replace(/^\//, '')}`;
@@ -9,16 +10,16 @@ const BASE = join(BASE_API_URL ?? '/api', '/promotions');
 
 const isHttpError = (e: unknown): e is HttpError => typeof (e as HttpError)?.status === 'number';
 
-export function usePromotionsListQuery(at?: string) {
+export function usePromotionsList(at?: string) {
   const { doFetchJSON } = useAuthedFetch();
   return useQuery({
     queryKey: ['promotions', 'list', { at }],
-    queryFn: () => doFetchJSON<PromotionView[]>(at ? `${BASE}?at=${encodeURIComponent(at)}` : BASE),
-    staleTime: 30_000,
-    retry: (count, err: unknown) => {
-      // don't auto-retry client errors like 400/409; retry 5xx up to 2 times
-      return isHttpError(err) && err.status >= 500 && count < 2;
+    queryFn: async () => {
+      const raw = await doFetchJSON<unknown>(at ? `${BASE}?at=${encodeURIComponent(at)}` : BASE);
+      return decodePromotionViewList(raw);
     },
+    staleTime: 30_000,
+    retry: (count, err: unknown) => isHttpError(err) && err.status >= 500 && count < 2,
   });
 }
 

@@ -2,7 +2,7 @@ package ar.uba.fi.ingsoft1.product_example.config;
 
 import ar.uba.fi.ingsoft1.product_example.user.UserRepository;
 import ar.uba.fi.ingsoft1.product_example.user.User;
-import ar.uba.fi.ingsoft1.product_example.user.UserCreateDTO;
+import ar.uba.fi.ingsoft1.product_example.user.DTO.UserCreateDTO;
 
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -27,7 +27,7 @@ public class AdminSeeder implements CommandLineRunner {
     }
 
     @Override
-    public void run(String... args) throws Exception {
+    public void run(String... args) {
         String adminEmail = adminUsername + "@admins.com";
 
         if (adminUsername.isBlank() || adminPassword.isBlank() ) {
@@ -36,12 +36,18 @@ public class AdminSeeder implements CommandLineRunner {
         }
 
         if (userRepository.findByEmail(adminEmail).isEmpty()) {
-            UserCreateDTO adminDto= new UserCreateDTO(
-								adminUsername,
-								adminEmail,
-								adminPassword,
-								"ROLE_ADMIN"
-								);
+            UserCreateDTO adminDto = new UserCreateDTO(
+                    "Admin",
+                    adminEmail,
+                    adminPassword,
+                    "ROLE_ADMIN",
+                    "Admin",
+                    "Admin",
+                    30,
+                    "Other",
+                    "Comedor Central, Buenos Aires",
+                    "-"
+            );
 						User admin = adminDto.asUser(passwordEncoder::encode);
             userRepository.save(admin);
             System.out.println("Admin user created: " + adminUsername);

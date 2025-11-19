@@ -1,56 +1,65 @@
-import { Button, Card, CardActions, CardContent, CardMedia, Chip, Typography } from "@mui/material";
-import { useEffect, useState } from "react";
+import { Button, Card, CardActions, CardContent, CardMedia, Chip, Typography } from '@mui/material';
+import { useEffect, useState } from 'react';
 
-import type { Marketeable } from "../../models/Marketeable";
-import { QuantityStepper } from "../QuantityStepper/QuantityStepper";
+import { useCart } from '@/contexts/CartContext';
 
+import type { Marketeable } from '../../models/Marketeable';
+import { QuantityStepper } from '../QuantityStepper/QuantityStepper';
+import { CategoryScrollableSection } from '../ScrollableCategorySection/ScrollableCategorySection';
 
 type Props = {
   marketeable: Marketeable;
   onClick?: (id: number) => void;
-  onAddToCart?: (id: number, qty: number) => void;
-  onQuantityChange?: (id: number, qty: number) => void;
 };
 
-export function MarketeableCard({ marketeable, onClick, onAddToCart, onQuantityChange }: Props) {
+export function MarketeableCard({ marketeable, onClick }: Props) {
   const [showQty, setShowQty] = useState(false);
-  const [qty, setQty] = useState(1);
+  const { addToCart, cartItems, updateQuantity } = useCart();
 
   const out = (marketeable.stock ?? 0) <= 0;
+  const existingItem = cartItems.find((item) => item.id === marketeable.id);
+  const quantity = existingItem?.quantity ?? 1;
 
-  const handleAdd = () => {
+  const handleAdd = (event: React.MouseEvent) => {
+    event.stopPropagation();
     if (!showQty) setShowQty(true);
-    onAddToCart?.(marketeable.id, qty);
+
+    addToCart({
+      id: marketeable.id,
+      name: marketeable.name,
+      price: marketeable.price,
+      quantity: 1,
+      urlImage: marketeable.urlImage,
+      typeItem: marketeable.kind,
+    });
   };
 
   const handleQty = (next: number) => {
-    setQty(next);
-    onQuantityChange?.(marketeable.id, next);
     if (next === 0) {
       setShowQty(false);
-      setQty(1);
+      updateQuantity(marketeable.id, 0);
+      return;
     }
+
+    updateQuantity(marketeable.id, next);
   };
 
   useEffect(() => {
-    if (typeof marketeable.stock === "number") {
-      setQty((q) => Math.min(q, Math.max(0, marketeable.stock)));
-    }
-  }, [marketeable.stock]);
+    setShowQty(!!existingItem);
+  }, [existingItem]);
 
   return (
     <Card
       onClick={() => !out && onClick?.(marketeable.id)}
       sx={{
-        // Fill grid cell and stabilize internal layout
-        height: "100%",
-        display: "flex",
-        flexDirection: "column",
-        width: "100%",
-        cursor: out ? "default" : "pointer",
-        position: "relative",
-        "&:hover": { transform: !out ? "translateY(-2px)" : "none", boxShadow: !out ? 3 : 1 },
-        transition: "transform 120ms ease, box-shadow 120ms ease",
+        height: '100%',
+        display: 'flex',
+        flexDirection: 'column',
+        width: '100%',
+        cursor: out ? 'default' : 'pointer',
+        position: 'relative',
+        '&:hover': { transform: !out ? 'translateY(-2px)' : 'none', boxShadow: !out ? 3 : 1 },
+        transition: 'transform 120ms ease, box-shadow 120ms ease',
       }}
     >
       <CardMedia
@@ -58,9 +67,9 @@ export function MarketeableCard({ marketeable, onClick, onAddToCart, onQuantityC
         image={marketeable.urlImage}
         alt={marketeable.name}
         sx={{
-          aspectRatio: "4/3",
-          objectFit: "cover",
-          filter: out ? "grayscale(100%) brightness(0.85) contrast(0.95)" : "none",
+          aspectRatio: '4/3',
+          objectFit: 'cover',
+          filter: out ? 'grayscale(100%) brightness(0.85) contrast(0.95)' : 'none',
         }}
       />
 
@@ -69,45 +78,45 @@ export function MarketeableCard({ marketeable, onClick, onAddToCart, onQuantityC
           {marketeable.name}
         </Typography>
 
+        {marketeable.categories?.length > 0 && <CategoryScrollableSection categories={marketeable.categories} />}
         <Typography
           variant="body2"
           color="text.secondary"
           sx={{
             mt: 0.5,
-            display: "-webkit-box",
-            WebkitLineClamp: 2, // clamp to 2 lines
-            WebkitBoxOrient: "vertical",
-            overflow: "hidden",
+            display: '-webkit-box',
+            WebkitLineClamp: 2,
+            WebkitBoxOrient: 'vertical',
+            overflow: 'hidden',
           }}
         >
-          {marketeable.description ?? "—"}
+          {marketeable.description ?? '—'}
         </Typography>
 
         <Typography variant="subtitle1" fontWeight="bold" sx={{ mt: 1 }}>
-          {new Intl.NumberFormat(undefined, { style: "currency", currency: "ARS" }).format(marketeable.price)}
+          {new Intl.NumberFormat(undefined, { style: 'currency', currency: 'ARS' }).format(marketeable.price)}
         </Typography>
       </CardContent>
 
       <CardActions
         sx={{
-          mt: "auto",
-          alignItems: "center",
-          // normalize the row height regardless of control used
-          minHeight: 52, // tweak 52–60 to your taste
+          mt: 'auto',
+          alignItems: 'center',
+          minHeight: 52,
           px: 2,
           py: 1,
         }}
       >
         {out ? (
           <Chip label="Currently Unavailable" color="error" size="medium" />
-        ) : !showQty ? (
+        ) : !existingItem ? (
           <Button variant="contained" color="success" onClick={handleAdd}>
             Add to cart
           </Button>
         ) : (
-          <QuantityStepper value={qty} onChange={handleQty} min={0} max={marketeable.stock} size={32} />
+          <QuantityStepper value={quantity} onChange={handleQty} min={0} max={marketeable.stock} size={32} />
         )}
-      </CardActions >
+      </CardActions>
     </Card>
   );
 }
