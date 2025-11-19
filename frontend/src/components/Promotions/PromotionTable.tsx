@@ -6,6 +6,7 @@ import { Box, Chip, IconButton, Stack, Tooltip, Typography } from '@mui/material
 import type { PromotionView } from '@/models/Promotion';
 
 import { ConfirmIconButton } from './ConfirmIconButton';
+import { formatDateTime } from '@/utils/formatter';
 
 type Props = {
   items: PromotionView[];
@@ -54,7 +55,7 @@ export function PromotionsTable({ items, onEdit, onEditJson, onDelete, deletePen
             <Box component="th">Flags</Box>
             <Box component="th">Window</Box>
             <Box component="th" sx={{ width: 200, textAlign: 'right' }}>
-              {/* widened */}Actions
+              Actions
             </Box>
           </Box>
         </Box>
@@ -90,7 +91,9 @@ export function PromotionsTable({ items, onEdit, onEditJson, onDelete, deletePen
 
               <Box component="td">
                 <Typography variant="body2">
-                  {p.startAt ?? '—'} <span style={{ color: '#999' }}>→</span> {p.endAt ?? '—'}
+                  {formatDateTime(p.startAt)}{' '}
+                  <span style={{ color: '#999' }}>→</span>{' '}
+                  {formatDateTime(p.endAt)}
                 </Typography>
               </Box>
 
