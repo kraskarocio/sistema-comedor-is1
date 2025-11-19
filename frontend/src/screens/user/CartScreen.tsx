@@ -17,20 +17,19 @@ import {
   Typography,
   useTheme,
 } from '@mui/material';
-import { useLocation } from 'wouter';
 import { useEffect } from 'react';
+import { useLocation } from 'wouter';
 
 import { useCart } from '@/contexts/CartContext';
 import { CommonClientLayout } from '@/layouts/CommonClientLayout/CommonClientLayout';
-import { OrderItemRequestDTO } from '@/models/Order';
 import type { CartPricingRequestDTO } from '@/models/PromotionPricing';
-import { useOrderCreate } from '@/services/OrderServices';
 import { useCartPricingMutation } from '@/services/usePromotionsPricing';
 import { formatPrice } from '@/utils/formatter';
 
 export function CartScreen() {
   const { cartItems, removeFromCart, updateQuantity } = useCart();
   const theme = useTheme();
+  const [, navigate] = useLocation();
 
   // --- backend cart pricing -------------------------------------------
   const { mutate: priceCart, data: cartPricing, isPending: isPricing, reset: resetPricing } = useCartPricingMutation();
@@ -65,8 +64,6 @@ export function CartScreen() {
     // We rely on backend prices/categories, not client-side ones.
     priceCart(request);
   }, [cartItems, priceCart, resetPricing]);
-
-  // -------------------------------------------------------------------------
 
   const handleQuantityChange = (id: number, value: string) => {
     const qty = Number(value);
