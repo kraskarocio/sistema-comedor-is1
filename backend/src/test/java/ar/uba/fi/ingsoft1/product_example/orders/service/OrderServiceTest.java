@@ -7,12 +7,11 @@ import ar.uba.fi.ingsoft1.product_example.orders.OrderRepository;
 import ar.uba.fi.ingsoft1.product_example.orders.domain.Order;
 import ar.uba.fi.ingsoft1.product_example.orders.dto.OrderRequestDTO;
 import ar.uba.fi.ingsoft1.product_example.orders.order_item.OrderItemRequestDTO;
-import ar.uba.fi.ingsoft1.product_example.orders.order_item.OrderItemType;
 import ar.uba.fi.ingsoft1.product_example.products.ProductRepository;
-import ar.uba.fi.ingsoft1.product_example.products.domain.Product;
-import ar.uba.fi.ingsoft1.product_example.combos.domain.Combo;
 import ar.uba.fi.ingsoft1.product_example.user.User;
+import ar.uba.fi.ingsoft1.product_example.user.UserRepository;
 import ar.uba.fi.ingsoft1.product_example.orders.state.OrderStatus;
+import ar.uba.fi.ingsoft1.product_example.orders.state.order_states.CreatedState;
 import ar.uba.fi.ingsoft1.product_example.common.exception.*;
 import ar.uba.fi.ingsoft1.product_example.config.security.JwtUserDetails;
 import ar.uba.fi.ingsoft1.product_example.fixtures.ComboFixture;
@@ -46,6 +45,8 @@ class OrderServiceTest {
     private OrderRepository orderRepository;
     @Mock
     private IngredientStockService ingredientStockService;
+		@Mock
+		private UserRepository userRepository;
 
     @InjectMocks
     private OrderService orderService;
@@ -69,11 +70,15 @@ class OrderServiceTest {
 				OrderItemRequestDTO productItem = OrderItemFixture.productItem(1L, 2.0);
 				OrderItemRequestDTO comboItem   = OrderItemFixture.comboItem(2L, 1.0);
 
-        when(productRepository.findById(1L)).thenReturn(Optional.of(ProductFixture.productEntity(1L, "P1")));
-        when(comboRepository.findById(2L)).thenReturn(Optional.of(ComboFixture.comboEntity(2L, "C1")));
+				when(productRepository.findAllById(List.of(1L)))
+						.thenReturn(List.of(ProductFixture.productEntity(1L, "P1")));
+
+				when(comboRepository.findAllById(List.of(2L)))
+						.thenReturn(List.of(ComboFixture.comboEntity(2L, "C1")));
 
         when(ingredientStockService.validateIngredientsAvailability(any())).thenReturn(Collections.emptyList());
         when(orderRepository.save(any())).thenAnswer(i -> i.getArgument(0));
+        when(userRepository.findByUsername("juan")).thenReturn(Optional.of(user));
 
 				OrderRequestDTO request = OrderRequestFixture.orderRequest(List.of(productItem, comboItem));
 
@@ -90,6 +95,7 @@ class OrderServiceTest {
         when(productRepository.findById(1L)).thenReturn(Optional.of(ProductFixture.productEntity(1L, "P1")));
 				when(ingredientStockService.validateIngredientsAvailability(any()))
             .thenReturn(List.of(mock(Ingredient.class)));
+        when(userRepository.findByUsername("juan")).thenReturn(Optional.of(user));
 
 				OrderRequestDTO orderRequest = OrderRequestFixture.orderRequest(List.of(productItem));
 
@@ -111,10 +117,11 @@ class OrderServiceTest {
 
     @Test
     void cancelUserOrder_pendingState_success() {
-        Order order = OrderFixture.orderEntity(1L, user);
+        Order order = OrderFixture.orderPending(1L, user);
 
         when(orderRepository.findById(1L)).thenReturn(Optional.of(order));
         when(orderRepository.save(order)).thenReturn(order);
+        when(userRepository.findByUsername("juan")).thenReturn(Optional.of(user));
 
         orderService.cancelUserOrder(principal, 1L);
 

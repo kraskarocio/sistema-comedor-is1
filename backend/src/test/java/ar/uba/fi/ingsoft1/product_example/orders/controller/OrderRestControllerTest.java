@@ -1,38 +1,22 @@
 package ar.uba.fi.ingsoft1.product_example.orders.controller;
 
-import org.springframework.security.authentication.TestingAuthenticationToken;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.authentication;
-import org.springframework.security.test.context.support.WithMockUser;
-import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors;
 import ar.uba.fi.ingsoft1.product_example.config.security.JwtUserDetails;
 import ar.uba.fi.ingsoft1.product_example.fixtures.OrderFixture;
 import ar.uba.fi.ingsoft1.product_example.fixtures.UserFixture;
-import ar.uba.fi.ingsoft1.product_example.orders.PaymentMethod;
 import ar.uba.fi.ingsoft1.product_example.orders.domain.Order;
-import ar.uba.fi.ingsoft1.product_example.orders.order_item.OrderItemType;
-import ar.uba.fi.ingsoft1.product_example.orders.order_item.OrderItemRequestDTO;
 import ar.uba.fi.ingsoft1.product_example.orders.dto.OrderItemResponseDTO;
-import ar.uba.fi.ingsoft1.product_example.orders.dto.OrderRequestDTO;
-import ar.uba.fi.ingsoft1.product_example.orders.order_item.OrderItemType;
 import ar.uba.fi.ingsoft1.product_example.orders.dto.OrderResponseDTO;
-import ar.uba.fi.ingsoft1.product_example.orders.state.OrderStatus;
 import ar.uba.fi.ingsoft1.product_example.orders.service.OrderService;
-import ar.uba.fi.ingsoft1.product_example.user.User;
 import ar.uba.fi.ingsoft1.product_example.user.UserRepository;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.datatype.jdk8.Jdk8Module;
-import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import org.mockito.MockitoAnnotations;
 
-
-import org.apache.catalina.mapper.Mapper;
-import org.hibernate.mapping.Any;
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.data.domain.*;
 import org.junit.jupiter.api.Test;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import static org.mockito.Mockito.*;
 import org.springframework.http.MediaType;
@@ -47,10 +31,8 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-@WebMvcTest(OrderRestController.class)
 class OrderRestControllerTest {
 
 		@Mock
@@ -81,12 +63,14 @@ class OrderRestControllerTest {
 
 				when(orderService.createOrder(any(JwtUserDetails.class), any())).thenReturn(mockOrder);
 
+        OrderResponseDTO dto = new OrderResponseDTO(1L, 1L, null, new Timestamp(System.currentTimeMillis()), List.of());
+
 				mockMvc.perform(post("/orders")
 												.with(authentication(userFixture.auth()))
 												.contentType(MediaType.APPLICATION_JSON)
 												.content("{\"items\": [{\"productId\":1, \"quantity\":2}]}"))
 								.andExpect(status().isCreated())
-								.andExpect(jsonPath("$.id").value(100L));
+								.andExpect(content().json(mapper.writeValueAsString(dto)));
 		}
 
 
@@ -168,7 +152,11 @@ class OrderRestControllerTest {
 
         OrderResponseDTO dto = new OrderResponseDTO(1L, 1L, null, new Timestamp(System.currentTimeMillis()), List.of(itemDto));
         Page<OrderResponseDTO> page = new PageImpl<>(List.of(dto), PageRequest.of(0, 10), 1);
-        when(orderService.getOrdersByUserPageable(any(JwtUserDetails.class), 0, 10, "asc")).thenReturn(page);
+        when(orderService.getOrdersByUserPageable(
+							any(JwtUserDetails.class), 
+							eq(0), 
+							eq(10), 
+							eq("asc"))).thenReturn(page);
 
         mockMvc.perform(get("/orders/my_orders/pageable")
 						.with(authentication(userFixture.auth())))
@@ -193,7 +181,9 @@ class OrderRestControllerTest {
 
 				Order mockOrder = OrderFixture.orderEntity(1L, userFixture.user());
 
-        when(orderService.getUsersOrderById(any(JwtUserDetails.class), orderId)).thenReturn(mockOrder);
+        when(orderService.getUsersOrderById(
+							any(JwtUserDetails.class), 
+							eq(orderId))).thenReturn(mockOrder);
 
         OrderResponseDTO dto = new OrderResponseDTO(1L, 1L, null, new Timestamp(System.currentTimeMillis()), List.of(itemDto));
         when(orderService.toOrderResponseDTO(mockOrder)).thenReturn(dto);

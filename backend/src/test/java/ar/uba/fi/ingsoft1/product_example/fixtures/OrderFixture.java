@@ -2,6 +2,7 @@ package ar.uba.fi.ingsoft1.product_example.fixtures;
 
 import ar.uba.fi.ingsoft1.product_example.orders.domain.Order;
 import ar.uba.fi.ingsoft1.product_example.orders.dto.OrderRequestDTO;
+import ar.uba.fi.ingsoft1.product_example.orders.state.OrderStatus;
 import ar.uba.fi.ingsoft1.product_example.orders.PaymentMethod;
 import ar.uba.fi.ingsoft1.product_example.user.User;
 
@@ -49,6 +50,28 @@ public class OrderFixture {
             throw new RuntimeException(e);
         }
     }
+
+		public static Order orderPending(Long id, User user) {
+				Order order = orderEntity(id, user);
+				setStatus(order, OrderStatus.PENDING);
+				return order;
+		}
+
+		public static Order orderPaid(Long id, User user) {
+				Order order = orderEntity(id, user);
+				setStatus(order, OrderStatus.PAID);
+				return order;
+		}
+
+		private static void setStatus(Order order, OrderStatus status) {
+				try {
+						Field s = Order.class.getDeclaredField("status");
+						s.setAccessible(true);
+						s.set(order, status);
+				} catch (Exception e) {
+						throw new RuntimeException(e);
+				}
+		}
 
     public record Bundle(OrderRequestDTO dto, Order order) {}
 }

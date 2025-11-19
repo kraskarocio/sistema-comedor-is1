@@ -20,6 +20,7 @@ import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
+import java.lang.reflect.Field;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
@@ -235,13 +236,19 @@ class UserServiceTest {
     void createEmployee_ok() {
         UserCreateDTO dto = UserDTOFixture.userCreateDTO("e", "ROLE_EMPLOYEE");
 
-        when(userRepository.findByEmail("e@e.com")).thenReturn(Optional.empty());
+        when(userRepository.findByEmail("e@example.com")).thenReturn(Optional.empty());
         when(passwordEncoder.encode("123")).thenReturn("ENC");
-        when(userRepository.save(any())).thenAnswer(a -> a.getArgument(0));
+				when(userRepository.save(any())).thenAnswer(inv -> {
+						User saved = inv.getArgument(0);
+						Field f = User.class.getDeclaredField("id");
+						f.setAccessible(true);
+						f.set(saved, 1L);
+						return saved;
+				});
 
         var result = userService.createEmployee(dto);
 
-        assertEquals("e@e.com", result.email());
+        assertEquals("e@example.com", result.email());
     }
 
     @Test
