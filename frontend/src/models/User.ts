@@ -1,6 +1,5 @@
 import { z } from 'zod';
 
-
 export const UserSchema = z.object({
     id: z.number().int().positive(),
     username: z.string().nonempty('Required field'),
@@ -25,7 +24,6 @@ export const UserSchema = z.object({
     imageUrl: z.string(),
 });
 
-// export type SignupRequest = z.infer<typeof UserSchema>;
 export const UserCreateSchema = UserSchema.omit({
     id: true,
 });

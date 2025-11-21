@@ -10,7 +10,6 @@ interface ApiOptions {
   needAuth?: boolean;
   body?: unknown;
   queryParams?: Record<string, string | number | undefined>;
-  contentType?: string;
 }
 
 const useApi = () => {
@@ -22,7 +21,6 @@ const useApi = () => {
     body,
     queryParams,
     needAuth = false,
-    contentType = 'application/json',
   }: ApiOptions): Promise<Response> => {
     const token = await getAccessToken();
 
@@ -33,15 +31,17 @@ const useApi = () => {
       });
     }
 
-    return fetch(url.toString(), {
+    const response = await fetch(url.toString(), {
       method,
       headers: {
         Accept: 'application/json',
         ...(needAuth ? { Authorization: `Bearer ${token}` } : {}),
-        ...(body ? { 'Content-Type': contentType } : {}),
+        ...(body ? { 'Content-Type': 'application/json' } : {}),
       },
       ...(body ? { body: JSON.stringify(body) } : {}),
     });
+
+    return response;
   };
 
   return { callApi };

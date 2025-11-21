@@ -5,25 +5,18 @@ import { AuthResponseSchema, LoginRequest } from '@/models/Login';
 import { useToken } from '@/services/TokenContext';
 import { UserCreate } from '@/models/User';
 
-function handleAuthError(errorText: string, statusCode: number): Error {
+function handleError(errorText: string): Error {
+  let message: string;
+
   try {
     const errorJson = JSON.parse(errorText);
-    if (errorJson.message) {
-      const message = errorJson.message;
-      return new Error(message);
-    }
-  } catch (err) {
-    console.warn('Failed to parse error JSON:', err);
+    message = errorJson.detail ?? errorText;
+  } catch {
+    message = 'Invalid email or password';
   }
-  if (statusCode === 404) {
-    return new Error('No account found.');
-  }
-  if (statusCode === 401) {
-    return new Error('Invalid email or password.');
-  }
-  return new Error('Please try again.');
-}
 
+  return new Error(message);
+}
 export function useLogin() {
   const [, setToken] = useToken();
 
@@ -82,6 +75,6 @@ async function auth(method: 'PUT' | 'POST', endpoint: string, data: object) {
     return AuthResponseSchema.parse(await response.json());
   } else {
     const errorText = await response.text();
-    throw handleAuthError(errorText, response.status);
+    throw handleError(errorText);
   }
 }
