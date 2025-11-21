@@ -1,16 +1,16 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import LockResetIcon from '@mui/icons-material/LockReset';
-import { Avatar, Button, Container, Paper, TextField, Typography, Box } from '@mui/material';
+import { Avatar, Box, Button, Container, Paper, TextField, Typography } from '@mui/material';
 import { useTheme } from '@mui/material/styles';
 import { useState } from 'react';
-import { usePasswordResetRequest } from '@/services/forgotPasswordService.ts';
+
 import { CommonLayout } from '@/components/CommonLayout/CommonLayout';
+import { usePasswordResetRequest } from '@/services/forgotPasswordService.ts';
 
 export function ForgotPasswordScreen() {
   const theme = useTheme();
   const [email, setEmail] = useState('');
   const [mensaje, setMensaje] = useState('');
-
   const passwordResetMutation = usePasswordResetRequest();
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -26,14 +26,17 @@ export function ForgotPasswordScreen() {
 
   return (
     <CommonLayout>
-      <Container maxWidth="xs" sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: '100vh' }}>
+      <Container maxWidth="xs" component="main">
         <Paper
           elevation={6}
-          sx={{ p: 4, borderRadius: 4, textAlign: 'center', backdropFilter: 'blur(8px)', width: '100%' }}
+          sx={{
+            p: 4,
+            borderRadius: 4,
+            textAlign: 'center',
+            backdropFilter: 'blur(8px)',
+          }}
         >
-          <Avatar
-            sx={{ m: '0 auto 1rem', bgcolor: theme.palette.turquoise.main, width: 56, height: 56 }}
-          >
+          <Avatar sx={{ m: '0 auto 1rem', bgcolor: theme.palette.turquoise.main, width: 56, height: 56 }}>
             <LockResetIcon fontSize="medium" />
           </Avatar>
 

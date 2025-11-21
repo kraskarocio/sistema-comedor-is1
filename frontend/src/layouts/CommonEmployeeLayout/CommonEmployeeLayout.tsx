@@ -9,7 +9,7 @@ import { theme } from '@/config/theme';
 export const CommonEmployeeLayout = ({ children }: React.PropsWithChildren) => {
   return (
     <Box sx={{ minHeight: '100vh', background: theme.palette.turquoise.gradientDark }}>
-      <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', p: 1 }}>
+      <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between'}}>
         <TopBar role={USER_ROLES.EMPLOYEE} />
         <ProfileMenu role={USER_ROLES.EMPLOYEE} />
       </Box>

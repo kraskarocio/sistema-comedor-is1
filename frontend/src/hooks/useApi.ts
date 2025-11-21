@@ -7,6 +7,7 @@ type ApiMethod = 'GET' | 'POST' | 'PATCH' | 'DELETE';
 interface ApiOptions {
   method: ApiMethod;
   endpoint: string;
+  needAuth?: boolean;
   body?: unknown;
   queryParams?: Record<string, string | number | undefined>;
   contentType?: string;
@@ -20,6 +21,7 @@ const useApi = () => {
     endpoint,
     body,
     queryParams,
+    needAuth = false,
     contentType = 'application/json',
   }: ApiOptions): Promise<Response> => {
     const token = await getAccessToken();
@@ -35,7 +37,7 @@ const useApi = () => {
       method,
       headers: {
         Accept: 'application/json',
-        Authorization: `Bearer ${token}`,
+        ...(needAuth ? { Authorization: `Bearer ${token}` } : {}),
         ...(body ? { 'Content-Type': contentType } : {}),
       },
       ...(body ? { body: JSON.stringify(body) } : {}),

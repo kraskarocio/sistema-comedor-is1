@@ -1,8 +1,9 @@
 import { useMutation } from '@tanstack/react-query';
 
 import { BASE_API_URL } from '@/config/app-query-client';
-import { AuthResponseSchema, LoginRequest, SignupRequest } from '@/models/Login';
+import { AuthResponseSchema, LoginRequest } from '@/models/Login';
 import { useToken } from '@/services/TokenContext';
+import { UserCreate } from '@/models/User';
 
 function handleAuthError(errorText: string, statusCode: number): Error {
   try {
@@ -60,7 +61,7 @@ export function useSignup() {
   const [, setToken] = useToken();
 
   return useMutation({
-    mutationFn: async (req: SignupRequest) => {
+    mutationFn: async (req: UserCreate) => {
       const tokens = await auth('POST', '/users', req);
       setToken({ state: 'LOGGED_IN', tokens });
     },

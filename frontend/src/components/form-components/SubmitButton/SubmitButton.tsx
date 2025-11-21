@@ -1,7 +1,7 @@
 import { ButtonStyled } from '@/common/styles';
 import { useFormContext } from '@/config/form-context';
 
-export const SubmitButton = () => {
+export const SubmitButton = ({ submitLabel }: { submitLabel: string }) => {
   const form = useFormContext();
 
   return (
@@ -12,7 +12,7 @@ export const SubmitButton = () => {
 
         return (
           <ButtonStyled fullWidth variant="contained" type="submit" disabled={!canSubmit}>
-            {isSubmitting ? '...' : 'Submit'}
+            {isSubmitting ? '...' : submitLabel}
           </ButtonStyled>
         );
       }}
