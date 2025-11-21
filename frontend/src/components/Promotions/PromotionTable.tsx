@@ -91,9 +91,9 @@ export function PromotionsTable({ items, onEdit, onEditJson, onDelete, deletePen
 
               <Box component="td">
                 <Typography variant="body2">
-                  {formatDateTime(p.startAt)}{' '}
+                  {p.startAt ? formatDateTime(p.startAt) : '-'}{' '}
                   <span style={{ color: '#999' }}>→</span>{' '}
-                  {formatDateTime(p.endAt)}
+                  {p.endAt ? formatDateTime(p.endAt) : '-'}
                 </Typography>
               </Box>
 
