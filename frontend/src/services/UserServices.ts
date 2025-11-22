@@ -62,23 +62,24 @@ export function useSignup() {
 }
 
 async function auth(method: 'PUT' | 'POST', endpoint: string, data: object) {
-  try {
-    const response = await fetch(BASE_API_URL + endpoint, {
-      method,
-      headers: {
-        Accept: 'application/json',
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(data),
-    });
+  const response = await fetch(BASE_API_URL + endpoint, {
+    method,
+    headers: {
+      Accept: 'application/json',
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(data),
+  });
 
-    if (!response.ok) {
-      const errorText = await response.text();
-      throw handleError(errorText);
-    }
-
-    return AuthResponseSchema.parse(await response.json());
-  } catch (error) {
-    throw new Error('Something went wrong. Please try again.');
+  if (response.ok) {
+    const json = await response.json();
+    return AuthResponseSchema.parse(json);
   }
+
+  if (response.status >= 400 && response.status < 500) {
+    const errorText = await response.text();
+    throw handleError(errorText);
+  }
+
+  throw new Error('Something went wrong. Please try again.');
 }
