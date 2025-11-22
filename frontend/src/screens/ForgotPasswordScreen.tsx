@@ -1,28 +1,38 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import LockResetIcon from '@mui/icons-material/LockReset';
-import { Avatar, Box, Button, Container, Paper, TextField, Typography } from '@mui/material';
+import { Avatar, Container, Paper, Typography } from '@mui/material';
 import { useTheme } from '@mui/material/styles';
 import { useState } from 'react';
 
 import { CommonLayout } from '@/components/CommonLayout/CommonLayout';
-import { usePasswordResetRequest } from '@/services/forgotPasswordService.ts';
+import { useAppForm } from '@/config/use-app-form';
+import { ForgotPasswordSchema } from '@/models/User';
+import { usePasswordResetRequest } from '@/services/FFFForgotPasswordService';
 
 export function ForgotPasswordScreen() {
   const theme = useTheme();
-  const [email, setEmail] = useState('');
   const [mensaje, setMensaje] = useState('');
-  const passwordResetMutation = usePasswordResetRequest();
+  const { mutate: resetSubmit, error, isPending } = usePasswordResetRequest();
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-
-    try {
-      await passwordResetMutation.mutateAsync({ email });
-      setMensaje('Check your email to reset your password');
-    } catch (err: any) {
-      setMensaje(err.message);
-    }
-  };
+  const formData = useAppForm({
+    defaultValues: {
+      email: '',
+    },
+    validators: {
+      onChange: ForgotPasswordSchema,
+    },
+    onSubmit: async ({ value }) => {
+      resetSubmit(value, {
+        onSuccess: () => {
+          setMensaje('Check your email to reset your password');
+        },
+        onError: () => {
+          // setMensaje(err.message ?? 'Something went wrong. Please try again.');
+          setMensaje('');
+        },
+      });
+    },
+  });
 
   return (
     <CommonLayout>
@@ -47,25 +57,14 @@ export function ForgotPasswordScreen() {
             Enter your email to receive the reset link
           </Typography>
 
-          <Box component="form" onSubmit={handleSubmit} display="flex" flexDirection="column" gap={2}>
-            <TextField
-              fullWidth
-              label="Email"
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              required
-            />
-
-            <Button
-              type="submit"
-              fullWidth
-              variant="contained"
-              sx={{ bgcolor: theme.palette.turquoise.main, '&:hover': { bgcolor: theme.palette.turquoise.dark } }}
-            >
-              Send reset link
-            </Button>
-          </Box>
+          <formData.AppForm>
+            <formData.FormContainer extraError={error} isLoading={isPending} submitLabel="Send reset link">
+              <formData.AppField
+                name="email"
+                children={(field) => <field.TextField label="Email" testId="email-input" />}
+              />
+            </formData.FormContainer>
+          </formData.AppForm>
 
           {mensaje && (
             <Typography variant="body2" color="text.secondary" sx={{ mt: 2 }}>
