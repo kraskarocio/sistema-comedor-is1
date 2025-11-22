@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import LockResetIcon from '@mui/icons-material/LockReset';
 import { Alert, Avatar, Container, Paper, Typography } from '@mui/material';
 import { useTheme } from '@mui/material/styles';
