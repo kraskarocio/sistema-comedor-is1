@@ -1,5 +1,5 @@
 import LockOutlinedIcon from '@mui/icons-material/LockOutlined';
-import { Avatar, Container, Paper, Typography } from '@mui/material';
+import { Avatar, Box, Container, Link, Paper, Typography } from '@mui/material';
 
 import { CommonLayout } from '@/components/CommonLayout/CommonLayout';
 import { LoginForm } from '@/components/LoginForm/LoginForm';
@@ -43,6 +43,31 @@ export const LoginScreen = () => {
           </Typography>
 
           <LoginForm />
+          <Box mb={1}>
+            <Link
+              href="/forgot-password"
+              sx={{
+                color: theme.palette.turquoise.main,
+                textDecoration: 'none',
+              }}
+            >
+              Forgot your password?
+            </Link>
+          </Box>
+          <Box display="flex" justifyContent="center" gap="4px">
+            <Typography color="text.secondary">Don't have an account?</Typography>
+            <Typography color={theme.palette.turquoise.main} fontWeight="bold">
+              <Link
+                href="/signup"
+                style={{
+                  color: theme.palette.turquoise.main,
+                  textDecoration: 'none',
+                }}
+              >
+                Sign Up
+              </Link>
+            </Typography>
+          </Box>
         </Paper>
       </Container>
     </CommonLayout>
