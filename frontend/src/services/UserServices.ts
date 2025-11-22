@@ -63,8 +63,13 @@ async function auth(method: 'PUT' | 'POST', endpoint: string, data: object) {
     });
 
 
-    const json = await response.json();
-    return AuthResponseSchema.parse(json);
+    if (response.ok) {
+      const json = await response.json();
+      return AuthResponseSchema.parse(json);
+    }
+
+    const errorText = await response.text();
+    throw handleError(errorText, 'Invalid email or password');
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : String(err);
     throw handleError(message);

@@ -1,6 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { renderHook } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it, MockedFunction, vi } from 'vitest';
+import { MockedFunction, afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import * as TokenContext from '@/services/TokenContext';
 import { useLogin } from '@/services/UserServices';
