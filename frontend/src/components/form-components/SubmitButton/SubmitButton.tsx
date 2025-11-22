@@ -9,9 +9,8 @@ export const SubmitButton = ({ submitLabel, isLoading }: { submitLabel: string; 
   return (
     <form.Subscribe
       selector={(state) => [state.canSubmit, state.isSubmitting, state.values]}
-      children={([canSubmit, isSubmitting, values, errors]) => {
-        console.log({ canSubmit, isSubmitting, values, errors });
-        const loading = isSubmitting || isLoading;
+      children={([canSubmit]) => {
+        const loading = isLoading;
         return (
           <ButtonStyled
             fullWidth

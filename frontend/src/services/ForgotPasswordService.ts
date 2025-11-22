@@ -9,21 +9,20 @@ interface PasswordResetRequest {
 export function usePasswordResetRequest() {
   return useMutation({
     mutationFn: async (data: PasswordResetRequest) => {
-      const response = await fetch(`${BASE_API_URL}/password-reset/request`, {
-        method: 'POST',
-        headers: {
-          'Accept': 'application/json',
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(data),
-      });
-
-      if (response.ok) {
+      try {
+        await fetch(`${BASE_API_URL}/password-reset/request`, {
+          method: 'POST',
+          headers: {
+            'Accept': 'application/json',
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(data),
+        });
         return true;
+      } catch (error) {
+        const message = error instanceof Error ? error.message : String(error);
+        throw handleError(message);
       }
-
-      const errorText = await response.text();
-      throw handleError(errorText);
     }
   });
 }

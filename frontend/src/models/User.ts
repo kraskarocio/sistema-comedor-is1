@@ -28,6 +28,15 @@ export const ForgotPasswordSchema = z.object({
   email: z.string().nonempty('Required field').email('Invalid email address'),
 });
 
+export const ResetPasswordSchema = z.object({
+  password: z
+    .string()
+    .nonempty('Required field')
+    .min(8, 'Password must be at least 8 characters long')
+    .regex(/^[A-Za-z0-9]+$/, 'Password must contain only letters and numbers')
+    .regex(/\d/, 'Password must contain at least one number'),
+});
+
 export const UserCreateSchema = UserSchema.omit({
   id: true,
 });

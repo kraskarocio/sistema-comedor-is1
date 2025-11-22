@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import LockResetIcon from '@mui/icons-material/LockReset';
-import { Avatar, Container, Paper, Typography } from '@mui/material';
+import { Alert, Avatar, Container, Paper, Typography } from '@mui/material';
 import { useTheme } from '@mui/material/styles';
 import { useState } from 'react';
 
@@ -11,7 +11,7 @@ import { usePasswordResetRequest } from '@/services/ForgotPasswordService';
 
 export function ForgotPasswordScreen() {
   const theme = useTheme();
-  const [mensaje, setMensaje] = useState('');
+  const [message, setMessage] = useState('');
   const { mutate: resetSubmit, error, isPending } = usePasswordResetRequest();
 
   const formData = useAppForm({
@@ -24,11 +24,11 @@ export function ForgotPasswordScreen() {
     onSubmit: async ({ value }) => {
       resetSubmit(value, {
         onSuccess: () => {
-          setMensaje('Check your email to reset your password');
+          setMessage('Check your email to reset your password');
         },
         onError: () => {
           // setMensaje(err.message ?? 'Something went wrong. Please try again.');
-          setMensaje('');
+          setMessage('');
         },
       });
     },
@@ -66,10 +66,18 @@ export function ForgotPasswordScreen() {
             </formData.FormContainer>
           </formData.AppForm>
 
-          {mensaje && (
-            <Typography variant="body2" color="text.secondary" sx={{ mt: 2 }}>
-              {mensaje}
-            </Typography>
+          {message && (
+            <Alert
+              severity={'success'}
+              sx={{
+                mt: 2,
+                color: 'white',
+                fontWeight: 'bold',
+                bgcolor: theme.palette.turquoise.successDark,
+              }}
+            >
+              {message}
+            </Alert>
           )}
         </Paper>
       </Container>

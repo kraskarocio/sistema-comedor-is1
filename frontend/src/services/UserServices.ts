@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { useMutation } from '@tanstack/react-query';
 
 import { BASE_API_URL } from '@/config/app-query-client';
@@ -51,21 +52,21 @@ export function useSignup() {
 }
 
 async function auth(method: 'PUT' | 'POST', endpoint: string, data: object) {
-  const response = await fetch(BASE_API_URL + endpoint, {
-    method,
-    headers: {
-      Accept: 'application/json',
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify(data),
-  });
+  try {
+    const response = await fetch(BASE_API_URL + endpoint, {
+      method,
+      headers: {
+        Accept: 'application/json',
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(data),
+    });
 
-  if (response.ok) {
+
     const json = await response.json();
     return AuthResponseSchema.parse(json);
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : String(err);
+    throw handleError(message);
   }
-
-  const errorText = await response.text();
-  throw handleError(errorText, 'Invalid email or password');
-
 }

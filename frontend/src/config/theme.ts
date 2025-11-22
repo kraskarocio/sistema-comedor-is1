@@ -12,6 +12,8 @@ declare module '@mui/material/styles' {
       gradient: string;
       gradientDark: string;
       turquoiseBlur: string;
+      successDark: string;
+      errorDark: string;
     };
   }
 
@@ -25,6 +27,8 @@ declare module '@mui/material/styles' {
       gradient: string;
       gradientDark: string;
       turquoiseBlur: string;
+      successDark: string;
+      errorDark: string
     };
   }
 
@@ -58,17 +62,17 @@ export const makeTheme = (mode: PaletteMode = 'dark') =>
       brand:
         mode === 'dark'
           ? {
-              main: '#111827',
-              dark: '#0b1220',
-              light: '#334155',
-              contrastText: '#f8fafc',
-            }
+            main: '#111827',
+            dark: '#0b1220',
+            light: '#334155',
+            contrastText: '#f8fafc',
+          }
           : {
-              main: '#1e40af',
-              dark: '#1d4ed8',
-              light: '#93c5fd',
-              contrastText: '#ffffff',
-            },
+            main: '#1e40af',
+            dark: '#1d4ed8',
+            light: '#93c5fd',
+            contrastText: '#ffffff',
+          },
 
       turquoise: {
         main: '#00bfa5',
@@ -78,6 +82,8 @@ export const makeTheme = (mode: PaletteMode = 'dark') =>
         gradient: 'linear-gradient(135deg, #1f847aff 0%, #034f59ff 100%)',
         gradientDark: 'linear-gradient(135deg, #093733ff 0%, #00171bff 100%)',
         turquoiseBlur: 'rgba(34, 224, 199, 0.4)',
+        successDark: '#03320fff',
+        errorDark: '#330303ff',
       },
     },
 
