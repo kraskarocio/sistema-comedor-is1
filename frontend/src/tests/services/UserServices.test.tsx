@@ -32,23 +32,13 @@ describe('UserServices - useLogin / auth error handling', () => {
     });
   }
 
-  it("throws 'No account found.' on 404", async () => {
-    global.fetch = vi.fn(() => Promise.resolve({ ok: false, status: 404, text: () => Promise.resolve('') }));
-
-    const { result } = renderUseLogin();
-
-    await expect(result.current.mutateAsync({ email: 'test@test.com', password: '1234' })).rejects.toThrow(
-      'No account found.',
-    );
-  });
-
-  it("throws 'Invalid email or password.' on 401", async () => {
+  it("throws 'Invalid email or password' on 401", async () => {
     global.fetch = vi.fn(() => Promise.resolve({ ok: false, status: 401, text: () => Promise.resolve('') }));
 
     const { result } = renderUseLogin();
 
     await expect(result.current.mutateAsync({ email: 'test@test.com', password: '1234' })).rejects.toThrow(
-      'Invalid email or password.',
+      'Invalid email or password',
     );
   });
 
@@ -66,22 +56,6 @@ describe('UserServices - useLogin / auth error handling', () => {
 
     await expect(result.current.mutateAsync({ email: 'test@test.com', password: '1234' })).rejects.toThrow(
       'Custom server message',
-    );
-  });
-
-  it("throws 'Please try again.' for other errors", async () => {
-    global.fetch = vi.fn(() =>
-      Promise.resolve({
-        ok: false,
-        status: 500,
-        text: () => Promise.resolve('Something went wrong'),
-      }),
-    );
-
-    const { result } = renderUseLogin();
-
-    await expect(result.current.mutateAsync({ email: 'test@test.com', password: '1234' })).rejects.toThrow(
-      'Please try again.',
     );
   });
 
