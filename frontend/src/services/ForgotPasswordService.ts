@@ -10,7 +10,7 @@ export function usePasswordResetRequest() {
   return useMutation({
     mutationFn: async (data: PasswordResetRequest) => {
       try {
-        await fetch(`${BASE_API_URL}/password-reset/request`, {
+        const response = await fetch(`${BASE_API_URL}/password-reset/request`, {
           method: 'POST',
           headers: {
             'Accept': 'application/json',
@@ -18,6 +18,11 @@ export function usePasswordResetRequest() {
           },
           body: JSON.stringify(data),
         });
+        if (!response.ok) {
+          const errorText = await response.text();
+          throw handleError(errorText);
+        }
+
         return true;
       } catch (error) {
         const message = error instanceof Error ? error.message : String(error);
