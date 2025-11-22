@@ -3,15 +3,16 @@ package ar.uba.fi.ingsoft1.product_example.user.password_reset;
 import ar.uba.fi.ingsoft1.product_example.common.EmailService.EmailService;
 import ar.uba.fi.ingsoft1.product_example.user.User;
 import ar.uba.fi.ingsoft1.product_example.user.UserRepository;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 import ar.uba.fi.ingsoft1.product_example.user.UserService;
 import ar.uba.fi.ingsoft1.product_example.user.password_reset.dto.PasswordResetRequestDTO;
 import ar.uba.fi.ingsoft1.product_example.user.password_reset.dto.PasswordResetSubmitDTO;
-import ar.uba.fi.ingsoft1.product_example.common.EmailService.emails.EmailContent;
 import ar.uba.fi.ingsoft1.product_example.common.EmailService.emails.ResetPasswordEmailContent;
-import ar.uba.fi.ingsoft1.product_example.common.EmailService.EmailService;
 
 @RestController
 @RequestMapping("/password-reset")
@@ -34,14 +35,22 @@ public class PasswordResetController {
     }
 
     @PostMapping("/request")
+    @Operation(summary = "Request a password reset link")
     @ResponseStatus(HttpStatus.OK)
+    @ApiResponse(responseCode = "400", description = "Invalid email", content = @Content)
+    @ApiResponse(responseCode = "404", description = "No user found with the provided email", content = @Content)
     public void requestReset(@RequestBody PasswordResetRequestDTO dto) {
-        User user = userRepository.findByEmail(dto.email())
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
-        PasswordResetToken token = passwordResetService.createFor(user);
-        String link = "https://localhost:20700/reset?token=" + token.value();
-        emailService.sendEmail(new ResetPasswordEmailContent(dto.email(), link));
+    if (!isValidEmail(dto.email())) {
+        throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid email format");
     }
+
+    User user = userRepository.findByEmail(dto.email())
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "No user found with the provided email"));
+
+    PasswordResetToken token = passwordResetService.createFor(user);
+    String link = "https://localhost:20700/reset?token=" + token.value();
+    emailService.sendEmail(new ResetPasswordEmailContent(dto.email(), link));
+}
 
     @PostMapping("/submit")
     @ResponseStatus(HttpStatus.OK)
@@ -53,5 +62,10 @@ public class PasswordResetController {
         userService.changePassword(token.user(), dto.newPassword());
 
         passwordResetService.markUsed(token);
+    }
+
+    private boolean isValidEmail(String email) {
+        if (email == null || email.length() <= 4) return false;
+        return email.matches("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$");
     }
 }

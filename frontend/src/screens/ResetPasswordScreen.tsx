@@ -1,10 +1,11 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import LockResetIcon from '@mui/icons-material/LockReset';
-import { Avatar, Button, Container, Paper, TextField, Typography, Box } from '@mui/material';
+import { Avatar, Box, Button, Container, Paper, TextField, Typography } from '@mui/material';
 import { useTheme } from '@mui/material/styles';
-import { useState, useEffect } from 'react';
-import { usePasswordResetSubmit } from '@/services/resetPasswordService.ts';
+import { useEffect, useState } from 'react';
+
 import { CommonLayout } from '@/components/CommonLayout/CommonLayout';
+import { usePasswordResetSubmit } from '@/services/resetPasswordService.ts';
 
 export function ResetPasswordScreen() {
   const theme = useTheme();
@@ -44,22 +45,25 @@ export function ResetPasswordScreen() {
 
   return (
     <CommonLayout>
-      <Container maxWidth="xs" sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: '100vh' }}>
+      <Container maxWidth="xs" component="main">
         <Paper
           elevation={6}
-          sx={{ p: 4, borderRadius: 4, textAlign: 'center', backdropFilter: 'blur(8px)', width: '100%' }}
+          sx={{
+            p: 4,
+            borderRadius: 4,
+            textAlign: 'center',
+            backdropFilter: 'blur(8px)',
+          }}
         >
-          <Avatar
-            sx={{ m: '0 auto 1rem', bgcolor: theme.palette.turquoise.main, width: 56, height: 56 }}
-          >
+          <Avatar sx={{ m: '0 auto 1rem', bgcolor: theme.palette.turquoise.main, width: 56, height: 56 }}>
             <LockResetIcon fontSize="medium" />
           </Avatar>
 
           <Typography fontWeight="bold" variant="h4" sx={{ color: theme.palette.turquoise.dark }}>
-            Set a new password
+            Update your password
           </Typography>
           <Typography variant="subtitle1" sx={{ color: theme.palette.text.secondary, mb: 3 }}>
-            Enter your new password below
+            Type your new password to update your account
           </Typography>
 
           <Box component="form" onSubmit={handleSubmit} display="flex" flexDirection="column" gap={2}>

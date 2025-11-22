@@ -7,7 +7,7 @@ import { useState } from 'react';
 import { CommonLayout } from '@/components/CommonLayout/CommonLayout';
 import { useAppForm } from '@/config/use-app-form';
 import { ForgotPasswordSchema } from '@/models/User';
-import { usePasswordResetRequest } from '@/services/FFFForgotPasswordService';
+import { usePasswordResetRequest } from '@/services/ForgotPasswordService';
 
 export function ForgotPasswordScreen() {
   const theme = useTheme();

@@ -4,19 +4,8 @@ import { BASE_API_URL } from '@/config/app-query-client';
 import { AuthResponseSchema, LoginRequest } from '@/models/Login';
 import { useToken } from '@/services/TokenContext';
 import { UserCreate } from '@/models/User';
+import { handleError } from '@/common/utils';
 
-function handleError(errorText: string): Error {
-  let message: string;
-
-  try {
-    const errorJson = JSON.parse(errorText);
-    message = errorJson.detail ?? errorText;
-  } catch {
-    message = 'Invalid email or password';
-  }
-
-  return new Error(message);
-}
 export function useLogin() {
   const [, setToken] = useToken();
 
@@ -76,10 +65,7 @@ async function auth(method: 'PUT' | 'POST', endpoint: string, data: object) {
     return AuthResponseSchema.parse(json);
   }
 
-  if (response.status >= 400 && response.status < 500) {
-    const errorText = await response.text();
-    throw handleError(errorText);
-  }
+  const errorText = await response.text();
+  throw handleError(errorText, 'Invalid email or password');
 
-  throw new Error('Something went wrong. Please try again.');
 }
