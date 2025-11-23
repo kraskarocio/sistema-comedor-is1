@@ -108,6 +108,10 @@ public class User implements UserDetails, UserCredentials {
         return "ROLE_EMPLOYEE".equals(this.role);
     }
 
+    public boolean isUser() {
+        return "ROLE_USER".equals(this.role);
+    }
+
     public void newPassword(String newPassword) {
         this.password = newPassword;
     }

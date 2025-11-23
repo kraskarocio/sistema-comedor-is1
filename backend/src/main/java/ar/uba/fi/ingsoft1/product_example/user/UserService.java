@@ -58,7 +58,6 @@ public class UserService implements UserDetailsService {
     }
 
     Optional<TokenDTO> createUser(UserCreateDTO data) {
-        checkForbiddenRoles(data);
         checkUniqueEmail(data);
         var user = data.asUser(passwordEncoder::encode);
         userRepository.save(user);
