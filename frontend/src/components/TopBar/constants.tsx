@@ -1,3 +1,6 @@
+import FastfoodIcon from '@mui/icons-material/Fastfood';
+import LocalOfferIcon from '@mui/icons-material/LocalOffer';
+import RestaurantMenuIcon from '@mui/icons-material/RestaurantMenu';
 import ShoppingCartOutlinedIcon from '@mui/icons-material/ShoppingCartOutlined';
 import StorefrontIcon from '@mui/icons-material/Storefront';
 
@@ -12,7 +15,6 @@ interface TopbarLink {
 interface TopbarConfig {
   title: string;
   links: TopbarLink[];
-  showMenu?: boolean;
 }
 
 export const TOPBAR_CONFIG_BY_ROLE: Record<UserRole, TopbarConfig> = {
@@ -34,9 +36,11 @@ export const TOPBAR_CONFIG_BY_ROLE: Record<UserRole, TopbarConfig> = {
   ROLE_USER: {
     title: 'User',
     links: [
-      { label: 'PRODUCTS', path: '/products', icon: <StorefrontIcon /> },
-      { label: 'CART', path: '/cart', icon: <ShoppingCartOutlinedIcon /> },
+      { label: 'Menu', path: '/', icon: <RestaurantMenuIcon /> },
+      { label: 'Products', path: '/products', icon: <StorefrontIcon /> },
+      { label: 'Combos', path: '/combos', icon: <FastfoodIcon /> },
+      { label: 'Promotions', path: '/promotions', icon: <LocalOfferIcon /> },
+      { label: 'Cart', path: '/cart', icon: <ShoppingCartOutlinedIcon /> },
     ],
-    showMenu: true,
   },
 };

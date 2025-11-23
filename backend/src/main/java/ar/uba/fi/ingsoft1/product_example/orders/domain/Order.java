@@ -19,7 +19,6 @@ import ar.uba.fi.ingsoft1.product_example.orders.order_item.OrderItem;
 import ar.uba.fi.ingsoft1.product_example.orders.state.OrderStatus;
 import ar.uba.fi.ingsoft1.product_example.orders.state.OrderState;
 import ar.uba.fi.ingsoft1.product_example.user.User;
-import ar.uba.fi.ingsoft1.product_example.orders.dto.OrderRequestDTO;
 import ar.uba.fi.ingsoft1.product_example.orders.state.order_states.PaidState;
 import ar.uba.fi.ingsoft1.product_example.orders.state.order_states.CreatedState;
 import ar.uba.fi.ingsoft1.product_example.orders.state.order_states.InPreparationState;
@@ -94,9 +93,22 @@ public class Order {
         return status;
     }
 
+    public PaymentMethod getPaymentMethod() {
+        return paymentMethod;
+    }
+
+    public String getUrlReceipt() {
+        return urlReceipt;
+    }
+
+    public Float getTotalPrice() {
+        return totalPrice;
+    }
+
     public OrderState getState() {
         return state;
     }
+
 
     public void setUser(User user) {
         this.user = user;
@@ -118,5 +130,22 @@ public class Order {
 
     public void cancel() {
         this.state.cancel(this);
+    }
+
+    @PostLoad
+    private void initState() {
+        if (this.status == null) {
+            this.state = new CreatedState();
+            return;
+        }
+        switch (this.status) {
+            case CREATED -> this.state = new CreatedState();
+            case PAID -> this.state = new PaidState();
+            case IN_PREPARATION -> this.state = new InPreparationState();
+            case READY -> this.state = new ReadyState();
+            case DELIVERED -> this.state = new DeliveredState();
+            case CANCELED -> this.state = new CanceledState();
+            default -> throw new IllegalStateException("Unsupported order status: " + this.status);
+        }
     }
 }

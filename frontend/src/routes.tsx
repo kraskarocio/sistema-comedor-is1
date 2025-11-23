@@ -32,6 +32,8 @@ import { CartScreen } from './screens/user/CartScreen';
 import { CashPaymentScreen } from './screens/user/CashPaymentScreen';
 import { PaymentMethodScreen } from './screens/user/PaymentMethodScreen';
 import { TransferPaymentScreen } from './screens/user/TransferPaymentScreen';
+import { ForgotPasswordScreen } from './screens/ForgotPasswordScreen';
+import { ResetPasswordScreen } from './screens/ResetPasswordScreen';
 
 export interface RouteConfig {
   path: string;
@@ -55,6 +57,8 @@ export const ROUTES: Routes = {
     { path: '/creditCard', component: <CashPaymentScreen /> },
     { path: '/signup', component: <SignupScreen /> },
     { path: '/login', component: <LoginScreen /> },
+    { path: '/forgot-password', component: <ForgotPasswordScreen /> },
+    { path: '/reset', component: <ResetPasswordScreen /> },
     { path: '*', redirectIfNotAllowed: '/login' },
   ],
   REFRESHING: [

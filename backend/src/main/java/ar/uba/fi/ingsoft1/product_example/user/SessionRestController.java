@@ -34,22 +34,21 @@ class SessionRestController {
     @ResponseStatus(HttpStatus.CREATED)
     @ApiResponse(responseCode = "400", description = "Invalid email or password format", content = @Content)
     @ApiResponse(responseCode = "401", description = "Invalid email or password", content = @Content)
-    @ApiResponse(responseCode = "404", description = "User not found", content = @Content)
     public TokenDTO login(@Valid @NonNull @RequestBody UserLoginDTO data)
             throws MethodArgumentNotValidException {
 
         if (!isValidEmail(data.email())) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Email inválido");
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid email");
         }
         if (!isValidPassword(data.password())) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Contraseña inválida");
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid password");
         }
 
         return userService
                 .loginUser(data)
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.UNAUTHORIZED,
-                        "Contraseña incorrecta o usuario no registrado"
+                        "Invalid email or password"
                 ));
 
     }

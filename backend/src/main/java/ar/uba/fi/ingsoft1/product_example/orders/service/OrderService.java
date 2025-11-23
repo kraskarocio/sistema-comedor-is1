@@ -192,6 +192,10 @@ public class OrderService {
                 order.getUser().getId(),
                 order.getStatus(),
                 order.getCreatedAt(),
-                items);
+                items,
+                order.getPaymentMethod(),
+                order.getUrlReceipt(),
+                order.getTotalPrice()
+                );
     }
 }

@@ -35,9 +35,9 @@ export function CartScreen() {
   const fallbackSubtotal = cartItems.reduce((acc, item) => acc + item.price * item.quantity, 0);
   const fallbackTotal = fallbackSubtotal;
 
-  const subtotal = cartPricing ? cartPricing.subtotalCents : fallbackSubtotal;
-  const total = cartPricing ? cartPricing.totalCents : fallbackTotal;
-  const discount = cartPricing ? cartPricing.discountCents : 0;
+  const subtotal = cartPricing ? cartPricing.subtotalCents / 100 : fallbackSubtotal;
+  const total = cartPricing ? cartPricing.totalCents / 100 : fallbackTotal;
+  const discount = cartPricing ? cartPricing.discountCents / 100 : 0;
 
   const isCartEmpty = cartItems.length === 0;
   const isCartWithOneItem = cartItems.length === 1;
@@ -232,7 +232,7 @@ export function CartScreen() {
                     <Box sx={{ mt: 1 }}>
                       {cartPricing.applied.map((p) => (
                         <Typography key={p.promotionId} variant="body2" color="text.secondary">
-                          {p.name}: -${p.discountCents.toFixed(2)}
+                          {p.name}: -${(p.discountCents / 100).toFixed(2)}
                         </Typography>
                       ))}
                     </Box>

@@ -4,6 +4,7 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import ar.uba.fi.ingsoft1.product_example.config.security.JwtUserDetails;
 import ar.uba.fi.ingsoft1.product_example.fixtures.OrderFixture;
 import ar.uba.fi.ingsoft1.product_example.fixtures.UserFixture;
+import ar.uba.fi.ingsoft1.product_example.orders.PaymentMethod;
 import ar.uba.fi.ingsoft1.product_example.orders.domain.Order;
 import ar.uba.fi.ingsoft1.product_example.orders.dto.OrderItemResponseDTO;
 import ar.uba.fi.ingsoft1.product_example.orders.dto.OrderResponseDTO;
@@ -61,7 +62,7 @@ class OrderRestControllerTest {
 
 
 				Order mockOrder = OrderFixture.orderEntity(1L, userFixture.user());
-        OrderResponseDTO dto = new OrderResponseDTO(1L, 1L, null, new Timestamp(System.currentTimeMillis()), List.of());
+        OrderResponseDTO dto = new OrderResponseDTO(1L, 1L, null, new Timestamp(System.currentTimeMillis()), List.of(), PaymentMethod.TRANSFER, "http//:image", 1000f);
 
 				when(orderService.createOrder(any(JwtUserDetails.class), any())).thenReturn(mockOrder);
 
@@ -86,7 +87,7 @@ class OrderRestControllerTest {
                 2.0,
                 "Producto 1"
         );
-        OrderResponseDTO dto = new OrderResponseDTO(1L, 1L, null, new Timestamp(System.currentTimeMillis()), List.of(itemDto));
+        OrderResponseDTO dto = new OrderResponseDTO(1L, 1L, null, new Timestamp(System.currentTimeMillis()), List.of(itemDto), PaymentMethod.CASH, "", 1000f);
         when(orderService.getAllOrders()).thenReturn(List.of(dto));
 
         mockMvc.perform(get("/orders"))
@@ -108,7 +109,7 @@ class OrderRestControllerTest {
         );
         when(orderService.getOrderById(orderId)).thenReturn(mockOrder);
 
-        OrderResponseDTO dto = new OrderResponseDTO(1L, 1L, null, new Timestamp(System.currentTimeMillis()), List.of(itemDto));
+        OrderResponseDTO dto = new OrderResponseDTO(1L, 1L, null, new Timestamp(System.currentTimeMillis()), List.of(itemDto), PaymentMethod.TRANSFER, "http//:image", 1340f);
         when(orderService.toOrderResponseDTO(mockOrder)).thenReturn(dto);
 
         mockMvc.perform(get("/orders/{id}", orderId))
@@ -130,7 +131,7 @@ class OrderRestControllerTest {
 
         when(userRepository.findByUsername("juan")).thenReturn(Optional.of(userFixture.user()));
 
-        OrderResponseDTO dto = new OrderResponseDTO(1L, 1L, null, new Timestamp(System.currentTimeMillis()), List.of(itemDto));
+        OrderResponseDTO dto = new OrderResponseDTO(1L, 1L, null, new Timestamp(System.currentTimeMillis()), List.of(itemDto), PaymentMethod.TRANSFER, "http//:image", 1000f);
         when(orderService.getOrdersByUser(any(JwtUserDetails.class))).thenReturn(List.of(dto));
 
         mockMvc.perform(get("/orders/my_orders")
@@ -153,7 +154,7 @@ class OrderRestControllerTest {
 
         when(userRepository.findByUsername("juan")).thenReturn(Optional.of(userFixture.user()));
 
-        OrderResponseDTO dto = new OrderResponseDTO(1L, 1L, null, new Timestamp(System.currentTimeMillis()), List.of(itemDto));
+        OrderResponseDTO dto = new OrderResponseDTO(1L, 1L, null, new Timestamp(System.currentTimeMillis()), List.of(itemDto), PaymentMethod.CASH, "", 5600f);
         Page<OrderResponseDTO> page = new PageImpl<>(List.of(dto), PageRequest.of(0, 10), 1);
         when(orderService.getOrdersByUserPageable(
 							any(JwtUserDetails.class), 
@@ -188,7 +189,7 @@ class OrderRestControllerTest {
 							any(JwtUserDetails.class), 
 							eq(orderId))).thenReturn(mockOrder);
 
-        OrderResponseDTO dto = new OrderResponseDTO(1L, 1L, null, new Timestamp(System.currentTimeMillis()), List.of(itemDto));
+        OrderResponseDTO dto = new OrderResponseDTO(1L, 1L, null, new Timestamp(System.currentTimeMillis()), List.of(itemDto), PaymentMethod.TRANSFER, "http//:image", 1000f);
         when(orderService.toOrderResponseDTO(mockOrder)).thenReturn(dto);
 
         mockMvc.perform(get("/orders/my_orders/{id}", orderId)
@@ -231,7 +232,7 @@ class OrderRestControllerTest {
                 "Producto 1"
         );
         Page<OrderResponseDTO> page = new PageImpl<>(List.of(
-                new OrderResponseDTO(1L, 1L, null, new Timestamp(System.currentTimeMillis()), List.of(itemDto))
+                new OrderResponseDTO(1L, 1L, null, new Timestamp(System.currentTimeMillis()), List.of(itemDto), PaymentMethod.TRANSFER, "http//:image", 1000f)
         ), PageRequest.of(0, 10), 1);
 
         when(orderService.getOrdersPaginated(0, 10)).thenReturn(page);
