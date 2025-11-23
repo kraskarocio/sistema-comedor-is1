@@ -51,26 +51,20 @@ export function useSignup() {
 }
 
 async function auth(method: 'PUT' | 'POST', endpoint: string, data: object) {
-  try {
-    const response = await fetch(BASE_API_URL + endpoint, {
-      method,
-      headers: {
-        Accept: 'application/json',
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(data),
-    });
+  const response = await fetch(BASE_API_URL + endpoint, {
+    method,
+    headers: {
+      Accept: 'application/json',
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(data),
+  });
 
-
-    if (response.ok) {
-      const json = await response.json();
-      return AuthResponseSchema.parse(json);
-    }
-
+  if (!response.ok) {
     const errorText = await response.text();
     throw handleError(errorText, 'Invalid email or password');
-  } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : String(err);
-    throw handleError(message);
   }
+
+  const json = await response.json();
+  return AuthResponseSchema.parse(json);
 }
