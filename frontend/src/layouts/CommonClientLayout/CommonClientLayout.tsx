@@ -1,10 +1,11 @@
-import { Box, Container } from '@mui/material';
+import { Box, Container, useMediaQuery } from '@mui/material';
 import * as React from 'react';
 
 import { USER_ROLES } from '@/common/constants';
 import { ErrorBoundary } from '@/components/ErrorBoundary/ErrorBoundary';
 import { SideBar } from '@/components/SideBar/SideBar';
 import { TopBar } from '@/components/TopBar/TopBar';
+import { theme } from '@/config/theme';
 
 type Props = React.PropsWithChildren<{
   title?: string;
@@ -14,6 +15,11 @@ export function CommonClientLayout({ title, children }: Props) {
   const [open, setOpen] = React.useState(false);
   const toggle = React.useCallback(() => setOpen((v) => !v), []);
   const close = React.useCallback(() => setOpen(false), []);
+  const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
+
+  if (!isMobile && open) {
+    close();
+  }
 
   return (
     <Box sx={{ minHeight: '100vh' }}>

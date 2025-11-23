@@ -1,7 +1,21 @@
-import { Box, Drawer, List, ListItem, ListItemButton, ListItemIcon, ListItemText } from '@mui/material';
+import LogoutIcon from '@mui/icons-material/Logout';
+import {
+  Box,
+  Divider,
+  Drawer,
+  Link,
+  List,
+  ListItem,
+  ListItemButton,
+  ListItemIcon,
+  ListItemText,
+  Toolbar,
+} from '@mui/material';
 import * as React from 'react';
 
 import { UserRole } from '@/common/constants';
+import { theme } from '@/config/theme';
+import { useToken } from '@/services/TokenContext';
 
 import { TOPBAR_CONFIG_BY_ROLE } from '../TopBar/constants';
 
@@ -18,16 +32,30 @@ type SideBarProps = {
 };
 
 export function SideBar({ open, onClose, role }: SideBarProps) {
+  const [, setToken] = useToken();
   const { links } = TOPBAR_CONFIG_BY_ROLE[role] || TOPBAR_CONFIG_BY_ROLE.ROLE_USER;
+
+  const logOut = () => {
+    setToken({ state: 'LOGGED_OUT' });
+  };
 
   return (
     <Drawer
       variant="temporary"
       open={open}
       onClose={onClose}
-      sx={{ '& .MuiDrawer-paper': { boxSizing: 'border-box' } }}
+      sx={{
+        '& .MuiDrawer-paper': {
+          boxSizing: 'border-box',
+          backgroundColor: theme.palette.background.paper,
+          display: 'flex',
+          flexDirection: 'column',
+          width: 280,
+        },
+      }}
     >
-      <Box sx={{ width: '100%', maxWidth: 360, bgcolor: 'background.paper' }}>
+      <Toolbar />
+      <Box sx={{ width: '100%', maxWidth: 360, flexGrow: 1 }}>
         <List>
           {links.map((link) => (
             <ListItem disablePadding>
@@ -37,6 +65,19 @@ export function SideBar({ open, onClose, role }: SideBarProps) {
               </ListItemButton>
             </ListItem>
           ))}
+        </List>
+      </Box>
+      <Divider />
+      <Box>
+        <List>
+          <ListItem disablePadding>
+            <ListItemButton component={Link} href="/login" onClick={logOut}>
+              <ListItemIcon>
+                <LogoutIcon />
+              </ListItemIcon>
+              <ListItemText primary="Log out" />
+            </ListItemButton>
+          </ListItem>
         </List>
       </Box>
     </Drawer>
