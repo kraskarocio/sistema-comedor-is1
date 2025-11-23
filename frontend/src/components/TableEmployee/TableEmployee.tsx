@@ -7,41 +7,38 @@ import TableCell from '@mui/material/TableCell';
 import TableContainer from '@mui/material/TableContainer';
 import TableHead from '@mui/material/TableHead';
 import TableRow from '@mui/material/TableRow';
-import TextField from '@mui/material/TextField';
 import { useState } from 'react';
 
 import { Order, SIZE_CELL } from '@/common/constants';
 import { useFeedbackSnackbar } from '@/hooks/useFeedbackSnackbar';
-import { Employee } from '@/models/Employee';
 import { EmployeeEditAdminScreen } from '@/screens/admin/EmployeeEditAdminScreen';
-import { useAllEmployees, useEmployeeDelete } from '@/services/EmployeeService';
+import { usePaginatedEmployees, useUserDelete } from '@/services/UserServices';
 
 import { FeedbackSnackbar } from '../FeedbackSnackbar/FeedbackSnackbar';
 import { ActionsTable } from '../ProductsTable/ActionsTable';
 import { HeadCell, SortableKeys, headCells } from './constants';
+import { User } from '@/models/User';
 
 export function TableEmployee() {
   const FIRST_PAGE = 0;
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(10);
-  const [searchByName, setSearchByName] = useState('');
-  const { mutate: deleteEmployee } = useEmployeeDelete();
+  // const [searchByName, setSearchByName] = useState('');
+  const { mutate: deleteEmployee } = useUserDelete();
   const [orderMode, setOrderMode] = useState<Order>('asc');
   const [orderBy, setOrderBy] = useState<SortableKeys>('name');
   const { snackbar, showSnackbar, handleClose } = useFeedbackSnackbar();
 
-  /* const { data, isLoading, error } = usePaginatedEmployees(
+  const { data, isLoading, error } = usePaginatedEmployees(
     page,
     rowsPerPage,
-    orderBy,
+    // orderBy,
     orderMode,
-    searchByName.trim() || undefined,
-  ); */
+    // searchByName.trim() || undefined,
+  );
 
-  const { data, isLoading, error } = useAllEmployees();
-
-  const employees = data ?? [];
-  const total = data?.length ?? 0;
+  const employees = data?.content ?? [];
+  const total = data?.totalElements ?? 0;
   const emptyRows = rowsPerPage - employees.length;
 
   const createSortHandler = (property: SortableKeys) => () => {
@@ -61,7 +58,7 @@ export function TableEmployee() {
           boxShadow: '0 4px 20px rgba(0,0,0,0.1)',
         }}
       >
-        <TextField
+        {/* <TextField
           label="Search by employee name"
           variant="outlined"
           value={searchByName}
@@ -76,7 +73,7 @@ export function TableEmployee() {
               borderRadius: 2,
             },
           }}
-        />
+        /> */}
         <TableContainer>
           <Table sx={{ minWidth: 750 }}>
             <TableHead>
@@ -118,7 +115,7 @@ export function TableEmployee() {
                   <TableCell colSpan={6}>Error loading employees</TableCell>
                 </TableRow>
               ) : employees.length > 0 ? (
-                employees.map((employee: Employee) => (
+                employees.map((employee: User) => (
                   <TableRow key={employee.id}>
                     <TableCell>{employee.name}</TableCell>
                     <TableCell>{employee.surname}</TableCell>

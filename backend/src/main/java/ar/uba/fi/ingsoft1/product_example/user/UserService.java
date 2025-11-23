@@ -112,7 +112,6 @@ public class UserService implements UserDetailsService {
 					: Sort.by("createdAt").descending();
 
         Pageable pageable = PageRequest.of(page, size, sort);
-
         return userRepository.findByRole("ROLE_EMPLOYEE", pageable).map(UserDTO::new);
     }
 
@@ -123,31 +122,24 @@ public class UserService implements UserDetailsService {
         return new UserDTO(employee);
     }
 
-    public void deleteEmployee(Long id) throws Exception {
+    public void deleteUser(Long id) throws ItemNotFoundException {
         User user = userRepository.findById(id)
                 .orElseThrow(() -> new ItemNotFoundException("User not found with id ", id));
-        checkIsEmployee(user, "delete");
+
         userRepository.delete(user);
     }
 
-    public Optional<UserDTO> updateEmployee(Long id, UserUpdateDTO update) throws ItemNotFoundException {
+    public Optional<UserDTO> updateUser(Long id, UserUpdateDTO update) throws ItemNotFoundException {
         User user = userRepository.findById(id)
                 .orElseThrow(() -> new ItemNotFoundException("User not found with id ", id));
-        checkIsEmployee(user, "update");
         update.applyTo(user);
         userRepository.save(user);
         return Optional.of(new UserDTO(user));
     }
 
     private void checkForbiddenRoles(UserCreateDTO data) {
-        if (data.isAdmin() || data.isEmployee()) {
-            throw new AccessDeniedException("Cannot create admin or employee via this endpoint");
-        }
-    }
-
-    private void checkIsEmployee(User data, String method) {
-        if (!data.isEmployee()) {
-            throw new AccessDeniedException(String.format("Cannot %s a non-employee user", method));
+        if (data.isEmployee()) {
+            throw new AccessDeniedException("Cannot create a user via this endpoint");
         }
     }
 

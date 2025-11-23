@@ -8,15 +8,15 @@ import FormEmployee from '@/components/FormEmployee/FormEmployee';
 import { theme } from '@/config/theme';
 import { useFeedbackSnackbar } from '@/hooks/useFeedbackSnackbar';
 import { ScreenAdminLayout } from '@/layouts/CommonAdminLayout/CommonAdminLayout';
-import { EmployeeCreate } from '@/models/Employee';
-import { useEmployeeCreate } from '@/services/EmployeeService';
+import { UserCreate } from '@/models/User';
+import { useEmployeeCreate } from '@/services/UserServices';
 
 export function EmployeeCreateAdminScreen() {
   const { mutate, error } = useEmployeeCreate();
   const { snackbar, showSnackbar, handleClose } = useFeedbackSnackbar();
   const formRef = useRef<FormRef>(null);
 
-  const handleSubmit = (data: EmployeeCreate) => {
+  const handleSubmit = (data: UserCreate) => {
     mutate(data, {
       onSuccess: () => {
         showSnackbar('Employee created successfully.', 'success');

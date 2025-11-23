@@ -1,7 +1,7 @@
 import { BoxForModal } from '@/common/styles';
 import FormEmployee from '@/components/FormEmployee/FormEmployee';
-import { Employee, EmployeeUpdate } from '@/models/Employee';
-import { useEmployeeUpdate } from '@/services/EmployeeService';
+import { User, UserUpdate } from '@/models/User';
+import { useUserUpdate } from '@/services/UserServices';
 
 export function EmployeeEditAdminScreen({
   item,
@@ -9,14 +9,14 @@ export function EmployeeEditAdminScreen({
   onSuccess,
   onError,
 }: {
-  item: Employee;
+  item: User;
   onClose: () => void;
   onSuccess?: () => void;
   onError?: () => void;
 }) {
-  const { mutate, error } = useEmployeeUpdate();
+  const { mutate, error } = useUserUpdate();
 
-  const handleSubmit = (data: EmployeeUpdate) => {
+  const handleSubmit = (data: UserUpdate) => {
     mutate(data, {
       onSuccess: () => {
         onSuccess?.();

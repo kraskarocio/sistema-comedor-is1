@@ -3,22 +3,22 @@ import { forwardRef, useImperativeHandle } from 'react';
 
 import { FormRef, GenderOption, genderOptions } from '@/common/constants';
 import { useAppForm } from '@/config/use-app-form';
-import { EmployeeCreate, EmployeeCreateSchema, EmployeeUpdate, EmployeeUpdateSchema } from '@/models/Employee';
+import { UserCreate, UserCreateSchema, UserUpdate, UserUpdateSchema } from '@/models/User';
 
 import { commonFieldSx } from '../form-components/InputFields/inputFields.styles';
 
 type EmployeeFormProps =
   | {
       mode: 'create';
-      onSubmit: (value: EmployeeCreate) => void;
+      onSubmit: (value: UserCreate) => void;
       submitError: Error | null;
-      initialData?: Partial<EmployeeCreate>;
+      initialData?: Partial<UserCreate>;
     }
   | {
       mode: 'edit';
-      onSubmit: (value: EmployeeUpdate) => void;
+      onSubmit: (value: UserUpdate) => void;
       submitError: Error | null;
-      initialData: EmployeeUpdate;
+      initialData: UserUpdate;
     };
 
 const FormEmployee = forwardRef<FormRef, EmployeeFormProps>(({ mode, onSubmit, submitError, initialData }, ref) => {
@@ -38,13 +38,13 @@ const FormEmployee = forwardRef<FormRef, EmployeeFormProps>(({ mode, onSubmit, s
       role: 'ROLE_EMPLOYEE',
     },
     validators: {
-      onChange: mode === 'create' ? EmployeeCreateSchema : EmployeeUpdateSchema,
+      onChange: mode === 'create' ? UserCreateSchema : UserUpdateSchema,
     },
     onSubmit: async ({ value }) => {
       if (mode === 'edit') {
-        onSubmit({ ...value, id: initialData.id } as EmployeeUpdate);
+        onSubmit({ ...value, id: initialData.id } as UserUpdate);
       } else {
-        onSubmit(value as EmployeeCreate);
+        onSubmit(value as UserCreate);
       }
     },
   });
