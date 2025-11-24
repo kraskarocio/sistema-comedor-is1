@@ -16,6 +16,18 @@ import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.DecimalMax;
 
+// Swagger / OpenAPI
+import io.swagger.v3.oas.annotations.media.Schema;
+
+@Schema(description = "Discount action applied when the promotion condition (`Expr`) is satisfied.", oneOf = {
+        Action.PercentOff.class,
+        Action.FixedOff.class,
+        Action.PercentOffOnItems.class,
+        Action.FixedOffOnItems.class,
+        Action.PercentOffCheapestInSelector.class,
+        Action.NForMInSelector.class,
+        Action.BuyXGetY.class
+})
 @JsonTypeInfo(use = JsonTypeInfo.Id.NAME, property = "op")
 @JsonSubTypes({
         @JsonSubTypes.Type(value = Action.PercentOff.class, name = "percentOff"),
@@ -37,10 +49,14 @@ public sealed interface Action
     int apply(PricingContext ctx);
 
     /** Percent off the whole cart, or just a single category (by id or name). */
+    @Schema(name = "ActionPercentOff", description = "Percentage discount on the whole cart, or limited to a given category.")
     public record PercentOff(
-            @DecimalMin(value = "0.0") @DecimalMax("100.0") double percent,
-            String scopeCategory,
-            @PositiveOrZero Integer capCents) implements Action {
+            @Schema(description = "Percentage to discount, in range [0, 100].", example = "20.0") @DecimalMin(value = "0.0") @DecimalMax("100.0") double percent,
+
+            @Schema(description = "Optional category scope (id or name). If null, discount applies to the whole cart.", example = "Alfajores", nullable = true) String scopeCategory,
+
+            @Schema(description = "Optional maximum total discount in cents for this action.", example = "30000", nullable = true) @PositiveOrZero Integer capCents)
+            implements Action {
         @Override
         public int apply(PricingContext ctx) {
             int base = (scopeCategory == null)
@@ -57,9 +73,14 @@ public sealed interface Action
     }
 
     /** Fixed off the whole cart, or just a single category (by id or name). */
-    public record FixedOff(@PositiveOrZero int amountCents,
-                           String scopeCategory,
-                           @PositiveOrZero Integer capCents) implements Action {
+    @Schema(name = "ActionFixedOff", description = "Fixed discount amount in cents, applied to the whole cart or a single category.")
+    public record FixedOff(
+            @Schema(description = "Fixed discount amount in cents.", example = "1500") @PositiveOrZero int amountCents,
+
+            @Schema(description = "Optional category scope (id or name). If null, discount applies to the whole cart.", example = "Alfajores", nullable = true) String scopeCategory,
+
+            @Schema(description = "Optional maximum total discount in cents for this action.", example = "30000", nullable = true) @PositiveOrZero Integer capCents)
+            implements Action {
         @Override
         public int apply(PricingContext ctx) {
             int base = (scopeCategory == null)
@@ -75,11 +96,16 @@ public sealed interface Action
 
     // ===== Per-item actions (already good) =====
 
+    @Schema(name = "ActionPercentOffOnItems", description = "Percentage discount on each item matching a selector, with optional caps per line and total.")
     public record PercentOffOnItems(
-            @DecimalMin("0.0") @DecimalMax("100.0") double percent,
-            @NotNull @Valid ItemSelector selector,
-            @PositiveOrZero Integer capPerLineCents,
-            @PositiveOrZero Integer capTotalCents) implements Action {
+            @Schema(description = "Percentage to discount on each matching line, in range [0, 100].", example = "10.0") @DecimalMin("0.0") @DecimalMax("100.0") double percent,
+
+            @Schema(description = "Selector that chooses which cart items receive the discount.") @NotNull @Valid ItemSelector selector,
+
+            @Schema(description = "Optional maximum discount in cents per line (product/combo).", example = "500", nullable = true) @PositiveOrZero Integer capPerLineCents,
+
+            @Schema(description = "Optional maximum total discount in cents for this action.", example = "5000", nullable = true) @PositiveOrZero Integer capTotalCents)
+            implements Action {
         @Override
         public int apply(PricingContext ctx) {
             double pct = Math.max(0.0, percent);
@@ -106,11 +132,16 @@ public sealed interface Action
         }
     }
 
+    @Schema(name = "ActionFixedOffOnItems", description = "Fixed discount per line (or per unit) for items selected by an ItemSelector.")
     public record FixedOffOnItems(
-            @PositiveOrZero int offPerLineCents,
-            @NotNull @Valid ItemSelector selector,
-            boolean perUnit,
-            @PositiveOrZero Integer capTotalCents) implements Action {
+            @Schema(description = "Discount amount in cents per line or per unit (depending on `perUnit`).", example = "200") @PositiveOrZero int offPerLineCents,
+
+            @Schema(description = "Selector that chooses which cart items receive the discount.") @NotNull @Valid ItemSelector selector,
+
+            @Schema(description = "If true, discount is applied per unit; otherwise per line.", example = "false") boolean perUnit,
+
+            @Schema(description = "Optional maximum total discount in cents for this action.", example = "5000", nullable = true) @PositiveOrZero Integer capTotalCents)
+            implements Action {
         @Override
         public int apply(PricingContext ctx) {
             int per = Math.max(0, offPerLineCents);
@@ -138,12 +169,18 @@ public sealed interface Action
      * Useful for “2x1 on the cheapest” or “50% off the cheapest N items” inside a
      * selector.
      */
+    @Schema(name = "ActionPercentOffCheapestInSelector", description = "Percentage discount on the N cheapest matching lines inside a selector.")
     public record PercentOffCheapestInSelector(
-            @DecimalMin("0.0") @DecimalMax("100.0") double percent,
-            @NotNull @Valid ItemSelector selector,
-            @Positive int nCheapest,
-            @PositiveOrZero Integer capPerLineCents,
-            @PositiveOrZero Integer capTotalCents) implements Action {
+            @Schema(description = "Percentage to discount on each selected line, in range [0, 100].", example = "50.0") @DecimalMin("0.0") @DecimalMax("100.0") double percent,
+
+            @Schema(description = "Selector that chooses candidate items (the N cheapest among these will be discounted).") @NotNull @Valid ItemSelector selector,
+
+            @Schema(description = "Number of cheapest lines to discount.", example = "1") @Positive int nCheapest,
+
+            @Schema(description = "Optional maximum discount in cents per line.", example = "1000", nullable = true) @PositiveOrZero Integer capPerLineCents,
+
+            @Schema(description = "Optional maximum total discount in cents for this action.", example = "5000", nullable = true) @PositiveOrZero Integer capTotalCents)
+            implements Action {
         @Override
         public int apply(PricingContext ctx) {
             double pct = Math.max(0.0, percent);
@@ -174,11 +211,16 @@ public sealed interface Action
         }
     }
 
+    @Schema(name = "ActionNForMInSelector", description = "N-for-M deal inside a selector (e.g. 3-for-2, 2-for-1) based on cheapest units.")
     public record NForMInSelector(
-            @Positive int n,
-            @Positive int m,
-            @NotNull @Valid ItemSelector selector,
-            @PositiveOrZero Integer capTotalCents) implements Action {
+            @Schema(description = "Total units in the group (e.g. 3 in a 3-for-2 deal).", example = "3") @Positive int n,
+
+            @Schema(description = "Number of units to pay for within each group (must be < n, e.g. 2 in 3-for-2).", example = "2") @Positive int m,
+
+            @Schema(description = "Selector that chooses which items participate in the N-for-M deal.") @NotNull @Valid ItemSelector selector,
+
+            @Schema(description = "Optional maximum total discount in cents for this action.", example = "10000", nullable = true) @PositiveOrZero Integer capTotalCents)
+            implements Action {
 
         @AssertTrue(message = "m must be < n")
         public boolean ratioValid() {
@@ -224,12 +266,18 @@ public sealed interface Action
         }
     }
 
+    @Schema(name = "ActionBuyXGetY", description = "Buy-X-get-Y-free deal between a qualifier selector and a reward selector.")
     public record BuyXGetY(
-            @Positive int x, // e.g., 1 sandwich
-            @Positive int y, // gives 1 coffee free per group of x
-            @NotNull @Valid ItemSelector qualifier, // sandwiches
-            @NotNull @Valid ItemSelector reward, // coffees
-            @PositiveOrZero Integer capTotalCents) implements Action {
+            @Schema(description = "Units of the qualifier needed to unlock rewards per group.", example = "1") @Positive int x, // e.g.,
+
+            @Schema(description = "Number of reward units unlocked per qualifying group.", example = "1") @Positive int y, // gives
+
+            @Schema(description = "Selector that identifies qualifying items (e.g. sandwiches).") @NotNull @Valid ItemSelector qualifier, // sandwiches
+
+            @Schema(description = "Selector that identifies reward items (e.g. coffees).") @NotNull @Valid ItemSelector reward, // coffees
+
+            @Schema(description = "Optional maximum total discount in cents for this action.", example = "8000", nullable = true) @PositiveOrZero Integer capTotalCents)
+            implements Action {
 
         @Override
         public int apply(PricingContext ctx) {
