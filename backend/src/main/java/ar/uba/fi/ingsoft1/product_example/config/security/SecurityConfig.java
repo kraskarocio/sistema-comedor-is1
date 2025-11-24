@@ -19,7 +19,7 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 import java.util.List;
 
 @Configuration
-@EnableWebSecurity(debug = false)
+@EnableWebSecurity()
 public class SecurityConfig {
 
     public static final String[] PUBLIC_ENDPOINTS = {
@@ -48,7 +48,7 @@ public class SecurityConfig {
                         .requestMatchers("/v3/api-docs/**").permitAll()
                         .requestMatchers(PUBLIC_ENDPOINTS).permitAll()
                         .requestMatchers("/admin/**").hasRole("ADMIN")
-                        .requestMatchers(HttpMethod.POST, "/users/**").hasRole("USER","ADMIN")
+                        .requestMatchers(HttpMethod.POST, "/users/**").hasAnyRole("USER", "ADMIN")
                         .requestMatchers(HttpMethod.PATCH, "/users/employees/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.DELETE, "/users/employees/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.GET, "/users/employees/**").hasRole("ADMIN")

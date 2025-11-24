@@ -20,7 +20,6 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.security.access.AccessDeniedException;
 
 import java.util.List;
 import java.util.Optional;
@@ -134,12 +133,6 @@ public class UserService implements UserDetailsService {
         update.applyTo(user);
         userRepository.save(user);
         return Optional.of(new UserDTO(user));
-    }
-
-    private void checkForbiddenRoles(UserCreateDTO data) {
-        if (data.isEmployee()) {
-            throw new AccessDeniedException("Cannot create a user via this endpoint");
-        }
     }
 
     private void checkUniqueEmail(UserCreateDTO data) {
