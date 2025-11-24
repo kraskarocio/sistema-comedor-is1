@@ -1,27 +1,31 @@
 \section{REST API}
-Se desarrolló una colección Postman que incluye todos los endpoints de la API junto con 
-ejemplos de requests y entornos configurados. Se utilizó para probar y validar los endpoints 
+Se desarrolló una colección Postman que incluye todos los endpoints de la API junto con
+ejemplos de requests y entornos configurados. Se utilizó para probar y validar los endpoints
 de la API, asegurando que funcionen correctamente y cumplan con los requisitos establecidos.
 
-También se utilizó para probar la seguridad de los endpoints, 
-verificando que solo los usuarios indicados (admins, empleados o usuarios autenticados, 
+También se utilizó para probar la seguridad de los endpoints,
+verificando que solo los usuarios indicados (admins, empleados o usuarios autenticados,
 dependiendo del endpoint) puedan acceder a los recursos protegidos.
 
+En particular, el endpoint de pricing del carrito (\texttt{POST /promotions/price-cart})
+se describe con mayor detalle en el diagrama de secuencia de la
+Figura~\ref{fig:promotions-pricing-sequence}, incluido en la Vista de Procesos.
+
 
 \begin{figure}[H]
-    \centering
-    \includegraphics[width=0.4\textwidth]{images/postman1.png}
-    \label{fig:postman1}
+	\centering
+	\includegraphics[width=0.4\textwidth]{images/postman1.png}
+	\label{fig:postman1}
 \end{figure}
 
 \begin{figure}[H]
-    \centering
-    \includegraphics[width=0.4\textwidth]{images/postman2.png}
-    \label{fig:postman2}
+	\centering
+	\includegraphics[width=0.4\textwidth]{images/postman2.png}
+	\label{fig:postman2}
 \end{figure}
 
 \begin{figure}[H]
-    \centering
-    \includegraphics[width=0.4\textwidth]{images/postman3.png}
-    \label{fig:postman3}
+	\centering
+	\includegraphics[width=0.4\textwidth]{images/postman3.png}
+	\label{fig:postman3}
 \end{figure}
