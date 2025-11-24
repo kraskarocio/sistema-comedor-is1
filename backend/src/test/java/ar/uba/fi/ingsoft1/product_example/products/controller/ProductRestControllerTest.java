@@ -10,6 +10,7 @@ import ar.uba.fi.ingsoft1.product_example.products.service.ProductService;
 
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
+import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.context.annotation.Import;
@@ -66,6 +67,9 @@ class ProductRestControllerTest {
         mockMvc.perform(get("/products/" + id)
                         .contentType(MediaType.APPLICATION_JSON))
                 .andExpect(status().isNotFound());
+        mockMvc.perform(get("/products/" + id)
+                        .contentType(MediaType.APPLICATION_JSON))
+                .andExpect(status().isNotFound());
     }
 
     @Test
@@ -76,6 +80,19 @@ class ProductRestControllerTest {
 
         when(productService.getProducts(any(ProductSearchDTO.class))).thenReturn(List.of(product1, product2));
 
+        mockMvc.perform(get("/products")
+                        .contentType(MediaType.APPLICATION_JSON))
+                .andExpectAll(
+                        status().isOk(),
+                        jsonPath("$").isArray(),
+                        jsonPath("$.length()").value(2),
+                        jsonPath("$[0].id").value(1),
+                        jsonPath("$[0].name").value("Coca Cola"),
+                        jsonPath("$[1].id").value(2),
+                        jsonPath("$[1].name").value("Doritos"),
+                        jsonPath("$[0].ingredients").isEmpty(),
+                        jsonPath("$[1].ingredients").isEmpty()
+                );
         mockMvc.perform(get("/products")
                         .contentType(MediaType.APPLICATION_JSON))
                 .andExpectAll(
@@ -134,11 +151,19 @@ class ProductRestControllerTest {
                         .content("{")
                         .contentType(MediaType.APPLICATION_JSON))
                 .andExpect(status().isBadRequest());
+        mockMvc.perform(post("/products")
+                        .content("{")
+                        .contentType(MediaType.APPLICATION_JSON))
+                .andExpect(status().isBadRequest());
     }
 
     @Test
     @WithMockUser(roles = {"ADMIN"})
     void createProductWithBadJson() throws Exception {
+        mockMvc.perform(post("/products")
+                        .content("\"name\": \"test\"")
+                        .contentType(MediaType.APPLICATION_JSON))
+                .andExpect(status().isBadRequest());
         mockMvc.perform(post("/products")
                         .content("\"name\": \"test\"")
                         .contentType(MediaType.APPLICATION_JSON))
@@ -183,12 +208,20 @@ class ProductRestControllerTest {
                         .content("{\"name\":\"Updated Name\"}")
                         .contentType(MediaType.APPLICATION_JSON))
                 .andExpect(status().isNotFound());
+        mockMvc.perform(patch("/products/" + id)
+                        .content("{\"name\":\"Updated Name\"}")
+                        .contentType(MediaType.APPLICATION_JSON))
+                .andExpect(status().isNotFound());
     }
 
     @Test
     @WithMockUser
     void updateProductWithRegularUser() throws Exception {
         final long id = 1;
+        mockMvc.perform(patch("/products/" + id)
+                        .content("{\"name\":\"Updated Name\"}")
+                        .contentType(MediaType.APPLICATION_JSON))
+                .andExpect(status().isForbidden());
         mockMvc.perform(patch("/products/" + id)
                         .content("{\"name\":\"Updated Name\"}")
                         .contentType(MediaType.APPLICATION_JSON))
@@ -231,6 +264,8 @@ class ProductRestControllerTest {
     void deleteProductWithRegularUser() throws Exception {
         mockMvc.perform(delete("/products/1"))
                 .andExpect(status().isForbidden());
+        mockMvc.perform(delete("/products/1"))
+                .andExpect(status().isForbidden());
     }
 
     @Test
@@ -240,6 +275,8 @@ class ProductRestControllerTest {
         var product2 = new ProductDTO(2L, "Doritos", "Cheese Flavor", "url2", 250.0, List.of(), 5, List.of());
         var product3 = new ProductDTO(3L, "Lays Chips", "Original Flavor", "url3", 200.0, List.of(), 8, List.of());
 
+        when(productService.getProducts(any(ProductSearchDTO.class)))
+                .thenReturn(List.of(product1, product2, product3));
         when(productService.getProducts(any(ProductSearchDTO.class)))
                 .thenReturn(List.of(product1, product2, product3));
 
@@ -261,6 +298,10 @@ class ProductRestControllerTest {
 
     @Test
     void getProductWithoutAuthentication() throws Exception {
+        when(productService.getProductById(1L)).thenReturn(Optional.empty());
+
+        mockMvc.perform(get("/products/1").contentType(MediaType.APPLICATION_JSON))
+                .andExpect(status().isNotFound());
         when(productService.getProductById(1L)).thenReturn(Optional.empty());
 
         mockMvc.perform(get("/products/1").contentType(MediaType.APPLICATION_JSON))

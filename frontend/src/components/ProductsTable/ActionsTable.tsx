@@ -1,11 +1,10 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import DeleteIcon from '@mui/icons-material/Delete';
 import ModeEditIcon from '@mui/icons-material/ModeEdit';
 import { Button, Dialog, Grid, Modal, TableCell } from '@mui/material';
 import { useState } from 'react';
 
 import { EntityType } from '@/common/constants';
-import { FeedbackSnackbar } from '@/components/FeedbackSnackbar/FeedbackSnackbar';
-import { useFeedbackSnackbar } from '@/hooks/useFeedbackSnackbar';
 
 import { ConfirmDelete } from '../ConfirmDelete/ConfirmDelete';
 
@@ -19,12 +18,12 @@ interface ActionsTableProps<T> {
     onError?: () => void;
   }>;
   onDelete: (item: T, options?: { onSuccess?: () => void; onError?: (err: Error) => void }) => void;
+  showSnackbar: (message: string, severity?: 'success' | 'error' | 'info' | 'warning') => void;
 }
 
-export function ActionsTable<T>({ typeItem, row, EditComponent, onDelete }: ActionsTableProps<T>) {
+export function ActionsTable<T>({ typeItem, row, EditComponent, onDelete, showSnackbar }: ActionsTableProps<T>) {
   const [openModalEdit, setOpenModalEdit] = useState(false);
   const [openModalDelete, setOpenModalDelete] = useState(false);
-  const { snackbar, showSnackbar, handleClose } = useFeedbackSnackbar();
 
   const handleDelete = () => {
     onDelete(row, {
@@ -32,9 +31,10 @@ export function ActionsTable<T>({ typeItem, row, EditComponent, onDelete }: Acti
         showSnackbar(`${typeItem} deleted successfully.`, 'success');
         setOpenModalDelete(false);
       },
-      onError: () => {
-        showSnackbar('Something went wrong. Please try again.', 'error');
-        // showSnackbar(`Failed to delete ${typeItem}. ${error.message}`, 'error');
+      onError: (error) => {
+        const errorMessage = (error as any)?.detail || `Failed to delete ${typeItem}. Please try again.`;
+        showSnackbar(errorMessage, 'error');
+        setOpenModalDelete(false);
       },
     });
   };
@@ -95,13 +95,6 @@ export function ActionsTable<T>({ typeItem, row, EditComponent, onDelete }: Acti
       <Modal open={openModalDelete} onClose={() => setOpenModalDelete(false)}>
         <ConfirmDelete onClose={() => setOpenModalDelete(false)} typeItem={typeItem} onConfirm={handleDelete} />
       </Modal>
-
-      <FeedbackSnackbar
-        open={snackbar.open}
-        message={snackbar.message}
-        severity={snackbar.severity}
-        onClose={handleClose}
-      />
     </>
   );
 }

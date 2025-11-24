@@ -1,4 +1,5 @@
 import {
+  Box,
   Button,
   Dialog,
   DialogActions,
@@ -11,10 +12,15 @@ import {
   ToggleButtonGroup,
 } from '@mui/material';
 import Grid from '@mui/material/Grid';
+import { DateTimePicker } from '@mui/x-date-pickers/DateTimePicker';
+import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
+import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
+import dayjs from 'dayjs';
 import * as React from 'react';
 import { z } from 'zod';
 
 import { FeedbackSnackbar } from '@/components/FeedbackSnackbar/FeedbackSnackbar';
+import { PromotionImageField } from '@/components/PromotionImageField/PromotionImageField';
 import { useFeedbackSnackbar } from '@/hooks/useFeedbackSnackbar';
 import type { CombiningMode, PromotionUpsertDTO } from '@/models/Promotion';
 import type { ActionNode, WhenNode } from '@/models/promotion-dsl';
@@ -46,9 +52,12 @@ export default function PromotionDialogFriendly({ open, initial, onClose, onSave
   const [active, setActive] = React.useState(initial.active ?? true);
   const [combiningMode, setCombiningMode] = React.useState<CombiningMode>(initial.combiningMode ?? 'STACKABLE');
   const [urlImage, setUrlImage] = React.useState<string>(initial.urlImage ?? '');
-  const [startAt, setStartAt] = React.useState<string>(initial.startAt ?? '');
-
-  const [endAt, setEndAt] = React.useState<string>(initial.endAt ?? '');
+  const [startAt, setStartAt] = React.useState<dayjs.Dayjs | null>(
+    initial.startAt ? dayjs(initial.startAt) : null,
+  );
+  const [endAt, setEndAt] = React.useState<dayjs.Dayjs | null>(
+    initial.endAt ? dayjs(initial.endAt) : null,
+  );
   const { snackbar, showSnackbar, handleClose } = useFeedbackSnackbar();
 
   const [fieldErrors, setFieldErrors] = React.useState<FieldErrors>({});
@@ -133,8 +142,8 @@ export default function PromotionDialogFriendly({ open, initial, onClose, onSave
     setActive(initial.active ?? true);
     setCombiningMode(initial.combiningMode ?? 'STACKABLE');
     setUrlImage(initial.urlImage ?? '');
-    setStartAt(initial.startAt ?? '');
-    setEndAt(initial.endAt ?? '');
+    setStartAt(initial.startAt ? dayjs(initial.startAt) : null);
+    setEndAt(initial.endAt ? dayjs(initial.endAt) : null);
     setUiRoot(initial.when ? fromWhenDslSafe(initial.when as WhenNode) : defaultWhenUiRoot());
     setAction(initial.action ? fromActionDsl(initial.action as ActionNode) : defaultActionSelection());
   }, [initial]);
@@ -143,9 +152,10 @@ export default function PromotionDialogFriendly({ open, initial, onClose, onSave
   const canSave = name.trim().length > 0 && !saving;
 
   return (
-    <Dialog open={open} onClose={saving ? undefined : onClose} maxWidth="md" fullWidth>
-      <DialogTitle>{initial.name ? 'Edit promotion' : 'New promotion'}</DialogTitle>
-      <DialogContent dividers sx={{ pt: 2 }}>
+    <LocalizationProvider dateAdapter={AdapterDayjs}>
+      <Dialog open={open} onClose={saving ? undefined : onClose} maxWidth="md" fullWidth>
+        <DialogTitle>{initial.name ? 'Edit promotion' : 'New promotion'}</DialogTitle>
+        <DialogContent dividers sx={{ pt: 2 }}>
         <Grid container spacing={2}>
           <Grid size={{ xs: 12, md: 6 }}>
             <TextField
@@ -196,24 +206,24 @@ export default function PromotionDialogFriendly({ open, initial, onClose, onSave
           </Grid>
 
           <Grid size={{ xs: 12, md: 12 }}>
-            <TextField
-              label="Image URL"
-              placeholder="https://…"
-              fullWidth
-              value={urlImage}
-              onChange={(e) => {
-                setUrlImage(e.target.value);
-                if (fieldErrors.urlImage)
-                  setFieldErrors((s) => {
-                    if (!s.urlImage) return s;
-                    const rest = { ...s };
-                    delete rest.urlImage;
-                    return rest;
-                  });
-              }}
-              error={!!fieldErrors.urlImage}
-              helperText={fieldErrors.urlImage}
-            />
+            <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 1 }}>
+              <PromotionImageField
+                value={urlImage}
+                onChange={setUrlImage}
+                error={fieldErrors.urlImage}
+                onErrorChange={(err) => {
+                  if (err) {
+                    setFieldErrors((s) => ({ ...s, urlImage: err }));
+                  } else {
+                    setFieldErrors((s) => {
+                      const rest = { ...s };
+                      delete rest.urlImage;
+                      return rest;
+                    });
+                  }
+                }}
+              />
+            </Box>
           </Grid>
 
           <Grid size={{ xs: 12, md: 6 }}>
@@ -235,13 +245,11 @@ export default function PromotionDialogFriendly({ open, initial, onClose, onSave
           </Grid>
 
           <Grid size={{ xs: 12, md: 3 }}>
-            <TextField
-              label="Start At (ISO)"
-              placeholder="2025-02-01T00:00:00Z"
-              fullWidth
-              value={startAt ?? ''}
-              onChange={(e) => {
-                setStartAt(e.target.value || '');
+            <DateTimePicker
+              label="Start At"
+              value={startAt}
+              onChange={(newValue) => {
+                setStartAt(newValue);
                 if (fieldErrors.startAt)
                   setFieldErrors((s) => {
                     if (!s.startAt) return s;
@@ -250,19 +258,22 @@ export default function PromotionDialogFriendly({ open, initial, onClose, onSave
                     return rest;
                   });
               }}
-              error={!!fieldErrors.startAt}
-              helperText={fieldErrors.startAt}
+              slotProps={{
+                textField: {
+                  fullWidth: true,
+                  error: !!fieldErrors.startAt,
+                  helperText: fieldErrors.startAt,
+                },
+              }}
             />
           </Grid>
 
           <Grid size={{ xs: 12, md: 3 }}>
-            <TextField
-              label="End At (ISO)"
-              placeholder="2025-03-01T00:00:00Z"
-              fullWidth
-              value={endAt ?? ''}
-              onChange={(e) => {
-                setEndAt(e.target.value || '');
+            <DateTimePicker
+              label="End At"
+              value={endAt}
+              onChange={(newValue) => {
+                setEndAt(newValue);
                 if (fieldErrors.endAt)
                   setFieldErrors((s) => {
                     if (!s.endAt) return s;
@@ -271,8 +282,13 @@ export default function PromotionDialogFriendly({ open, initial, onClose, onSave
                     return rest;
                   });
               }}
-              error={!!fieldErrors.endAt}
-              helperText={fieldErrors.endAt}
+              slotProps={{
+                textField: {
+                  fullWidth: true,
+                  error: !!fieldErrors.endAt,
+                  helperText: fieldErrors.endAt,
+                },
+              }}
             />
           </Grid>
 
@@ -315,8 +331,8 @@ export default function PromotionDialogFriendly({ open, initial, onClose, onSave
                 active,
                 combiningMode,
                 urlImage,
-                startAt,
-                endAt,
+                startAt: startAt ? startAt.toISOString() : undefined,
+                endAt: endAt ? endAt.toISOString() : undefined,
                 when,
                 action: actionNode,
               };
@@ -352,5 +368,6 @@ export default function PromotionDialogFriendly({ open, initial, onClose, onSave
         onClose={handleClose}
       />
     </Dialog>
+    </LocalizationProvider>
   );
 }

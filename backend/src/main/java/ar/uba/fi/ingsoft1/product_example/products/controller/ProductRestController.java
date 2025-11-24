@@ -6,6 +6,7 @@ import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -64,6 +65,7 @@ class ProductRestController {
     }
 
     @PostMapping
+    @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "Create a new product",
             description = "Create a new product with the provided details. Ingredients can be included in the creation request.")
     @ResponseStatus(HttpStatus.CREATED)
@@ -72,6 +74,7 @@ class ProductRestController {
     }
 
     @PatchMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "Update an existing product",
             description = "Update the details of an existing product identified by its ID. All fields are optional and only provided fields will be updated.")
     public ResponseEntity<ProductDTO> updateProduct(
@@ -84,6 +87,7 @@ class ProductRestController {
     }
 
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "Delete a product",
             description = "Delete an existing product identified by its ID.")
     public ResponseEntity<Void> deleteProduct(@PathVariable Long id) {

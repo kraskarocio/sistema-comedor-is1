@@ -1,5 +1,6 @@
 package ar.uba.fi.ingsoft1.product_example.promotions;
 
+import ar.uba.fi.ingsoft1.product_example.common.services.ImageService;
 import ar.uba.fi.ingsoft1.product_example.promotions.errors.DomainValidationException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.validation.Valid;
@@ -22,6 +23,7 @@ public class PromotionCrudService {
 
     private final PromotionRepository repo;
     private final ObjectMapper om;
+    private final ImageService imageService;
 
     @Transactional(readOnly = true)
     public List<PromotionView> list(Optional<OffsetDateTime> atOpt) {
@@ -106,6 +108,13 @@ public class PromotionCrudService {
     public void delete(Long id) {
         if (!repo.existsById(id))
             throw notFound(id);
+
+        // Get promotion before deletion to delete its image
+        Promotion promo = repo.findById(id).orElseThrow(() -> notFound(id));
+        if (promo.getUrlImage() != null && !promo.getUrlImage().isEmpty()) {
+            imageService.deleteImageFromUrl(promo.getUrlImage());
+        }
+        
         repo.deleteById(id);
     }
 

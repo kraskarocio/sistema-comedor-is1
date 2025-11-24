@@ -1,6 +1,7 @@
 package ar.uba.fi.ingsoft1.product_example.promotion.service;
 
 import ar.uba.fi.ingsoft1.product_example.category.service.CategoryService;
+import ar.uba.fi.ingsoft1.product_example.orders.PaymentMethod;
 import ar.uba.fi.ingsoft1.product_example.orders.dto.OrderResponseDTO;
 import ar.uba.fi.ingsoft1.product_example.orders.state.OrderStatus;
 import ar.uba.fi.ingsoft1.product_example.promotions.*;
@@ -64,7 +65,10 @@ class PromotionPircingServiceTest {
                 1L,
                 OrderStatus.PENDING,
                 Timestamp.from(fixedClock.instant()),
-                Collections.emptyList()
+                Collections.emptyList(),
+                PaymentMethod.TRANSFER,
+                "http//:image",
+                1000f
         );
 
         when(viewBuilder.fromDto(order)).thenReturn(List.of());

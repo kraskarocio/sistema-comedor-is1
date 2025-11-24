@@ -5,7 +5,16 @@ import { ErrorContainer } from '@/components/form-components/ErrorContainer/Erro
 import { SubmitButton } from '@/components/form-components/SubmitButton/SubmitButton';
 import { useFormContext } from '@/config/form-context';
 
-export const FormContainer = ({ extraError, children }: React.PropsWithChildren<{ extraError: Error | null }>) => {
+export const FormContainer = ({
+  extraError,
+  submitLabel = 'Submit',
+  isLoading = false,
+  children,
+}: React.PropsWithChildren<{
+  extraError: Error | null;
+  isLoading?: boolean;
+  submitLabel?: string;
+}>) => {
   const form = useFormContext();
 
   return (
@@ -19,7 +28,7 @@ export const FormContainer = ({ extraError, children }: React.PropsWithChildren<
       <Stack spacing={2} paddingBottom={'1rem'}>
         {children}
         {extraError && <ErrorContainer errors={[extraError]} />}
-        <SubmitButton />
+        <SubmitButton submitLabel={submitLabel} isLoading={isLoading} />
       </Stack>
     </form>
   );

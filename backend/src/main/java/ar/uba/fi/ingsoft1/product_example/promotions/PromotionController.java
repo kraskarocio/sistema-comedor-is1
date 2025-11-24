@@ -2,6 +2,7 @@ package ar.uba.fi.ingsoft1.product_example.promotions;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.http.HttpStatus;
@@ -59,6 +60,7 @@ public class PromotionController {
     }
 
     @PostMapping
+    @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "Create promotion", description = "Creates a new promotion using the provided data.")
     @ApiResponses({
             @ApiResponse(responseCode = "201", description = "Promotion created successfully", content = @Content(mediaType = "application/json", schema = @Schema(implementation = PromotionView.class))),
@@ -74,6 +76,7 @@ public class PromotionController {
     }
 
     @PutMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "Replace promotion", description = "Replaces an existing promotion identified by `id` with the given data.")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Promotion replaced", content = @Content(mediaType = "application/json", schema = @Schema(implementation = PromotionView.class))),
@@ -87,6 +90,7 @@ public class PromotionController {
     }
 
     @PatchMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "Patch promotion", description = "Partially updates fields of an existing promotion.")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Promotion patched", content = @Content(mediaType = "application/json", schema = @Schema(implementation = PromotionView.class))),
@@ -100,6 +104,7 @@ public class PromotionController {
     }
 
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @Operation(summary = "Delete promotion", description = "Deletes the promotion identified by the given id.")
     @ApiResponses({
@@ -111,13 +116,6 @@ public class PromotionController {
         crudService.delete(id);
     }
 
-    /**
-     * Price a cart snapshot using current active promotions.
-     *
-     * This is intended to be called from the frontend whenever the cart changes.
-     * It expects only item ids, type and quantity; it resolves prices and
-     * categories from the database and uses the PromotionPricingService.
-     */
     @PostMapping("/price-cart")
     @Operation(summary = "Price cart using active promotions", description = "Applies all active promotions to the given cart snapshot and returns pricing details.")
     @ApiResponses({

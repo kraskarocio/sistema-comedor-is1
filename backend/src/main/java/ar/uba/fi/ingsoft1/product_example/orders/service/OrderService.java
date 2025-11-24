@@ -38,7 +38,6 @@ public class OrderService {
     private final ComboRepository comboRepository;
     private final IngredientStockService ingredientStockService;
     private final UserRepository userRepository;
-
     private User getCurrentUser(JwtUserDetails principal) {
         return userRepository.findByUsername(principal.username())
                 .orElseThrow(() -> new UserNotFoundException(principal.username()));
@@ -193,6 +192,10 @@ public class OrderService {
                 order.getUser().getId(),
                 order.getStatus(),
                 order.getCreatedAt(),
-                items);
+                items,
+                order.getPaymentMethod(),
+                order.getUrlReceipt(),
+                order.getTotalPrice()
+                );
     }
 }

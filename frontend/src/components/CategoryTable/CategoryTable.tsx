@@ -10,9 +10,11 @@ import TextField from '@mui/material/TextField';
 import { useState } from 'react';
 
 import { Order, SIZE_CELL, SortableKeys } from '@/common/constants';
+import { useFeedbackSnackbar } from '@/hooks/useFeedbackSnackbar';
 import { CategoryEditAdminScreen } from '@/screens/admin/CategoryEditAdminScreen';
 import { useCategoryDelete, usePaginatedCategories } from '@/services/CategoryServices';
 
+import { FeedbackSnackbar } from '../FeedbackSnackbar/FeedbackSnackbar';
 import { ActionsTable } from '../ProductsTable/ActionsTable';
 import { TableHeader } from './TableHeader';
 
@@ -24,6 +26,7 @@ export function CategoriesTable() {
   const [rowsPerPage, setRowsPerPage] = useState(5);
   const [search, setSearch] = useState('');
   const { mutate: deleteCategory } = useCategoryDelete();
+  const { snackbar, showSnackbar, handleClose } = useFeedbackSnackbar();
 
   const { data, isLoading, error } = usePaginatedCategories(
     page,
@@ -85,11 +88,23 @@ export function CategoriesTable() {
                       typeItem="category"
                       row={row}
                       EditComponent={CategoryEditAdminScreen}
-                      onDelete={(item, options = {}) => {
-                        if (item.id != null) {
-                          deleteCategory({ id: item.id }, options);
-                        }
-                      }}
+                      onDelete={(item, options = {}) =>
+                        deleteCategory(
+                          { id: item.id },
+                          {
+                            ...options,
+                            onSuccess: () => {
+                              showSnackbar('Category deleted successfully', 'success');
+                              options?.onSuccess?.();
+                            },
+                            onError: (err) => {
+                              showSnackbar('Error deleting category', 'error');
+                              options?.onError?.(err);
+                            },
+                          },
+                        )
+                      }
+                      showSnackbar={showSnackbar}
                     />
                   </TableRow>
                 ))
@@ -120,6 +135,12 @@ export function CategoriesTable() {
           }}
         />
       </Paper>
+      <FeedbackSnackbar
+        open={snackbar.open}
+        message={snackbar.message}
+        severity={snackbar.severity}
+        onClose={handleClose}
+      />
     </Box>
   );
 }

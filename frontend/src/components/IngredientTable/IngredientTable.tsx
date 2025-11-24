@@ -12,10 +12,12 @@ import { useState } from 'react';
 
 import { Order, SIZE_CELL } from '@/common/constants';
 import { theme } from '@/config/theme';
+import { useFeedbackSnackbar } from '@/hooks/useFeedbackSnackbar';
 import { Ingredient } from '@/models/Ingredients.ts';
 import { IngredientEditAdminScreen } from '@/screens/admin/IngredientEditAdminScreen';
 import { useIngredientDelete, usePaginatedIngredients } from '@/services/IngredientService';
 
+import { FeedbackSnackbar } from '../FeedbackSnackbar/FeedbackSnackbar';
 import { ActionsTable } from '../ProductsTable/ActionsTable';
 import { HeadCell, SortableKeys, headCells } from './constants';
 
@@ -27,6 +29,7 @@ export function IngredientTable() {
   const { mutate: deleteIngredient } = useIngredientDelete();
   const [orderMode, setOrderMode] = useState<Order>('asc');
   const [orderBy, setOrderBy] = useState<SortableKeys>('name');
+  const { snackbar, showSnackbar, handleClose } = useFeedbackSnackbar();
 
   const { data, isLoading, error } = usePaginatedIngredients(
     page,
@@ -120,10 +123,26 @@ export function IngredientTable() {
                     <TableCell>{ingredient.name}</TableCell>
                     <TableCell align={'right'}>{ingredient.stock}</TableCell>
                     <ActionsTable
-                      typeItem={'ingredient'}
+                      typeItem="ingredient"
                       row={ingredient}
                       EditComponent={IngredientEditAdminScreen}
-                      onDelete={(item, options = {}) => deleteIngredient({ id: item.id }, options)}
+                      onDelete={(item, options = {}) =>
+                        deleteIngredient(
+                          { id: item.id },
+                          {
+                            ...options,
+                            onSuccess: () => {
+                              showSnackbar('Ingredient deleted successfully', 'success');
+                              options?.onSuccess?.();
+                            },
+                            onError: (err) => {
+                              showSnackbar('Error deleting ingredient', 'error');
+                              options?.onError?.(err);
+                            },
+                          },
+                        )
+                      }
+                      showSnackbar={showSnackbar}
                     />
                   </TableRow>
                 ))
@@ -155,6 +174,12 @@ export function IngredientTable() {
           }}
         />
       </Paper>
+      <FeedbackSnackbar
+        open={snackbar.open}
+        message={snackbar.message}
+        severity={snackbar.severity}
+        onClose={handleClose}
+      />
     </Box>
   );
 }

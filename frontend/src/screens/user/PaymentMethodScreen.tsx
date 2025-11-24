@@ -6,13 +6,13 @@ import { useLocation } from 'wouter';
 
 import { theme } from '@/config/theme';
 import { CommonClientLayout } from '@/layouts/CommonClientLayout/CommonClientLayout';
+import { PaymentMethod } from '@/common/constants';
 
-type PaymentMethod = 'CARD' | 'CASH';
 
 const paymentMethods = [
   {
-    id: 'CARD',
-    name: 'Credit/Debit Card',
+    id: 'TRANSFER',
+    name: 'Transfer',
     icon: (
       <CreditCardIcon
         sx={{
@@ -21,7 +21,8 @@ const paymentMethods = [
         }}
       />
     ),
-    description: 'Pay securely with your credit or debit card',
+    description: 'Pay easily via bank transfer',
+    path: '/transferPaymentMethod',
   },
   {
     id: 'CASH',
@@ -35,6 +36,7 @@ const paymentMethods = [
       />
     ),
     description: 'Pay in cash at the counter',
+    path: '/cashPaymentMethod',
   },
 ];
 
@@ -43,9 +45,9 @@ export function PaymentMethodScreen() {
   const [, setLocation] = useLocation();
   const [selectedMethod, setSelectedMethod] = useState<PaymentMethod | null>(null);
 
-  const handleMethodSelect = (method: PaymentMethod) => {
-    setSelectedMethod(method);
-    setLocation('/confirmation');
+  const handleMethodSelect = (method: { id: string; path: string }) => {
+    setSelectedMethod(method.id as PaymentMethod);
+    setLocation(method.path);
   };
 
   return (
@@ -65,7 +67,7 @@ export function PaymentMethodScreen() {
                   },
                   border: selectedMethod === method.id ? `2px solid ${theme.palette.primary.main}` : 'none',
                 }}
-                onClick={() => handleMethodSelect(method.id as PaymentMethod)}
+                onClick={() => handleMethodSelect(method)}
               >
                 <CardContent>
                   <Box

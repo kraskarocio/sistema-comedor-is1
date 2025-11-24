@@ -18,28 +18,21 @@ import {
   useTheme,
 } from '@mui/material';
 import { useEffect } from 'react';
+import { useLocation } from 'wouter';
 
-import { FeedbackSnackbar } from '@/components/FeedbackSnackbar/FeedbackSnackbar';
 import { useCart } from '@/contexts/CartContext';
-import { useFeedbackSnackbar } from '@/hooks/useFeedbackSnackbar';
 import { CommonClientLayout } from '@/layouts/CommonClientLayout/CommonClientLayout';
-import { OrderItemRequestDTO } from '@/models/Order';
 import type { CartPricingRequestDTO } from '@/models/PromotionPricing';
-import { useOrderCreate } from '@/services/OrderServices';
 import { useCartPricingMutation } from '@/services/usePromotionsPricing';
 import { formatPrice } from '@/utils/formatter';
 
 export function CartScreen() {
-  const { cartItems, removeFromCart, updateQuantity, clearCart } = useCart();
-  const { mutate: createOrder, isPending } = useOrderCreate();
-  const { showSnackbar, snackbar, handleClose } = useFeedbackSnackbar();
+  const { cartItems, removeFromCart, updateQuantity, setTotalPrice } = useCart();
   const theme = useTheme();
-
-  // --- backend cart pricing -------------------------------------------
+  const [, navigate] = useLocation();
   const { mutate: priceCart, data: cartPricing, isPending: isPricing, reset: resetPricing } = useCartPricingMutation();
 
   const fallbackSubtotal = cartItems.reduce((acc, item) => acc + item.price * item.quantity, 0);
-  // For fallback, we keep total = subtotal (no promos applied locally)
   const fallbackTotal = fallbackSubtotal;
 
   const subtotal = cartPricing ? cartPricing.subtotalCents / 100 : fallbackSubtotal;
@@ -51,7 +44,6 @@ export function CartScreen() {
 
   useEffect(() => {
     if (cartItems.length === 0) {
-      // No items, clear pricing state
       resetPricing();
       return;
     }
@@ -69,32 +61,15 @@ export function CartScreen() {
     priceCart(request);
   }, [cartItems, priceCart, resetPricing]);
 
-  // -------------------------------------------------------------------------
-
   const handleQuantityChange = (id: number, value: string) => {
     const qty = Number(value);
     if (isNaN(qty) || qty < 0) return;
     updateQuantity(id, qty);
   };
 
-  const handleConfirmOrder = () => {
-    const orderItems: OrderItemRequestDTO[] = cartItems.map((item) => ({
-      item_id: item.id,
-      type: item.typeItem,
-      quantity: item.quantity,
-    }));
-
-    createOrder(orderItems, {
-      onSuccess: (order) => {
-        showSnackbar('Order created successfully!', 'success');
-        console.log('Order created:', order);
-        clearCart();
-      },
-      onError: (error) => {
-        showSnackbar('Something went wrong. Please try again.', 'error');
-        console.error(error);
-      },
-    });
+  const handleSelectPaymentMethod = () => {
+    navigate(`/paymentMethodSelection`);
+    setTotalPrice(total);
   };
 
   return (
@@ -205,8 +180,6 @@ export function CartScreen() {
                             ml: 2,
                           }}
                         >
-                          {/* Line total still uses any per-item discount you might have.
-                             Promo engine discounts are shown in the summary section. */}
                           <Typography variant="h6" color="primary">
                             ${(item.price * item.quantity * (1 - (item?.discount || 0))).toFixed(2)}
                           </Typography>
@@ -232,7 +205,6 @@ export function CartScreen() {
             </Card>
           </Box>
 
-          {/* Right column: summary */}
           <Box sx={{ flex: { md: '1 1 33%' } }}>
             <Card sx={{ borderRadius: 2, position: 'sticky', top: 24 }}>
               <Box sx={{ p: 3 }}>
@@ -283,11 +255,11 @@ export function CartScreen() {
                     variant="contained"
                     size="large"
                     fullWidth
-                    onClick={handleConfirmOrder}
-                    disabled={isPending || isCartEmpty}
+                    onClick={handleSelectPaymentMethod}
+                    disabled={isCartEmpty}
                     sx={{ mt: 2 }}
                   >
-                    {isPending ? <CircularProgress size={24} color="inherit" /> : 'Proceed to Checkout'}
+                    Proceed to Checkout
                   </Button>
                 </Stack>
               </Box>
@@ -295,13 +267,6 @@ export function CartScreen() {
           </Box>
         </Box>
       </Container>
-
-      <FeedbackSnackbar
-        open={snackbar.open}
-        message={snackbar.message}
-        severity={snackbar.severity}
-        onClose={handleClose}
-      />
     </CommonClientLayout>
   );
 }

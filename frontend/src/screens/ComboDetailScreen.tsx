@@ -15,7 +15,7 @@ export function ComboDetailScreen({ id }: Props) {
 
   if (loading) {
     return (
-      <CommonClientLayout title="Cargando combo...">
+      <CommonClientLayout title="Loading combo...">
         <Container maxWidth="lg" sx={{ py: 4, textAlign: 'center' }}>
           <CircularProgress />
         </Container>
@@ -35,9 +35,9 @@ export function ComboDetailScreen({ id }: Props) {
 
   if (!combo) {
     return (
-      <CommonClientLayout title="Combo no encontrado">
+      <CommonClientLayout title="Combo not found">
         <Container maxWidth="lg" sx={{ py: 4 }}>
-          <Alert severity="warning">Combo no encontrado</Alert>
+          <Alert severity="warning">Combo not found</Alert>
         </Container>
       </CommonClientLayout>
     );
@@ -106,7 +106,7 @@ export function ComboDetailScreen({ id }: Props) {
               ) : (
                 <Box sx={{ textAlign: 'center', py: 3, px: 2 }}>
                   <Typography variant="body2" color="text.secondary">
-                    No hay productos disponibles para este combo.
+                    No products available for this combo.
                   </Typography>
                 </Box>
               )}

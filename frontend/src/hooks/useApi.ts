@@ -7,9 +7,9 @@ type ApiMethod = 'GET' | 'POST' | 'PATCH' | 'DELETE';
 interface ApiOptions {
   method: ApiMethod;
   endpoint: string;
+  needAuth?: boolean;
   body?: unknown;
   queryParams?: Record<string, string | number | undefined>;
-  contentType?: string;
 }
 
 const useApi = () => {
@@ -20,7 +20,7 @@ const useApi = () => {
     endpoint,
     body,
     queryParams,
-    contentType = 'application/json',
+    needAuth = false,
   }: ApiOptions): Promise<Response> => {
     const token = await getAccessToken();
 
@@ -31,15 +31,17 @@ const useApi = () => {
       });
     }
 
-    return fetch(url.toString(), {
+    const response = await fetch(url.toString(), {
       method,
       headers: {
         Accept: 'application/json',
-        Authorization: `Bearer ${token}`,
-        ...(body ? { 'Content-Type': contentType } : {}),
+        ...(needAuth ? { Authorization: `Bearer ${token}` } : {}),
+        ...(body ? { 'Content-Type': 'application/json' } : {}),
       },
       ...(body ? { body: JSON.stringify(body) } : {}),
     });
+
+    return response;
   };
 
   return { callApi };
