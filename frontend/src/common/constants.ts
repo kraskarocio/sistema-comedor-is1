@@ -8,7 +8,11 @@ export interface GenderOption {
   label: string;
   value: string;
 }
-export type UserRole = 'ROLE_ADMIN' | 'ROLE_USER' | 'ROLE_EMPLOYEE';
+export enum UserRole {
+  ADMIN = 'ROLE_ADMIN',
+  USER = 'ROLE_USER',
+  EMPLOYEE = 'ROLE_EMPLOYEE',
+}
 
 export type MarketeableKind = 'PRODUCT' | 'COMBO';
 

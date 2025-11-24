@@ -1,6 +1,6 @@
 import { Box, MenuItem, TextField } from '@mui/material';
 
-import { GenderOption, genderOptions } from '@/common/constants';
+import { GenderOption, genderOptions, UserRole } from '@/common/constants';
 import { useAppForm } from '@/config/use-app-form';
 import { UserCreateSchema } from '@/models/User';
 import { useSignup } from '@/services/UserServices';
@@ -21,7 +21,7 @@ export const SignupForm = () => {
       age: 0,
       gender: '',
       address: '',
-      role: 'ROLE_USER',
+      role: UserRole.USER as string,
     },
     validators: {
       onChange: UserCreateSchema,

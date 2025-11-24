@@ -1,7 +1,7 @@
 import { Box, MenuItem, TextField } from '@mui/material';
 import { forwardRef, useImperativeHandle } from 'react';
 
-import { FormRef, GenderOption, genderOptions } from '@/common/constants';
+import { FormRef, GenderOption, genderOptions, UserRole } from '@/common/constants';
 import { useAppForm } from '@/config/use-app-form';
 import { UserCreate, UserCreateSchema, UserUpdate, UserUpdateSchema } from '@/models/User';
 
@@ -35,7 +35,7 @@ const FormEmployee = forwardRef<FormRef, EmployeeFormProps>(({ mode, onSubmit, s
       imageUrl: initialData?.imageUrl ?? '',
       gender: initialData?.gender ?? '',
       address: initialData?.address ?? '',
-      role: 'ROLE_EMPLOYEE',
+      role: UserRole.EMPLOYEE as string,
     },
     validators: {
       onChange: mode === 'create' ? UserCreateSchema : UserUpdateSchema,
