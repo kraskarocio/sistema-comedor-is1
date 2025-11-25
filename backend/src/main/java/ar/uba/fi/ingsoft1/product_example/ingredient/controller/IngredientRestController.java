@@ -114,6 +114,7 @@ public class IngredientRestController {
     @ApiResponse(responseCode = "204", description = "Ingredient successfully deleted")
     @ApiResponse(responseCode = "403", description = "Forbidden - User does not have ADMIN privileges")
     @ApiResponse(responseCode = "404", description = "Ingredient not found")
+    @ApiResponse(responseCode = "409", description = "Ingredient cannot delete")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteIngredient(
             @Parameter(description = "ID of the ingredient to delete") @PathVariable Long id

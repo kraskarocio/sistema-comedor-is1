@@ -19,7 +19,7 @@ public final class PricingContext {
     }
 
     public List<CartItemView> items() {
-        return items;
+				return new ArrayList<>(items);
     }
 
     public Stream<CartItemView> match(ItemSelector selector) {

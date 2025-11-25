@@ -3,6 +3,8 @@ import { Order, OrderStatus } from '@/models/Order';
 export type OrderKeys = keyof Order;
 
 export const ORDER_STATUS_LABELS: Record<OrderStatus, string> = {
+  [OrderStatus.CREATED]: 'Created',
+  [OrderStatus.PAID]: 'Paid',
   [OrderStatus.PENDING]: 'Pending',
   [OrderStatus.IN_PREPARATION]: 'In Preparation',
   [OrderStatus.READY]: 'Ready',
@@ -10,13 +12,15 @@ export const ORDER_STATUS_LABELS: Record<OrderStatus, string> = {
   [OrderStatus.CANCELED]: 'Canceled',
 };
 
-export type StatusColor = 'default' | 'warning' | 'success' | 'error';
+export type StatusColor = 'default' | 'primary' | 'secondary' | 'error' | 'info' | 'success' | 'warning';
 
 export const ORDER_STATUS_COLORS: Record<OrderStatus, StatusColor> = {
-  [OrderStatus.PENDING]: 'default',
+  [OrderStatus.CREATED]: 'primary',
+  [OrderStatus.PAID]: 'secondary',
+  [OrderStatus.PENDING]: 'info',
   [OrderStatus.IN_PREPARATION]: 'warning',
   [OrderStatus.READY]: 'success',
-  [OrderStatus.DELIVERED]: 'success',
+  [OrderStatus.DELIVERED]: 'default',
   [OrderStatus.CANCELED]: 'error',
 };
 
@@ -35,9 +39,9 @@ export const headCells: readonly HeadCell[] = [
     isSortable: false,
   },
   {
-    id: 'userId',
+    id: 'createdAt',
     numeric: false,
-    label: 'User ID',
+    label: 'Time created',
     isSortable: false,
   },
   {
@@ -47,9 +51,15 @@ export const headCells: readonly HeadCell[] = [
     isSortable: false,
   },
   {
-    id: 'createdAt',
+    id: 'paymentMethod',
     numeric: false,
-    label: 'Time created',
+    label: 'Payment Method',
+    isSortable: false,
+  },
+  {
+    id: 'totalPrice',
+    numeric: false,
+    label: 'Total price',
     isSortable: false,
   },
   {

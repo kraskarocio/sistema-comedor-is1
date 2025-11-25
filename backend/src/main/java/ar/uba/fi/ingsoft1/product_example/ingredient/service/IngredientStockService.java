@@ -12,6 +12,8 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.HashMap;
 import java.util.Optional;
 import java.util.Map;
+import java.util.List;
+import java.util.ArrayList;
 
 @Service
 @Transactional
@@ -47,13 +49,16 @@ public class IngredientStockService {
         }
     }
 
-    public boolean validateIngredientsAvailability(Order order) {
+    public List<Ingredient> validateIngredientsAvailability(Order order) {
         Map<Long, Double> totals = calculateIngredientTotals(order);
+        List<Ingredient> insufficientIngredients = new ArrayList<>();
         for (var entry : totals.entrySet()) {
             Ingredient ingredient = ingredientRepository.findById(entry.getKey())
                     .orElseThrow();
-            if (ingredient.getStock() < entry.getValue()) return false;
+            if (ingredient.getStock() < entry.getValue()) {
+                insufficientIngredients.add(ingredient);
+            }
         }
-        return true;
+        return insufficientIngredients;
     }
 }

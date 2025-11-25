@@ -1,28 +1,31 @@
 package ar.uba.fi.ingsoft1.product_example.promotions;
 
-import ar.uba.fi.ingsoft1.product_example.orders.dto.OrderResponseDTO;
-import ar.uba.fi.ingsoft1.product_example.promotions.model.CategoryKey;
-import ar.uba.fi.ingsoft1.product_example.promotions.support.CartItemViewFromDtoBuilder;
 import ar.uba.fi.ingsoft1.product_example.category.DTO.CategoryDTO;
 import ar.uba.fi.ingsoft1.product_example.category.DTO.CategorySearchDTO;
 import ar.uba.fi.ingsoft1.product_example.category.service.CategoryService;
+import ar.uba.fi.ingsoft1.product_example.orders.dto.OrderResponseDTO;
+import ar.uba.fi.ingsoft1.product_example.promotions.model.CartItemView;
+import ar.uba.fi.ingsoft1.product_example.promotions.model.CategoryKey;
+import ar.uba.fi.ingsoft1.product_example.promotions.support.CartItemViewFromDtoBuilder;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
 import java.time.OffsetDateTime;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Set;
 import java.util.function.Function;
 
 /**
- * New promotions pricing entrypoint using:
- * - DTO -> CartItemView builder
- * - new PromoContext / PricingContext (items + selector)
- * - legacy combiner logic (best EXCLUSIVE vs best NORMAL + STACKABLE)
+ * Promotions pricing entrypoint.
+ *
+ * Core API works on List<CartItemView>, with an adapter that accepts
+ * OrderResponseDTO.
  */
 @Service
 @RequiredArgsConstructor
@@ -34,16 +37,22 @@ public class PromotionPricingService {
     private final CategoryService categoryService;
     private final Clock clock; // inject for testability
 
+    /**
+     * Core pricing method that works on a list of CartItemView.
+     * This is the method to use for cart pricing, order pricing, etc.
+     */
     @Transactional(readOnly = true)
-    public PricingResult applyPromotions(OrderResponseDTO order) {
-        // 1) Build evaluation/pricing contexts
-        var items = viewBuilder.fromDto(order);
+    public PricingResult applyPromotionsToItems(List<CartItemView> items) {
+        // Defensive null handling
+        List<CartItemView> safeItems = (items == null) ? List.of() : items;
 
+        // Category resolver: by id if present, otherwise by name via CategoryService
         var resolver = (Function<CategoryKey, Long>) ck -> {
-            if (ck.id() != null)
+            if (ck.id() != null) {
                 return ck.id();
+            }
             if (ck.name() != null) {
-                var list = categoryService.getCategories(new CategorySearchDTO(Optional.of(ck.name())));
+                var list = categoryService.getCategories(new CategorySearchDTO(java.util.Optional.of(ck.name())));
                 return list.stream()
                         .filter(dto -> dto.name().equalsIgnoreCase(ck.name()))
                         .map(CategoryDTO::id)
@@ -54,12 +63,12 @@ public class PromotionPricingService {
         };
 
         var now = OffsetDateTime.now(clock);
-        var promoCtx = new PromoContext(now, Set.of(), items, resolver);
-        var pricingCtx = new PricingContext(items, resolver);
+        var promoCtx = new PromoContext(now, Set.of(), safeItems, resolver);
+        var pricingCtx = new PricingContext(safeItems, resolver);
 
         final int subtotal = pricingCtx.cartSubtotalCents();
 
-        // 2) Three-bin combiner (borrowed from legacy service)
+        // Three-bin combiner (EXCLUSIVE vs NORMAL + STACKABLE)
         int stackableTotal = 0;
         List<AppliedDetail> stackableApplied = new ArrayList<>();
 
@@ -69,17 +78,19 @@ public class PromotionPricingService {
         int bestExclusive = 0;
         AppliedDetail bestExApplied = null;
 
-        // 3) Evaluate active promos
+        // Evaluate active promotions
         for (Promotion p : promoRepo.findActiveAt(now)) {
             try {
                 final Expr when = om.treeToValue(p.getWhenJson(), Expr.class);
-                if (!when.eval(promoCtx))
+                if (!when.eval(promoCtx)) {
                     continue;
+                }
 
                 final Action action = om.treeToValue(p.getActionJson(), Action.class);
                 final int d = Math.max(0, action.apply(pricingCtx));
-                if (d <= 0)
+                if (d <= 0) {
                     continue;
+                }
 
                 switch (p.getCombiningMode()) {
                     case EXCLUSIVE -> {
@@ -101,10 +112,11 @@ public class PromotionPricingService {
                 }
             } catch (JsonProcessingException e) {
                 // TODO: log & skip this promotion
+                // For now, we just skip this promo if JSON is invalid
             }
         }
 
-        // 4) Decide: best EXCLUSIVE vs (best NORMAL + all STACKABLE)
+        // Decide: best EXCLUSIVE vs (best NORMAL + all STACKABLE)
         int comboDiscount = safeMin(subtotal, safeAdd(bestNormal, stackableTotal));
 
         if (bestExclusive >= comboDiscount) {
@@ -114,19 +126,33 @@ public class PromotionPricingService {
         } else {
             int discount = comboDiscount;
             List<AppliedDetail> applied = new ArrayList<>();
-            if (bestNormalApplied != null)
+            if (bestNormalApplied != null) {
                 applied.add(bestNormalApplied);
+            }
             applied.addAll(stackableApplied);
             return new PricingResult(subtotal, discount, subtotal - discount, applied);
         }
     }
 
+    /**
+     * Legacy/adapter entrypoint that takes an OrderResponseDTO.
+     * Keeps compatibility with existing callers by delegating to
+     * applyPromotionsToItems.
+     */
+    @Transactional(readOnly = true)
+    public PricingResult applyPromotions(OrderResponseDTO order) {
+        var items = viewBuilder.fromDto(order);
+        return applyPromotionsToItems(items);
+    }
+
     private static int safeAdd(int a, int b) {
         long s = (long) a + (long) b;
-        if (s > Integer.MAX_VALUE)
+        if (s > Integer.MAX_VALUE) {
             return Integer.MAX_VALUE;
-        if (s < 0)
+        }
+        if (s < 0) {
             return 0;
+        }
         return (int) s;
     }
 
@@ -134,13 +160,16 @@ public class PromotionPricingService {
         return Math.min(a, b);
     }
 
-    // Same result shape you already return from legacy PromotionService
     public record AppliedDetail(
-            Long promotionId, String name, int discountCents) {
+            Long promotionId,
+            String name,
+            int discountCents) {
     }
 
     public record PricingResult(
-            int subtotalCents, int discountCents, int totalCents,
+            int subtotalCents,
+            int discountCents,
+            int totalCents,
             List<AppliedDetail> applied) {
     }
 }

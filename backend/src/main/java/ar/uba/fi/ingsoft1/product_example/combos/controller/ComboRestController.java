@@ -8,6 +8,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -48,12 +49,14 @@ public class ComboRestController {
     }
 
     @PostMapping
+    @PreAuthorize("hasRole('ADMIN')")
     @ResponseStatus(HttpStatus.CREATED)
     public ComboDTO createCombo(@NonNull @RequestBody ComboCreateDTO data) {
         return comboService.createCombo(data);
     }
 
     @PatchMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<ComboDTO> updateCombo(
             @PathVariable Long id,
             @RequestBody ComboUpdateDTO updateData
@@ -64,6 +67,7 @@ public class ComboRestController {
     }
 
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Void> deleteCombo(@PathVariable Long id) {
         return comboService.deleteCombo(id)
                 .map(combo -> ResponseEntity.noContent().<Void>build())

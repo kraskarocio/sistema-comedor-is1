@@ -1,0 +1,41 @@
+\section{Atributos de Calidad}
+
+\subsection{Usabilidad}
+La usabilidad fue un aspecto central durante 
+el desarrollo del sistema, debido a que tanto empleados como administradores 
+interactúan diariamente con la aplicación para gestionar pedidos, actualizar 
+estados y realizar operaciones de pago. Así como los usuarios (estudiantes)
+utilizan la plataforma para hacer pedidos de comida de forma rápida y sencilla.
+Se tomaron varias decisiones de diseño para maximizar la usabilidad:
+
+\begin{itemize}
+    \item \textbf{Interfaz clara y consistente:} La aplicación presenta un flujo lineal para la 
+creación y gestión de pedidos, evitando pantallas innecesarias y reduciendo 
+la carga cognitiva del usuario.
+    \item \textbf{Distinción visible entre métodos de pago:} El frontend implementa una UI condicional 
+para diferenciar entre pago en efectivo y pago con tarjeta, asegurando que los usuarios 
+comprendan rápidamente qué acciones realizar.
+    \item \textbf{Feedback inmediato:} Las acciones críticas (pago, cancelación) generan 
+confirmaciones visuales para reducir incertidumbre.
+\end{itemize}
+
+\subsection{Seguridad}
+
+La seguridad fue considerada esencial, dado que el sistema maneja información sensible 
+como credenciales de empleados, correos electrónicos, contraseñas y datos de pedidos. Las 
+principales medidas implementadas fueron:
+
+\begin{itemize}
+
+\item \textbf{Gestión segura de contraseñas:} Todas las contraseñas se almacenan de 
+forma encriptada.
+
+\item \textbf{Control de acceso por roles:} Se definieron permisos diferenciados entre 
+administradores,
+empleados, usuarios registrados y no registrados, restringiendo acciones sensibles 
+únicamente a quienes corresponda.
+
+\item \textbf{Protección en el cambio de contraseña:} Solo usuarios autenticados pueden modificar su 
+contraseña.
+
+\end{itemize}

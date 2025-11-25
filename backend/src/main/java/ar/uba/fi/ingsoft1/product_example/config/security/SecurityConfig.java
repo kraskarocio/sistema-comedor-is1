@@ -65,6 +65,9 @@ public class SecurityConfig {
                         .requestMatchers("/product-ingredients/**", "/api/product-ingredients/**").hasRole("ADMIN")
                         .requestMatchers("/combo-products/**", "/api/combo-products/**").hasRole("ADMIN")
 
+                        .requestMatchers(HttpMethod.POST, "/category/**", "/api/category/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.DELETE, "/category/**", "/api/category/**").hasRole("ADMIN")
+
                         .requestMatchers(HttpMethod.POST, "/combos/**", "/api/combos/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.PUT, "/combos/**", "/api/combos/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.PATCH, "/combos/**", "/api/combos/**").hasRole("ADMIN")
@@ -84,11 +87,13 @@ public class SecurityConfig {
                         .requestMatchers("/brands/**", "/api/brands/**").authenticated()
                         .requestMatchers(HttpMethod.GET, "/products/**", "/api/products/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/promotions/**").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/promotions/price-cart", "api/promotions/price-cart")
+                        .permitAll()
                         .requestMatchers(HttpMethod.PUT, "/promotions/**", "/api/promotions/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.PATCH, "/promotions/**", "/api/promotions/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.POST, "/promotions/**", "/api/promotions/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.DELETE, "/promotions/**", "/api/promotions/**").hasRole("ADMIN")
-
+                        .requestMatchers("/password-reset/**", "/api/password-reset/**").permitAll()
                         .anyRequest().denyAll())
                 .sessionManagement(sessionManager -> sessionManager
                         .sessionCreationPolicy(SessionCreationPolicy.STATELESS))

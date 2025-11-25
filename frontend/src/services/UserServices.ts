@@ -1,27 +1,10 @@
 import { useMutation } from '@tanstack/react-query';
 
 import { BASE_API_URL } from '@/config/app-query-client';
-import { AuthResponseSchema, LoginRequest, SignupRequest } from '@/models/Login';
+import { AuthResponseSchema, LoginRequest } from '@/models/Login';
 import { useToken } from '@/services/TokenContext';
-
-function handleAuthError(errorText: string, statusCode: number): Error {
-  try {
-    const errorJson = JSON.parse(errorText);
-    if (errorJson.message) {
-      const message = errorJson.message;
-      return new Error(message);
-    }
-  } catch (err) {
-    console.warn('Failed to parse error JSON:', err);
-  }
-  if (statusCode === 404) {
-    return new Error('No account found.');
-  }
-  if (statusCode === 401) {
-    return new Error('Invalid email or password.');
-  }
-  return new Error('Please try again.');
-}
+import { UserCreate } from '@/models/User';
+import { handleError } from '@/common/utils';
 
 export function useLogin() {
   const [, setToken] = useToken();
@@ -60,7 +43,7 @@ export function useSignup() {
   const [, setToken] = useToken();
 
   return useMutation({
-    mutationFn: async (req: SignupRequest) => {
+    mutationFn: async (req: UserCreate) => {
       const tokens = await auth('POST', '/users', req);
       setToken({ state: 'LOGGED_IN', tokens });
     },
@@ -77,10 +60,11 @@ async function auth(method: 'PUT' | 'POST', endpoint: string, data: object) {
     body: JSON.stringify(data),
   });
 
-  if (response.ok) {
-    return AuthResponseSchema.parse(await response.json());
-  } else {
+  if (!response.ok) {
     const errorText = await response.text();
-    throw handleAuthError(errorText, response.status);
+    throw handleError(errorText, 'Invalid email or password');
   }
+
+  const json = await response.json();
+  return AuthResponseSchema.parse(json);
 }

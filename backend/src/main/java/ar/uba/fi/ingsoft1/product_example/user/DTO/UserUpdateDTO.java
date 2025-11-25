@@ -14,7 +14,7 @@ public record UserUpdateDTO(
         Optional<Integer> age,
         Optional<String> gender,
         Optional<String> address,
-        Optional<String> image
+        Optional<String> imageUrl
 ) {
 
     public User applyTo(User user) {
@@ -27,7 +27,7 @@ public record UserUpdateDTO(
         age.ifPresent(user::setAge);
         gender.ifPresent(user::setGender);
         address.ifPresent(user::setAddress);
-        image.ifPresent(user::setImage);
+        imageUrl.ifPresent(user::setImageUrl);
         return user;
     }
 }

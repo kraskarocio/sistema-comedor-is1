@@ -1,4 +1,4 @@
-import styles from './ErrorContainer.module.css';
+import { Box, Typography } from '@mui/material';
 
 type Props = {
   errors: Array<{
@@ -12,10 +12,10 @@ export const ErrorContainer = ({ errors }: Props) => {
   }
 
   return (
-    <ul className={styles.errorContainer}>
-      {errors.map((error, index) => (
-        <li key={index}>{error.message}</li>
-      ))}
-    </ul>
+    <Box alignSelf={'flex-start'}>
+      <Typography color="error" variant="body2">
+        {errors[0].message}
+      </Typography>
+    </Box>
   );
 };

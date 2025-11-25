@@ -11,6 +11,10 @@ import {
   ToggleButton,
   ToggleButtonGroup,
 } from '@mui/material';
+import { DateTimePicker } from '@mui/x-date-pickers/DateTimePicker';
+import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
+import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
+import dayjs from 'dayjs';
 import * as React from 'react';
 
 import { FeedbackSnackbar } from '@/components/FeedbackSnackbar/FeedbackSnackbar';
@@ -33,6 +37,12 @@ type Props = {
 
 export default function PromotionDialogJson({ open, initial, onClose, onSaved }: Props) {
   const [dto, setDto] = React.useState<PromotionUpsertDTO>(initial);
+  const [startAtDayjs, setStartAtDayjs] = React.useState<dayjs.Dayjs | null>(
+    initial.startAt ? dayjs(initial.startAt) : null,
+  );
+  const [endAtDayjs, setEndAtDayjs] = React.useState<dayjs.Dayjs | null>(
+    initial.endAt ? dayjs(initial.endAt) : null,
+  );
 
   // field-level validity
   const [whenValid, setWhenValid] = React.useState(true);
@@ -47,12 +57,19 @@ export default function PromotionDialogJson({ open, initial, onClose, onSaved }:
     if (!actionValid) showSnackbar('ACTION JSON is invalid. Fix the errors before saving.', 'error');
   }, [actionValid, showSnackbar]);
 
+  React.useEffect(() => {
+    setDto(initial);
+    setStartAtDayjs(initial.startAt ? dayjs(initial.startAt) : null);
+    setEndAtDayjs(initial.endAt ? dayjs(initial.endAt) : null);
+  }, [initial]);
+
   const canSave = !saving && !!dto.name?.trim() && whenValid && actionValid && dto.when != null && dto.action != null;
 
   return (
-    <Dialog open={open} onClose={saving ? undefined : onClose} maxWidth="md" fullWidth>
-      <DialogTitle>{initial.name ? 'Edit promotion (JSON)' : 'New promotion (JSON)'}</DialogTitle>
-      <DialogContent dividers sx={{ pt: 2 }}>
+    <LocalizationProvider dateAdapter={AdapterDayjs}>
+      <Dialog open={open} onClose={saving ? undefined : onClose} maxWidth="md" fullWidth>
+        <DialogTitle>{initial.name ? 'Edit promotion (JSON)' : 'New promotion (JSON)'}</DialogTitle>
+        <DialogContent dividers sx={{ pt: 2 }}>
         <Grid container spacing={2}>
           <Grid size={{ xs: 12, md: 6 }}>
             <TextField
@@ -108,22 +125,34 @@ export default function PromotionDialogJson({ open, initial, onClose, onSaved }:
           </Grid>
 
           <Grid size={{ xs: 12, md: 3 }}>
-            <TextField
-              label="Start At (ISO)"
-              placeholder="2025-02-01T00:00:00Z"
-              fullWidth
-              value={dto.startAt ?? ''}
-              onChange={(e) => setDto({ ...dto, startAt: e.target.value || null })}
+            <DateTimePicker
+              label="Start At"
+              value={startAtDayjs}
+              onChange={(newValue) => {
+                setStartAtDayjs(newValue);
+                setDto({ ...dto, startAt: newValue ? newValue.toISOString() : undefined });
+              }}
+              slotProps={{
+                textField: {
+                  fullWidth: true,
+                },
+              }}
             />
           </Grid>
 
           <Grid size={{ xs: 12, md: 3 }}>
-            <TextField
-              label="End At (ISO)"
-              placeholder="2025-03-01T00:00:00Z"
-              fullWidth
-              value={dto.endAt ?? ''}
-              onChange={(e) => setDto({ ...dto, endAt: e.target.value || null })}
+            <DateTimePicker
+              label="End At"
+              value={endAtDayjs}
+              onChange={(newValue) => {
+                setEndAtDayjs(newValue);
+                setDto({ ...dto, endAt: newValue ? newValue.toISOString() : undefined });
+              }}
+              slotProps={{
+                textField: {
+                  fullWidth: true,
+                },
+              }}
             />
           </Grid>
 
@@ -201,5 +230,6 @@ export default function PromotionDialogJson({ open, initial, onClose, onSaved }:
         onClose={handleClose}
       />
     </Dialog>
+    </LocalizationProvider>
   );
 }
