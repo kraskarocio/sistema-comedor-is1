@@ -8,8 +8,8 @@ import ar.uba.fi.ingsoft1.product_example.combos.DTO.ComboSearchDTO;
 import ar.uba.fi.ingsoft1.product_example.combos.DTO.ComboUpdateDTO;
 import ar.uba.fi.ingsoft1.product_example.combos.domain.Combo;
 import ar.uba.fi.ingsoft1.product_example.products.ProductRepository;
+import ar.uba.fi.ingsoft1.product_example.products.domain.Product;
 import ar.uba.fi.ingsoft1.product_example.common.services.ImageService;
-
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

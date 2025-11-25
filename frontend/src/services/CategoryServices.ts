@@ -26,6 +26,7 @@ export function useCategoryCreate(): UseMutationResult<Category, Error, Category
         method: 'POST',
         endpoint: CATEGORY_ENDPOINT,
         body: data,
+        needAuth: true, 
       });
 
       return handleResponse(response, (json) => CategorySchema.parse(json));
@@ -102,6 +103,7 @@ export function useCategoryUpdate(): UseMutationResult<Category, Error, Category
         method: 'PATCH',
         endpoint: `${CATEGORY_ENDPOINT}/${data.id}`,
         body: data,
+        needAuth: true,   
       });
 
       return handleResponse(response, (json) => CategorySchema.parse(json));
@@ -118,6 +120,7 @@ export function useCategoryDelete(): UseMutationResult<Category, Error, Category
       const response = await callApi({
         method: 'DELETE',
         endpoint: `${CATEGORY_ENDPOINT}/${id}`,
+        needAuth: true,  
       });
 
       return handleResponse(response, (json) => CategorySchema.parse(json));

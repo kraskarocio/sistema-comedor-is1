@@ -16,6 +16,25 @@ import jakarta.validation.constraints.Size;
 import ar.uba.fi.ingsoft1.product_example.promotions.model.CartItemView;
 import ar.uba.fi.ingsoft1.product_example.promotions.model.CategoryKey;
 
+// Swagger / OpenAPI
+import io.swagger.v3.oas.annotations.media.Schema;
+
+@Schema(description = """
+        Logical expression that defines when a promotion applies.
+        Serialized as a tagged union using the `op` field (e.g. `{ "op": "and", ... }`).
+        """, oneOf = {
+        Expr.And.class,
+        Expr.Or.class,
+        Expr.Not.class,
+        Expr.Ge.class,
+        Expr.Contains.class,
+        Expr.SegmentIn.class,
+        Expr.DateBetween.class,
+        Expr.ItemInCategory.class,
+        Expr.ItemCountInCategoryAtLeast.class,
+        Expr.ItemUnitsInCategoryAtLeast.class,
+        Expr.DayOfWeekIn.class
+})
 @JsonTypeInfo(use = JsonTypeInfo.Id.NAME, property = "op")
 @JsonSubTypes({
         @JsonSubTypes.Type(value = Expr.And.class, name = "and"),
@@ -38,27 +57,57 @@ public sealed interface Expr
 
     // ----- Boolean combinators -----
 
-    record And(@NotNull @Size(min = 1) List<@Valid Expr> args) implements Expr {
+    @Schema(name = "ExprAnd", description = """
+            Logical AND over a non-empty list of expressions.
+            Evaluates to true only if all child expressions are true.
+            JSON shape: `{ "op": "and", "args": [ <expr>, ... ] }`
+            """)
+    record And(
+            @Schema(description = "Non-empty list of child expressions to AND together.") @NotNull @Size(min = 1) List<@Valid Expr> args)
+            implements Expr {
         public boolean eval(PromoContext c) {
             return args != null && !args.isEmpty() && args.stream().allMatch(e -> e.eval(c));
         }
     }
 
-    record Or(@NotNull @Size(min = 1) List<@Valid Expr> args) implements Expr {
+    @Schema(name = "ExprOr", description = """
+            Logical OR over a non-empty list of expressions.
+            Evaluates to true if at least one child expression is true.
+            JSON shape: `{ "op": "or", "args": [ <expr>, ... ] }`
+            """)
+    record Or(
+            @Schema(description = "Non-empty list of child expressions to OR together.") @NotNull @Size(min = 1) List<@Valid Expr> args)
+            implements Expr {
         public boolean eval(PromoContext c) {
             return args != null && args.stream().anyMatch(e -> e.eval(c));
         }
     }
 
-    record Not(@NotNull @Valid Expr arg) implements Expr {
+    @Schema(name = "ExprNot", description = """
+            Logical negation of a single expression.
+            JSON shape: `{ "op": "not", "arg": <expr> }`
+            """)
+    record Not(
+            @Schema(description = "Expression to negate.") @NotNull @Valid Expr arg) implements Expr {
         public boolean eval(PromoContext c) {
             return arg != null && !arg.eval(c);
         }
     }
 
-    /** Supports: ge("cart.subtotal", centsThreshold) */
-    record Ge(@NotBlank @Pattern(regexp = "cart\\.subtotal") String path,
-              @PositiveOrZero double value) implements Expr {
+    /**
+     * Supports: ge("cart.subtotal", centsThreshold)
+     */
+    @Schema(name = "ExprGe", description = """
+            Numeric comparison: cart subtotal is greater or equal than a threshold.
+            Interprets `value` as an amount in cents.
+            JSON example:
+            `{ "op": "ge", "path": "cart.subtotal", "value": 30000 }`  // subtotal >= 300.00
+            """)
+    record Ge(
+            @Schema(description = "Path to compare. Currently only `cart.subtotal` is supported.", example = "cart.subtotal") @NotBlank @Pattern(regexp = "cart\\.subtotal") String path,
+
+            @Schema(description = "Threshold in cents. For example, 30000 means 300.00 in currency units.", example = "30000") @PositiveOrZero double value)
+            implements Expr {
         public boolean eval(PromoContext c) {
             if (!"cart.subtotal".equals(path))
                 return false;
@@ -70,9 +119,21 @@ public sealed interface Expr
         }
     }
 
-    /** Supports: contains("cart.categories", "<id or name>") */
-    record Contains(@NotBlank @Pattern(regexp = "cart\\.categories") String path,
-                    @NotBlank String value) implements Expr {
+    /**
+     * Supports: contains("cart.categories", "<id or name>")
+     */
+    @Schema(name = "ExprContains", description = """
+            Checks if the cart contains at least one item whose category is the given id or name.
+            JSON example:
+            `{ "op": "contains", "path": "cart.categories", "value": "Snacks" }`
+            """)
+    record Contains(
+            @Schema(description = "Path to search in. Currently only `cart.categories` is supported.", example = "cart.categories") @NotBlank @Pattern(regexp = "cart\\.categories") String path,
+
+            @Schema(description = """
+                    Category identifier. May be a numeric id (e.g. `"12"`)
+                    or a category name (e.g. `"Snacks"`).
+                    """, example = "Snacks") @NotBlank String value) implements Expr {
         public boolean eval(PromoContext c) {
             if (!"cart.categories".equals(path) || value == null)
                 return false;
@@ -98,14 +159,30 @@ public sealed interface Expr
         }
     }
 
-    record SegmentIn(@NotNull @Size(min = 1) Set<@NotBlank String> segments) implements Expr {
+    @Schema(name = "ExprSegmentIn", description = """
+            Checks if the customer belongs to at least one of the given segments.
+            JSON example:
+            `{ "op": "segmentIn", "segments": ["VIP", "STUDENT"] }`
+            """)
+    record SegmentIn(
+            @Schema(description = "Non-empty set of customer segments that qualify for the promotion.", example = "[\"VIP\", \"STUDENT\"]") @NotNull @Size(min = 1) Set<@NotBlank String> segments)
+            implements Expr {
         public boolean eval(PromoContext c) {
             return !Collections.disjoint(segments, c.getCustomerSegments());
         }
     }
 
-    record DateBetween(@NotBlank @Pattern(regexp = "\\d{4}-\\d{2}-\\d{2}") String startIso,
-                       @NotBlank @Pattern(regexp = "\\d{4}-\\d{2}-\\d{2}") String endIso) implements Expr {
+    @Schema(name = "ExprDateBetween", description = """
+            Checks if the current date is between two calendar days (inclusive).
+            Dates must be in `YYYY-MM-DD` format.
+            JSON example:
+            `{ "op": "dateBetween", "startIso": "2025-11-01", "endIso": "2025-11-30" }`
+            """)
+    record DateBetween(
+            @Schema(description = "Start date (inclusive) in `YYYY-MM-DD` format.", example = "2025-11-01") @NotBlank @Pattern(regexp = "\\d{4}-\\d{2}-\\d{2}") String startIso,
+
+            @Schema(description = "End date (inclusive) in `YYYY-MM-DD` format.", example = "2025-11-30") @NotBlank @Pattern(regexp = "\\d{4}-\\d{2}-\\d{2}") String endIso)
+            implements Expr {
         @AssertTrue(message = "startIso must be <= endIso")
         public boolean eval(PromoContext c) {
             var t = c.getNow().toInstant();
@@ -115,18 +192,36 @@ public sealed interface Expr
         }
     }
 
-    record ItemInCategory(@NotNull @Valid CategoryKey category) implements Expr {
+    @Schema(name = "ExprItemInCategory", description = """
+            Checks if there is at least one cart line (product/combo) that belongs to the given category.
+            JSON example:
+            `{ "op": "itemInCategory", "category": { "by": "NAME", "value": "Alfajores" } }`
+            """)
+    record ItemInCategory(
+            @Schema(description = "Category selector (by id or name) used to filter items.", implementation = CategoryKey.class) @NotNull @Valid CategoryKey category)
+            implements Expr {
         public boolean eval(PromoContext c) {
             Long cid = c.resolveCategoryId(category);
             return c.items().stream().anyMatch(it -> it.categoryIds().contains(cid));
         }
     }
 
-    // Count matching LINES (products/combos) that belong to a category (by id or
-    // name).
+    /**
+     * Count matching LINES (products/combos) that belong to a category (by id or
+     * name).
+     */
+    @Schema(name = "ExprItemCountInCategoryAtLeast", description = """
+            Checks if the number of distinct cart lines in a given category is at least `minLines`.
+            JSON example:
+            `{ "op": "itemCountInCategoryAtLeast",
+               "category": { "by": "NAME", "value": "Alfajores" },
+               "minLines": 3 }`
+            """)
     record ItemCountInCategoryAtLeast(
-            @NotNull @Valid CategoryKey category,
-            @PositiveOrZero int minLines) implements Expr {
+            @Schema(description = "Category selector (by id or name).", implementation = CategoryKey.class) @NotNull @Valid CategoryKey category,
+
+            @Schema(description = "Minimum number of distinct cart lines in the category.", example = "3") @PositiveOrZero int minLines)
+            implements Expr {
         public boolean eval(PromoContext c) {
             long cid = c.resolveCategoryId(category);
             long lines = c.items().stream()
@@ -136,10 +231,21 @@ public sealed interface Expr
         }
     }
 
-    // Sum matching UNITS (quantities) in a category (by id or name).
+    /**
+     * Sum matching UNITS (quantities) in a category (by id or name).
+     */
+    @Schema(name = "ExprItemUnitsInCategoryAtLeast", description = """
+            Checks if the total quantity (units) in a given category is at least `minUnits`.
+            JSON example:
+            `{ "op": "itemUnitsInCategoryAtLeast",
+               "category": { "by": "NAME", "value": "Alfajores" },
+               "minUnits": 3 }`
+            """)
     record ItemUnitsInCategoryAtLeast(
-            @NotNull @Valid CategoryKey category,
-            @PositiveOrZero int minUnits) implements Expr {
+            @Schema(description = "Category selector (by id or name).", implementation = CategoryKey.class) @NotNull @Valid CategoryKey category,
+
+            @Schema(description = "Minimum number of units in the category (sum of quantities).", example = "3") @PositiveOrZero int minUnits)
+            implements Expr {
         public boolean eval(PromoContext c) {
             long cid = c.resolveCategoryId(category);
             double units = c.items().stream()
@@ -150,7 +256,14 @@ public sealed interface Expr
         }
     }
 
-    record DayOfWeekIn(Set<Integer> days1to7) implements Expr {
+    @Schema(name = "ExprDayOfWeekIn", description = """
+            Checks if the current day-of-week is in the given set. Uses ISO-8601 numbering: 1=Monday ... 7=Sunday.
+            JSON example:
+            `{ "op": "dayOfWeekIn", "days1to7": [6, 7] }`  // Saturday or Sunday
+            """)
+    record DayOfWeekIn(
+            @Schema(description = "Set of allowed days of week (1=Mon ... 7=Sun).", example = "[6, 7]") Set<Integer> days1to7)
+            implements Expr {
         public boolean eval(PromoContext c) {
             int dow = c.getNow().getDayOfWeek().getValue(); // 1=Mon..7=Sun
             return days1to7 != null && days1to7.contains(dow);
