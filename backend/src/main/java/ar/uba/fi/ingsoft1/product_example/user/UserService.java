@@ -39,8 +39,7 @@ public class UserService implements UserDetailsService {
             JwtService jwtService,
             PasswordEncoder passwordEncoder,
             UserRepository userRepository,
-            RefreshTokenService refreshTokenService
-    ) {
+            RefreshTokenService refreshTokenService) {
         this.jwtService = jwtService;
         this.passwordEncoder = passwordEncoder;
         this.userRepository = userRepository;
@@ -70,17 +69,17 @@ public class UserService implements UserDetailsService {
     }
 
     Optional<TokenDTO> loginUser(UserCredentials data) {
-        Optional<User> maybeUser = userRepository.findByEmail(data.email());        
+        Optional<User> maybeUser = userRepository.findByEmail(data.email());
         if (maybeUser.isEmpty()) {
             return Optional.empty();
         }
-        
+
         User user = maybeUser.get();
-        
+
         if (!passwordEncoder.matches(data.password(), user.getPassword())) {
             return Optional.empty();
         }
-        
+
         return Optional.of(generateTokens(user));
     }
 
@@ -93,8 +92,7 @@ public class UserService implements UserDetailsService {
     private TokenDTO generateTokens(User user) {
         String accessToken = jwtService.createToken(new JwtUserDetails(
                 user.getUsername(),
-                user.getRole()
-        ));
+                user.getRole()));
         RefreshToken refreshToken = refreshTokenService.createFor(user);
         return new TokenDTO(accessToken, refreshToken.value());
     }
@@ -107,9 +105,9 @@ public class UserService implements UserDetailsService {
     }
 
     public Page<UserDTO> getEmployeesPaginated(int page, int size, String sortDir) {
-        Sort sort = sortDir.equalsIgnoreCase("asc") 
-					? Sort.by("createdAt").ascending()
-					: Sort.by("createdAt").descending();
+        Sort sort = sortDir.equalsIgnoreCase("asc")
+                ? Sort.by("createdAt").ascending()
+                : Sort.by("createdAt").descending();
 
         Pageable pageable = PageRequest.of(page, size, sort);
 
@@ -160,6 +158,10 @@ public class UserService implements UserDetailsService {
     public void changePassword(User user, String newPassword) {
         user.setPassword(passwordEncoder.encode(newPassword));
         userRepository.save(user);
+    }
+
+    public Optional<User> findById(Long id) {
+        return userRepository.findById(id);
     }
 
 }
