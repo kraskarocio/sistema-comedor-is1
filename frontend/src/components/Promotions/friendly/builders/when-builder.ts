@@ -85,6 +85,11 @@ function buildLeaf(blockId: PredicateBlockId, raw: unknown): WhenNode {
       def.validate?.(raw);
       return def.toPredicate(raw as typeof def.defaultValue);
     }
+    case 'time_of_day_between': {
+      const def = predicateBlocks.time_of_day_between;
+      def.validate?.(raw);
+      return def.toPredicate(raw as typeof def.defaultValue);
+    }
     case 'item_in_category': {
       const def = predicateBlocks.item_in_category;
       def.validate?.(raw);

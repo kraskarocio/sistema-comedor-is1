@@ -54,6 +54,11 @@ export const dateBetweenSchema = z.object({
   startIso: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
   endIso: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
 });
+export const timeOfDayBetweenSchema = z.object({
+  op: z.literal('timeOfDayBetween'),
+  startHHmm: z.string().regex(/^\d{2}:\d{2}$/),
+  endHHmm: z.string().regex(/^\d{2}:\d{2}$/),
+});
 export const itemInCategorySchema = z.object({
   op: z.literal('itemInCategory'),
   category: categoryKeySchema,
@@ -91,6 +96,7 @@ const whenVariants = (self: z.ZodType<WhenNode>) =>
     itemCountInCategoryAtLeastSchema,
     itemUnitsInCategoryAtLeastSchema,
     dayOfWeekInSchema,
+    timeOfDayBetweenSchema,
   ] as const;
 
 export const whenSchema: z.ZodType<WhenNode> = z.lazy(() => z.discriminatedUnion('op', whenVariants(whenSchema)));

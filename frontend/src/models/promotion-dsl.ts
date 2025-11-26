@@ -28,6 +28,14 @@ export type DateBetween = {
   /** yyyy-MM-dd */
   endIso: string;
 };
+// timeOfDayBetween (HH:mm)
+export type TimeOfDayBetween = {
+  op: 'timeOfDayBetween';
+  /** HH:mm (24h) */
+  startHHmm: string;
+  /** HH:mm (24h) */
+  endHHmm: string;
+};
 
 export type ItemInCategory = {
   op: 'itemInCategory';
@@ -57,12 +65,13 @@ export type PredicateNode =
   | Contains
   | SegmentIn
   | DateBetween
+  | TimeOfDayBetween
   | ItemInCategory
   | ItemCountInCategoryAtLeast
   | ItemUnitsInCategoryAtLeast
   | DayOfWeekIn;
 
-//  Boolean combinators (recursive) 
+//  Boolean combinators (recursive)
 export type And = { op: 'and'; args: WhenNode[] };
 export type Or = { op: 'or'; args: WhenNode[] };
 export type Not = { op: 'not'; arg: WhenNode };

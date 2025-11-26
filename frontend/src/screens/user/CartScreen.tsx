@@ -21,6 +21,7 @@ import { useEffect } from 'react';
 import { useLocation } from 'wouter';
 
 import { useCart } from '@/contexts/CartContext';
+import { useUser } from '@/hooks/useUser';
 import { CommonClientLayout } from '@/layouts/CommonClientLayout/CommonClientLayout';
 import type { CartPricingRequestDTO } from '@/models/PromotionPricing';
 import { useCartPricingMutation } from '@/services/usePromotionsPricing';
@@ -31,6 +32,9 @@ export function CartScreen() {
   const theme = useTheme();
   const [, navigate] = useLocation();
   const { mutate: priceCart, data: cartPricing, isPending: isPricing, reset: resetPricing } = useCartPricingMutation();
+
+  const { data: user } = useUser();
+  const userId = user ? Number(user.id) : undefined; // backend expects Long
 
   const fallbackSubtotal = cartItems.reduce((acc, item) => acc + item.price * item.quantity, 0);
   const fallbackTotal = fallbackSubtotal;
@@ -49,6 +53,7 @@ export function CartScreen() {
     }
 
     const request: CartPricingRequestDTO = {
+      customerId: userId ?? null,
       items: cartItems.map((item) => ({
         referenceId: item.id,
         type: item.typeItem,
@@ -59,7 +64,7 @@ export function CartScreen() {
     // Fire pricing request whenever cart changes.
     // We rely on backend prices/categories, not client-side ones.
     priceCart(request);
-  }, [cartItems, priceCart, resetPricing]);
+  }, [cartItems, userId, priceCart, resetPricing]);
 
   const handleQuantityChange = (id: number, value: string) => {
     const qty = Number(value);

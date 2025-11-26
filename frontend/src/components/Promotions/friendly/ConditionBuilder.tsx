@@ -149,6 +149,36 @@ function LeafEditor({ node, onChange }: { node: UiLeaf; onChange: (n: UiNode) =>
                 </Stack>
               );
             })()}
+          {blockId === 'time_of_day_between' &&
+            (() => {
+              const v = value as PredicateBlockValue<'time_of_day_between'>;
+              return (
+                <Stack direction="row" spacing={1}>
+                  <TextField
+                    size="small"
+                    label="Start (HH:mm)"
+                    value={v?.startHHmm ?? ''}
+                    onChange={(e) =>
+                      onChange({
+                        ...node,
+                        value: { ...v, startHHmm: e.target.value },
+                      })
+                    }
+                  />
+                  <TextField
+                    size="small"
+                    label="End (HH:mm)"
+                    value={v?.endHHmm ?? ''}
+                    onChange={(e) =>
+                      onChange({
+                        ...node,
+                        value: { ...v, endHHmm: e.target.value },
+                      })
+                    }
+                  />
+                </Stack>
+              );
+            })()}
 
           {blockId === 'item_in_category' &&
             (() => {
