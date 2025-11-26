@@ -1,11 +1,11 @@
-import { AccountCircle, Logout, Settings } from '@mui/icons-material';
+/* import { AccountCircle, Logout, Settings } from '@mui/icons-material';
 import { Avatar, IconButton, ListItemIcon, Menu, MenuItem } from '@mui/material';
 import { useState } from 'react';
 import { useLocation } from 'wouter';
 
 import { USER_ROLES, type UserRole } from '@/common/constants';
 import { theme } from '@/config/theme';
-import { useUser } from '@/hooks/useUser';
+// import { useUser } from '@/hooks/useUser';
 import { useToken } from '@/services/TokenContext';
 
 interface ProfileMenuProps {
@@ -17,7 +17,7 @@ export const ProfileMenu = ({ role }: ProfileMenuProps) => {
   const open = Boolean(anchorEl);
   const [, setToken] = useToken();
   const [, navigate] = useLocation();
-  const { data: user, isLoading } = useUser();
+  // const { data: user, isLoading } = useUser();
   
   const isUserRole = role === USER_ROLES.USER || !role;
 
@@ -162,3 +162,4 @@ export const ProfileMenu = ({ role }: ProfileMenuProps) => {
     </>
   );
 };
+ */

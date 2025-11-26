@@ -1,8 +1,9 @@
-import { Container, Paper, Typography } from '@mui/material';
+import { Box, Container, Paper, Typography } from '@mui/material';
 import { useEffect, useRef, useState } from 'react';
 import { useLocation } from 'wouter';
 
 import { FormRef, UserRole } from '@/common/constants';
+import { ButtonBack } from '@/components/ButtonBack/ButtonBack';
 import { CommonLayout } from '@/components/CommonLayout/CommonLayout';
 import { ErrorDialog } from '@/components/Dialog/ErrorDialog/ErrorDialog';
 import { SuccessDialog } from '@/components/Dialog/SuccessDialog/SuccessDialog';
@@ -19,8 +20,6 @@ export const SignupScreen = () => {
   const [openError, setOpenError] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
 
-  console.log('el error de bueno de 15', error);
-
   const handleSubmit = (data: UserCreate) => {
     mutate(data, {
       onSuccess: () => {
@@ -29,7 +28,6 @@ export const SignupScreen = () => {
       },
       onError: (error) => {
         setErrorMessage((error as any)?.detail || error.message);
-        console.log('Error during user creation:', error);
         setOpenError(true);
       },
     });
@@ -47,7 +45,10 @@ export const SignupScreen = () => {
 
   return (
     <CommonLayout>
-      <Container maxWidth="sm" style={{ padding: '2rem 0' }}>
+      <Container maxWidth="md" style={{ padding: '2rem 0' }}>
+        <Box sx={{ pb: 2 }}>
+          <ButtonBack style={{ backgroundColor: '#29c5b6ff' }} to="/login" label="Back to Login" />
+        </Box>
         <Paper
           elevation={6}
           sx={{

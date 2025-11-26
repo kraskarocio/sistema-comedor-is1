@@ -28,7 +28,7 @@ const IngredientForm = forwardRef<FormRef, IngredientFormProps>(({ mode, onSubmi
       stock: mode === 'edit' ? initialData.stock : '',
     },
     validators: {
-      onChange: IngredientCreateSchema,
+      onSubmit: IngredientCreateSchema,
     },
     onSubmit: async ({ value }) => {
       if (mode === 'edit') {
@@ -45,7 +45,6 @@ const IngredientForm = forwardRef<FormRef, IngredientFormProps>(({ mode, onSubmi
 
   return (
     <Box>
-      {/* TODO: probar agregar component="form"  onSubmit={formData.handleSubmit} en Box*/}
       <formData.AppForm>
         <formData.FormContainer extraError={submitError}>
           <formData.AppField name="name">

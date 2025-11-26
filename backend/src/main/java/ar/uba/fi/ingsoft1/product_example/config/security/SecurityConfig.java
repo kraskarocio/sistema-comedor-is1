@@ -49,7 +49,9 @@ public class SecurityConfig {
                         .requestMatchers("/v3/api-docs/**").permitAll()
                         .requestMatchers(PUBLIC_ENDPOINTS).permitAll()
                         .requestMatchers("/admin/**").hasRole("ADMIN")
-                        .requestMatchers(HttpMethod.POST, "/users/**").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/users/**", "/api/users/**").hasAnyRole("ADMIN", "USER")
+                        .requestMatchers(HttpMethod.PATCH, "/users/**", "/api/users/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.DELETE, "/users/**", "/api/users/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.GET, "/users/me", "/api/users/me").hasRole("USER")
                         .requestMatchers(HttpMethod.PATCH, "/users/employees/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.DELETE, "/users/employees/**").hasRole("ADMIN")
@@ -95,6 +97,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/promotions/**", "/api/promotions/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.DELETE, "/promotions/**", "/api/promotions/**").hasRole("ADMIN")
                         .requestMatchers("/password-reset/**", "/api/password-reset/**").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/activation", "/api/activation").permitAll()
                         .anyRequest().denyAll())
                 .sessionManagement(sessionManager -> sessionManager
                         .sessionCreationPolicy(SessionCreationPolicy.STATELESS))

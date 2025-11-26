@@ -24,8 +24,8 @@ export function IngredientCreateAdminScreen() {
         showSnackbar('Ingredient created successfully!', 'success');
         formRef.current?.reset();
       },
-      onError: (error: any) => {
-        showSnackbar(error?.detail, 'error');
+      onError: (err: any) => {
+        showSnackbar(err?.detail, 'error');
       },
     });
   };

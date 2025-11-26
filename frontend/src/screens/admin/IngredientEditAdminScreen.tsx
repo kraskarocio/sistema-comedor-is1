@@ -17,7 +17,7 @@ export function IngredientEditAdminScreen({
   item: Ingredient;
   onClose: () => void;
   onSuccess?: () => void;
-  onError?: () => void;
+  onError?: (err: any) => void;
 }) {
   const theme = useTheme();
   const { mutate, error } = useIngredientUpdate();
@@ -29,8 +29,8 @@ export function IngredientEditAdminScreen({
         onSuccess?.();
         onClose();
       },
-      onError: () => {
-        onError?.();
+      onError: (err: any) => {
+        onError?.(err);
       },
     });
   };

@@ -50,6 +50,9 @@ public class User implements UserDetails, UserCredentials {
     @Column(nullable = false)
     private String address;
 
+    @Column(nullable = false)
+    private boolean active; 
+
     @Column
     private String imageUrl;
 
@@ -66,6 +69,11 @@ public class User implements UserDetails, UserCredentials {
         this.gender = gender;
         this.address = address;
         this.imageUrl = imageUrl;
+        if (role.equals("ROLE_USER")) {
+            this.active = false;
+        } else {
+            this.active = true;
+        }
     }
 
     @Override
@@ -120,4 +128,12 @@ public class User implements UserDetails, UserCredentials {
     public Collection<? extends GrantedAuthority> getAuthorities() {
         return List.of(new SimpleGrantedAuthority(role));
     }
+    public boolean isActive() {
+        return active;
+    }
+    
+    public void setActive() {
+        this.active = true;
+    }
+
 }

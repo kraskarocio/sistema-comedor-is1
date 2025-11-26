@@ -18,7 +18,8 @@ export const UserSchema = z.object({
       message: 'Required field',
     })
     .int('Stock must be an integer')
-    .min(1, 'Should be positive number'),
+    .min(1, 'Should be positive number')
+    .max(120, 'Error input age'),
   gender: z.string().nonempty('Required field'),
   address: z.string().nonempty('Required field'),
   imageUrl: z.string(),
@@ -56,7 +57,7 @@ export const ResetPasswordSchema = z.object({
 
 export const UserPagedResultSchema = z
   .object({
-    content: UserSchema.array(),
+    content: UserCreateResponseSchema.array(),
     totalElements: z.number(),
     totalPages: z.number(),
     number: z.number(),

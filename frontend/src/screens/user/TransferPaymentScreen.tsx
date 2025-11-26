@@ -63,11 +63,11 @@ export function TransferPaymentScreen() {
         clearCart();
         cleanTotalPrice();
       },
-      onError: () => {
+      onError: (err: any) => {
         setModal({
           open: true,
           type: 'error',
-          message: 'Something went wrong. Please try again.',
+          message: err?.detail || 'Something went wrong. Please try again.',
         });
       },
     });

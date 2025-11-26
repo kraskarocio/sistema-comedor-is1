@@ -28,7 +28,7 @@ export const FormCategory = forwardRef<FormRef, FormCategoryProps>(
         name: initialData?.name ?? '',
       },
       validators: {
-        onChange: CategoryCreateSchema,
+        onSubmit: CategoryCreateSchema,
       },
       onSubmit: async ({ value }) => {
         if (mode === 'edit') {

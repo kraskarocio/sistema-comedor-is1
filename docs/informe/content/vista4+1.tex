@@ -78,41 +78,6 @@ acciones, que representa las distintas formas de calcular descuentos
 \end{figure}
 
 
-\subsection{Vista de Procesos}
-
-La vista de procesos se centra en la dinámica del sistema, describiendo cómo los
-componentes interactúan entre sí para llevar a cabo las operaciones y flujos de trabajo.
-
-\begin{figure}[H]
-	\centering
-	\includegraphics[width=1\textwidth]{images/crear_orden.png}
-	\caption{Diagrama de secuencias que representa el hacer una orden.}
-	\label{fig:vista_procesos}
-\end{figure}
-
-
-Además del flujo principal de creación de una orden, existe un flujo específico
-para el cálculo de precios del carrito aplicando las promociones activas. La
-Figura~\ref{fig:promotions-pricing-sequence} muestra el diagrama de secuencia
-de este proceso, desde el llamado al endpoint de pricing hasta la obtención
-del total con descuentos.
-
-\begin{figure}[H]
-	\centering
-	\includegraphics[width=1\textwidth]{images/PromotionsPricing_sequence_diagram.png}
-	\caption{Diagrama de secuencia del flujo de pricing del carrito con promociones.}
-	\label{fig:promotions-pricing-sequence}
-\end{figure}
-
-
-\begin{figure}[H]
-	\centering
-	\includegraphics[width=0.3\textwidth]{images/state_machine.png}
-	\caption{Diagrama de máquina de estados que representa los estados de una orden.}
-	\label{fig:state_machine}
-\end{figure}
-
-
 \subsection{Vista Física}
 La vista física se enfoca en la infraestructura y el despliegue del sistema. Esta
 vista describe cómo se distribuyen los componentes del sistema en el entorno

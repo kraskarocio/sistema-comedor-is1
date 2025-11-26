@@ -25,7 +25,7 @@ public class PasswordResetController {
     private final PasswordResetService passwordResetService;
     private final EmailService emailService;
     private final UserService userService;
-    @Value("${EXTERNAL_URL}")
+    @Value("${EXTERNAL_URL:http://localhost:20700}")
     private String externalUrl;
 
     public PasswordResetController(

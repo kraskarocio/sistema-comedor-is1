@@ -1,8 +1,5 @@
 import React from 'react';
 
-import { BrandCreateScreen } from '@/screens/BrandCreateScreen';
-import { BrandDetailScreen } from '@/screens/BrandDetailScreen';
-import { BrandListScreen } from '@/screens/BrandListScreen';
 import { ComboDetailScreen } from '@/screens/ComboDetailScreen';
 import { ComboListScreen } from '@/screens/ComboListScreen';
 import { LoginScreen } from '@/screens/LoginScreen';
@@ -14,7 +11,9 @@ import { SignupScreen } from '@/screens/SignupScreen';
 import { DecodedToken, TokenContextData } from '@/services/TokenContext';
 
 import { UserRole } from './common/constants';
+import { ForgotPasswordScreen } from './screens/ForgotPasswordScreen';
 import { MyOrdersScreen } from './screens/MyOrdersScreen';
+import { ResetPasswordScreen } from './screens/ResetPasswordScreen';
 import { CategoryAdminScreen } from './screens/admin/CategoryAdminScreen';
 import { CategoryCreateAdminScreen } from './screens/admin/CategoryCreateAdminScreen';
 import { ComboAdminScreen } from './screens/admin/ComboAdminScreen';
@@ -32,8 +31,6 @@ import { CartScreen } from './screens/user/CartScreen';
 import { CashPaymentScreen } from './screens/user/CashPaymentScreen';
 import { PaymentMethodScreen } from './screens/user/PaymentMethodScreen';
 import { TransferPaymentScreen } from './screens/user/TransferPaymentScreen';
-import { ForgotPasswordScreen } from './screens/ForgotPasswordScreen';
-import { ResetPasswordScreen } from './screens/ResetPasswordScreen';
 
 export interface RouteConfig {
   path: string;
@@ -64,9 +61,6 @@ export const ROUTES: Routes = {
   ],
   REFRESHING: [
     { path: '/', component: <MainScreen /> },
-    { path: '/brands', component: <BrandListScreen /> },
-    { path: '/brands/new', component: <BrandCreateScreen /> },
-    { path: '/brands/:id', component: (params: Record<string, string>) => <BrandDetailScreen id={params.id!} /> },
     { path: '*', redirectIfNotAllowed: '/' },
   ],
   LOGGED_IN: {

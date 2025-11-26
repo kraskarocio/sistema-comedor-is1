@@ -15,7 +15,7 @@ export function CategoryEditAdminScreen({
   item: Category;
   onClose: () => void;
   onSuccess?: () => void;
-  onError?: () => void;
+  onError?: (err: any) => void;
 }) {
   const { mutate, error } = useCategoryUpdate();
 
@@ -25,8 +25,9 @@ export function CategoryEditAdminScreen({
         onSuccess?.();
         onClose();
       },
-      onError: () => {
-        onError?.();
+      onError: (err: any) => {
+        onError?.(err);
+        onClose();
       },
     });
   };

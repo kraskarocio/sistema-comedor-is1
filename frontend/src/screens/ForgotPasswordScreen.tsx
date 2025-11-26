@@ -32,7 +32,6 @@ export function ForgotPasswordScreen() {
           // showSnackbar('Check your email to reset your password', 'success');
         },
         onError: (err: any) => {
-          console.log(err);
           showSnackbar(err?.detail || 'Something went wrong. Please try again.', 'error');
         },
       });

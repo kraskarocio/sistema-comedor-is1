@@ -71,11 +71,11 @@ export function CashPaymentScreen() {
         clearCart();
         cleanTotalPrice();
       },
-      onError: () => {
+      onError: (err: any) => {
         setModal({
           open: false,
           type: 'error',
-          message: 'Something went wrong. Please try again.',
+          message: err?.detail || 'Something went wrong. Please try again.',
         });
       },
     });
