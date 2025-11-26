@@ -2,30 +2,26 @@ package ar.uba.fi.ingsoft1.product_example.user;
 
 import ar.uba.fi.ingsoft1.product_example.common.exception.ItemNotFoundException;
 import ar.uba.fi.ingsoft1.product_example.config.security.JwtService;
-import ar.uba.fi.ingsoft1.product_example.config.security.JwtUserDetails;
 import ar.uba.fi.ingsoft1.product_example.fixtures.UserDTOFixture;
 import ar.uba.fi.ingsoft1.product_example.fixtures.UserFixture;
 import ar.uba.fi.ingsoft1.product_example.user.DTO.UserCreateDTO;
 import ar.uba.fi.ingsoft1.product_example.user.DTO.UserUpdateDTO;
 import ar.uba.fi.ingsoft1.product_example.user.exception.DuplicateEmailException;
+import ar.uba.fi.ingsoft1.product_example.user.exception.DuplicateUsernameException;
 import ar.uba.fi.ingsoft1.product_example.user.refresh_token.RefreshToken;
 import ar.uba.fi.ingsoft1.product_example.user.refresh_token.RefreshTokenService;
-
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-
 import org.springframework.data.domain.*;
-
-import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
-import java.lang.reflect.Field;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
 class UserServiceTest {
@@ -65,34 +61,20 @@ class UserServiceTest {
         );
     }
 
-   /*  @Test
+    @Test
     void createUser_ok() {
-        UserCreateDTO dto = UserDTOFixture.userCreateDTO("new", "ROLE_USER");
+        UserCreateDTO dto = UserDTOFixture.userCreateDTO("newUser", "ROLE_USER");
+        User savedUser = UserFixture.userEntity(1L, "newUser");
 
-        when(userRepository.findByEmail("new@example.com")).thenReturn(Optional.empty());
-        when(passwordEncoder.encode("123")).thenReturn("ENC123");
-
-        User saved = dto.asUser(s -> "ENC123");
-        when(userRepository.save(any())).thenReturn(saved);
-
-        when(jwtService.createToken(any(JwtUserDetails.class))).thenReturn("ACCESS");
-        when(refreshTokenService.createFor(any()))
-                .thenReturn(new RefreshToken("REFRESH", saved, Instant.now()));
+        when(userRepository.findByEmail(dto.email())).thenReturn(Optional.empty());
+        when(userRepository.findByUsername(dto.username())).thenReturn(Optional.empty());
+        when(passwordEncoder.encode(anyString())).thenReturn("encodedPassword");
+        when(userRepository.save(any(User.class))).thenReturn(savedUser);
 
         var result = userService.createUser(dto);
 
-        assertTrue(result.isPresent());
-        assertEquals("ACCESS", result.get().accessToken());
-        assertEquals("REFRESH", result.get().refreshToken());
-    } */
-
-    @Test
-    void createUser_forbiddenRoles() {
-        UserCreateDTO dto = UserDTOFixture.userCreateDTO("x", "ROLE_ADMIN");
-
-        assertThrows(AccessDeniedException.class, () ->
-                userService.createUser(dto)
-        );
+        assertNotNull(result);
+        assertEquals(savedUser.getUsername(), result.username());
     }
 
     @Test
@@ -103,6 +85,19 @@ class UserServiceTest {
                 .thenReturn(Optional.of(UserFixture.userEntity(1L, "exists")));
 
         assertThrows(DuplicateEmailException.class, () ->
+                userService.createUser(dto)
+        );
+    }
+
+    @Test
+    void createUser_duplicateUsername() {
+        UserCreateDTO dto = UserDTOFixture.userCreateDTO("exists", "ROLE_USER");
+
+        when(userRepository.findByEmail("exists@example.com")).thenReturn(Optional.empty());
+        when(userRepository.findByUsername("exists"))
+                .thenReturn(Optional.of(UserFixture.userEntity(1L, "exists")));
+
+        assertThrows(DuplicateUsernameException.class, () ->
                 userService.createUser(dto)
         );
     }
@@ -123,29 +118,29 @@ class UserServiceTest {
         assertFalse(userService.userExistsByEmail("b@example.com"));
     }
 
-		@Test
-		void loginUser_ok() {
-				User user = UserFixture.userEntity(1L, "user");
+    @Test
+    void loginUser_ok() {
+        User user = UserFixture.userEntity(1L, "user");
 
-				when(userRepository.findByEmail("user@example.com"))
-								.thenReturn(Optional.of(user));
+        when(userRepository.findByEmail("user@example.com"))
+                .thenReturn(Optional.of(user));
 
-				when(passwordEncoder.matches("123", "ENC")).thenReturn(true);
+        when(passwordEncoder.matches("123", "ENC")).thenReturn(true);
 
-				when(jwtService.createToken(any())).thenReturn("ACCESS");
-				when(refreshTokenService.createFor(any()))
-								.thenReturn(new RefreshToken("REFRESH", user, Instant.now()));
+        when(jwtService.createToken(any())).thenReturn("ACCESS");
+        when(refreshTokenService.createFor(any()))
+                .thenReturn(new RefreshToken("REFRESH", user, Instant.now()));
 
-				UserCredentials creds = new UserCredentials() {
-						@Override public String email() { return "user@example.com"; }
-						@Override public String password() { return "123"; }
-				};
+        UserCredentials creds = new UserCredentials() {
+            @Override public String email() { return "user@example.com"; }
+            @Override public String password() { return "123"; }
+        };
 
-				var result = userService.loginUser(creds);
+        var result = userService.loginUser(creds);
 
-				assertTrue(result.isPresent());
-				assertEquals("ACCESS", result.get().accessToken());
-		}
+        assertTrue(result.isPresent());
+        assertEquals("ACCESS", result.get().accessToken());
+    }
 
     @Test
     void loginUser_wrongPassword() {
@@ -156,12 +151,12 @@ class UserServiceTest {
 
         when(passwordEncoder.matches("wrong", "ENC")).thenReturn(false);
 
-				UserCredentials creds = new UserCredentials() {
-						@Override public String email() { return "user@example.com"; }
-						@Override public String password() { return "wrong"; }
-				};
+        UserCredentials creds = new UserCredentials() {
+            @Override public String email() { return "user@example.com"; }
+            @Override public String password() { return "wrong"; }
+        };
 
-				var result = userService.loginUser(creds);
+        var result = userService.loginUser(creds);
 
         assertTrue(result.isEmpty());
     }
@@ -171,12 +166,12 @@ class UserServiceTest {
         when(userRepository.findByEmail("none@example.com"))
                 .thenReturn(Optional.empty());
 
-				UserCredentials creds = new UserCredentials() {
-						@Override public String email() { return "none@example.com"; }
-						@Override public String password() { return "123"; }
-				};
+        UserCredentials creds = new UserCredentials() {
+            @Override public String email() { return "none@example.com"; }
+            @Override public String password() { return "123"; }
+        };
 
-				var result = userService.loginUser(creds);
+        var result = userService.loginUser(creds);
 
         assertTrue(result.isEmpty());
     }
@@ -220,7 +215,7 @@ class UserServiceTest {
     }
 
     @Test
-    void getEmployeesPaginated_ok() {
+    void getEmployeesPaginated_asc() {
         Pageable pageable = PageRequest.of(0, 10, Sort.by("createdAt").ascending());
         Page<User> page = new PageImpl<>(List.of(UserFixture.employeeEntity(1L, "emp")));
 
@@ -233,11 +228,24 @@ class UserServiceTest {
     }
 
     @Test
-    void deleteUser_ok() throws Exception {
+    void getEmployeesPaginated_desc() {
+        Pageable pageable = PageRequest.of(0, 10, Sort.by("createdAt").descending());
+        Page<User> page = new PageImpl<>(List.of(UserFixture.employeeEntity(1L, "emp")));
+
+        when(userRepository.findByRole("ROLE_EMPLOYEE", pageable))
+                .thenReturn(page);
+
+        var result = userService.getEmployeesPaginated(0, 10, "desc");
+
+        assertEquals(1, result.getTotalElements());
+    }
+
+    @Test
+    void deleteUser_ok() {
         User emp = UserFixture.employeeEntity(1L, "emp");
         when(userRepository.findById(1L)).thenReturn(Optional.of(emp));
 
-        userService.deleteUser(1L);
+        assertDoesNotThrow(() -> userService.deleteUser(1L));
 
         verify(userRepository).delete(emp);
     }
@@ -252,7 +260,7 @@ class UserServiceTest {
     }
 
     @Test
-    void updateEmployee_ok() throws Exception {
+    void updateUser_ok() throws ItemNotFoundException {
         User emp = UserFixture.employeeEntity(3L, "emp");
         when(userRepository.findById(3L)).thenReturn(Optional.of(emp));
 
@@ -276,25 +284,102 @@ class UserServiceTest {
     }
 
     @Test
-    void updateEmployee_notEmployee() {
-        User u = UserFixture.userEntity(4L, "u");
-        when(userRepository.findById(4L)).thenReturn(Optional.of(u));
-
-        assertThrows(AccessDeniedException.class, () ->
-                userService.updateUser(4L, new UserUpdateDTO(
-                        Optional.empty(), Optional.empty(), Optional.empty(),
-                        Optional.empty(), Optional.empty(), Optional.empty(),
-                        Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty()
-                ))
-        );
-    }
-
-    @Test
-    void updateEmployee_notFound() {
+    void updateUser_notFound() {
         when(userRepository.findById(99L)).thenReturn(Optional.empty());
 
         assertThrows(ItemNotFoundException.class, () ->
                 userService.updateUser(99L, UserDTOFixture.updateEmpty())
         );
+    }
+
+    @Test
+    void changePassword_ok() {
+        User user = UserFixture.userEntity(1L, "user");
+        when(passwordEncoder.encode("newPassword")).thenReturn("newEncodedPassword");
+
+        userService.changePassword(user, "newPassword");
+
+        verify(userRepository).save(user);
+        assertEquals("newEncodedPassword", user.getPassword());
+    }
+
+    @Test
+    void findById_ok() {
+        User user = UserFixture.userEntity(1L, "user");
+        when(userRepository.findById(1L)).thenReturn(Optional.of(user));
+
+        var result = userService.findById(1L);
+
+        assertTrue(result.isPresent());
+        assertEquals(user, result.get());
+    }
+
+    @Test
+    void findById_notFound() {
+        when(userRepository.findById(1L)).thenReturn(Optional.empty());
+
+        var result = userService.findById(1L);
+
+        assertTrue(result.isEmpty());
+    }
+
+    @Test
+    void findByUsername_ok() {
+        User user = UserFixture.userEntity(1L, "user");
+        when(userRepository.findByUsername("user")).thenReturn(Optional.of(user));
+
+        var result = userService.findByUsername("user");
+
+        assertTrue(result.isPresent());
+        assertEquals(user, result.get());
+    }
+
+    @Test
+    void findByUsername_notFound() {
+        when(userRepository.findByUsername("user")).thenReturn(Optional.empty());
+
+        var result = userService.findByUsername("user");
+
+        assertTrue(result.isEmpty());
+    }
+
+    @Test
+    void getUserById_ok() {
+        User user = UserFixture.userEntity(1L, "user");
+        when(userRepository.findById(1L)).thenReturn(Optional.of(user));
+
+        var result = userService.getUserById(1L);
+
+        assertTrue(result.isPresent());
+        assertEquals("user", result.get().username());
+    }
+
+    @Test
+    void getUserById_notFound() {
+        when(userRepository.findById(1L)).thenReturn(Optional.empty());
+
+        var result = userService.getUserById(1L);
+
+        assertTrue(result.isEmpty());
+    }
+
+    @Test
+    void getUserByUsername_ok() {
+        User user = UserFixture.userEntity(1L, "user");
+        when(userRepository.findByUsername("user")).thenReturn(Optional.of(user));
+
+        var result = userService.getUserByUsername("user");
+
+        assertTrue(result.isPresent());
+        assertEquals("user", result.get().username());
+    }
+
+    @Test
+    void getUserByUsername_notFound() {
+        when(userRepository.findByUsername("user")).thenReturn(Optional.empty());
+
+        var result = userService.getUserByUsername("user");
+
+        assertTrue(result.isEmpty());
     }
 }

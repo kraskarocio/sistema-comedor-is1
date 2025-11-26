@@ -94,6 +94,11 @@ public class Order {
         this.state.cancel(this);
     }
 
+		public void addItem(OrderItem item) {
+        this.items.add(item);
+        item.setOrder(this);
+    }
+
     @PostLoad
     private void initState() {
         if (this.status == null) {

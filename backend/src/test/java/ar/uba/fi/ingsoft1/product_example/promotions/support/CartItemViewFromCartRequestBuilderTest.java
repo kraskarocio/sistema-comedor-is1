@@ -46,14 +46,14 @@ class CartItemViewFromCartRequestBuilderTest {
 
     @Test
     void fromRequest_emptyItems_returnsEmptyList() {
-        var dto = new CartPricingRequestDTO(null, List.of());
+        var dto = new CartPricingRequestDTO(List.of());
         var result = builder.fromRequest(dto);
         assertTrue(result.isEmpty());
     }
 
     @Test
     void fromRequest_itemsContainsNull_ignoresNulls() {
-				var dto = new CartPricingRequestDTO(null, Arrays.asList(
+				var dto = new CartPricingRequestDTO(Arrays.asList(
 								null,
 								new CartPricingItemDTO(1L, ItemType.PRODUCT, 1)
 				));
@@ -67,7 +67,7 @@ class CartItemViewFromCartRequestBuilderTest {
 
     @Test
     void fromRequest_quantityZeroOrNegative_ignored() {
-        var dto = new CartPricingRequestDTO(null, List.of(
+        var dto = new CartPricingRequestDTO(List.of(
                 new CartPricingItemDTO(1L, ItemType.PRODUCT, 0),
                 new CartPricingItemDTO(2L, ItemType.PRODUCT, -5)
         ));
@@ -79,7 +79,7 @@ class CartItemViewFromCartRequestBuilderTest {
 
     @Test
     void fromRequest_productFound_buildsItem() {
-        var dto = new CartPricingRequestDTO(null, List.of(
+        var dto = new CartPricingRequestDTO(List.of(
                 new CartPricingItemDTO(10L, ItemType.PRODUCT, 2)
         ));
 
@@ -102,7 +102,7 @@ class CartItemViewFromCartRequestBuilderTest {
 
     @Test
     void fromRequest_productNotFound_throws() {
-        var dto = new CartPricingRequestDTO(null, List.of(
+        var dto = new CartPricingRequestDTO(List.of(
                 new CartPricingItemDTO(99L, ItemType.PRODUCT, 1)
         ));
         when(productRepository.findById(99L)).thenReturn(Optional.empty());
@@ -115,7 +115,7 @@ class CartItemViewFromCartRequestBuilderTest {
 
     @Test
     void fromRequest_comboFound_buildsItem() {
-        var dto = new CartPricingRequestDTO(null, List.of(
+        var dto = new CartPricingRequestDTO(List.of(
                 new CartPricingItemDTO(5L, ItemType.COMBO, 1.5)
         ));
 
@@ -136,7 +136,7 @@ class CartItemViewFromCartRequestBuilderTest {
 
     @Test
     void fromRequest_comboNotFound_throws() {
-        var dto = new CartPricingRequestDTO(null, List.of(
+        var dto = new CartPricingRequestDTO(List.of(
                 new CartPricingItemDTO(123L, ItemType.COMBO, 1)
         ));
 
@@ -146,18 +146,14 @@ class CartItemViewFromCartRequestBuilderTest {
                 () -> builder.fromRequest(dto));
     }
 
-    // ---- TYPE INVALID ----
-
     @Test
     void fromRequest_unknownType_throws() {
-        var dto = new CartPricingRequestDTO(null, List.of(
+        var dto = new CartPricingRequestDTO(List.of(
                 new CartPricingItemDTO(1L, null, 1)
         ));
         assertThrows(NullPointerException.class,
                 () -> builder.fromRequest(dto));
     }
-
-    // ---- toCentsFromUnits ----
 
     @Test
     void toCentsFromUnits_null_returnsZero() {

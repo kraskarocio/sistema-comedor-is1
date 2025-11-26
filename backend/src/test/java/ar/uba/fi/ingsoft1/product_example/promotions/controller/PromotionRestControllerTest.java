@@ -187,10 +187,10 @@ class PromotionRestControllerTest {
 				PromotionPricingService.PricingResult result =
 						new PromotionPricingService.PricingResult(1000, 200, 800, applied);
 
-				CartPricingRequestDTO cartRequest = new CartPricingRequestDTO(null, List.of());
+				CartPricingRequestDTO cartRequest = new CartPricingRequestDTO(List.of());
 
 				when(cartRequestBuilder.fromRequest(any())).thenReturn(List.of());
-				when(pricingService.applyPromotionsToItems(any(), any())).thenReturn(result);
+				when(pricingService.applyPromotionsToItems(anyList(), any())).thenReturn(result);
 
 				mockMvc.perform(post("/promotions/price-cart")
 												.contentType(MediaType.APPLICATION_JSON)
@@ -200,87 +200,5 @@ class PromotionRestControllerTest {
 								.andExpect(jsonPath("$.discountCents").value(result.discountCents()))
 								.andExpect(jsonPath("$.totalCents").value(result.totalCents()))
 								.andExpect(jsonPath("$.applied").isArray());
-		}
-
-		@Test
-		void priceCart_customerIdNull_returnsEmptySegments() throws Exception {
-				CartPricingRequestDTO cartRequest = new CartPricingRequestDTO(null, List.of());
-				PromotionPricingService.PricingResult result =
-								new PromotionPricingService.PricingResult(1000, 200, 800, List.of());
-
-				when(cartRequestBuilder.fromRequest(any())).thenReturn(List.of());
-				when(pricingService.applyPromotionsToItems(any(), eq(Set.of()))).thenReturn(result);
-
-				mockMvc.perform(post("/promotions/price-cart")
-												.contentType(MediaType.APPLICATION_JSON)
-												.content(objectMapper.writeValueAsString(cartRequest)))
-								.andExpect(status().isOk())
-								.andExpect(jsonPath("$.subtotalCents").value(result.subtotalCents()))
-								.andExpect(jsonPath("$.discountCents").value(result.discountCents()))
-								.andExpect(jsonPath("$.totalCents").value(result.totalCents()));
-		}
-
-		@Test
-		void priceCart_customerIdWithFiubaEmail_returnsFIUBASegment() throws Exception {
-				User user = new User();
-				user.setEmail("student@fi.uba.ar");
-				when(userService.findById(1L)).thenReturn(Optional.of(user));
-
-				CartPricingRequestDTO cartRequest = new CartPricingRequestDTO(1L, List.of());
-				PromotionPricingService.PricingResult result =
-								new PromotionPricingService.PricingResult(1000, 200, 800, List.of());
-
-				when(cartRequestBuilder.fromRequest(any())).thenReturn(List.of());
-				when(pricingService.applyPromotionsToItems(any(), eq(Set.of("FIUBA")))).thenReturn(result);
-
-				mockMvc.perform(post("/promotions/price-cart")
-												.contentType(MediaType.APPLICATION_JSON)
-												.content(objectMapper.writeValueAsString(cartRequest)))
-								.andExpect(status().isOk())
-								.andExpect(jsonPath("$.subtotalCents").value(result.subtotalCents()))
-								.andExpect(jsonPath("$.discountCents").value(result.discountCents()))
-								.andExpect(jsonPath("$.totalCents").value(result.totalCents()));
-		}
-
-		@Test
-		void priceCart_customerIdWithOtherEmail_returnsEmptySegments() throws Exception {
-				User user = new User();
-				user.setEmail("user@gmail.com");
-				when(userService.findById(2L)).thenReturn(Optional.of(user));
-
-				CartPricingRequestDTO cartRequest = new CartPricingRequestDTO(2L, List.of());
-				PromotionPricingService.PricingResult result =
-								new PromotionPricingService.PricingResult(1000, 200, 800, List.of());
-
-				when(cartRequestBuilder.fromRequest(any())).thenReturn(List.of());
-				when(pricingService.applyPromotionsToItems(any(), eq(Set.of()))).thenReturn(result);
-
-				mockMvc.perform(post("/promotions/price-cart")
-												.contentType(MediaType.APPLICATION_JSON)
-												.content(objectMapper.writeValueAsString(cartRequest)))
-								.andExpect(status().isOk())
-								.andExpect(jsonPath("$.subtotalCents").value(result.subtotalCents()))
-								.andExpect(jsonPath("$.discountCents").value(result.discountCents()))
-								.andExpect(jsonPath("$.totalCents").value(result.totalCents()));
-		}
-
-		@Test
-		void priceCart_customerIdNonExisting_returnsEmptySegments() throws Exception {
-				when(userService.findById(999L)).thenReturn(Optional.empty());
-
-				CartPricingRequestDTO cartRequest = new CartPricingRequestDTO(999L, List.of());
-				PromotionPricingService.PricingResult result =
-								new PromotionPricingService.PricingResult(1000, 200, 800, List.of());
-
-				when(cartRequestBuilder.fromRequest(any())).thenReturn(List.of());
-				when(pricingService.applyPromotionsToItems(any(), eq(Set.of()))).thenReturn(result);
-
-				mockMvc.perform(post("/promotions/price-cart")
-												.contentType(MediaType.APPLICATION_JSON)
-												.content(objectMapper.writeValueAsString(cartRequest)))
-								.andExpect(status().isOk())
-								.andExpect(jsonPath("$.subtotalCents").value(result.subtotalCents()))
-								.andExpect(jsonPath("$.discountCents").value(result.discountCents()))
-								.andExpect(jsonPath("$.totalCents").value(result.totalCents()));
 		}
 }

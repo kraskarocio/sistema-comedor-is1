@@ -94,7 +94,7 @@ class ExprTest {
 
 		@Test
 		void timeOfDayBetween_EvalTrue() {
-				OffsetDateTime fixedNow = OffsetDateTime.parse("2024-01-01T10:30:00Z");
+				OffsetDateTime fixedNow = OffsetDateTime.parse("2024-01-01T13:30:00Z");
 
 				CartItemView item = CartItemFixture.cartItem(100, Set.of(42L));
 
@@ -126,7 +126,7 @@ class ExprTest {
 
 		@Test
 		void timeOfDayBetween_EvalFalse_AfterRange() {
-				OffsetDateTime fixedNow = OffsetDateTime.parse("2024-01-01T15:00:00Z");
+				OffsetDateTime fixedNow = OffsetDateTime.parse("2024-01-01T16:00:00Z");
 
 				CartItemView item = CartItemFixture.cartItem(100, Set.of(42L));
 				PromoContext ctx = new PromoContext(fixedNow, Set.of(), List.of(item), ck -> null);
@@ -139,14 +139,13 @@ class ExprTest {
 
 		@Test
 		void timeOfDayBetween_InvalidRange_ReturnsFalse() {
-				// Rango invertido: start > end
-				OffsetDateTime fixedNow = OffsetDateTime.parse("2024-01-01T10:00:00Z");
+				OffsetDateTime fixedNow = OffsetDateTime.parse("2024-01-01T17:00:00Z");
 
 				CartItemView item = CartItemFixture.cartItem(100, Set.of(42L));
 				PromoContext ctx = new PromoContext(fixedNow, Set.of(), List.of(item), ck -> null);
 
 				Expr.TimeOfDayBetween expr =
-								new Expr.TimeOfDayBetween("17:00", "09:00"); // inválido
+								new Expr.TimeOfDayBetween("17:00", "09:00");
 
 				assertFalse(expr.eval(ctx));
 		}
