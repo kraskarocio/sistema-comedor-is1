@@ -57,7 +57,7 @@ export const ResetPasswordSchema = z.object({
 
 export const UserPagedResultSchema = z
   .object({
-    content: UserSchema.array(),
+    content: UserCreateResponseSchema.array(),
     totalElements: z.number(),
     totalPages: z.number(),
     number: z.number(),

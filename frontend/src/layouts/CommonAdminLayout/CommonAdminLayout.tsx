@@ -41,7 +41,7 @@ export const ScreenAdminLayout = ({ children }: React.PropsWithChildren) => {
         }}
       >
         <Box display="flex" justifyContent="space-between" width="100%" mb={3}>
-          <ButtonBack to="/" />
+          <ButtonBack to="/" label={'Back to home'} />
         </Box>
         {children}
       </Container>

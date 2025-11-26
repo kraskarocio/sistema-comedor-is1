@@ -11,13 +11,13 @@ import { useState } from 'react';
 
 import { Order, SIZE_CELL } from '@/common/constants';
 import { useFeedbackSnackbar } from '@/hooks/useFeedbackSnackbar';
+import { UserCreateResponse } from '@/models/User';
 import { EmployeeEditAdminScreen } from '@/screens/admin/EmployeeEditAdminScreen';
 import { usePaginatedEmployees, useUserDelete } from '@/services/UserServices';
 
 import { FeedbackSnackbar } from '../FeedbackSnackbar/FeedbackSnackbar';
 import { ActionsTable } from '../ProductsTable/ActionsTable';
 import { HeadCell, SortableKeys, headCells } from './constants';
-import { User } from '@/models/User';
 
 export function TableEmployee() {
   const FIRST_PAGE = 0;
@@ -85,7 +85,7 @@ export function TableEmployee() {
                       align={headCell.numeric ? 'right' : 'left'}
                       padding="normal"
                       sortDirection={orderBy === headCell.id ? orderMode : false}
-                      sx={{ fontWeight: 'bold' }} /* color: '#aee7dfff' */
+                      sx={{ fontWeight: 'bold' }}
                     >
                       {headCell.isSortable ? (
                         <TableSortLabel
@@ -115,7 +115,7 @@ export function TableEmployee() {
                   <TableCell colSpan={6}>Error loading employees</TableCell>
                 </TableRow>
               ) : employees.length > 0 ? (
-                employees.map((employee: User) => (
+                employees.map((employee: UserCreateResponse) => (
                   <TableRow key={employee.id}>
                     <TableCell>{employee.name}</TableCell>
                     <TableCell>{employee.surname}</TableCell>

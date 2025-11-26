@@ -21,7 +21,7 @@ export function ItemsModal({ title, items }: Props) {
             {items.map((item, index) => (
               <Box key={item.id}>
                 <Typography variant="body1" sx={{ mb: 1, fontWeight: 500 }}>
-                  {item.ingredientName} × {item.quantity}
+                  {item.ingredientName || item.productName} × {item.quantity}
                 </Typography>
                 {index < items.length - 1 && <Divider sx={{ my: 1 }} />}
               </Box>
