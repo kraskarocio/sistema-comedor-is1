@@ -130,4 +130,7 @@ public class ProductService {
                     return new ProductDTO(product);
                 });
     }
+    public boolean isEmpty() {
+        return productRepository.findAll().isEmpty();
+    }
 }

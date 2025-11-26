@@ -132,6 +132,7 @@ public class ComboService {
                     return new ComboDTO(existing);
                 });
     }
-
-
+    public boolean isEmpty() {
+        return comboRepository.findAll().isEmpty();
+    }
 }

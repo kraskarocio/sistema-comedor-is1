@@ -17,4 +17,5 @@ public interface CategoryRepository extends JpaRepository<Category, Long>, JpaSp
     Page<Category> findByNameContainingIgnoreCase(String namePart, Pageable pageable);
     boolean existsByName(String name);
     Optional<Category> findByName(String name);
+    List<Category> findAll();
 }

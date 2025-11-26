@@ -163,4 +163,7 @@ public class PromotionCrudService {
             return; // field omitted -> leave as-is
         setter.accept(v.orElse(null)); // field present -> set (possibly null)
     }
+    public boolean isEmpty() {
+        return repo.findAll().isEmpty();
+    }
 }
