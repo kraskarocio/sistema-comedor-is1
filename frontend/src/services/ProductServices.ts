@@ -66,17 +66,16 @@ export function usePaginatedProducts(
         endpoint: `${PRODUCT_ENDPOINT}/pageable`,
         queryParams: { page, size, sortBy, sortDir, name },
       });
-
       return handleResponse(response, (json: unknown) => ProductPagedResultSchema.parse(json));
     },
   });
 }
 
 /**
- * Hook to search ingredients by name.
+ * Hook to search products by name.
  *
- * @param name Name of the ingredient to search for.
- * @returns React Query result with the list of matching ingredients.
+ * @param name Name of the product to search for.
+ * @returns React Query result with the list of matching products.
  */
 export function useProductSearchByName(name: string): UseQueryResult<Product[]> {
   const handleResponse = useHandleResponse();
