@@ -1,5 +1,6 @@
 import CloseIcon from '@mui/icons-material/Close';
 import {
+    Button,
   Card,
   CardActions,
   CardContent,
@@ -60,7 +61,7 @@ export function OrderCard({ order, refetchOrders }: Props) {
           justifyContent: 'space-between',
         }}
       >
-        {order.status === OrderStatus.PENDING && (
+        {order.status === OrderStatus.CREATED && (
           <IconButton
             aria-label="cancel order"
             onClick={() => setOpenModalCancel(true)}
@@ -122,7 +123,7 @@ export function OrderCard({ order, refetchOrders }: Props) {
           }}
         >
           <Chip label={ORDER_STATUS_LABELS[order.status]} color={ORDER_STATUS_COLORS[order.status]} />
-          {/*order.status === OrderStatus.PENDING && (
+          {order.status === OrderStatus.PENDING && (
             <Button
               variant="contained"
               color="error"
@@ -131,7 +132,7 @@ export function OrderCard({ order, refetchOrders }: Props) {
             >
               {cancelMyOrder.isPending ? "Cancelling..." : "Cancel Order"}
             </Button>
-          )*/}
+          )}
         </CardActions>
       </Card>
 
