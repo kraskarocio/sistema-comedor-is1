@@ -7,6 +7,7 @@ import ar.uba.fi.ingsoft1.product_example.user.DTO.UserUpdateDTO;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -14,8 +15,6 @@ import org.springframework.data.domain.Page;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.lang.NonNull;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -30,21 +29,18 @@ class UserRestController {
     }
 
     @PostMapping(produces = "application/json")
-    @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "Create a new user")
-    @ResponseStatus(HttpStatus.CREATED)
-    @ApiResponse(responseCode = "201", description = "User successfully created", content = @Content)
+    @ApiResponse(responseCode = "201", description = "User successfully created",
+            content = @Content(schema = @Schema(implementation = UserDTO.class)))
     @ApiResponse(responseCode = "409", description = "User already exists", content = @Content)
-    ResponseEntity<TokenDTO> signUp(
-            @Valid @NonNull @RequestBody UserCreateDTO data
-    ) {
-        return userService.createUser(data)
-                .map(tk -> ResponseEntity.status(HttpStatus.CREATED).body(tk))
-                .orElse(ResponseEntity.status(HttpStatus.CONFLICT).build());
+    public ResponseEntity<UserDTO> createUser(@Valid @RequestBody UserCreateDTO data) {
+        var userDTO = userService.createUser(data);
+        return ResponseEntity.status(HttpStatus.CREATED).body(userDTO);
     }
 
     @GetMapping("/employees/pageable")
-    @Operation(summary = "Get all employees")
+    @Operation(summary = "Get employees by page",
+            description = "Retrieves a paginated list of users with the 'EMPLOYEE' role.")
     public Page<UserDTO> getEmployeesPaginated(
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size,

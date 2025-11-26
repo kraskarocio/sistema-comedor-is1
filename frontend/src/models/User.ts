@@ -30,6 +30,8 @@ export const UserCreateSchema = UserSchema.omit({
 
 export const UserUpdateSchema = UserSchema.omit({ password: true });
 
+export const UserCreateResponseSchema = UserSchema.omit({ password: true });
+
 export const UserDeleteSchema = z.object({
   id: z.number().int().positive(),
 });
@@ -59,6 +61,7 @@ export const UserPagedResultSchema = z
 
 export type User = z.infer<typeof UserSchema>;
 export type UserCreate = z.infer<typeof UserCreateSchema>;
+export type UserCreateResponse = z.infer<typeof UserCreateResponseSchema>;
 export type UserUpdate = z.infer<typeof UserUpdateSchema>;
 export type UserDelete = z.infer<typeof UserDeleteSchema>;
 export type UserPagedResult = z.infer<typeof UserPagedResultSchema>;

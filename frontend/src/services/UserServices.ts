@@ -3,7 +3,7 @@ import { useMutation, UseMutationResult, useQuery, UseQueryResult } from '@tanst
 import { BASE_API_URL } from '@/config/app-query-client';
 import { AuthResponseSchema, LoginRequest } from '@/models/Login';
 import { useAccessTokenGetter, useHandleResponse, useToken } from '@/services/TokenContext';
-import { User, UserCreate, UserDelete, UserPagedResult, UserPagedResultSchema, UserSchema, UserUpdate } from '@/models/User';
+import { User, UserCreate, UserCreateResponse, UserCreateResponseSchema, UserDelete, UserPagedResult, UserPagedResultSchema, UserSchema, UserUpdate } from '@/models/User';
 import { handleError } from '@/common/utils';
 
 const ITEMS_PER_PAGE = 10;
@@ -48,6 +48,25 @@ export function useSignup() {
     mutationFn: async (req: UserCreate) => {
       const tokens = await auth('POST', '/users', req);
       setToken({ state: 'LOGGED_IN', tokens });
+    },
+  });
+}
+
+export function useUserCreate(): UseMutationResult<UserCreateResponse, Error, UserCreate> {
+  const handleResponse = useHandleResponse();
+
+  return useMutation<UserCreateResponse, Error, UserCreate>({
+    mutationFn: async (data: UserCreate) => {
+      const response = await fetch(`${BASE_API_URL}/users`, {
+        method: 'POST',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(data),
+      });
+
+      return handleResponse(response, (json) => UserCreateResponseSchema.parse(json));
     },
   });
 }

@@ -2,9 +2,9 @@ import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline';
 import { Avatar, Box, Paper, Typography } from '@mui/material';
 import { useRef } from 'react';
 
-import { FormRef } from '@/common/constants';
+import { FormRef, UserRole } from '@/common/constants';
 import { FeedbackSnackbar } from '@/components/FeedbackSnackbar/FeedbackSnackbar';
-import FormEmployee from '@/components/FormEmployee/FormEmployee';
+import FormUser from '@/components/FormUser/FormUser';
 import { theme } from '@/config/theme';
 import { useFeedbackSnackbar } from '@/hooks/useFeedbackSnackbar';
 import { ScreenAdminLayout } from '@/layouts/CommonAdminLayout/CommonAdminLayout';
@@ -63,7 +63,13 @@ export function EmployeeCreateAdminScreen() {
             Fill out the form below to register a new employee
           </Typography>
           <Box mt={2}>
-            <FormEmployee ref={formRef} mode="create" onSubmit={handleSubmit} submitError={error} />
+            <FormUser
+              ref={formRef}
+              mode="create"
+              onSubmit={handleSubmit}
+              submitError={error}
+              role={UserRole.EMPLOYEE}
+            />
           </Box>
         </Paper>
       </ScreenAdminLayout>

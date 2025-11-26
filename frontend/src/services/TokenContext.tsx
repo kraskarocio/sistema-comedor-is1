@@ -85,6 +85,7 @@ export function useHandleResponse() {
 
   return async function handleResponse<T>(response: Response, parse: (json: unknown) => T): Promise<T> {
     const { status, ok } = response;
+    console.log('Response response:', response);
 
     if (status === 401) {
       mutate();
@@ -109,6 +110,9 @@ export function useHandleResponse() {
     }
 
     const data = status === 204 ? undefined : await response.json();
+    console.log('Response data:', data);
+    console.log(' parse(data)',  parse(data));
+
     return parse(data);
   };
 }

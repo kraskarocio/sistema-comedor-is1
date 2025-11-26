@@ -3,12 +3,13 @@ import { Box, MenuItem, TextField } from '@mui/material';
 import { GenderOption, genderOptions, UserRole } from '@/common/constants';
 import { useAppForm } from '@/config/use-app-form';
 import { UserCreateSchema } from '@/models/User';
-import { useSignup } from '@/services/UserServices';
+import { useUserCreate } from '@/services/UserServices';
 
 import { commonFieldSx } from '../form-components/InputFields/inputFields.styles';
 
+/* TODO: para deletear */
 export const SignupForm = () => {
-  const { mutate, error } = useSignup();
+  const { mutate, error } = useUserCreate();
 
   const formData = useAppForm({
     defaultValues: {

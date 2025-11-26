@@ -1,27 +1,31 @@
 import { Box, MenuItem, TextField } from '@mui/material';
 import { forwardRef, useImperativeHandle } from 'react';
 
-import { FormRef, GenderOption, genderOptions, UserRole } from '@/common/constants';
+import { FormRef, GenderOption, UserRole, genderOptions } from '@/common/constants';
 import { useAppForm } from '@/config/use-app-form';
 import { UserCreate, UserCreateSchema, UserUpdate, UserUpdateSchema } from '@/models/User';
 
 import { commonFieldSx } from '../form-components/InputFields/inputFields.styles';
 
-type EmployeeFormProps =
+type UserFormProps =
   | {
       mode: 'create';
       onSubmit: (value: UserCreate) => void;
       submitError: Error | null;
       initialData?: Partial<UserCreate>;
+      role: UserRole;
+      isLoading?: boolean;
     }
   | {
       mode: 'edit';
       onSubmit: (value: UserUpdate) => void;
       submitError: Error | null;
       initialData: UserUpdate;
+      role: UserRole;
+      isLoading?: boolean;
     };
 
-const FormEmployee = forwardRef<FormRef, EmployeeFormProps>(({ mode, onSubmit, submitError, initialData }, ref) => {
+const FormUser = forwardRef<FormRef, UserFormProps>(({ mode, onSubmit, initialData, isLoading }, ref) => {
   const formData = useAppForm({
     defaultValues: {
       name: initialData?.name ?? '',
@@ -56,7 +60,7 @@ const FormEmployee = forwardRef<FormRef, EmployeeFormProps>(({ mode, onSubmit, s
   return (
     <Box>
       <formData.AppForm>
-        <formData.FormContainer extraError={submitError}>
+        <formData.FormContainer isLoading={isLoading}>
           <Box display="flex" flexDirection="column" alignItems="center" gap={1}>
             <formData.AppField
               name="imageUrl"
@@ -122,4 +126,4 @@ const FormEmployee = forwardRef<FormRef, EmployeeFormProps>(({ mode, onSubmit, s
   );
 });
 
-export default FormEmployee;
+export default FormUser;

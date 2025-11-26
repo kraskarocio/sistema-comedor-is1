@@ -7,6 +7,7 @@ import ar.uba.fi.ingsoft1.product_example.user.DTO.UserCreateDTO;
 import ar.uba.fi.ingsoft1.product_example.user.DTO.UserDTO;
 import ar.uba.fi.ingsoft1.product_example.user.DTO.UserUpdateDTO;
 import ar.uba.fi.ingsoft1.product_example.user.exception.DuplicateEmailException;
+import ar.uba.fi.ingsoft1.product_example.user.exception.DuplicateUsernameException;
 import ar.uba.fi.ingsoft1.product_example.user.refresh_token.RefreshToken;
 import ar.uba.fi.ingsoft1.product_example.user.refresh_token.RefreshTokenService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -56,11 +57,11 @@ public class UserService implements UserDetailsService {
                 });
     }
 
-    Optional<TokenDTO> createUser(UserCreateDTO data) {
+    public UserDTO createUser(UserCreateDTO data) {
         checkUniqueEmail(data);
+        checkUniqueUsername(data);
         var user = data.asUser(passwordEncoder::encode);
-        userRepository.save(user);
-        return Optional.of(generateTokens(user));
+        return new UserDTO(userRepository.save(user));
     }
 
     boolean userExistsByEmail(String email) {
@@ -113,13 +114,6 @@ public class UserService implements UserDetailsService {
         return userRepository.findByRole("ROLE_EMPLOYEE", pageable).map(UserDTO::new);
     }
 
-    public UserDTO createEmployee(UserCreateDTO data) {
-        checkUniqueEmail(data);
-        var employee = data.asUser(passwordEncoder::encode);
-        userRepository.save(employee);
-        return new UserDTO(employee);
-    }
-
     public void deleteUser(Long id) throws ItemNotFoundException {
         User user = userRepository.findById(id)
                 .orElseThrow(() -> new ItemNotFoundException("User not found with id ", id));
@@ -138,6 +132,12 @@ public class UserService implements UserDetailsService {
     private void checkUniqueEmail(UserCreateDTO data) {
         if (userRepository.findByEmail(data.email()).isPresent()) {
             throw new DuplicateEmailException(data.email());
+        }
+    }
+
+    private void checkUniqueUsername(UserCreateDTO data) {
+        if (userRepository.findByUsername(data.username()).isPresent()) {
+            throw new DuplicateUsernameException(data.username());
         }
     }
 

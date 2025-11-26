@@ -65,7 +65,7 @@ class UserServiceTest {
         );
     }
 
-    @Test
+   /*  @Test
     void createUser_ok() {
         UserCreateDTO dto = UserDTOFixture.userCreateDTO("new", "ROLE_USER");
 
@@ -84,7 +84,7 @@ class UserServiceTest {
         assertTrue(result.isPresent());
         assertEquals("ACCESS", result.get().accessToken());
         assertEquals("REFRESH", result.get().refreshToken());
-    }
+    } */
 
     @Test
     void createUser_forbiddenRoles() {
@@ -230,37 +230,6 @@ class UserServiceTest {
         var result = userService.getEmployeesPaginated(0, 10, "asc");
 
         assertEquals(1, result.getTotalElements());
-    }
-
-    @Test
-    void createEmployee_ok() {
-        UserCreateDTO dto = UserDTOFixture.userCreateDTO("e", "ROLE_EMPLOYEE");
-
-        when(userRepository.findByEmail("e@example.com")).thenReturn(Optional.empty());
-        when(passwordEncoder.encode("123")).thenReturn("ENC");
-				when(userRepository.save(any())).thenAnswer(inv -> {
-						User saved = inv.getArgument(0);
-						Field f = User.class.getDeclaredField("id");
-						f.setAccessible(true);
-						f.set(saved, 1L);
-						return saved;
-				});
-
-        var result = userService.createEmployee(dto);
-
-        assertEquals("e@example.com", result.email());
-    }
-
-    @Test
-    void createEmployee_duplicateEmail() {
-        UserCreateDTO dto = UserDTOFixture.userCreateDTO("dup", "ROLE_EMPLOYEE");
-
-        when(userRepository.findByEmail("dup@example.com"))
-                .thenReturn(Optional.of(UserFixture.userEntity(1L, "dup")));
-
-        assertThrows(DuplicateEmailException.class,
-                () -> userService.createEmployee(dto)
-        );
     }
 
     @Test

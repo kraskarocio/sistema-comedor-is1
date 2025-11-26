@@ -1,5 +1,6 @@
+import { UserRole } from '@/common/constants';
 import { BoxForModal } from '@/common/styles';
-import FormEmployee from '@/components/FormEmployee/FormEmployee';
+import FormUser from '@/components/FormUser/FormUser';
 import { User, UserUpdate } from '@/models/User';
 import { useUserUpdate } from '@/services/UserServices';
 
@@ -30,7 +31,7 @@ export function EmployeeEditAdminScreen({
 
   return (
     <BoxForModal>
-      <FormEmployee mode="edit" initialData={item} submitError={error} onSubmit={handleSubmit} />
+      <FormUser mode="edit" initialData={item} submitError={error} onSubmit={handleSubmit} role={UserRole.EMPLOYEE} />
     </BoxForModal>
   );
 }
