@@ -272,7 +272,7 @@ class UserServiceTest {
 
     @Test
     void getEmployeesPaginated_asc() {
-        Pageable pageable = PageRequest.of(0, 10, Sort.by("createdAt").ascending());
+        Pageable pageable = PageRequest.of(0, 10, Sort.by("username").ascending());
         Page<User> page = new PageImpl<>(List.of(UserFixture.employeeEntity(1L, "emp")));
 
         when(userRepository.findByRole("ROLE_EMPLOYEE", pageable))
@@ -285,7 +285,7 @@ class UserServiceTest {
 
     @Test
     void getEmployeesPaginated_desc() {
-        Pageable pageable = PageRequest.of(0, 10, Sort.by("createdAt").descending());
+        Pageable pageable = PageRequest.of(0, 10, Sort.by("username").descending());
         Page<User> page = new PageImpl<>(List.of(UserFixture.employeeEntity(1L, "emp")));
 
         when(userRepository.findByRole("ROLE_EMPLOYEE", pageable))

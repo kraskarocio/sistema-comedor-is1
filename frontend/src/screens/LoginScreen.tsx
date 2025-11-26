@@ -4,8 +4,41 @@ import { Avatar, Box, Container, Link, Paper, Typography } from '@mui/material';
 import { CommonLayout } from '@/components/CommonLayout/CommonLayout';
 import { LoginForm } from '@/components/LoginForm/LoginForm';
 import { theme } from '@/config/theme';
+import { useEffect } from 'react';
+import useApi from '@/hooks/useApi';
 
 export const LoginScreen = () => {
+  console.log('LoginScreen render');
+  const { callApi } = useApi();
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const token = params.get('token');
+    if (!token) return;
+
+    (async () => {
+      try {
+        const res = await callApi({
+          method: 'POST',
+          endpoint: '/activation',
+          body: { token }
+        });
+
+        if (res.ok) {
+          params.delete('token');
+          const newSearch = params.toString();
+          const newUrl = window.location.pathname + (newSearch ? `?${newSearch}` : '');
+          window.history.replaceState({}, '', newUrl);
+        } else {
+          const text = await res.text();
+          console.error('Activation failed:', text);
+        }
+      } catch (err) {
+        console.error('Activation request error:', err);
+      }
+    })();
+  }, [callApi]);
+
   return (
     <CommonLayout>
       <Container component="main" maxWidth="xs">

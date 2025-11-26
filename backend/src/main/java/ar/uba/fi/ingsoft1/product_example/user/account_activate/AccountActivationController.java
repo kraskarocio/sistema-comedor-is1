@@ -13,7 +13,7 @@ public class AccountActivationController {
         this.service = service;
     }
 
-    @GetMapping
+    @PostMapping
     public ResponseEntity<?> activate(@RequestBody ActivateAccountRequestDTO request) {
         return service.validate(request.token())
                 .map(t -> {
