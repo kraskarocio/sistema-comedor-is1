@@ -22,7 +22,7 @@ const useApi = () => {
     queryParams,
     needAuth = false,
   }: ApiOptions): Promise<Response> => {
-    const token = await getAccessToken();
+    const token = needAuth ? await getAccessToken() : undefined;
 
     const url = new URL(BASE_API_URL + endpoint);
     if (queryParams) {
@@ -35,7 +35,7 @@ const useApi = () => {
       method,
       headers: {
         Accept: 'application/json',
-        ...(needAuth ? { Authorization: `Bearer ${token}` } : {}),
+        ...(needAuth && token ? { Authorization: `Bearer ${token}` } : {}),
         ...(body ? { 'Content-Type': 'application/json' } : {}),
       },
       ...(body ? { body: JSON.stringify(body) } : {}),
