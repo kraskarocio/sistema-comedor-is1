@@ -13,6 +13,9 @@ import org.springframework.http.MediaType;
 import org.springframework.http.converter.json.MappingJackson2HttpMessageConverter;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import static org.hamcrest.Matchers.containsString;
+import ar.uba.fi.ingsoft1.product_example.promotions.support.CartItemViewFromCartRequestBuilder;
+import ar.uba.fi.ingsoft1.product_example.fixtures.*;
 
 import java.time.OffsetDateTime;
 import java.util.List;
@@ -37,6 +40,12 @@ class PromotionRestControllerTest {
     private ObjectMapper objectMapper;
 
     private PromotionView sampleView;
+
+		@Mock
+		private PromotionPricingService pricingService;
+
+		@Mock
+		private CartItemViewFromCartRequestBuilder cartRequestBuilder;
 
     @BeforeEach
     void setup() {
@@ -109,6 +118,8 @@ class PromotionRestControllerTest {
 
 		@Test
 		void createPromotion_ReturnsCreated() throws Exception {
+			var expr = ExprFixture.alwaysTrue();
+			Action action = new Action.FixedOff(100, null, null);
 				PromotionUpsertDTO createDto = new PromotionUpsertDTO(
 								"PromoNew",
 								15,
@@ -117,8 +128,8 @@ class PromotionRestControllerTest {
 								OffsetDateTime.now(),
 								OffsetDateTime.now().plusDays(2),
 								"https://example.com/new.png",
-								null,
-								null
+								expr,
+								action
 				);
 
 				when(service.create(any())).thenReturn(sampleView);
@@ -127,14 +138,17 @@ class PromotionRestControllerTest {
 												.contentType(MediaType.APPLICATION_JSON)
 												.content(objectMapper.writeValueAsString(createDto)))
 								.andExpect(status().isCreated())
-								.andExpect(header().string("Location", containsString("/promotions/" + sampleView.id())))
+								.andExpect(header().string("Location", org.hamcrest.Matchers.containsString("/promotions/" + sampleView.id())))
 								.andExpect(jsonPath("$.id").value(sampleView.id()))
 								.andExpect(jsonPath("$.name").value(sampleView.name()));
 		}
 
+
 		@Test
 		void replacePromotion_ReturnsReplaced() throws Exception {
-				PromotionUpsertDTO replaceDto = new PromotionUpsertDTO(
+			var expr = ExprFixture.alwaysTrue();
+			Action action = new Action.FixedOff(100, null, null);
+			PromotionUpsertDTO replaceDto = new PromotionUpsertDTO(
 								"PromoReplace",
 								20,
 								false,
@@ -142,8 +156,8 @@ class PromotionRestControllerTest {
 								OffsetDateTime.now(),
 								OffsetDateTime.now().plusDays(3),
 								"https://example.com/replace.png",
-								null,
-								null
+								expr,
+								action
 				);
 
 				when(service.replace(eq(1L), any())).thenReturn(sampleView);
@@ -159,12 +173,12 @@ class PromotionRestControllerTest {
 		@Test
 		void priceCart_ReturnsPricingResult() throws Exception {
 				// Creamos un resultado de pricing simulado
-				PromotionPricingService.PricingResult result = new PromotionPricingService.PricingResult(
-								100,
-								List.of()
-				);
+				List<PromotionPricingService.AppliedDetail> applied = List.of();
+				PromotionPricingService.PricingResult result =
+						new PromotionPricingService.PricingResult(1000, 200, 800, applied);
 
-				CartPricingRequestDTO cartRequest = new CartPricingRequestDTO();
+				// Creamos request con lista vacía (necesario para el constructor del record)
+				CartPricingRequestDTO cartRequest = new CartPricingRequestDTO(List.of());
 
 				when(cartRequestBuilder.fromRequest(any())).thenReturn(List.of());
 				when(pricingService.applyPromotionsToItems(any())).thenReturn(result);
@@ -173,6 +187,9 @@ class PromotionRestControllerTest {
 												.contentType(MediaType.APPLICATION_JSON)
 												.content(objectMapper.writeValueAsString(cartRequest)))
 								.andExpect(status().isOk())
-								.andExpect(jsonPath("$.totalPrice").value(result.totalPrice()));
+								.andExpect(jsonPath("$.subtotalCents").value(result.subtotalCents()))
+								.andExpect(jsonPath("$.discountCents").value(result.discountCents()))
+								.andExpect(jsonPath("$.totalCents").value(result.totalCents()))
+								.andExpect(jsonPath("$.applied").isArray());
 		}
 }
