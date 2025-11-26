@@ -11,7 +11,9 @@ import { SignupScreen } from '@/screens/SignupScreen';
 import { DecodedToken, TokenContextData } from '@/services/TokenContext';
 
 import { UserRole } from './common/constants';
+import { ForgotPasswordScreen } from './screens/ForgotPasswordScreen';
 import { MyOrdersScreen } from './screens/MyOrdersScreen';
+import { ResetPasswordScreen } from './screens/ResetPasswordScreen';
 import { CategoryAdminScreen } from './screens/admin/CategoryAdminScreen';
 import { CategoryCreateAdminScreen } from './screens/admin/CategoryCreateAdminScreen';
 import { ComboAdminScreen } from './screens/admin/ComboAdminScreen';
@@ -29,8 +31,6 @@ import { CartScreen } from './screens/user/CartScreen';
 import { CashPaymentScreen } from './screens/user/CashPaymentScreen';
 import { PaymentMethodScreen } from './screens/user/PaymentMethodScreen';
 import { TransferPaymentScreen } from './screens/user/TransferPaymentScreen';
-import { ForgotPasswordScreen } from './screens/ForgotPasswordScreen';
-import { ResetPasswordScreen } from './screens/ResetPasswordScreen';
 
 export interface RouteConfig {
   path: string;
@@ -60,7 +60,8 @@ export const ROUTES: Routes = {
     { path: '*', redirectIfNotAllowed: '/login' },
   ],
   REFRESHING: [
-    { path: '*', component: <MainScreen /> },
+    { path: '/', component: <MainScreen /> },
+    { path: '*', redirectIfNotAllowed: '/' },
   ],
   LOGGED_IN: {
     ROLE_ADMIN: [

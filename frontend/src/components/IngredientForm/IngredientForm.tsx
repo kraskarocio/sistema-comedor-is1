@@ -45,7 +45,6 @@ const IngredientForm = forwardRef<FormRef, IngredientFormProps>(({ mode, onSubmi
 
   return (
     <Box>
-      {/* TODO: probar agregar component="form"  onSubmit={formData.handleSubmit} en Box*/}
       <formData.AppForm>
         <formData.FormContainer extraError={submitError}>
           <formData.AppField name="name">

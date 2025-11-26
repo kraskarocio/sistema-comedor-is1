@@ -38,7 +38,7 @@ const FormUser = forwardRef<FormRef, UserFormProps>(
         ...(mode === 'create' && {
           password: '',
         }),
-        age: initialData?.age ?? 0,
+        age: mode === 'edit' ? initialData.age : '',
         imageUrl: initialData?.imageUrl ?? '',
         gender: initialData?.gender ?? '',
         address: initialData?.address ?? '',
