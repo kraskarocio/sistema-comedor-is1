@@ -44,8 +44,7 @@ public class PasswordResetService {
     }
 
     public void markUsed(PasswordResetToken token) {
-        token.markUsed();
-        repository.save(token);
+        repository.delete(token);
     }
 
     private String randomString() {
