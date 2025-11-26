@@ -19,7 +19,7 @@ public class PasswordResetService {
     private final Long expiration;
     private final Integer byteSize;
     private final PasswordResetTokenRepository repository;
-
+    
     public PasswordResetService(
             @Value("${password.reset.expiration}") Long expiration,
             @Value("${password.reset.bytes}") Integer byteSize,
@@ -35,6 +35,7 @@ public class PasswordResetService {
         PasswordResetToken token =
                 new PasswordResetToken(value, user, expiresAt(Instant.now()));
         repository.save(token);
+        
         return token;
     }
 
@@ -44,8 +45,7 @@ public class PasswordResetService {
     }
 
     public void markUsed(PasswordResetToken token) {
-        token.markUsed();
-        repository.save(token);
+        repository.delete(token);
     }
 
     private String randomString() {

@@ -18,7 +18,7 @@ export interface OrderItemRequestDTO {
 
 export interface OrderCreateRequestDTO {
   paymentMethod: PaymentMethod;
-  urlRecepit: string;
+  urlReceipt: string;
   items: OrderItemRequestDTO[];
   totalPrice: number;
 }

@@ -48,7 +48,7 @@ export function TransferPaymentScreen() {
 
     const orderData: OrderCreateRequestDTO = {
       paymentMethod: 'TRANSFER',
-      urlRecepit: image,
+      urlReceipt: image,
       items: orderItems,
       totalPrice: cartItems.reduce((acc, item) => acc + item.price * item.quantity, 0),
     };

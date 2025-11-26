@@ -41,20 +41,29 @@ import io.swagger.v3.oas.annotations.media.Schema;
         OnUpdate.class }, message = "{Promotion.period.order}")
 public record PromotionUpsertDTO(
 
-        @Schema(description = "Human-readable name of the promotion.", example = "3x2 on alfajores") @NotBlank(message = "{Promotion.name.NotBlank}") String name,
+        @Schema(description = "Human-readable name of the promotion.", example = "3x2 on alfajores") @NotBlank(message = "{Promotion.name.NotBlank}") 
+        String name,
 
         @Schema(description = "Non-negative integer indicating the promotion priority. "
-                + "Higher values mean higher priority when resolving overlaps.", example = "10") @NotNull(message = "{Promotion.priority.NotNull}") @PositiveOrZero(message = "{Promotion.priority.PositiveOrZero}") Integer priority,
+                + "Higher values mean higher priority when resolving overlaps.", example = "10") 
+                @NotNull(message = "{Promotion.priority.NotNull}") @PositiveOrZero(message = "{Promotion.priority.PositiveOrZero}") 
+                
+        Integer priority,
 
-        @Schema(description = "Whether the promotion is enabled. Disabled promotions are ignored when pricing carts.", example = "true") @NotNull(message = "{Promotion.active.NotNull}") Boolean active,
+        @Schema(description = "Whether the promotion is enabled. Disabled promotions are ignored when pricing carts.", example = "true") @NotNull(message = "{Promotion.active.NotNull}") 
+        Boolean active,
 
-        @Schema(description = "How this promotion combines with other promotions (e.g. EXCLUSIVE, NORMAL, STACKABLE).", example = "NORMAL") @NotNull(message = "{Promotion.combiningMode.NotNull}") CombiningMode combiningMode,
+        @Schema(description = "How this promotion combines with other promotions (e.g. EXCLUSIVE, NORMAL, STACKABLE).", example = "NORMAL") @NotNull(message = "{Promotion.combiningMode.NotNull}") 
+        CombiningMode combiningMode,
 
-        @Schema(description = "Start of the promotion validity period (inclusive) in ISO-8601 format.", type = "string", format = "date-time", example = "2025-11-24T10:00:00Z") @NotNull(message = "{Promotion.startAt.NotNull}") OffsetDateTime startAt,
+        @Schema(description = "Start of the promotion validity period (inclusive) in ISO-8601 format.", type = "string", format = "date-time", example = "2025-11-24T10:00:00Z") @NotNull(message = "{Promotion.startAt.NotNull}") 
+        OffsetDateTime startAt,
 
-        @Schema(description = "End of the promotion validity period (inclusive) in ISO-8601 format.", type = "string", format = "date-time", example = "2025-12-31T23:59:59Z") @NotNull(message = "{Promotion.endAt.NotNull}") OffsetDateTime endAt,
+        @Schema(description = "End of the promotion validity period (inclusive) in ISO-8601 format.", type = "string", format = "date-time", example = "2025-12-31T23:59:59Z") @NotNull(message = "{Promotion.endAt.NotNull}") 
+        OffsetDateTime endAt,
 
-        @Schema(description = "Optional image URL associated with the promotion.", example = "https://example.com/images/promotions/3x2-alfajores.png", nullable = true, maxLength = 4000) @Size(max = 4000) @URL(regexp = "https?://.+", message = "{Promotion.urlImage.URL}") String urlImage,
+        @Schema(description = "Optional image URL associated with the promotion.", example = "https://example.com/images/promotions/3x2-alfajores.png", nullable = true, maxLength = 4000) @Size(max = 4000) @URL(regexp = "https?://.+", message = "{Promotion.urlImage.URL}") 
+        String urlImage,
 
         @Schema(description = "Condition expression that determines when the promotion applies.", requiredMode = Schema.RequiredMode.REQUIRED, example = """
                 {
@@ -62,7 +71,8 @@ public record PromotionUpsertDTO(
                   "category": { "name": "Alfajores" },
                   "minUnits": 3
                 }
-                """) @NotNull(message = "{Promotion.when.NotNull}") @Valid Expr when,
+                """) @NotNull(message = "{Promotion.when.NotNull}") 
+        @Valid Expr when,
         @Schema(description = "Action to perform when the condition is satisfied (e.g. N-for-M in a selector).", requiredMode = Schema.RequiredMode.REQUIRED, example = """
                 {
                   "op": "nForMInSelector",
@@ -74,5 +84,7 @@ public record PromotionUpsertDTO(
                   },
                   "capTotalCents": null
                 }
-                """) @NotNull(message = "{Promotion.action.NotNull}") @Valid Action action) {
+                """) @NotNull(message = "{Promotion.action.NotNull}") 
+                @Valid Action action
+  ) {
 }

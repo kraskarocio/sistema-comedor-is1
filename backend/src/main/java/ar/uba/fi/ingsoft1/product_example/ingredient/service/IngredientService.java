@@ -111,4 +111,7 @@ public class IngredientService {
                     return new IngredientDTO(existing);
                 });
     }
+    public boolean isEmpty() {
+        return ingredientRepository.findAll().isEmpty();
+    }
 }

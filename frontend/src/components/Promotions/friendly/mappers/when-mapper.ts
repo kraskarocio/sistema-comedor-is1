@@ -29,6 +29,11 @@ export function fromWhenDsl(when: WhenNode): UiNode {
       return newLeaf('segment_in', { segmentsCsv: (when.segments ?? []).join(', ') });
     case 'dateBetween':
       return newLeaf('date_between', { startIso: when.startIso, endIso: when.endIso });
+    case 'timeOfDayBetween':
+      return newLeaf('time_of_day_between', {
+        startHHmm: when.startHHmm,
+        endHHmm: when.endHHmm,
+      });
     case 'itemInCategory':
       return newLeaf(
         'item_in_category',

@@ -7,6 +7,8 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import org.springframework.beans.factory.annotation.Value;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
@@ -23,6 +25,8 @@ public class PasswordResetController {
     private final PasswordResetService passwordResetService;
     private final EmailService emailService;
     private final UserService userService;
+    @Value("${EXTERNAL_URL:http://localhost:20700}")
+    private String externalUrl;
 
     public PasswordResetController(
             UserRepository userRepository,
@@ -39,20 +43,15 @@ public class PasswordResetController {
     @PostMapping("/request")
     @Operation(summary = "Request a password reset link")
     @ResponseStatus(HttpStatus.OK)
-    @ApiResponse(responseCode = "400", description = "Invalid email", content = @Content)
     @ApiResponse(responseCode = "404", description = "No user found with the provided email", content = @Content)
     public void requestReset(@RequestBody PasswordResetRequestDTO dto) {
-    if (!isValidEmail(dto.email())) {
-        throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid email format");
+        User user = userRepository.findByEmail(dto.email())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "No user found with the provided email"));
+
+        PasswordResetToken token = passwordResetService.createFor(user);
+        String link = externalUrl + "/reset?token=" + token.value();
+        emailService.sendEmail(new ResetPasswordEmailContent(dto.email(), link));
     }
-
-    User user = userRepository.findByEmail(dto.email())
-            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "No user found with the provided email"));
-
-    PasswordResetToken token = passwordResetService.createFor(user);
-    String link = "https://localhost:20700/reset?token=" + token.value();
-    emailService.sendEmail(new ResetPasswordEmailContent(dto.email(), link));
-}
 
     @PostMapping("/submit")
     @ResponseStatus(HttpStatus.OK)
@@ -66,8 +65,4 @@ public class PasswordResetController {
         passwordResetService.markUsed(token);
     }
 
-    private boolean isValidEmail(String email) {
-        if (email == null || email.length() <= 4) return false;
-        return email.matches("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$");
-    }
 }

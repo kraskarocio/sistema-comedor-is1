@@ -6,11 +6,16 @@ import ar.uba.fi.ingsoft1.product_example.config.security.JwtUserDetails;
 import ar.uba.fi.ingsoft1.product_example.user.DTO.UserCreateDTO;
 import ar.uba.fi.ingsoft1.product_example.user.DTO.UserDTO;
 import ar.uba.fi.ingsoft1.product_example.user.DTO.UserUpdateDTO;
+import ar.uba.fi.ingsoft1.product_example.user.account_activate.AccountActivationToken;
 import ar.uba.fi.ingsoft1.product_example.user.exception.DuplicateEmailException;
 import ar.uba.fi.ingsoft1.product_example.user.exception.DuplicateUsernameException;
 import ar.uba.fi.ingsoft1.product_example.user.refresh_token.RefreshToken;
 import ar.uba.fi.ingsoft1.product_example.user.refresh_token.RefreshTokenService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import ar.uba.fi.ingsoft1.product_example.user.account_activate.AccountActivationService;
+import ar.uba.fi.ingsoft1.product_example.common.EmailService.EmailService;
+import ar.uba.fi.ingsoft1.product_example.common.EmailService.emails.ActivateAccountEmailContent;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -21,6 +26,7 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.beans.factory.annotation.Value;
 
 import java.util.List;
 import java.util.Optional;
@@ -33,18 +39,27 @@ public class UserService implements UserDetailsService {
     private final PasswordEncoder passwordEncoder;
     private final UserRepository userRepository;
     private final RefreshTokenService refreshTokenService;
+    private final AccountActivationService activationService;
+    private final EmailService emailService;
+    @Value("${EXTERNAL_URL:http://localhost:20700}")
+    private String externalUrl;
+
 
     @Autowired
-    UserService(
+    public UserService(
             JwtService jwtService,
             PasswordEncoder passwordEncoder,
             UserRepository userRepository,
-            RefreshTokenService refreshTokenService
-    ) {
+            RefreshTokenService refreshTokenService,
+            AccountActivationService activationService,
+            EmailService emailService
+        ) {
         this.jwtService = jwtService;
         this.passwordEncoder = passwordEncoder;
         this.userRepository = userRepository;
         this.refreshTokenService = refreshTokenService;
+        this.activationService = activationService;
+        this.emailService = emailService;
     }
 
     @Override
@@ -57,11 +72,28 @@ public class UserService implements UserDetailsService {
                 });
     }
 
+    public UserDTO userCreateSeeder(UserCreateDTO data) {
+        checkUniqueEmail(data);
+        checkUniqueUsername(data);
+        var user = data.asUser(passwordEncoder::encode);
+        user.setActive();
+        return new UserDTO(userRepository.save(user));
+    }
+
     public UserDTO createUser(UserCreateDTO data) {
         checkUniqueEmail(data);
         checkUniqueUsername(data);
         var user = data.asUser(passwordEncoder::encode);
-        return new UserDTO(userRepository.save(user));
+        UserDTO userDTO = new UserDTO(userRepository.save(user));
+
+        if (!user.isActive()) {           
+            AccountActivationToken token = activationService.createFor(user);
+            String url =  externalUrl + "/login?token=" + token.getValue();
+            emailService.sendEmail(
+                    new ActivateAccountEmailContent(user.getEmail(), url)
+            );
+        } 
+        return userDTO;
     }
 
     boolean userExistsByEmail(String email) {
@@ -69,17 +101,17 @@ public class UserService implements UserDetailsService {
     }
 
     Optional<TokenDTO> loginUser(UserCredentials data) {
-        Optional<User> maybeUser = userRepository.findByEmail(data.email());        
-        if (maybeUser.isEmpty()) {
+        Optional<User> maybeUser = userRepository.findByEmail(data.email());
+        if (maybeUser.isEmpty() || !maybeUser.get().isActive()) {
             return Optional.empty();
         }
-        
+
         User user = maybeUser.get();
-        
+
         if (!passwordEncoder.matches(data.password(), user.getPassword())) {
             return Optional.empty();
         }
-        
+
         return Optional.of(generateTokens(user));
     }
 
@@ -92,8 +124,7 @@ public class UserService implements UserDetailsService {
     private TokenDTO generateTokens(User user) {
         String accessToken = jwtService.createToken(new JwtUserDetails(
                 user.getUsername(),
-                user.getRole()
-        ));
+                user.getRole()));
         RefreshToken refreshToken = refreshTokenService.createFor(user);
         return new TokenDTO(accessToken, refreshToken.value());
     }
@@ -106,9 +137,9 @@ public class UserService implements UserDetailsService {
     }
 
     public Page<UserDTO> getEmployeesPaginated(int page, int size, String sortDir) {
-        Sort sort = sortDir.equalsIgnoreCase("asc") 
-					? Sort.by("createdAt").ascending()
-					: Sort.by("createdAt").descending();
+        Sort sort = sortDir.equalsIgnoreCase("asc")
+                ? Sort.by("createdAt").ascending()
+                : Sort.by("createdAt").descending();
 
         Pageable pageable = PageRequest.of(page, size, sort);
         return userRepository.findByRole("ROLE_EMPLOYEE", pageable).map(UserDTO::new);
@@ -146,8 +177,20 @@ public class UserService implements UserDetailsService {
         userRepository.save(user);
     }
 
+    public Optional<User> findById(Long id) {
+        return userRepository.findById(id);
+    }
+
+    public Optional<User> findByUsername(String username) {
+        return userRepository.findByUsername(username);
+    }
+
     public Optional<UserDTO> getUserById(Long id) {
         return userRepository.findById(id).map(UserDTO::new);
+    }
+
+    public Optional<UserDTO> getUserByUsername(String username) {
+        return userRepository.findByUsername(username).map(UserDTO::new);
     }
 
 }

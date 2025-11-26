@@ -1,5 +1,6 @@
 package ar.uba.fi.ingsoft1.product_example.fixtures;
 
+import ar.uba.fi.ingsoft1.product_example.orders.dto.OrderItemResponseDTO;
 import ar.uba.fi.ingsoft1.product_example.orders.order_item.OrderItemRequestDTO;
 import ar.uba.fi.ingsoft1.product_example.orders.order_item.OrderItemType;
 

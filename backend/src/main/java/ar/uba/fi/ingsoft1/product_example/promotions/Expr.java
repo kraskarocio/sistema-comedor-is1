@@ -1,5 +1,6 @@
 package ar.uba.fi.ingsoft1.product_example.promotions;
 
+import java.time.ZoneId;
 import java.util.Collections;
 import java.util.List;
 import java.util.Set;
@@ -33,7 +34,8 @@ import io.swagger.v3.oas.annotations.media.Schema;
         Expr.ItemInCategory.class,
         Expr.ItemCountInCategoryAtLeast.class,
         Expr.ItemUnitsInCategoryAtLeast.class,
-        Expr.DayOfWeekIn.class
+        Expr.DayOfWeekIn.class,
+        Expr.TimeOfDayBetween.class
 })
 @JsonTypeInfo(use = JsonTypeInfo.Id.NAME, property = "op")
 @JsonSubTypes({
@@ -48,10 +50,12 @@ import io.swagger.v3.oas.annotations.media.Schema;
         @JsonSubTypes.Type(value = Expr.ItemCountInCategoryAtLeast.class, name = "itemCountInCategoryAtLeast"),
         @JsonSubTypes.Type(value = Expr.ItemUnitsInCategoryAtLeast.class, name = "itemUnitsInCategoryAtLeast"),
         @JsonSubTypes.Type(value = Expr.DayOfWeekIn.class, name = "dayOfWeekIn"),
+        @JsonSubTypes.Type(value = Expr.TimeOfDayBetween.class, name = "timeOfDayBetween"),
 })
 public sealed interface Expr
         permits Expr.And, Expr.Or, Expr.Not, Expr.Ge, Expr.Contains, Expr.SegmentIn, Expr.DateBetween,
-        Expr.ItemInCategory, Expr.ItemCountInCategoryAtLeast, Expr.ItemUnitsInCategoryAtLeast, Expr.DayOfWeekIn {
+        Expr.ItemInCategory, Expr.ItemCountInCategoryAtLeast, Expr.ItemUnitsInCategoryAtLeast, Expr.DayOfWeekIn,
+        Expr.TimeOfDayBetween {
 
     boolean eval(PromoContext ctx);
 
@@ -202,6 +206,10 @@ public sealed interface Expr
             implements Expr {
         public boolean eval(PromoContext c) {
             Long cid = c.resolveCategoryId(category);
+            if (cid == null) {
+                // Unknown category → condition is simply false.
+                return false;
+            }
             return c.items().stream().anyMatch(it -> it.categoryIds().contains(cid));
         }
     }
@@ -223,7 +231,11 @@ public sealed interface Expr
             @Schema(description = "Minimum number of distinct cart lines in the category.", example = "3") @PositiveOrZero int minLines)
             implements Expr {
         public boolean eval(PromoContext c) {
-            long cid = c.resolveCategoryId(category);
+            Long cid = c.resolveCategoryId(category);
+            if (cid == null) {
+                // Unknown category → no lines match this condition.
+                return false;
+            }
             long lines = c.items().stream()
                     .filter(it -> it.categoryIds().contains(cid))
                     .count();
@@ -247,7 +259,11 @@ public sealed interface Expr
             @Schema(description = "Minimum number of units in the category (sum of quantities).", example = "3") @PositiveOrZero int minUnits)
             implements Expr {
         public boolean eval(PromoContext c) {
-            long cid = c.resolveCategoryId(category);
+            Long cid = c.resolveCategoryId(category);
+            if (cid == null) {
+                // Unknown category → treat as 0 units.
+                return false;
+            }
             double units = c.items().stream()
                     .filter(it -> it.categoryIds().contains(cid))
                     .mapToDouble(CartItemView::quantity)
@@ -269,4 +285,38 @@ public sealed interface Expr
             return days1to7 != null && days1to7.contains(dow);
         }
     }
+
+    @Schema(name = "ExprTimeOfDayBetween", description = """
+            Checks if the current local time-of-day (in store timezone) is between two values (inclusive).
+            Times must be in `HH:mm` 24-hour format.
+            JSON example:
+            `{ "op": "timeOfDayBetween", "startHHmm": "18:00", "endHHmm": "23:59" }`
+            """)
+    record TimeOfDayBetween(
+            @Schema(description = "Start time-of-day (inclusive) in HH:mm 24-hour format.", example = "18:00") @NotBlank @Pattern(regexp = "^\\d{2}:\\d{2}$") String startHHmm,
+
+            @Schema(description = "End time-of-day (inclusive) in HH:mm 24-hour format.", example = "23:59") @NotBlank @Pattern(regexp = "^\\d{2}:\\d{2}$") String endHHmm)
+            implements Expr {
+
+        // All time-of-day conditions for promotions are interpreted in Argentina time.
+        private static final ZoneId PROMO_ZONE = ZoneId.of("America/Argentina/Buenos_Aires");
+
+        @Override
+        public boolean eval(PromoContext c) {
+            var now = c.getNow()
+                    .atZoneSameInstant(PROMO_ZONE)
+                    .toLocalTime();
+            var start = java.time.LocalTime.parse(startHHmm);
+            var end = java.time.LocalTime.parse(endHHmm);
+
+            if (!start.isAfter(end)) {
+                // Normal case, same-day window (e.g. 18:00–23:59)
+                return !now.isBefore(start) && !now.isAfter(end);
+            } else {
+                // Window crosses midnight (e.g. 22:00–02:00)
+                return !now.isBefore(start) || !now.isAfter(end);
+            }
+        }
+    }
+
 }

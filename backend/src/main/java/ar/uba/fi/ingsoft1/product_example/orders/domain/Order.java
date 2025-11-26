@@ -9,6 +9,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
+import jakarta.persistence.PostLoad;
 import jakarta.persistence.Transient;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -21,14 +22,14 @@ import ar.uba.fi.ingsoft1.product_example.orders.state.OrderStatus;
 import ar.uba.fi.ingsoft1.product_example.orders.state.OrderState;
 import ar.uba.fi.ingsoft1.product_example.user.User;
 import ar.uba.fi.ingsoft1.product_example.orders.state.order_states.PaidState;
-import ar.uba.fi.ingsoft1.product_example.orders.state.order_states.CreatedState;
-import ar.uba.fi.ingsoft1.product_example.orders.state.order_states.InPreparationState;
 import ar.uba.fi.ingsoft1.product_example.orders.state.order_states.ReadyState;
-import ar.uba.fi.ingsoft1.product_example.orders.state.order_states.DeliveredState;
 import ar.uba.fi.ingsoft1.product_example.orders.state.order_states.CanceledState;
+import ar.uba.fi.ingsoft1.product_example.orders.state.order_states.CreatedState;
+import ar.uba.fi.ingsoft1.product_example.orders.state.order_states.DeliveredState;
+import ar.uba.fi.ingsoft1.product_example.orders.state.order_states.InPreparationState;
+
 import java.util.List;
 import java.util.ArrayList;
-import jakarta.persistence.PostLoad;
 
 @Getter
 @Entity(name = "orders")
@@ -91,6 +92,11 @@ public class Order {
 
     public void cancel() {
         this.state.cancel(this);
+    }
+
+		public void addItem(OrderItem item) {
+        this.items.add(item);
+        item.setOrder(this);
     }
 
     @PostLoad

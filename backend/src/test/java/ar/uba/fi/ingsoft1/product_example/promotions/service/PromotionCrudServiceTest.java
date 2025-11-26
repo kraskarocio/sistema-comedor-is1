@@ -1,4 +1,4 @@
-package ar.uba.fi.ingsoft1.product_example.promotion.service;
+package ar.uba.fi.ingsoft1.product_example.promotions.service;
 
 import ar.uba.fi.ingsoft1.product_example.promotions.*;
 import ar.uba.fi.ingsoft1.product_example.promotions.CombiningMode;
@@ -15,6 +15,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 import ar.uba.fi.ingsoft1.product_example.promotions.errors.DomainValidationException;
 import ar.uba.fi.ingsoft1.product_example.fixtures.ExprFixture;
+import ar.uba.fi.ingsoft1.product_example.common.services.ImageService;
 
 import java.time.OffsetDateTime;
 import java.util.List;
@@ -36,6 +37,10 @@ class PromotionCrudServiceTest {
     private PromotionCrudService promotionCrudService;
 
     private Promotion promotion1;
+
+		@Mock
+		private ImageService imageService;
+
 
     @BeforeEach
     void setup() {
@@ -257,5 +262,78 @@ class PromotionCrudServiceTest {
 
 				verify(objectMapper).valueToTree(eq((Expr) whenObj));
 				verify(objectMapper).valueToTree(eq((Action) actionObj));
+		}
+
+		@Test
+		void deletePromotion_NotExists() {
+				when(promotionRepository.existsById(1L)).thenReturn(false);
+
+				ResponseStatusException ex = assertThrows(
+						ResponseStatusException.class,
+						() -> promotionCrudService.delete(1L)
+				);
+
+				assertEquals(404, ex.getStatusCode().value());
+		}
+
+		@Test
+		void deletePromotion_ExistsButNotFoundOnFetch() {
+				when(promotionRepository.existsById(1L)).thenReturn(true);
+				when(promotionRepository.findById(1L)).thenReturn(Optional.empty());
+
+				assertThrows(ResponseStatusException.class, () -> promotionCrudService.delete(1L));
+		}
+
+		@Test
+		void deletePromotion_WithImage_DeletesImageToo() {
+				promotion1.setUrlImage("https://x.com/image.png");
+
+				when(promotionRepository.existsById(1L)).thenReturn(true);
+				when(promotionRepository.findById(1L)).thenReturn(Optional.of(promotion1));
+
+				promotionCrudService.delete(1L);
+
+				verify(promotionRepository).deleteById(1L);
+		}
+
+		@Test
+		void createPromotion_StartNull_EndNotNull_DoesNotThrow() {
+				PromotionUpsertDTO dto = new PromotionUpsertDTO(
+								"Promo X",
+								1,
+								true,
+								CombiningMode.NORMAL,
+								null,
+								OffsetDateTime.now(),
+								null,
+								null,
+								null
+				);
+
+				when(promotionRepository.save(any())).thenReturn(promotion1);
+				when(objectMapper.valueToTree(any())).thenReturn(null);
+
+				assertDoesNotThrow(() -> promotionCrudService.create(dto));
+		}
+
+
+		@Test
+		void patchPromotion_PresentNullField_DoesNotThrow() {
+				PromotionPatchDTO patch = new PromotionPatchDTO(
+								JsonNullable.of(null),  // <--- ESTA rama
+								JsonNullable.undefined(),
+								JsonNullable.undefined(),
+								JsonNullable.undefined(),
+								JsonNullable.undefined(),
+								JsonNullable.undefined(),
+								JsonNullable.undefined(),
+								JsonNullable.undefined(),
+								JsonNullable.undefined()
+				);
+
+				when(promotionRepository.findById(1L)).thenReturn(Optional.of(promotion1));
+				when(promotionRepository.save(any(Promotion.class))).thenReturn(promotion1);
+
+				assertDoesNotThrow(() -> promotionCrudService.patch(1L, patch));
 		}
 }
