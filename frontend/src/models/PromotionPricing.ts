@@ -20,6 +20,5 @@ export interface CartPricingItemDTO {
 }
 
 export interface CartPricingRequestDTO {
-  customerId?: number | null;
   items: CartPricingItemDTO[];
 }

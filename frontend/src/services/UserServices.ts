@@ -1,10 +1,20 @@
-import { useMutation, UseMutationResult, useQuery, UseQueryResult } from '@tanstack/react-query';
+import { UseMutationResult, UseQueryResult, useMutation, useQuery } from '@tanstack/react-query';
 
+import { handleError } from '@/common/utils';
 import { BASE_API_URL } from '@/config/app-query-client';
 import { AuthResponseSchema, LoginRequest } from '@/models/Login';
+import {
+  User,
+  UserCreate,
+  UserCreateResponse,
+  UserCreateResponseSchema,
+  UserDelete,
+  UserPagedResult,
+  UserPagedResultSchema,
+  UserSchema,
+  UserUpdate,
+} from '@/models/User';
 import { useAccessTokenGetter, useHandleResponse, useToken } from '@/services/TokenContext';
-import { User, UserCreate, UserCreateResponse, UserCreateResponseSchema, UserDelete, UserPagedResult, UserPagedResultSchema, UserSchema, UserUpdate } from '@/models/User';
-import { handleError } from '@/common/utils';
 
 const ITEMS_PER_PAGE = 10;
 
@@ -187,6 +197,28 @@ export function useEmployeeCreate(): UseMutationResult<User, Error, UserCreate> 
       });
 
       return handleResponse(response, (json) => UserSchema.parse(json));
+    },
+  });
+}
+
+export function useCurrentUser(): UseQueryResult<User> {
+  const getAccessToken = useAccessTokenGetter();
+  const handleResponse = useHandleResponse();
+
+  return useQuery<User>({
+    queryKey: ['users', 'me'],
+    queryFn: async (): Promise<User> => {
+      const token = await getAccessToken();
+
+      const response = await fetch(`${BASE_API_URL}/users/me`, {
+        method: 'GET',
+        headers: {
+          Accept: 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      return handleResponse(response, (json: unknown) => UserSchema.parse(json));
     },
   });
 }

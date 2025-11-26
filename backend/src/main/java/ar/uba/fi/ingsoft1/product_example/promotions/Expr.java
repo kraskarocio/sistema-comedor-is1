@@ -1,5 +1,6 @@
 package ar.uba.fi.ingsoft1.product_example.promotions;
 
+import java.time.ZoneId;
 import java.util.Collections;
 import java.util.List;
 import java.util.Set;
@@ -285,9 +286,14 @@ public sealed interface Expr
             @Schema(description = "End time-of-day (inclusive) in HH:mm 24-hour format.", example = "23:59") @NotBlank @Pattern(regexp = "^\\d{2}:\\d{2}$") String endHHmm)
             implements Expr {
 
+        // All time-of-day conditions for promotions are interpreted in Argentina time.
+        private static final ZoneId PROMO_ZONE = ZoneId.of("America/Argentina/Buenos_Aires");
+
         @Override
         public boolean eval(PromoContext c) {
-            var now = c.getNow().toLocalTime();
+            var now = c.getNow()
+                    .atZoneSameInstant(PROMO_ZONE)
+                    .toLocalTime();
             var start = java.time.LocalTime.parse(startHHmm);
             var end = java.time.LocalTime.parse(endHHmm);
 
