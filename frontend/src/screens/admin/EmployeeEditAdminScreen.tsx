@@ -13,7 +13,7 @@ export function EmployeeEditAdminScreen({
   item: User;
   onClose: () => void;
   onSuccess?: () => void;
-  onError?: () => void;
+  onError?: (err: any) => void;
 }) {
   const { mutate, error } = useUserUpdate();
 
@@ -23,8 +23,8 @@ export function EmployeeEditAdminScreen({
         onSuccess?.();
         onClose();
       },
-      onError: () => {
-        onError?.();
+      onError: (err: any) => {
+        onError?.(err);
       },
     });
   };
