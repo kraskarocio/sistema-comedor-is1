@@ -48,7 +48,7 @@ public class CartItemViewFromDtoBuilder {
                 case "PRODUCT" -> {
                     var p = productRepository.findById(refId)
                             .orElseThrow(() -> new IllegalArgumentException("Missing product id=" + refId));
-                    int unitPriceCents = cents(p.getPrice());
+                    int unitPriceCents = toCentsFromUnits(p.getPrice());
                     var catIds = p.getCategories().stream()
                             .map(Category::getId).collect(Collectors.toSet());
                     String name = line.name() != null ? line.name() : p.getName(); // prefer DTO name, fallback to DB
@@ -57,7 +57,7 @@ public class CartItemViewFromDtoBuilder {
                 case "COMBO" -> {
                     var c = comboRepository.findById(refId)
                             .orElseThrow(() -> new IllegalArgumentException("Missing combo id=" + refId));
-                    int unitPriceCents = cents(c.getPrice()); // already in cents
+                    int unitPriceCents = toCentsFromUnits(c.getPrice());
                     var catIds = c.getCategories().stream()
                             .map(Category::getId).collect(Collectors.toSet());
                     String name = line.name() != null ? line.name() : c.getName();
@@ -73,15 +73,20 @@ public class CartItemViewFromDtoBuilder {
         return s == null ? "" : s.toUpperCase();
     }
 
-    /** Treat Double as “already in cents”; round + clamp. */
-    private static int cents(Number value) {
-        if (value == null)
+    private static int toCentsFromUnits(Number units) {
+        if (units == null) {
             return 0;
-        long v = Math.round(value.doubleValue());
-        if (v < 0)
+        }
+
+        double d = units.doubleValue(); // e.g. 15.80
+        long v = Math.round(d * 100.0d); // → 1580
+
+        if (v < 0) {
             return 0;
-        if (v > Integer.MAX_VALUE)
+        }
+        if (v > Integer.MAX_VALUE) {
             return Integer.MAX_VALUE;
+        }
         return (int) v;
     }
 }

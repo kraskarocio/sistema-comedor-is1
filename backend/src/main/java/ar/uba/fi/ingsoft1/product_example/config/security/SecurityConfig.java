@@ -93,7 +93,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.PATCH, "/promotions/**", "/api/promotions/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.POST, "/promotions/**", "/api/promotions/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.DELETE, "/promotions/**", "/api/promotions/**").hasRole("ADMIN")
-
+                        .requestMatchers("/password-reset/**", "/api/password-reset/**").permitAll()
                         .anyRequest().denyAll())
                 .sessionManagement(sessionManager -> sessionManager
                         .sessionCreationPolicy(SessionCreationPolicy.STATELESS))

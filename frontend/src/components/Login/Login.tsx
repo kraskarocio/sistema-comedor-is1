@@ -68,6 +68,15 @@ export function Login({ onSubmit, submitError }: Props) {
             />
 
             <formData.AppField name="password" children={(field) => <field.PasswordField label="Password" />} />
+              <Link
+                href="/forgot-password"
+                style={{
+                  color: theme.palette.turquoise.main,
+                  textDecoration: 'none',
+                }}
+              >
+                Did you forget your password?
+              </Link>
           </formData.FormContainer>
 
           <Box display="flex" justifyContent="center" gap="4px">
