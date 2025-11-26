@@ -77,4 +77,7 @@ public class CategoryService {
                     return new CategoryDTO(category);
                 });
     }
+    public boolean isEmpty() {
+        return categoryRepository.findAll().isEmpty();
+    }
 }
