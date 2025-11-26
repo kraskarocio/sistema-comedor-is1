@@ -29,6 +29,7 @@
 	<properties>
 		<java.version>21</java.version>
 		<jjwt.version>0.12.6</jjwt.version>
+		<maven.test.skip>false</maven.test.skip>
 	</properties>
 	<dependencies>
 		<dependency>
@@ -120,8 +121,6 @@
 	    </dependency>
 
 	</dependencies>
-
-
 	<build>
 		<plugins>
 			<plugin>
@@ -134,15 +133,12 @@
 					<version>0.8.12</version>
 
 					<executions>
-							<!-- Instrumenta el código antes de test -->
 							<execution>
 									<id>prepare-agent</id>
 									<goals>
 											<goal>prepare-agent</goal>
 									</goals>
 							</execution>
-
-							<!-- Genera el informe después de los tests -->
 							<execution>
 									<id>report</id>
 									<phase>test</phase>
@@ -154,5 +150,4 @@
 			</plugin>
 		</plugins>
 	</build>
-
 </project>

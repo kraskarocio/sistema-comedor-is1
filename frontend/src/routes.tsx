@@ -29,14 +29,11 @@ import { ProductCreateAdminScreen } from './screens/admin/ProductCreateAdminScre
 import PromotionRoutes from './screens/admin/PromotionRoutes';
 import { MainEmployeeScreen } from './screens/employee/MainEmployeeScreen';
 import { CartScreen } from './screens/user/CartScreen';
-<<<<<<< HEAD
 import { CashPaymentScreen } from './screens/user/CashPaymentScreen';
 import { PaymentMethodScreen } from './screens/user/PaymentMethodScreen';
 import { TransferPaymentScreen } from './screens/user/TransferPaymentScreen';
-=======
-import { ForgotPasswordScreen } from '@/screens/ForgotPasswordScreen.tsx';
-import { ResetPasswordScreen } from '@/screens/ResetPasswordScreen.tsx';
->>>>>>> 9-forgotPasswordScreen
+import { ForgotPasswordScreen } from './screens/ForgotPasswordScreen';
+import { ResetPasswordScreen } from './screens/ResetPasswordScreen';
 
 export interface RouteConfig {
   path: string;

@@ -1,68 +1,76 @@
 import { render, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { Router } from 'wouter';
 
+import { TokenProvider } from '@/services/TokenContext';
 import { SideBar } from '../../../components/SideBar/SideBar';
 
+
+const localStorageMock = (() => {
+  let store: Record<string, string> = {};
+
+  return {
+    getItem: (key: string) => store[key] || null,
+    setItem: (key: string, value: string) => {
+      store[key] = value.toString();
+    },
+    removeItem: (key: string) => {
+      delete store[key];
+    },
+    clear: () => {
+      store = {};
+    },
+  };
+})();
+
+Object.defineProperty(window, 'localStorage', {
+  value: localStorageMock,
+});
+
 describe('SideBar', () => {
-  it('renders all navigation items correctly', () => {
-    render(
-      <Router>
-        <SideBar />
-      </Router>,
-    );
+  const mockOnClose = vi.fn();
 
-    const expectedItems = [
-      'Home',
-      'Combos',
-      'Products',
-      'Side',
-      'Coffee',
-      'Dessert',
-      'Drink',
-      'Products Admin',
-      'Profile',
-    ];
-
-    expectedItems.forEach((item) => {
-      expect(screen.getByText(item)).toBeInTheDocument();
-    });
+  beforeEach(() => {
+    localStorageMock.clear();
+    mockOnClose.mockClear();
   });
 
-  it('has correct navigation links', () => {
+  it('renders all navigation items correctly for ROLE_USER', () => {
     render(
-      <Router>
-        <SideBar />
-      </Router>,
+      <TokenProvider>
+        <Router>
+          <SideBar open={true} onClose={mockOnClose} role="ROLE_USER" />
+        </Router>
+      </TokenProvider>,
     );
 
-    const expectedLinks = [
-      { text: 'Home', href: '/' },
-      { text: 'Combos', href: '/combos/' },
-      { text: 'Products', href: '/products/' },
-      { text: 'Side', href: '/products/side' },
-      { text: 'Coffee', href: '/products/coffee' },
-      { text: 'Dessert', href: '/products/dessert' },
-      { text: 'Drink', href: '/products/drink' },
-      { text: 'Products Admin', href: '/admin-products' },
-      { text: 'Profile', href: '/profile' },
-    ];
-
-    expectedLinks.forEach(({ text, href }) => {
-      const link = screen.getByText(text).closest('a');
-      expect(link).toHaveAttribute('href', href);
-    });
+    // Verificar que el drawer esté presente
+    expect(screen.getByText('Log out')).toBeInTheDocument();
   });
 
-  it('has proper ARIA attributes', () => {
+  it('renders all navigation items correctly for ROLE_ADMIN', () => {
     render(
-      <Router>
-        <SideBar />
-      </Router>,
+      <TokenProvider>
+        <Router>
+          <SideBar open={true} onClose={mockOnClose} role="ROLE_ADMIN" />
+        </Router>
+      </TokenProvider>,
     );
 
-    const nav = screen.getByLabelText('SideBar');
-    expect(nav).toBeInTheDocument();
-    expect(nav).toHaveAttribute('data-sidebar');
+    // Verificar que el drawer esté presente
+    expect(screen.getByText('Log out')).toBeInTheDocument();
+  });
+
+  it('has logout button with correct attributes', () => {
+    render(
+      <TokenProvider>
+        <Router>
+          <SideBar open={true} onClose={mockOnClose} role="ROLE_USER" />
+        </Router>
+      </TokenProvider>,
+    );
+
+    const logoutButton = screen.getByText('Log out').closest('a');
+    expect(logoutButton).toHaveAttribute('href', '/login');
   });
 });

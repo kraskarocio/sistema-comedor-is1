@@ -6,10 +6,10 @@ lógica. Esta vista describe los componentes principales del sistema, sus
 interacciones y cómo se relacionan entre sí para cumplir con los requisitos
 funcionales.
 \begin{figure}[H]
-    \centering
-    \includegraphics[width=0.4\textwidth]{images/vista_logica.png}   
-    \caption{Diagrama de la vista lógica del sistema}
-    \label{fig:vista_logica}
+	\centering
+	\includegraphics[width=0.4\textwidth]{images/vista_logica.png}
+	\caption{Diagrama de la vista lógica del sistema}
+	\label{fig:vista_logica}
 \end{figure}
 
 
@@ -20,11 +20,63 @@ del desarrollador. Esta vista describe la estructura del código, los módulos y
 las bibliotecas utilizadas en el desarrollo del sistema.
 
 \begin{figure}[H]
-    \centering
-    \includegraphics[width=1\textwidth]{images/vista_componentes.png}   
-    \caption{Diagrama de paquetes que representa la vista de desarrollo del sistema.}
-    \label{fig:vista_desarrollo}
+	\centering
+	\includegraphics[width=1\textwidth]{images/vista_componentes.png}
+	\caption{Diagrama de paquetes que representa la vista de desarrollo del sistema.}
+	\label{fig:vista_desarrollo}
 \end{figure}
+
+\subsubsection{Detalle del componente de promociones}
+
+El componente de promociones encapsula la lógica relacionada con la definición,
+persistencia y aplicación de promociones sobre el carrito. En la
+Figura~\ref{fig:promotions-http-api} se muestra un diagrama de clases simplificado
+de la API interna de este componente.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\textwidth]{images/Promotions_HTTP_API_class_diagram.png}
+	\caption{Diagrama de clases del componente de promociones (HTTP y servicios internos).}
+	\label{fig:promotions-http-api}
+\end{figure}
+
+\subsubsection{DSL de promociones}
+
+Para permitir promociones flexibles sin modificar el código, se definió un
+DSL basado en expresiones (\texttt{Expr}) y acciones (\texttt{Action}).
+La Figura~\ref{fig:promotions-dsl-overview} muestra la visión general
+del modelo.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.8\textwidth]{images/Promotions_DSL_overview_diagram.png}
+	\caption{Visión general del DSL de promociones: condiciones (\texttt{Expr}), acciones (\texttt{Action}) y selectores de ítems.}
+	\label{fig:promotions-dsl-overview}
+\end{figure}
+
+En la Figura~\ref{fig:promotions-dsl-expr} se detalla la jerarquía de
+expresiones, que define las condiciones bajo las cuales se aplica una
+promoción (por ejemplo, cantidad mínima de productos en una categoría o
+día de la semana).
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\textwidth]{images/Promotions_DSL_Expr_diagram.png}
+	\caption{Jerarquía de expresiones (\texttt{Expr}) usadas para definir las condiciones de las promociones.}
+	\label{fig:promotions-dsl-expr}
+\end{figure}
+
+La Figura~\ref{fig:promotions-dsl-action} muestra la jerarquía de
+acciones, que representa las distintas formas de calcular descuentos
+(por ejemplo, porcentaje de descuento, n-por-m, 3x2, etc.) sobre los ítems afectados.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\textwidth]{images/Promotions_DSL_Action_diagram.png}
+	\caption{Jerarquía de acciones (\texttt{Action}) y selectores de ítems que definen cómo se calcula el descuento.}
+	\label{fig:promotions-dsl-action}
+\end{figure}
+
 
 \subsection{Vista de Procesos}
 
@@ -32,29 +84,43 @@ La vista de procesos se centra en la dinámica del sistema, describiendo cómo l
 componentes interactúan entre sí para llevar a cabo las operaciones y flujos de trabajo.
 
 \begin{figure}[H]
-    \centering
-    \includegraphics[width=1\textwidth]{images/crear_orden.png}   
-    \caption{Diagrama de secuencias que representa el hacer una orden.}
-    \label{fig:vista_procesos}
+	\centering
+	\includegraphics[width=1\textwidth]{images/crear_orden.png}
+	\caption{Diagrama de secuencias que representa el hacer una orden.}
+	\label{fig:vista_procesos}
 \end{figure}
+
+
+Además del flujo principal de creación de una orden, existe un flujo específico
+para el cálculo de precios del carrito aplicando las promociones activas. La
+Figura~\ref{fig:promotions-pricing-sequence} muestra el diagrama de secuencia
+de este proceso, desde el llamado al endpoint de pricing hasta la obtención
+del total con descuentos.
 
 \begin{figure}[H]
-    \centering
-    \includegraphics[width=0.3\textwidth]{images/state_machine.png}   
-    \caption{Diagrama de máquina de estados que representa los estados de una orden.}
-    \label{fig:state_machine}
+	\centering
+	\includegraphics[width=1\textwidth]{images/PromotionsPricing_sequence_diagram.png}
+	\caption{Diagrama de secuencia del flujo de pricing del carrito con promociones.}
+	\label{fig:promotions-pricing-sequence}
 \end{figure}
 
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.3\textwidth]{images/state_machine.png}
+	\caption{Diagrama de máquina de estados que representa los estados de una orden.}
+	\label{fig:state_machine}
+\end{figure}
 
 
 \subsection{Vista Física}
 La vista física se enfoca en la infraestructura y el despliegue del sistema. Esta
 vista describe cómo se distribuyen los componentes del sistema en el entorno
-físico, incluyendo servidores, redes y otros elementos de hardware. 
+físico, incluyendo servidores, redes y otros elementos de hardware.
 
 \begin{figure}[H]
-    \centering
-    \includegraphics[width=0.8\textwidth]{images/vista_despliegue.png}   
-    \caption{Diagrama de despliegue que representa la vista física del sistema.}
-    \label{fig:vista_fisica}
+	\centering
+	\includegraphics[width=0.8\textwidth]{images/vista_despliegue.png}
+	\caption{Diagrama de despliegue que representa la vista física del sistema.}
+	\label{fig:vista_fisica}
 \end{figure}

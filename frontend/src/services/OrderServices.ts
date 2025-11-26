@@ -18,6 +18,7 @@ export function useOrderCreate(): UseMutationResult<Order, Error, OrderCreateReq
         method: 'POST',
         endpoint: ORDER_ENDPOINT,
         body: items,
+        needAuth: true,
       });
 
       return handleResponse(response, (json) => json as Order);

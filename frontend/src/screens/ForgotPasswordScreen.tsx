@@ -1,38 +1,51 @@
 import LockResetIcon from '@mui/icons-material/LockReset';
-import { Avatar, Button, Container, Paper, TextField, Typography, Box } from '@mui/material';
+import { Alert, Avatar, Container, Paper, Typography } from '@mui/material';
 import { useTheme } from '@mui/material/styles';
 import { useState } from 'react';
-import { usePasswordResetRequest } from '@/services/forgotPasswordService.ts';
+
 import { CommonLayout } from '@/components/CommonLayout/CommonLayout';
+import { useAppForm } from '@/config/use-app-form';
+import { ForgotPasswordSchema } from '@/models/User';
+import { usePasswordResetRequest } from '@/services/ForgotPasswordService';
 
 export function ForgotPasswordScreen() {
   const theme = useTheme();
-  const [email, setEmail] = useState('');
-  const [mensaje, setMensaje] = useState('');
+  const [message, setMessage] = useState('');
+  const { mutate: resetSubmit, error, isPending } = usePasswordResetRequest();
 
-  const passwordResetMutation = usePasswordResetRequest();
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-
-    try {
-      await passwordResetMutation.mutateAsync({ email });
-      setMensaje('Check your email to reset your password');
-    } catch (err: any) {
-      setMensaje(err.message);
-    }
-  };
+  const formData = useAppForm({
+    defaultValues: {
+      email: '',
+    },
+    validators: {
+      onChange: ForgotPasswordSchema,
+    },
+    onSubmit: async ({ value }) => {
+      resetSubmit(value, {
+        onSuccess: () => {
+          setMessage('Check your email to reset your password');
+        },
+        onError: () => {
+          // setMensaje(err.message ?? 'Something went wrong. Please try again.');
+          setMessage('');
+        },
+      });
+    },
+  });
 
   return (
     <CommonLayout>
-      <Container maxWidth="xs" sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: '100vh' }}>
+      <Container maxWidth="xs" component="main">
         <Paper
           elevation={6}
-          sx={{ p: 4, borderRadius: 4, textAlign: 'center', backdropFilter: 'blur(8px)', width: '100%' }}
+          sx={{
+            p: 4,
+            borderRadius: 4,
+            textAlign: 'center',
+            backdropFilter: 'blur(8px)',
+          }}
         >
-          <Avatar
-            sx={{ m: '0 auto 1rem', bgcolor: theme.palette.turquoise.main, width: 56, height: 56 }}
-          >
+          <Avatar sx={{ m: '0 auto 1rem', bgcolor: theme.palette.turquoise.main, width: 56, height: 56 }}>
             <LockResetIcon fontSize="medium" />
           </Avatar>
 
@@ -43,30 +56,27 @@ export function ForgotPasswordScreen() {
             Enter your email to receive the reset link
           </Typography>
 
-          <Box component="form" onSubmit={handleSubmit} display="flex" flexDirection="column" gap={2}>
-            <TextField
-              fullWidth
-              label="Email"
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              required
-            />
+          <formData.AppForm>
+            <formData.FormContainer extraError={error} isLoading={isPending} submitLabel="Send reset link">
+              <formData.AppField
+                name="email"
+                children={(field) => <field.TextField label="Email" testId="email-input" />}
+              />
+            </formData.FormContainer>
+          </formData.AppForm>
 
-            <Button
-              type="submit"
-              fullWidth
-              variant="contained"
-              sx={{ bgcolor: theme.palette.turquoise.main, '&:hover': { bgcolor: theme.palette.turquoise.dark } }}
+          {message && (
+            <Alert
+              severity={'success'}
+              sx={{
+                mt: 2,
+                color: 'white',
+                fontWeight: 'bold',
+                bgcolor: theme.palette.turquoise.successDark,
+              }}
             >
-              Send reset link
-            </Button>
-          </Box>
-
-          {mensaje && (
-            <Typography variant="body2" color="text.secondary" sx={{ mt: 2 }}>
-              {mensaje}
-            </Typography>
+              {message}
+            </Alert>
           )}
         </Paper>
       </Container>

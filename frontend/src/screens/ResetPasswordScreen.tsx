@@ -1,17 +1,36 @@
 import LockResetIcon from '@mui/icons-material/LockReset';
-import { Avatar, Button, Container, Paper, TextField, Typography, Box } from '@mui/material';
+import { Alert, Avatar, Container, Paper, Typography } from '@mui/material';
 import { useTheme } from '@mui/material/styles';
-import { useState, useEffect } from 'react';
-import { usePasswordResetSubmit } from '@/services/resetPasswordService.ts';
+import { useEffect, useState } from 'react';
+
 import { CommonLayout } from '@/components/CommonLayout/CommonLayout';
+import { useAppForm } from '@/config/use-app-form';
+import { ResetPasswordSchema } from '@/models/User';
+import { usePasswordResetSubmit } from '@/services/resetPasswordService.ts';
 
 export function ResetPasswordScreen() {
   const theme = useTheme();
-  const [newPassword, setNewPassword] = useState('');
-  const [mensaje, setMensaje] = useState('');
+  const [mensaje, setMensaje] = useState<{
+    type: 'success' | 'error' | 'info';
+    message: string;
+    backgroundColor: string;
+  }>({ type: 'info', message: '', backgroundColor: '' });
+
   const [token, setToken] = useState('');
 
-  const passwordResetMutation = usePasswordResetSubmit();
+  const { mutate: passwordResetMutation, error, isPending } = usePasswordResetSubmit();
+
+  const formData = useAppForm({
+    defaultValues: {
+      password: '',
+    },
+    validators: {
+      onChange: ResetPasswordSchema,
+    },
+    onSubmit: async ({ value }) => {
+      handleSubmit(value.password);
+    },
+  });
 
   useEffect(() => {
     const url = new URL(window.location.href);
@@ -19,73 +38,82 @@ export function ResetPasswordScreen() {
     if (tokenParam) setToken(tokenParam);
   }, []);
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-
+  const handleSubmit = async (newPassword: string) => {
     if (!token) {
-      setMensaje('Invalid or missing token.');
+      setMensaje({
+        type: 'error',
+        message: 'Invalid or missing token.',
+        backgroundColor: theme.palette.turquoise.errorDark,
+      });
       return;
     }
 
-    try {
-      await passwordResetMutation.mutateAsync({ token, newPassword });
-      setMensaje('Your password has been successfully updated!');
-
-      setTimeout(() => {
-        window.location.href = '/login';
-      }, 1500);
-    } catch (err: any) {
-      setMensaje(err.message);
-    }
+    passwordResetMutation(
+      { token, newPassword },
+      {
+        onSuccess: () => {
+          setMensaje({
+            type: 'success',
+            message: 'Your password has been successfully updated!',
+            backgroundColor: theme.palette.turquoise.successDark,
+          });
+          setTimeout(() => {
+            window.location.href = '/login';
+          }, 1500);
+        },
+        onError: () => {
+          // setMensaje(err.message ?? 'Something went wrong. Please try again.');
+          setMensaje({
+            type: 'error',
+            message: '',
+            backgroundColor: theme.palette.turquoise.errorDark,
+          });
+        },
+      },
+    );
   };
-
-  const isSubmitting = passwordResetMutation.status === 'pending';
 
   return (
     <CommonLayout>
-      <Container maxWidth="xs" sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: '100vh' }}>
+      <Container maxWidth="xs" component="main">
         <Paper
           elevation={6}
-          sx={{ p: 4, borderRadius: 4, textAlign: 'center', backdropFilter: 'blur(8px)', width: '100%' }}
+          sx={{
+            p: 4,
+            borderRadius: 4,
+            textAlign: 'center',
+            backdropFilter: 'blur(8px)',
+          }}
         >
-          <Avatar
-            sx={{ m: '0 auto 1rem', bgcolor: theme.palette.turquoise.main, width: 56, height: 56 }}
-          >
+          <Avatar sx={{ m: '0 auto 1rem', bgcolor: theme.palette.turquoise.main, width: 56, height: 56 }}>
             <LockResetIcon fontSize="medium" />
           </Avatar>
 
           <Typography fontWeight="bold" variant="h4" sx={{ color: theme.palette.turquoise.dark }}>
-            Set a new password
+            Update your password
           </Typography>
           <Typography variant="subtitle1" sx={{ color: theme.palette.text.secondary, mb: 3 }}>
-            Enter your new password below
+            Type your new password to update your account
           </Typography>
 
-          <Box component="form" onSubmit={handleSubmit} display="flex" flexDirection="column" gap={2}>
-            <TextField
-              fullWidth
-              label="New Password"
-              type="password"
-              value={newPassword}
-              onChange={(e) => setNewPassword(e.target.value)}
-              required
-            />
+          <formData.AppForm>
+            <formData.FormContainer extraError={error} isLoading={isPending} submitLabel="Change Password">
+              <formData.AppField name="password" children={(field) => <field.PasswordField label="Password" />} />
+            </formData.FormContainer>
+          </formData.AppForm>
 
-            <Button
-              type="submit"
-              fullWidth
-              variant="contained"
-              disabled={isSubmitting}
-              sx={{ bgcolor: theme.palette.turquoise.main, '&:hover': { bgcolor: theme.palette.turquoise.dark } }}
+          {mensaje.message && (
+            <Alert
+              severity={mensaje.type}
+              sx={{
+                mt: 2,
+                color: 'white',
+                fontWeight: 'bold',
+                bgcolor: mensaje.backgroundColor,
+              }}
             >
-              {isSubmitting ? 'Submitting...' : 'Change Password'}
-            </Button>
-          </Box>
-
-          {mensaje && (
-            <Typography variant="body2" color="text.secondary" sx={{ mt: 2 }}>
-              {mensaje}
-            </Typography>
+              {mensaje.message}
+            </Alert>
           )}
         </Paper>
       </Container>

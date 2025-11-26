@@ -106,4 +106,73 @@ class PromotionRestControllerTest {
         mockMvc.perform(delete("/promotions/1"))
                 .andExpect(status().isNoContent());
     }
+
+		@Test
+		void createPromotion_ReturnsCreated() throws Exception {
+				PromotionUpsertDTO createDto = new PromotionUpsertDTO(
+								"PromoNew",
+								15,
+								true,
+								CombiningMode.NORMAL,
+								OffsetDateTime.now(),
+								OffsetDateTime.now().plusDays(2),
+								"https://example.com/new.png",
+								null,
+								null
+				);
+
+				when(service.create(any())).thenReturn(sampleView);
+
+				mockMvc.perform(post("/promotions")
+												.contentType(MediaType.APPLICATION_JSON)
+												.content(objectMapper.writeValueAsString(createDto)))
+								.andExpect(status().isCreated())
+								.andExpect(header().string("Location", containsString("/promotions/" + sampleView.id())))
+								.andExpect(jsonPath("$.id").value(sampleView.id()))
+								.andExpect(jsonPath("$.name").value(sampleView.name()));
+		}
+
+		@Test
+		void replacePromotion_ReturnsReplaced() throws Exception {
+				PromotionUpsertDTO replaceDto = new PromotionUpsertDTO(
+								"PromoReplace",
+								20,
+								false,
+								CombiningMode.NORMAL,
+								OffsetDateTime.now(),
+								OffsetDateTime.now().plusDays(3),
+								"https://example.com/replace.png",
+								null,
+								null
+				);
+
+				when(service.replace(eq(1L), any())).thenReturn(sampleView);
+
+				mockMvc.perform(put("/promotions/1")
+												.contentType(MediaType.APPLICATION_JSON)
+												.content(objectMapper.writeValueAsString(replaceDto)))
+								.andExpect(status().isOk())
+								.andExpect(jsonPath("$.id").value(sampleView.id()))
+								.andExpect(jsonPath("$.name").value(sampleView.name()));
+		}
+
+		@Test
+		void priceCart_ReturnsPricingResult() throws Exception {
+				// Creamos un resultado de pricing simulado
+				PromotionPricingService.PricingResult result = new PromotionPricingService.PricingResult(
+								100,
+								List.of()
+				);
+
+				CartPricingRequestDTO cartRequest = new CartPricingRequestDTO();
+
+				when(cartRequestBuilder.fromRequest(any())).thenReturn(List.of());
+				when(pricingService.applyPromotionsToItems(any())).thenReturn(result);
+
+				mockMvc.perform(post("/promotions/price-cart")
+												.contentType(MediaType.APPLICATION_JSON)
+												.content(objectMapper.writeValueAsString(cartRequest)))
+								.andExpect(status().isOk())
+								.andExpect(jsonPath("$.totalPrice").value(result.totalPrice()));
+		}
 }

@@ -2,9 +2,9 @@ import { Avatar, Box, Button, Card, CardContent, Container, Typography } from '@
 import { useLocation } from 'wouter';
 
 import { ButtonBack } from '@/components/ButtonBack/ButtonBack';
-import { ProfileLayout } from '@/layouts/ProfileLayout/ProfileLayout';
 import { theme } from '@/config/theme';
 import { useUser } from '@/hooks/useUser';
+import { ProfileLayout } from '@/layouts/ProfileLayout/ProfileLayout';
 
 export const ProfileScreen = () => {
   const [, navigate] = useLocation();
@@ -13,7 +13,7 @@ export const ProfileScreen = () => {
   if (isLoading) {
     return (
       <Container sx={{ py: 4, textAlign: 'center' }}>
-        <Typography>Cargando perfil...</Typography>
+        <Typography>Loading profile...</Typography>
       </Container>
     );
   }
@@ -21,7 +21,7 @@ export const ProfileScreen = () => {
   if (error || !user) {
     return (
       <Container sx={{ py: 4, textAlign: 'center' }}>
-        <Typography color="error">No se pudo cargar el perfil</Typography>
+        <Typography color="error">Failed to load profile</Typography>
       </Container>
     );
   }
@@ -41,7 +41,6 @@ export const ProfileScreen = () => {
           }}
         >
           <CardContent sx={{ textAlign: 'center', pt: 4 }}>
-            {/* Avatar */}
             <Avatar
               alt={user.username}
               src={user.imageUrl}
@@ -57,7 +56,6 @@ export const ProfileScreen = () => {
               {user.username?.charAt(0).toUpperCase()}
             </Avatar>
 
-            {/* User Info */}
             <Typography variant="h5" sx={{ fontWeight: 'bold', mb: 0.5 }}>
               {user.name} {user.surname}
             </Typography>
@@ -66,7 +64,6 @@ export const ProfileScreen = () => {
               @{user.username}
             </Typography>
 
-            {/* Info Grid */}
             <Box sx={{ textAlign: 'left', mb: 3, display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 2 }}>
               <InfoField label="Email" value={user.email} />
               <InfoField label="Edad" value={user.age.toString()} />
@@ -77,7 +74,6 @@ export const ProfileScreen = () => {
               </Box>
             </Box>
 
-            {/* Edit Button */}
             <Button
               variant="contained"
               fullWidth
@@ -92,7 +88,7 @@ export const ProfileScreen = () => {
                 py: 1.5,
               }}
             >
-              Editar Perfil
+              Edit Profile
             </Button>
           </CardContent>
         </Card>

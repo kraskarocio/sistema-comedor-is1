@@ -14,7 +14,7 @@ export function ProductDetailScreen({ id }: Props) {
 
   if (loading) {
     return (
-      <CommonClientLayout title="Cargando producto...">
+      <CommonClientLayout title="Loading product...">
         <Container maxWidth="lg" sx={{ py: 4, textAlign: 'center' }}>
           <CircularProgress />
         </Container>
@@ -34,9 +34,9 @@ export function ProductDetailScreen({ id }: Props) {
 
   if (!product) {
     return (
-      <CommonClientLayout title="Producto no encontrado">
+      <CommonClientLayout title="Product not found">
         <Container maxWidth="lg" sx={{ py: 4 }}>
-          <Alert severity="warning">Producto no encontrado</Alert>
+          <Alert severity="warning">Product not found</Alert>
         </Container>
       </CommonClientLayout>
     );
