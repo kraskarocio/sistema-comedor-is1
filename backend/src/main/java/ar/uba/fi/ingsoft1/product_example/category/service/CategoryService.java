@@ -48,7 +48,7 @@ public class CategoryService {
         return categoryRepository.findById(id).map(CategoryDTO::new);
     }
 
-    public CategoryDTO createCategory(CategoryCreateDTO data) throws UniqueCategoryException {
+    public CategoryDTO createCategory(CategoryCreateDTO data) {
         if (categoryRepository.existsByName(data.name())) {
             throw new UniqueCategoryException(data.name());
         }
@@ -56,7 +56,7 @@ public class CategoryService {
         return new CategoryDTO(categoryRepository.save(category));
     }
 
-    public Optional<CategoryDTO> updateCategory(Long id, CategoryUpdateDTO update) throws UniqueCategoryException {
+    public Optional<CategoryDTO> updateCategory(Long id, CategoryUpdateDTO update) {
         return categoryRepository.findById(id)
                 .map(category -> {
                     if (update.name().isPresent() &&

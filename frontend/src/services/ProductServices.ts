@@ -112,6 +112,7 @@ export function useProductCreate(): UseMutationResult<Product, Error, ProductCre
         method: 'POST',
         endpoint: PRODUCT_ENDPOINT,
         body: data,
+        needAuth: true,
       });
 
       return handleResponse(response, (json) => ProductSchema.parse(json));
@@ -134,6 +135,7 @@ export function useProductUpdate(): UseMutationResult<Product, Error, ProductUpd
         method: 'PATCH',
         endpoint: `${PRODUCT_ENDPOINT}/${data.id}`,
         body: data,
+        needAuth: true,
       });
 
       return handleResponse(response, (json) => ProductSchema.parse(json));
@@ -155,6 +157,7 @@ export function useProductDelete(): UseMutationResult<void, Error, ProductDelete
       const response = await callApi({
         method: 'DELETE',
         endpoint: `${PRODUCT_ENDPOINT}/${data.id}`,
+        needAuth: true,
       });
 
       return handleResponse(response, () => undefined);

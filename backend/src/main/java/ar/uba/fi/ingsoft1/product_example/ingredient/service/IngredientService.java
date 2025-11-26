@@ -105,7 +105,7 @@ public class IngredientService {
         return ingredientRepository.findById(id)
                 .map(existing -> {
                     if (existing.hasProducts()) {
-                        throw new CannotDeleteUsedItemException(id);
+                        throw new CannotDeleteUsedItemException(existing.getName());
                     }
                     ingredientRepository.delete(existing);
                     return new IngredientDTO(existing);

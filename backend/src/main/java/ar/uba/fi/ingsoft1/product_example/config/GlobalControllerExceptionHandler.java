@@ -18,13 +18,6 @@ import ar.uba.fi.ingsoft1.product_example.promotions.errors.DomainValidationExce
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.core.Ordered;
-import ar.uba.fi.ingsoft1.product_example.common.exception.DuplicatedProductException;
-import ar.uba.fi.ingsoft1.product_example.common.exception.OrderNotFoundException;
-import ar.uba.fi.ingsoft1.product_example.common.exception.OrderCannotBeCancelledException;
-import ar.uba.fi.ingsoft1.product_example.common.exception.OrderNotOwnedException;
-import ar.uba.fi.ingsoft1.product_example.common.exception.InvalidNextStateException;
-import ar.uba.fi.ingsoft1.product_example.common.exception.UserNotFoundException;
-import ar.uba.fi.ingsoft1.product_example.common.exception.InsufficientIngredientsException;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 import java.net.URI;
@@ -37,10 +30,11 @@ public class GlobalControllerExceptionHandler {
     private static final URI PARSE_TYPE = URI.create("https://api.example.com/problems/json-parse-error");
     private static final URI CONFLICT_TYPE = URI.create("https://api.example.com/problems/conflict");
     private static final URI DOMAIN_TYPE = URI.create("https://api.example.com/problems/domain-rule");
-
+    private static final URI NOT_FOUND_TYPE = URI.create("https://api.example.com/problems/not-found");
+    private static final URI FORBIDDEN_TYPE = URI.create("https://api.example.com/problems/forbidden");
     // --- Bean validation on @RequestBody DTOs (POST/PUT) ---
     @ExceptionHandler(MethodArgumentNotValidException.class)
-    @ResponseStatus(HttpStatus.UNPROCESSABLE_ENTITY)
+    @ResponseStatus(HttpStatus.UNPROCESSABLE_ENTITY)    
     public ProblemDetail onMethodArgumentNotValid(MethodArgumentNotValidException ex, HttpServletRequest req) {
         var pd = ProblemDetail.forStatus(HttpStatus.UNPROCESSABLE_ENTITY);
         pd.setTitle("Validation failed");
@@ -195,69 +189,78 @@ public class GlobalControllerExceptionHandler {
         return pd;
     }
 
-    @ExceptionHandler(value = ItemNotFoundException.class, produces = "text/plain")
-    public ResponseEntity<String> handleItemNotFound(ItemNotFoundException ex) {
-        return new ResponseEntity<>(ex.getMessage(), HttpStatus.NOT_FOUND);
+    private ProblemDetail buildResponseEntity(String message, URI type, String status, HttpStatus httpStatus, HttpServletRequest req) {
+        ProblemDetail pd = ProblemDetail.forStatus(httpStatus);
+        pd.setTitle(httpStatus.getReasonPhrase());
+        pd.setType(type);
+        pd.setInstance(URI.create(req.getRequestURI()));
+        pd.setProperty("code", status);
+        pd.setDetail(message);
+        return pd;
     }
 
+    @ExceptionHandler(ItemNotFoundException.class)
+    public ProblemDetail handleItemNotFound(ItemNotFoundException ex, HttpServletRequest req) {
+        return buildResponseEntity(ex.getMessage(), NOT_FOUND_TYPE , "404", HttpStatus.NOT_FOUND, req);
+    }
+
+
     @ExceptionHandler(AccessDeniedException.class)
-    public ResponseEntity<String> handleAccessDenied(AccessDeniedException ex) {
-        return new ResponseEntity<>(ex.getMessage(), HttpStatus.FORBIDDEN);
+    public ProblemDetail handleAccessDenied(AccessDeniedException ex, HttpServletRequest req) {
+        return buildResponseEntity(ex.getMessage(), FORBIDDEN_TYPE, "403", HttpStatus.FORBIDDEN, req);
     }
 
     @ExceptionHandler(DuplicatedIngredientException.class)
-    public ResponseEntity<String> handleDuplicatedIngredient(DuplicatedIngredientException ex) {
-        return new ResponseEntity<>(ex.getMessage(), HttpStatus.CONFLICT);
+    public ProblemDetail handleDuplicatedIngredient(DuplicatedIngredientException ex, HttpServletRequest req) {
+        return buildResponseEntity(ex.getMessage(), CONFLICT_TYPE, "409", HttpStatus.CONFLICT, req);
     }
 
     @ExceptionHandler(DuplicatedProductException.class)
-    public ResponseEntity<String> handleDuplicatedProduct(DuplicatedProductException ex) {
-        return new ResponseEntity<>(ex.getMessage(), HttpStatus.CONFLICT);
+    public ProblemDetail handleDuplicatedProduct(DuplicatedProductException ex, HttpServletRequest req) {
+        return buildResponseEntity(ex.getMessage(), CONFLICT_TYPE, "409", HttpStatus.CONFLICT, req);
     }
 
     @ExceptionHandler(DuplicateEmailException.class)
-    public ResponseEntity<String> handleDuplicateEmail(DuplicateEmailException ex) {
-        return new ResponseEntity<>(ex.getMessage(), HttpStatus.CONFLICT);
+    public ProblemDetail handleDuplicateEmail(DuplicateEmailException ex, HttpServletRequest req) {
+        return buildResponseEntity(ex.getMessage(), CONFLICT_TYPE, "409", HttpStatus.CONFLICT, req);
     }
 
     @ExceptionHandler(OrderNotFoundException.class)
-    public ResponseEntity<String> handleOrderNotFound(OrderNotFoundException ex) {
-        return new ResponseEntity<>(ex.getMessage(), HttpStatus.NOT_FOUND);
+    public ProblemDetail handleOrderNotFound(OrderNotFoundException ex, HttpServletRequest req) {
+        return buildResponseEntity(ex.getMessage(), NOT_FOUND_TYPE, "404", HttpStatus.NOT_FOUND, req);
     }
 
     @ExceptionHandler(OrderCannotBeCancelledException.class)
-    public ResponseEntity<String> handleOrderCannotBeCancelled(OrderCannotBeCancelledException ex) {
-        return new ResponseEntity<>(ex.getMessage(), HttpStatus.CONFLICT);
+    public ProblemDetail handleOrderCannotBeCancelled(OrderCannotBeCancelledException ex, HttpServletRequest req) {
+        return buildResponseEntity(ex.getMessage(), CONFLICT_TYPE, "409", HttpStatus.CONFLICT, req);
     }
 
     @ExceptionHandler(OrderNotOwnedException.class)
-    public ResponseEntity<String> handleOrderNotOwned(OrderNotOwnedException ex) {
-        return new ResponseEntity<>(ex.getMessage(), HttpStatus.FORBIDDEN);
+    public ProblemDetail handleOrderNotOwned(OrderNotOwnedException ex, HttpServletRequest req) {
+        return buildResponseEntity(ex.getMessage(), FORBIDDEN_TYPE, "403", HttpStatus.FORBIDDEN, req);
     }
 
     @ExceptionHandler(InvalidNextStateException.class)
-    public ResponseEntity<String> handleInvalidNextState(InvalidNextStateException ex) {
-        return new ResponseEntity<>(ex.getMessage(), HttpStatus.CONFLICT);
+    public ProblemDetail handleInvalidNextState(InvalidNextStateException ex, HttpServletRequest req) {
+        return buildResponseEntity(ex.getMessage(), CONFLICT_TYPE, "409", HttpStatus.CONFLICT, req);
     }
 
     @ExceptionHandler(UserNotFoundException.class)
-    public ResponseEntity<String> handleUserNotFound(UserNotFoundException ex) {
-        return new ResponseEntity<>(ex.getMessage(), HttpStatus.NOT_FOUND);
+    public ProblemDetail handleUserNotFound(UserNotFoundException ex, HttpServletRequest req) {
+        return buildResponseEntity(ex.getMessage(), NOT_FOUND_TYPE, "404", HttpStatus.NOT_FOUND, req);
     }
 
     @ExceptionHandler(CannotDeleteUsedItemException.class)
     public ProblemDetail handleCannotDeleteUsedItem(CannotDeleteUsedItemException ex, HttpServletRequest req){
-        ProblemDetail pd = ProblemDetail.forStatus(HttpStatus.CONFLICT);
-        pd.setTitle("Cannot delete item");
-        pd.setType(CONFLICT_TYPE);
-        pd.setInstance(URI.create(req.getRequestURI()));
-        pd.setProperty("code", "ITEM_IN_USE");
-        pd.setDetail(ex.getMessage());
-        return pd;
+        return buildResponseEntity(ex.getMessage(), CONFLICT_TYPE, "409", HttpStatus.CONFLICT, req);
     }
 
     @ExceptionHandler(InsufficientIngredientsException.class)
-    public ResponseEntity<String> handleInsufficientIngredients(InsufficientIngredientsException ex) {
-        return new ResponseEntity<>(ex.getMessage(), HttpStatus.CONFLICT);
+    public ProblemDetail handleInsufficientIngredients(InsufficientIngredientsException ex, HttpServletRequest req) {
+        return buildResponseEntity(ex.getMessage(), CONFLICT_TYPE, "409", HttpStatus.CONFLICT, req);
+    }
+    @ExceptionHandler(UniqueCategoryException.class)
+    public ProblemDetail handleUniqueCategory(UniqueCategoryException ex, HttpServletRequest req) {
+        return buildResponseEntity(ex.getMessage(), CONFLICT_TYPE, "409", HttpStatus.CONFLICT, req);
     }
 }
