@@ -1,7 +1,8 @@
-package ar.uba.fi.ingsoft1.product_example.promotion.controller;
+package ar.uba.fi.ingsoft1.product_example.promotions.controller;
 
 import ar.uba.fi.ingsoft1.product_example.promotions.*;
 import com.fasterxml.jackson.databind.ObjectMapper;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -14,11 +15,18 @@ import org.springframework.http.converter.json.MappingJackson2HttpMessageConvert
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import static org.hamcrest.Matchers.containsString;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
 import ar.uba.fi.ingsoft1.product_example.promotions.support.CartItemViewFromCartRequestBuilder;
 import ar.uba.fi.ingsoft1.product_example.fixtures.*;
 
 import java.time.OffsetDateTime;
 import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+
+import ar.uba.fi.ingsoft1.product_example.user.User;
+import ar.uba.fi.ingsoft1.product_example.user.UserService;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
@@ -30,9 +38,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class PromotionRestControllerTest {
 
     private MockMvc mockMvc;
-
-    @Mock
-    private PromotionCrudService service;
 
     @InjectMocks
     private PromotionController controller;
@@ -46,6 +51,12 @@ class PromotionRestControllerTest {
 
 		@Mock
 		private CartItemViewFromCartRequestBuilder cartRequestBuilder;
+
+		@Mock
+    private UserService userService;
+
+		@Mock 
+		private PromotionCrudService crudService;
 
     @BeforeEach
     void setup() {
@@ -75,7 +86,7 @@ class PromotionRestControllerTest {
 
     @Test
     void listPromotions_ReturnsList() throws Exception {
-        when(service.list(any())).thenReturn(List.of(sampleView));
+        when(crudService.list(any())).thenReturn(List.of(sampleView));
 
         mockMvc.perform(get("/promotions"))
                 .andExpect(status().isOk())
@@ -85,7 +96,7 @@ class PromotionRestControllerTest {
 
     @Test
     void getPromotion_ReturnsPromotion() throws Exception {
-        when(service.get(1L)).thenReturn(sampleView);
+        when(crudService.get(1L)).thenReturn(sampleView);
 
         mockMvc.perform(get("/promotions/1"))
                 .andExpect(status().isOk())
@@ -99,7 +110,7 @@ class PromotionRestControllerTest {
                 null, null, null, null, null, null, null, null, null
         );
 
-        when(service.patch(eq(1L), any())).thenReturn(sampleView);
+        when(crudService.patch(eq(1L), any())).thenReturn(sampleView);
 
         mockMvc.perform(patch("/promotions/1")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -110,7 +121,7 @@ class PromotionRestControllerTest {
 
     @Test
     void deletePromotion_ReturnsNoContent() throws Exception {
-        doNothing().when(service).delete(1L);
+        doNothing().when(crudService).delete(1L);
 
         mockMvc.perform(delete("/promotions/1"))
                 .andExpect(status().isNoContent());
@@ -132,7 +143,7 @@ class PromotionRestControllerTest {
 								action
 				);
 
-				when(service.create(any())).thenReturn(sampleView);
+				when(crudService.create(any())).thenReturn(sampleView);
 
 				mockMvc.perform(post("/promotions")
 												.contentType(MediaType.APPLICATION_JSON)
@@ -160,7 +171,7 @@ class PromotionRestControllerTest {
 								action
 				);
 
-				when(service.replace(eq(1L), any())).thenReturn(sampleView);
+				when(crudService.replace(eq(1L), any())).thenReturn(sampleView);
 
 				mockMvc.perform(put("/promotions/1")
 												.contentType(MediaType.APPLICATION_JSON)
@@ -189,5 +200,87 @@ class PromotionRestControllerTest {
 								.andExpect(jsonPath("$.discountCents").value(result.discountCents()))
 								.andExpect(jsonPath("$.totalCents").value(result.totalCents()))
 								.andExpect(jsonPath("$.applied").isArray());
+		}
+
+		@Test
+		void priceCart_customerIdNull_returnsEmptySegments() throws Exception {
+				CartPricingRequestDTO cartRequest = new CartPricingRequestDTO(null, List.of());
+				PromotionPricingService.PricingResult result =
+								new PromotionPricingService.PricingResult(1000, 200, 800, List.of());
+
+				when(cartRequestBuilder.fromRequest(any())).thenReturn(List.of());
+				when(pricingService.applyPromotionsToItems(any(), eq(Set.of()))).thenReturn(result);
+
+				mockMvc.perform(post("/promotions/price-cart")
+												.contentType(MediaType.APPLICATION_JSON)
+												.content(objectMapper.writeValueAsString(cartRequest)))
+								.andExpect(status().isOk())
+								.andExpect(jsonPath("$.subtotalCents").value(result.subtotalCents()))
+								.andExpect(jsonPath("$.discountCents").value(result.discountCents()))
+								.andExpect(jsonPath("$.totalCents").value(result.totalCents()));
+		}
+
+		@Test
+		void priceCart_customerIdWithFiubaEmail_returnsFIUBASegment() throws Exception {
+				User user = new User();
+				user.setEmail("student@fi.uba.ar");
+				when(userService.findById(1L)).thenReturn(Optional.of(user));
+
+				CartPricingRequestDTO cartRequest = new CartPricingRequestDTO(1L, List.of());
+				PromotionPricingService.PricingResult result =
+								new PromotionPricingService.PricingResult(1000, 200, 800, List.of());
+
+				when(cartRequestBuilder.fromRequest(any())).thenReturn(List.of());
+				when(pricingService.applyPromotionsToItems(any(), eq(Set.of("FIUBA")))).thenReturn(result);
+
+				mockMvc.perform(post("/promotions/price-cart")
+												.contentType(MediaType.APPLICATION_JSON)
+												.content(objectMapper.writeValueAsString(cartRequest)))
+								.andExpect(status().isOk())
+								.andExpect(jsonPath("$.subtotalCents").value(result.subtotalCents()))
+								.andExpect(jsonPath("$.discountCents").value(result.discountCents()))
+								.andExpect(jsonPath("$.totalCents").value(result.totalCents()));
+		}
+
+		@Test
+		void priceCart_customerIdWithOtherEmail_returnsEmptySegments() throws Exception {
+				User user = new User();
+				user.setEmail("user@gmail.com");
+				when(userService.findById(2L)).thenReturn(Optional.of(user));
+
+				CartPricingRequestDTO cartRequest = new CartPricingRequestDTO(2L, List.of());
+				PromotionPricingService.PricingResult result =
+								new PromotionPricingService.PricingResult(1000, 200, 800, List.of());
+
+				when(cartRequestBuilder.fromRequest(any())).thenReturn(List.of());
+				when(pricingService.applyPromotionsToItems(any(), eq(Set.of()))).thenReturn(result);
+
+				mockMvc.perform(post("/promotions/price-cart")
+												.contentType(MediaType.APPLICATION_JSON)
+												.content(objectMapper.writeValueAsString(cartRequest)))
+								.andExpect(status().isOk())
+								.andExpect(jsonPath("$.subtotalCents").value(result.subtotalCents()))
+								.andExpect(jsonPath("$.discountCents").value(result.discountCents()))
+								.andExpect(jsonPath("$.totalCents").value(result.totalCents()));
+		}
+
+		@Test
+		void priceCart_customerIdNonExisting_returnsEmptySegments() throws Exception {
+				when(userService.findById(999L)).thenReturn(Optional.empty());
+
+				CartPricingRequestDTO cartRequest = new CartPricingRequestDTO(999L, List.of());
+				PromotionPricingService.PricingResult result =
+								new PromotionPricingService.PricingResult(1000, 200, 800, List.of());
+
+				when(cartRequestBuilder.fromRequest(any())).thenReturn(List.of());
+				when(pricingService.applyPromotionsToItems(any(), eq(Set.of()))).thenReturn(result);
+
+				mockMvc.perform(post("/promotions/price-cart")
+												.contentType(MediaType.APPLICATION_JSON)
+												.content(objectMapper.writeValueAsString(cartRequest)))
+								.andExpect(status().isOk())
+								.andExpect(jsonPath("$.subtotalCents").value(result.subtotalCents()))
+								.andExpect(jsonPath("$.discountCents").value(result.discountCents()))
+								.andExpect(jsonPath("$.totalCents").value(result.totalCents()));
 		}
 }

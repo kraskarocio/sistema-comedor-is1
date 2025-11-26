@@ -1,4 +1,4 @@
-package ar.uba.fi.ingsoft1.product_example.promotion.actions;
+package ar.uba.fi.ingsoft1.product_example.promotions.actions;
 
 import ar.uba.fi.ingsoft1.product_example.promotions.Action;
 import ar.uba.fi.ingsoft1.product_example.fixtures.PricingContextFixture;

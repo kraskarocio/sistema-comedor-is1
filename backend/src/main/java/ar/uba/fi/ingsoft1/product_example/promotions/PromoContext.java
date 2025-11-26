@@ -40,8 +40,6 @@ public class PromoContext {
         if (id != null)
             return id;
         Long resolved = categoryIdResolver.apply(key);
-        if (resolved == null)
-            throw new IllegalArgumentException("Unknown category: " + key);
         return resolved;
     }
 }

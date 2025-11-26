@@ -1,12 +1,10 @@
-package ar.uba.fi.ingsoft1.product_example.promotion.Expr;
+package ar.uba.fi.ingsoft1.product_example.promotions.ExprTests;
+import ar.uba.fi.ingsoft1.product_example.promotions.*;
 
 import ar.uba.fi.ingsoft1.product_example.promotions.model.CartItemView;
-import ar.uba.fi.ingsoft1.product_example.promotions.model.CategoryKey;
 import org.junit.jupiter.api.Test;
 import ar.uba.fi.ingsoft1.product_example.promotions.PromoContext;
 import ar.uba.fi.ingsoft1.product_example.fixtures.*;
-import ar.uba.fi.ingsoft1.product_example.promotions.Expr;
-import ar.uba.fi.ingsoft1.product_example.promotions.model.CartItemView;
 
 import java.time.OffsetDateTime;
 import java.util.List;
@@ -25,7 +23,7 @@ class ExprTest {
 								if (ck.name() == null) return null;
 								switch (ck.name()) {
 										case "Snacks": return 42L;
-										default: return null; // no lanza excepción, simplemente no existe
+										default: return null;
 								}
 						}
 				);
@@ -36,15 +34,12 @@ class ExprTest {
         CartItemView item = CartItemFixture.cartItem(100, Set.of(42L));
         PromoContext ctx = makeContext(item);
 
-        // Contiene por id
         Expr.Contains byId = new Expr.Contains("cart.categories", "42");
         assertTrue(byId.eval(ctx));
 
-        // Contiene por nombre
         Expr.Contains byName = new Expr.Contains("cart.categories", "Snacks");
         assertTrue(byName.eval(ctx));
 
-        // Falla
         Expr.Contains fail = new Expr.Contains("cart.categories", "99");
         assertFalse(fail.eval(ctx));
     }
@@ -54,7 +49,6 @@ class ExprTest {
         CartItemView item = CartItemFixture.cartItem(100, Set.of(1L));
         PromoContext ctx = makeContext(item);
 
-        // Subtotal = 200
         Expr.Ge gePass = new Expr.Ge("cart.subtotal", 100);
         Expr.Ge geFail = new Expr.Ge("cart.subtotal", 250);
 
@@ -97,4 +91,71 @@ class ExprTest {
         Expr.Contains invalid = new Expr.Contains("cart.categories", "abc");
         assertFalse(invalid.eval(ctx));
     }
+
+		@Test
+		void timeOfDayBetween_EvalTrue() {
+				OffsetDateTime fixedNow = OffsetDateTime.parse("2024-01-01T10:30:00Z");
+
+				CartItemView item = CartItemFixture.cartItem(100, Set.of(42L));
+
+				PromoContext ctx = new PromoContext(
+								fixedNow,
+								Set.of(),
+								List.of(item),
+								ck -> null
+				);
+
+				Expr.TimeOfDayBetween expr =
+								new Expr.TimeOfDayBetween("09:00", "12:00");
+
+				assertTrue(expr.eval(ctx));
+		}
+
+		@Test
+		void timeOfDayBetween_EvalFalse_BeforeRange() {
+				OffsetDateTime fixedNow = OffsetDateTime.parse("2024-01-01T08:00:00Z");
+
+				CartItemView item = CartItemFixture.cartItem(100, Set.of(42L));
+				PromoContext ctx = new PromoContext(fixedNow, Set.of(), List.of(item), ck -> null);
+
+				Expr.TimeOfDayBetween expr =
+								new Expr.TimeOfDayBetween("09:00", "12:00");
+
+				assertFalse(expr.eval(ctx));
+		}
+
+		@Test
+		void timeOfDayBetween_EvalFalse_AfterRange() {
+				OffsetDateTime fixedNow = OffsetDateTime.parse("2024-01-01T15:00:00Z");
+
+				CartItemView item = CartItemFixture.cartItem(100, Set.of(42L));
+				PromoContext ctx = new PromoContext(fixedNow, Set.of(), List.of(item), ck -> null);
+
+				Expr.TimeOfDayBetween expr =
+								new Expr.TimeOfDayBetween("09:00", "12:00");
+
+				assertFalse(expr.eval(ctx));
+		}
+
+		@Test
+		void timeOfDayBetween_InvalidRange_ReturnsFalse() {
+				// Rango invertido: start > end
+				OffsetDateTime fixedNow = OffsetDateTime.parse("2024-01-01T10:00:00Z");
+
+				CartItemView item = CartItemFixture.cartItem(100, Set.of(42L));
+				PromoContext ctx = new PromoContext(fixedNow, Set.of(), List.of(item), ck -> null);
+
+				Expr.TimeOfDayBetween expr =
+								new Expr.TimeOfDayBetween("17:00", "09:00"); // inválido
+
+				assertFalse(expr.eval(ctx));
+		}
+
+		@Test
+		void timeOfDayBetween_Constructor_LoadsTimesCorrectly() {
+				Expr.TimeOfDayBetween expr =
+								new Expr.TimeOfDayBetween("08:15", "23:45");
+
+				assertNotNull(expr);
+		}
 }

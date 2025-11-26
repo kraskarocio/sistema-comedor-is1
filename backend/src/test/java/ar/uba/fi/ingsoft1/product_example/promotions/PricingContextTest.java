@@ -1,8 +1,7 @@
-package ar.uba.fi.ingsoft1.product_example.promotion;
+package ar.uba.fi.ingsoft1.product_example.promotions;
 
 import ar.uba.fi.ingsoft1.product_example.promotions.model.CartItemView;
 import ar.uba.fi.ingsoft1.product_example.promotions.model.CategoryKey;
-import ar.uba.fi.ingsoft1.product_example.promotions.*;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;

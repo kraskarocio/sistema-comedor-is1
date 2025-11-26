@@ -1,4 +1,4 @@
-package ar.uba.fi.ingsoft1.product_example.promotion.actions;
+package ar.uba.fi.ingsoft1.product_example.promotions.actions;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;

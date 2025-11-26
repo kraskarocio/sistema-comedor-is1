@@ -1,4 +1,4 @@
-package ar.uba.fi.ingsoft1.product_example.promotion.support;
+package ar.uba.fi.ingsoft1.product_example.promotions.support;
 
 import ar.uba.fi.ingsoft1.product_example.category.domain.Category;
 import ar.uba.fi.ingsoft1.product_example.promotions.support.CartItemViewFromDtoBuilder;

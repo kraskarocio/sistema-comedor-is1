@@ -49,9 +49,6 @@ public class PromotionPricingService {
 
         // Category resolver: by id if present, otherwise by name via CategoryService
         var resolver = (Function<CategoryKey, Long>) ck -> {
-            if (ck.id() != null) {
-                return ck.id();
-            }
             if (ck.name() != null) {
                 var list = categoryService.getCategories(new CategorySearchDTO(java.util.Optional.of(ck.name())));
                 return list.stream()

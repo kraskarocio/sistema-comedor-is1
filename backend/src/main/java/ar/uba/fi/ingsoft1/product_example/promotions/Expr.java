@@ -205,6 +205,7 @@ public sealed interface Expr
             implements Expr {
         public boolean eval(PromoContext c) {
             Long cid = c.resolveCategoryId(category);
+						if (cid == null) return false;
             return c.items().stream().anyMatch(it -> it.categoryIds().contains(cid));
         }
     }

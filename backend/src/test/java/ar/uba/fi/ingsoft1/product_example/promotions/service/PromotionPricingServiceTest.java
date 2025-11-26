@@ -1,4 +1,4 @@
-package ar.uba.fi.ingsoft1.product_example.promotion.service;
+package ar.uba.fi.ingsoft1.product_example.promotions.service;
 
 import ar.uba.fi.ingsoft1.product_example.category.DTO.CategoryDTO;
 import ar.uba.fi.ingsoft1.product_example.category.DTO.CategorySearchDTO;
@@ -308,33 +308,25 @@ class PromotionPricingServiceTest {
         assertEquals(2, result.applied().size());
     }
 
-    @Test
-    void resolverCategoryByName_notExistingCategory_throws() {
-        CartItemView item = new CartItemView(
-                1L,
-                "Coca Cola",
-                CartItemView.ItemType.PRODUCT,
-                1.0,
-                1000,
-                Set.of()
-        );
+		@Test
+		void resolverCategoryByName_notExistingCategory_returnsZeroDiscount() throws Exception {
+				CartItemView item = new CartItemView(
+								1L, "Coca Cola", CartItemView.ItemType.PRODUCT, 1.0, 1000, Set.of()
+				);
 
-        Expr requiresCategory = new Expr.ItemInCategory(CategoryKey.byName("DRINKS"));
-        Action action = new Action.FixedOff(100, null, null);
-        Promotion promotion = PromotionFixture.promotion(1L, "DRINK_PROMO", CombiningMode.NORMAL);
-        try {
-            JsonMappingFixture.stubJson(mapper,promotion, requiresCategory, action);
-        } catch (Exception e) {
-            fail("json mapping failed");
-        }
+				Expr requiresCategory = new Expr.ItemInCategory(CategoryKey.byName("DRINKS"));
+				Action action = new Action.FixedOff(100, null, null);
+				Promotion promotion = PromotionFixture.promotion(1L, "DRINK_PROMO", CombiningMode.NORMAL);
+				JsonMappingFixture.stubJson(mapper, promotion, requiresCategory, action);
 
-        when(categoryService.getCategories(any(CategorySearchDTO.class))).thenReturn(List.of());
-        when(promoRepo.findActiveAt(any())).thenReturn(List.of(promotion));
+				when(categoryService.getCategories(any(CategorySearchDTO.class))).thenReturn(List.of());
+				when(promoRepo.findActiveAt(any())).thenReturn(List.of(promotion));
 
-				assertThrows(IllegalArgumentException.class, () -> {
-						service.applyPromotionsToItems(List.of(item));
-				});
-    }
+				var result = service.applyPromotionsToItems(List.of(item));
+
+				assertEquals(1000, result.subtotalCents());
+				assertEquals(0, result.discountCents());
+		}
 
     @Test
     void resolverCategoryById() throws Exception {
@@ -354,22 +346,23 @@ class PromotionPricingServiceTest {
         verify(categoryService, never()).getCategories(any());
     }
 
-    @Test
-    void resolverWithNullKeyReturnsNull_throws() throws Exception {
-        CartItemView item = CartItemFixture.cartItem(1000, Set.of(1L));
+		@Test
+		void resolverWithNullKeyReturnsNull_returnsZeroDiscount() throws Exception {
+				CartItemView item = CartItemFixture.cartItem(1000, Set.of(1L));
 
-        Expr requiresCategory = new Expr.ItemInCategory(new CategoryKey(null, null));
-        Action action = new Action.FixedOff(100, null, null);
-        Promotion promotion = PromotionFixture.promotion(1L, "BAD_KEY_PROMO", CombiningMode.NORMAL);
+				Expr requiresCategory = new Expr.ItemInCategory(new CategoryKey(null, null));
+				Action action = new Action.FixedOff(100, null, null);
+				Promotion promotion = PromotionFixture.promotion(1L, "BAD_KEY_PROMO", CombiningMode.NORMAL);
 
-        JsonMappingFixture.stubJson(mapper,promotion, requiresCategory, action);
+				JsonMappingFixture.stubJson(mapper, promotion, requiresCategory, action);
 
-        when(promoRepo.findActiveAt(any())).thenReturn(List.of(promotion));
+				when(promoRepo.findActiveAt(any())).thenReturn(List.of(promotion));
 
-				assertThrows(IllegalArgumentException.class, () -> {
-						service.applyPromotionsToItems(List.of(item));
-				});
-    }
+				var result = service.applyPromotionsToItems(List.of(item));
+
+				assertEquals(1000, result.subtotalCents());
+				assertEquals(0, result.discountCents());
+		}
 
     @Test
     void safeAdd_handlesOverflow() throws Exception {
