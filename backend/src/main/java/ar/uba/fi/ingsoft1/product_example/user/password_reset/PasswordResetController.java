@@ -6,6 +6,7 @@ import ar.uba.fi.ingsoft1.product_example.user.UserRepository;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
@@ -16,6 +17,7 @@ import ar.uba.fi.ingsoft1.product_example.common.EmailService.emails.ResetPasswo
 
 @RestController
 @RequestMapping("/password-reset")
+@Tag(name = "Password Reset", description = "Endpoints for managing password reset")
 public class PasswordResetController {
     private final UserRepository userRepository;
     private final PasswordResetService passwordResetService;
