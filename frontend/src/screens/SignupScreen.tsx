@@ -17,6 +17,9 @@ export const SignupScreen = () => {
   const [, setLocation] = useLocation();
   const [openSuccess, setOpenSuccess] = useState(false);
   const [openError, setOpenError] = useState(false);
+  const [errorMessage, setErrorMessage] = useState('');
+
+  console.log('el error de bueno de 15', error);
 
   const handleSubmit = (data: UserCreate) => {
     mutate(data, {
@@ -24,7 +27,11 @@ export const SignupScreen = () => {
         setOpenSuccess(true);
         formRef.current?.reset();
       },
-      onError: () => setOpenError(true),
+      onError: (error) => {
+        setErrorMessage((error as any)?.detail || error.message);
+        console.log('Error during user creation:', error);
+        setOpenError(true);
+      },
     });
   };
 
@@ -33,7 +40,7 @@ export const SignupScreen = () => {
       const timer = setTimeout(() => {
         setOpenSuccess(false);
         setLocation('/login');
-      }, 5000);
+      }, 3000);
       return () => clearTimeout(timer);
     }
   }, [isSuccess, openSuccess, setLocation]);
@@ -76,7 +83,7 @@ export const SignupScreen = () => {
       <ErrorDialog
         open={openError}
         onClose={() => setOpenError(false)}
-        message={error ? error.message : 'An unknown error occurred.'}
+        message={errorMessage ? errorMessage : 'An unknown error occurred.'}
       />
     </CommonLayout>
   );

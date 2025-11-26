@@ -41,17 +41,6 @@ export function useRefresh() {
   });
 }
 
-export function useSignup() {
-  const [, setToken] = useToken();
-
-  return useMutation({
-    mutationFn: async (req: UserCreate) => {
-      const tokens = await auth('POST', '/users', req);
-      setToken({ state: 'LOGGED_IN', tokens });
-    },
-  });
-}
-
 export function useUserCreate(): UseMutationResult<UserCreateResponse, Error, UserCreate> {
   const handleResponse = useHandleResponse();
 

@@ -131,13 +131,13 @@ public class UserService implements UserDetailsService {
 
     private void checkUniqueEmail(UserCreateDTO data) {
         if (userRepository.findByEmail(data.email()).isPresent()) {
-            throw new DuplicateEmailException(data.email());
+            throw new DuplicateEmailException();
         }
     }
 
     private void checkUniqueUsername(UserCreateDTO data) {
         if (userRepository.findByUsername(data.username()).isPresent()) {
-            throw new DuplicateUsernameException(data.username());
+            throw new DuplicateUsernameException();
         }
     }
 

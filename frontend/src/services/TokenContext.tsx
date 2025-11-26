@@ -94,6 +94,7 @@ export function useHandleResponse() {
 
     if (!ok) {
       const errorText = await response.text();
+      console.log('Response errorText:', errorText);
       let errorJson;
       try {
         errorJson = JSON.parse(errorText);
@@ -105,6 +106,8 @@ export function useHandleResponse() {
       if (errorJson.detail) {
         error.detail = errorJson.detail;
       }
+
+      console.log('Response errorJson DETAIL:', error.detail);
 
       throw error;
     }
