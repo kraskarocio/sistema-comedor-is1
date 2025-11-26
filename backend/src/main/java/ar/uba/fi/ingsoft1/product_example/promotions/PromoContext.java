@@ -14,8 +14,8 @@ public class PromoContext {
     private final Function<CategoryKey, Long> categoryIdResolver;
 
     public PromoContext(OffsetDateTime now, Set<String> segments,
-                        List<CartItemView> items,
-                        Function<CategoryKey, Long> categoryIdResolver) {
+            List<CartItemView> items,
+            Function<CategoryKey, Long> categoryIdResolver) {
         this.now = now;
         this.customerSegments = Set.copyOf(segments == null ? Set.of() : segments);
         this.items = List.copyOf(items);
@@ -30,18 +30,20 @@ public class PromoContext {
         return customerSegments;
     }
 
-    // NEW
     public List<CartItemView> items() {
         return items;
     }
 
+    /**
+     * Resolves the numeric category id for the given key.
+     * Returns {@code null} if the category is unknown.
+     */
     public Long resolveCategoryId(CategoryKey key) {
         Long id = key.id();
-        if (id != null)
+        if (id != null) {
             return id;
-        Long resolved = categoryIdResolver.apply(key);
-        if (resolved == null)
-            throw new IllegalArgumentException("Unknown category: " + key);
-        return resolved;
+        }
+        // May be null if the resolver does not know this key.
+        return categoryIdResolver.apply(key);
     }
 }
