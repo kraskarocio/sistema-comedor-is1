@@ -72,7 +72,7 @@ export function usePaginatedIngredients(
       });
       if (name) queryParams.append('name', name);
 
-      const response = await fetch(`${BASE_API_URL}/ingredients/paginable?${queryParams.toString()}`, {
+      const response = await fetch(`${BASE_API_URL}/ingredients/pageable?${queryParams.toString()}`, {
         headers: {
           Accept: 'application/json',
           Authorization: `Bearer ${await getAccessToken()}`,

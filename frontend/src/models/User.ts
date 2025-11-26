@@ -24,6 +24,18 @@ export const UserSchema = z.object({
   imageUrl: z.string(),
 });
 
+export const UserCreateSchema = UserSchema.omit({
+  id: true,
+});
+
+export const UserUpdateSchema = UserSchema.omit({ password: true });
+
+export const UserCreateResponseSchema = UserSchema.omit({ password: true });
+
+export const UserDeleteSchema = z.object({
+  id: z.number().int().positive(),
+});
+
 export const ForgotPasswordSchema = z.object({
   email: z.string().nonempty('Required field').email('Invalid email address'),
 });
@@ -37,8 +49,19 @@ export const ResetPasswordSchema = z.object({
     .regex(/\d/, 'Password must contain at least one number'),
 });
 
-export const UserCreateSchema = UserSchema.omit({
-  id: true,
-});
+export const UserPagedResultSchema = z
+  .object({
+    content: UserSchema.array(),
+    totalElements: z.number(),
+    totalPages: z.number(),
+    number: z.number(),
+    size: z.number(),
+  })
+  .loose();
 
+export type User = z.infer<typeof UserSchema>;
 export type UserCreate = z.infer<typeof UserCreateSchema>;
+export type UserCreateResponse = z.infer<typeof UserCreateResponseSchema>;
+export type UserUpdate = z.infer<typeof UserUpdateSchema>;
+export type UserDelete = z.infer<typeof UserDeleteSchema>;
+export type UserPagedResult = z.infer<typeof UserPagedResultSchema>;

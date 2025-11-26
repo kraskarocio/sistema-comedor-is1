@@ -7,6 +7,7 @@ import ar.uba.fi.ingsoft1.product_example.user.DTO.UserCreateDTO;
 import ar.uba.fi.ingsoft1.product_example.user.DTO.UserDTO;
 import ar.uba.fi.ingsoft1.product_example.user.DTO.UserUpdateDTO;
 import ar.uba.fi.ingsoft1.product_example.user.exception.DuplicateEmailException;
+import ar.uba.fi.ingsoft1.product_example.user.exception.DuplicateUsernameException;
 import ar.uba.fi.ingsoft1.product_example.user.refresh_token.RefreshToken;
 import ar.uba.fi.ingsoft1.product_example.user.refresh_token.RefreshTokenService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -20,7 +21,6 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.security.access.AccessDeniedException;
 
 import java.util.List;
 import java.util.Optional;
@@ -57,12 +57,11 @@ public class UserService implements UserDetailsService {
                 });
     }
 
-    Optional<TokenDTO> createUser(UserCreateDTO data) {
-        checkForbiddenRoles(data);
+    public UserDTO createUser(UserCreateDTO data) {
         checkUniqueEmail(data);
+        checkUniqueUsername(data);
         var user = data.asUser(passwordEncoder::encode);
-        userRepository.save(user);
-        return Optional.of(generateTokens(user));
+        return new UserDTO(userRepository.save(user));
     }
 
     boolean userExistsByEmail(String email) {
@@ -112,48 +111,33 @@ public class UserService implements UserDetailsService {
 					: Sort.by("createdAt").descending();
 
         Pageable pageable = PageRequest.of(page, size, sort);
-
         return userRepository.findByRole("ROLE_EMPLOYEE", pageable).map(UserDTO::new);
     }
 
-    public UserDTO createEmployee(UserCreateDTO data) {
-        checkUniqueEmail(data);
-        var employee = data.asUser(passwordEncoder::encode);
-        userRepository.save(employee);
-        return new UserDTO(employee);
-    }
-
-    public void deleteEmployee(Long id) throws Exception {
+    public void deleteUser(Long id) throws ItemNotFoundException {
         User user = userRepository.findById(id)
                 .orElseThrow(() -> new ItemNotFoundException("User not found with id ", id));
-        checkIsEmployee(user, "delete");
+
         userRepository.delete(user);
     }
 
-    public Optional<UserDTO> updateEmployee(Long id, UserUpdateDTO update) throws ItemNotFoundException {
+    public Optional<UserDTO> updateUser(Long id, UserUpdateDTO update) throws ItemNotFoundException {
         User user = userRepository.findById(id)
                 .orElseThrow(() -> new ItemNotFoundException("User not found with id ", id));
-        checkIsEmployee(user, "update");
         update.applyTo(user);
         userRepository.save(user);
         return Optional.of(new UserDTO(user));
     }
 
-    private void checkForbiddenRoles(UserCreateDTO data) {
-        if (data.isAdmin() || data.isEmployee()) {
-            throw new AccessDeniedException("Cannot create admin or employee via this endpoint");
-        }
-    }
-
-    private void checkIsEmployee(User data, String method) {
-        if (!data.isEmployee()) {
-            throw new AccessDeniedException(String.format("Cannot %s a non-employee user", method));
-        }
-    }
-
     private void checkUniqueEmail(UserCreateDTO data) {
         if (userRepository.findByEmail(data.email()).isPresent()) {
-            throw new DuplicateEmailException(data.email());
+            throw new DuplicateEmailException();
+        }
+    }
+
+    private void checkUniqueUsername(UserCreateDTO data) {
+        if (userRepository.findByUsername(data.username()).isPresent()) {
+            throw new DuplicateUsernameException();
         }
     }
 

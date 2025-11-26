@@ -23,10 +23,10 @@ public class IngredientService {
     private final IngredientRepository ingredientRepository;
 
     /**
-     * Obtiene todos los ingredientes, opcionalmente filtrando por nombre.
+     * Retrieves all ingredients, optionally filtering by name.
      *
-     * @param filter DTO que puede contener un nombre para filtrar.
-     * @return Lista de IngredientDTO que cumplen el filtro.
+     * @param filter DTO that may contain a name to filter by.
+     * @return List of IngredientDTO that match the filter.
      */
     public List<IngredientDTO> getIngredients(IngredientSearchDTO filter) {
         return ingredientRepository
@@ -37,14 +37,14 @@ public class IngredientService {
     }
 
     /**
-     * Obtiene ingredientes paginados y ordenados según los parámetros.
+     * Retrieves paginated and sorted ingredients according to parameters.
      *
-     * @param page Número de página (0-indexed).
-     * @param size Cantidad de elementos por página.
-     * @param sortBy Campo por el cual ordenar.
-     * @param sortDir Dirección del orden ("asc" o "desc").
-     * @param name Nombre opcional para filtrar los ingredientes.
-     * @return Página de IngredientDTO con contenido y metadatos de paginación.
+     * @param page Page number (0-indexed).
+     * @param size Number of items per page.
+     * @param sortBy Field to sort by.
+     * @param sortDir Sort direction ("asc" or "desc").
+     * @param name Optional name to filter ingredients.
+     * @return Page of IngredientDTO with content and pagination metadata.
      */
     public Page<IngredientDTO> getIngredientsPaginated(int page, int size, String sortBy, String sortDir, Optional<String> name) {
         SearchCriteriaDTO searchCriteria = new SearchCriteriaDTO(name, Optional.empty());
@@ -60,10 +60,10 @@ public class IngredientService {
     }
 
     /**
-     * Obtiene un ingrediente por su ID.
+     * Retrieves an ingredient by its ID.
      *
-     * @param id ID del ingrediente a buscar.
-     * @return Optional con IngredientDTO si se encuentra, vacío si no existe.
+     * @param id ID of the ingredient to search.
+     * @return Optional with IngredientDTO if found, empty if not found.
      */
     public Optional<IngredientDTO> getIngredientById(long id) {
         return ingredientRepository.findById(id)
@@ -71,10 +71,10 @@ public class IngredientService {
     }
 
     /**
-     * Crea un nuevo ingrediente en la base de datos.
+     * Creates a new ingredient in the database.
      *
-     * @param data DTO con los datos del ingrediente a crear.
-     * @return IngredientDTO del ingrediente creado.
+     * @param data DTO with the data of the ingredient to create.
+     * @return IngredientDTO of the created ingredient.
      */
     public IngredientDTO createIngredient(IngredientCreateDTO data) {
         var ingredient = data.asIngredient();
@@ -82,11 +82,11 @@ public class IngredientService {
     }
 
     /**
-     * Actualiza un ingrediente existente.
+     * Updates an existing ingredient.
      *
-     * @param id ID del ingrediente a actualizar.
-     * @param update DTO con los datos a actualizar.
-     * @return Optional con IngredientDTO actualizado, vacío si el ingrediente no existe.
+     * @param id ID of the ingredient to update.
+     * @param update DTO with the data to update.
+     * @return Optional with updated IngredientDTO, empty if the ingredient does not exist.
      */
     public Optional<IngredientDTO> updateIngredient(Long id, IngredientUpdateDTO update) {
         return ingredientRepository.findById(id)
@@ -96,10 +96,10 @@ public class IngredientService {
     }
 
     /**
-     * Elimina un ingrediente por su ID.
+     * Deletes an ingredient by its ID.
      *
-     * @param id ID del ingrediente a eliminar.
-     * @return Optional con IngredientDTO del ingrediente eliminado, vacío si no existe.
+     * @param id ID of the ingredient to delete.
+     * @return Optional with IngredientDTO of the deleted ingredient, empty if not found.
      */
     public Optional<IngredientDTO> deleteIngredient(Long id) {
         return ingredientRepository.findById(id)

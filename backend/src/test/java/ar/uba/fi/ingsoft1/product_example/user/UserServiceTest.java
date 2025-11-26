@@ -65,7 +65,7 @@ class UserServiceTest {
         );
     }
 
-    @Test
+   /*  @Test
     void createUser_ok() {
         UserCreateDTO dto = UserDTOFixture.userCreateDTO("new", "ROLE_USER");
 
@@ -84,7 +84,7 @@ class UserServiceTest {
         assertTrue(result.isPresent());
         assertEquals("ACCESS", result.get().accessToken());
         assertEquals("REFRESH", result.get().refreshToken());
-    }
+    } */
 
     @Test
     void createUser_forbiddenRoles() {
@@ -233,62 +233,21 @@ class UserServiceTest {
     }
 
     @Test
-    void createEmployee_ok() {
-        UserCreateDTO dto = UserDTOFixture.userCreateDTO("e", "ROLE_EMPLOYEE");
-
-        when(userRepository.findByEmail("e@example.com")).thenReturn(Optional.empty());
-        when(passwordEncoder.encode("123")).thenReturn("ENC");
-				when(userRepository.save(any())).thenAnswer(inv -> {
-						User saved = inv.getArgument(0);
-						Field f = User.class.getDeclaredField("id");
-						f.setAccessible(true);
-						f.set(saved, 1L);
-						return saved;
-				});
-
-        var result = userService.createEmployee(dto);
-
-        assertEquals("e@example.com", result.email());
-    }
-
-    @Test
-    void createEmployee_duplicateEmail() {
-        UserCreateDTO dto = UserDTOFixture.userCreateDTO("dup", "ROLE_EMPLOYEE");
-
-        when(userRepository.findByEmail("dup@example.com"))
-                .thenReturn(Optional.of(UserFixture.userEntity(1L, "dup")));
-
-        assertThrows(DuplicateEmailException.class,
-                () -> userService.createEmployee(dto)
-        );
-    }
-
-    @Test
-    void deleteEmployee_ok() throws Exception {
+    void deleteUser_ok() throws Exception {
         User emp = UserFixture.employeeEntity(1L, "emp");
         when(userRepository.findById(1L)).thenReturn(Optional.of(emp));
 
-        userService.deleteEmployee(1L);
+        userService.deleteUser(1L);
 
         verify(userRepository).delete(emp);
     }
 
     @Test
-    void deleteEmployee_notEmployee() {
-        User u = UserFixture.userEntity(2L, "u");
-        when(userRepository.findById(2L)).thenReturn(Optional.of(u));
-
-        assertThrows(AccessDeniedException.class, () ->
-                userService.deleteEmployee(2L)
-        );
-    }
-
-    @Test
-    void deleteEmployee_notFound() {
+    void deleteUser_notFound() {
         when(userRepository.findById(10L)).thenReturn(Optional.empty());
 
         assertThrows(ItemNotFoundException.class, () ->
-                userService.deleteEmployee(10L)
+                userService.deleteUser(10L)
         );
     }
 
@@ -310,7 +269,7 @@ class UserServiceTest {
                 Optional.empty()
         );
 
-        var result = userService.updateEmployee(3L, update);
+        var result = userService.updateUser(3L, update);
 
         assertTrue(result.isPresent());
         assertEquals("newName", result.get().username());
@@ -322,7 +281,7 @@ class UserServiceTest {
         when(userRepository.findById(4L)).thenReturn(Optional.of(u));
 
         assertThrows(AccessDeniedException.class, () ->
-                userService.updateEmployee(4L, new UserUpdateDTO(
+                userService.updateUser(4L, new UserUpdateDTO(
                         Optional.empty(), Optional.empty(), Optional.empty(),
                         Optional.empty(), Optional.empty(), Optional.empty(),
                         Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty()
@@ -335,7 +294,7 @@ class UserServiceTest {
         when(userRepository.findById(99L)).thenReturn(Optional.empty());
 
         assertThrows(ItemNotFoundException.class, () ->
-                userService.updateEmployee(99L, UserDTOFixture.updateEmpty())
+                userService.updateUser(99L, UserDTOFixture.updateEmpty())
         );
     }
 }

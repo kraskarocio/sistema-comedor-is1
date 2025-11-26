@@ -11,7 +11,7 @@ import { CategoryCreate } from '@/models/Category';
 import { useCategoryCreate } from '@/services/CategoryServices';
 
 export function CategoryCreateAdminScreen() {
-  const { mutate, error } = useCategoryCreate();
+  const { mutate } = useCategoryCreate();
   const { snackbar, showSnackbar, handleClose } = useFeedbackSnackbar();
   const formRef = useRef<FormRef>(null);
 
@@ -21,7 +21,7 @@ export function CategoryCreateAdminScreen() {
         showSnackbar('Category created successfully.', 'success');
         formRef.current?.reset();
       },
-      onError: () => showSnackbar('Something went wrong. Please try again.', 'error'),
+      onError: (error: any) => showSnackbar(error.detail || 'Something went wrong. Please try again.', 'error'),
     });
   };
 
@@ -49,7 +49,7 @@ export function CategoryCreateAdminScreen() {
             Enter the name of the category
           </Typography>
           <Box mt={2}>
-            <FormCategory ref={formRef} mode="create" onSubmit={handleSubmit} submitError={error} />
+            <FormCategory ref={formRef} mode="create" onSubmit={handleSubmit} />
           </Box>
         </Paper>
       </ScreenAdminLayout>

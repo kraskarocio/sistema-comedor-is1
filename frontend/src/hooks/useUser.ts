@@ -63,7 +63,6 @@ export function useUpdateUserProfile() {
 
     const updatedUser = (await response.json()) as UserProfile;
 
-    // Invalidate and refetch user profile
     await queryClient.invalidateQueries({ queryKey: USER_QUERY_KEY });
 
     return updatedUser;
