@@ -9,6 +9,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
+import jakarta.persistence.PostLoad;
 import jakarta.persistence.Transient;
 import lombok.NoArgsConstructor;
 import java.sql.Timestamp;
@@ -20,7 +21,12 @@ import ar.uba.fi.ingsoft1.product_example.orders.state.OrderStatus;
 import ar.uba.fi.ingsoft1.product_example.orders.state.OrderState;
 import ar.uba.fi.ingsoft1.product_example.user.User;
 import ar.uba.fi.ingsoft1.product_example.orders.state.order_states.PaidState;
+import ar.uba.fi.ingsoft1.product_example.orders.state.order_states.ReadyState;
+import ar.uba.fi.ingsoft1.product_example.orders.state.order_states.CanceledState;
 import ar.uba.fi.ingsoft1.product_example.orders.state.order_states.CreatedState;
+import ar.uba.fi.ingsoft1.product_example.orders.state.order_states.DeliveredState;
+import ar.uba.fi.ingsoft1.product_example.orders.state.order_states.InPreparationState;
+
 import java.util.List;
 import java.util.ArrayList;
 

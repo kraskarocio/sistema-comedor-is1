@@ -3,7 +3,11 @@ package ar.uba.fi.ingsoft1.product_example.promotion.support;
 import ar.uba.fi.ingsoft1.product_example.category.domain.Category;
 import ar.uba.fi.ingsoft1.product_example.promotions.support.CartItemViewFromDtoBuilder;
 import ar.uba.fi.ingsoft1.product_example.combos.domain.Combo;
+import ar.uba.fi.ingsoft1.product_example.fixtures.OrderItemFixture;
+import ar.uba.fi.ingsoft1.product_example.fixtures.OrderItemResponseFixture;
+import ar.uba.fi.ingsoft1.product_example.fixtures.OrderResponseDTOFixture;
 import ar.uba.fi.ingsoft1.product_example.combos.ComboRepository;
+import ar.uba.fi.ingsoft1.product_example.orders.PaymentMethod;
 import ar.uba.fi.ingsoft1.product_example.orders.dto.OrderItemResponseDTO;
 import ar.uba.fi.ingsoft1.product_example.orders.dto.OrderResponseDTO;
 import ar.uba.fi.ingsoft1.product_example.orders.state.OrderStatus;
@@ -58,34 +62,34 @@ class CartItemViewFromDtoBuilderTest {
         assertEquals("COMBO", result);
     }
 
-    @Test
-    void cents_null_returnsZero() throws Exception {
-        var m = CartItemViewFromDtoBuilder.class.getDeclaredMethod("cents", Number.class);
-        m.setAccessible(true);
-        assertEquals(0, m.invoke(null, (Number) null));
-    }
+		@Test
+		void toCentsFromUnits_null_returnsZero() throws Exception {
+				var m = CartItemViewFromDtoBuilder.class.getDeclaredMethod("toCentsFromUnits", Number.class);
+				m.setAccessible(true);
+				assertEquals(0, m.invoke(null, (Number) null));
+		}
 
-    @Test
-    void cents_negative_returnsZero() throws Exception {
-        var m = CartItemViewFromDtoBuilder.class.getDeclaredMethod("cents", Number.class);
-        m.setAccessible(true);
-        assertEquals(0, m.invoke(null, -10));
-    }
+		@Test
+		void toCentsFromUnits_negative_returnsZero() throws Exception {
+				var m = CartItemViewFromDtoBuilder.class.getDeclaredMethod("toCentsFromUnits", Number.class);
+				m.setAccessible(true);
+				assertEquals(0, m.invoke(null, -10));
+		}
 
-    @Test
-    void cents_large_clampedToMaxInt() throws Exception {
-        var m = CartItemViewFromDtoBuilder.class.getDeclaredMethod("cents", Number.class);
-        m.setAccessible(true);
-        assertEquals(Integer.MAX_VALUE, m.invoke(null, (double) Integer.MAX_VALUE + 100000));
-    }
+		@Test
+		void toCentsFromUnits_large_clampedToMaxInt() throws Exception {
+				var m = CartItemViewFromDtoBuilder.class.getDeclaredMethod("toCentsFromUnits", Number.class);
+				m.setAccessible(true);
+				assertEquals(Integer.MAX_VALUE, m.invoke(null, (double) Integer.MAX_VALUE + 100000));
+		}
 
-    @Test
-    void cents_normalRounded() throws Exception {
-        var m = CartItemViewFromDtoBuilder.class.getDeclaredMethod("cents", Number.class);
-        m.setAccessible(true);
-        assertEquals(123, m.invoke(null, 123.4));
-        assertEquals(124, m.invoke(null, 123.6));
-    }
+		@Test
+		void toCentsFromUnits_normalRounded() throws Exception {
+				var m = CartItemViewFromDtoBuilder.class.getDeclaredMethod("toCentsFromUnits", Number.class);
+				m.setAccessible(true);
+				assertEquals(12340, m.invoke(null, 123.4));
+				assertEquals(12360, m.invoke(null, 123.6));
+		}
 
     @Test
     void fromDto_null_throws() {
@@ -94,31 +98,31 @@ class CartItemViewFromDtoBuilderTest {
 
     @Test
     void fromDto_emptyItems_returnsEmptyList() {
-        var dto = new OrderResponseDTO(1L, 1L, OrderStatus.PENDING, new Timestamp(System.currentTimeMillis()), List.of());
+        var dto = OrderResponseDTOFixture.validOrderResponseDTO(List.of());
         var res = builder.fromDto(dto);
         assertTrue(res.isEmpty());
     }
 
     @Test
     void fromDto_quantityZero_skipped() {
-        var line = new OrderItemResponseDTO(1L, 1L, "PRODUCT", 0.0, "x");
-        var dto = new OrderResponseDTO(1L, 1L, OrderStatus.PENDING, new Timestamp(System.currentTimeMillis()), List.of(line));
+        var item = OrderItemResponseFixture.productItem(1L, 1L, 0.0, "x");
+        var dto = OrderResponseDTOFixture.validOrderResponseDTO(List.of(item));
         var res = builder.fromDto(dto);
         assertTrue(res.isEmpty());
     }
 
     @Test
     void fromDto_referenceIdNull_throws() {
-        var line = new OrderItemResponseDTO(1L, null, "PRODUCT", 2.0, "x");
-        var dto = new OrderResponseDTO(1L, 1L, OrderStatus.PENDING, new Timestamp(System.currentTimeMillis()), List.of(line));
+        var item = OrderItemResponseFixture.productItem(1L, null, 2.0, "x");
+        var dto = OrderResponseDTOFixture.validOrderResponseDTO(List.of(item));
 
         assertThrows(NullPointerException.class, () -> builder.fromDto(dto));
     }
 
     @Test
     void fromDto_unknownType_throws() {
-        var line = new OrderItemResponseDTO(1L, 1L, "zzzz", 2.0, "x");
-        var dto = new OrderResponseDTO(1L, 1L, OrderStatus.PENDING, new Timestamp(System.currentTimeMillis()), List.of(line));
+        var item = OrderItemResponseFixture.invalidType(1L, 1L, 2.0, "zzzz");
+        var dto = OrderResponseDTOFixture.validOrderResponseDTO(List.of(item));
 
         assertThrows(IllegalArgumentException.class, () -> builder.fromDto(dto));
     }
@@ -136,8 +140,8 @@ class CartItemViewFromDtoBuilderTest {
 
         when(productRepository.findById(1L)).thenReturn(Optional.of(p));
 
-        var line = new OrderItemResponseDTO(1L, 1L, "PRODUCT", 2.0, "x");
-        var dto = new OrderResponseDTO(1L, 1L, OrderStatus.PENDING, new Timestamp(System.currentTimeMillis()), List.of(line));
+        var item = OrderItemResponseFixture.productItem(1L, 1L, 2.0, "x");
+        var dto = OrderResponseDTOFixture.validOrderResponseDTO(List.of(item));
 
         var out = builder.fromDto(dto);
 
@@ -148,7 +152,7 @@ class CartItemViewFromDtoBuilderTest {
         assertEquals("x", cv.name());
         assertEquals(ItemType.PRODUCT, cv.type());
         assertEquals(2.0, cv.quantity());
-        assertEquals(150, cv.unitPriceCents());
+        assertEquals(15000, cv.unitPriceCents());
         assertEquals(Set.of(10L), cv.categoryIds());
     }
 
@@ -156,8 +160,8 @@ class CartItemViewFromDtoBuilderTest {
     void fromDto_product_missing_throws() {
         when(productRepository.findById(1L)).thenReturn(Optional.empty());
 
-        var line = new OrderItemResponseDTO(1L, 1L, "PRODUCT", 2.0, null);
-        var dto = new OrderResponseDTO(1L, 1L, OrderStatus.PENDING, new Timestamp(System.currentTimeMillis()), List.of(line));
+        var item = OrderItemResponseFixture.productItem(1L, 1L, 2.0, null);
+        var dto = OrderResponseDTOFixture.validOrderResponseDTO(List.of(item));
 
         assertThrows(IllegalArgumentException.class, () -> builder.fromDto(dto));
     }
@@ -175,8 +179,8 @@ class CartItemViewFromDtoBuilderTest {
 
         when(comboRepository.findById(5L)).thenReturn(Optional.of(c));
 
-        var line = new OrderItemResponseDTO(5L, 5L, "COMBO", 1.0, null);
-        var dto = new OrderResponseDTO(1L, 1L, OrderStatus.PENDING, new Timestamp(System.currentTimeMillis()), List.of(line));
+        var item = OrderItemResponseFixture.comboItem(5L, 5L, 1.0, null);
+				var dto = OrderResponseDTOFixture.validOrderResponseDTO(List.of(item));
 
         var out = builder.fromDto(dto);
 
@@ -187,7 +191,7 @@ class CartItemViewFromDtoBuilderTest {
         assertEquals("C1", cv.name());
         assertEquals(ItemType.COMBO, cv.type());
         assertEquals(1.0, cv.quantity());
-        assertEquals(300, cv.unitPriceCents());
+        assertEquals(30000, cv.unitPriceCents());
         assertEquals(Set.of(20L), cv.categoryIds());
     }
 
@@ -195,8 +199,8 @@ class CartItemViewFromDtoBuilderTest {
     void fromDto_combo_missing_throws() {
         when(comboRepository.findById(5L)).thenReturn(Optional.empty());
 
-        var line = new OrderItemResponseDTO(5L, 5L, "COMBO", 1.0, null);
-        var dto = new OrderResponseDTO(1L, 1L, OrderStatus.PENDING, new Timestamp(System.currentTimeMillis()), List.of(line));
+        var item = OrderItemResponseFixture.comboItem(5L, 5L, 1.0, null);
+				var dto = OrderResponseDTOFixture.validOrderResponseDTO(List.of(item));
 
         assertThrows(IllegalArgumentException.class, () -> builder.fromDto(dto));
     }
