@@ -25,7 +25,7 @@ type UserFormProps =
       isLoading?: boolean;
     };
 
-const FormUser = forwardRef<FormRef, UserFormProps>(({ mode, onSubmit, initialData, isLoading }, ref) => {
+const FormUser = forwardRef<FormRef, UserFormProps>(({ mode, onSubmit, initialData, role, isLoading }, ref) => {
   const formData = useAppForm({
     defaultValues: {
       name: initialData?.name ?? '',
@@ -39,7 +39,7 @@ const FormUser = forwardRef<FormRef, UserFormProps>(({ mode, onSubmit, initialDa
       imageUrl: initialData?.imageUrl ?? '',
       gender: initialData?.gender ?? '',
       address: initialData?.address ?? '',
-      role: UserRole.EMPLOYEE as string,
+      role: role as string,
     },
     validators: {
       onChange: mode === 'create' ? UserCreateSchema : UserUpdateSchema,

@@ -31,8 +31,8 @@ export function ActionsTable<T>({ typeItem, row, EditComponent, onDelete, showSn
         showSnackbar(`${typeItem} deleted successfully.`, 'success');
         setOpenModalDelete(false);
       },
-      onError: (error) => {
-        const errorMessage = (error as any)?.detail || `Failed to delete ${typeItem}. Please try again.`;
+      onError: (err: any) => {
+        const errorMessage = err?.detail || `Failed to delete ${typeItem}. Please try again.`;
         showSnackbar(errorMessage, 'error');
         setOpenModalDelete(false);
       },

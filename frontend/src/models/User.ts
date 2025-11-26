@@ -36,6 +36,11 @@ export const UserDeleteSchema = z.object({
   id: z.number().int().positive(),
 });
 
+export const PasswordResetResponseSchema = z.object({
+  token: z.string().min(1),
+  newPassword: z.string().min(1),
+});
+
 export const ForgotPasswordSchema = z.object({
   email: z.string().nonempty('Required field').email('Invalid email address'),
 });
@@ -65,3 +70,4 @@ export type UserCreateResponse = z.infer<typeof UserCreateResponseSchema>;
 export type UserUpdate = z.infer<typeof UserUpdateSchema>;
 export type UserDelete = z.infer<typeof UserDeleteSchema>;
 export type UserPagedResult = z.infer<typeof UserPagedResultSchema>;
+export type PasswordResetResponse = z.infer<typeof PasswordResetResponseSchema>;
