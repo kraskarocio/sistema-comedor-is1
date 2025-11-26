@@ -27,6 +27,7 @@ import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import ar.uba.fi.ingsoft1.product_example.promotions.PromotionCrudService;
 import ar.uba.fi.ingsoft1.product_example.promotions.PromotionUpsertDTO;
+import ar.uba.fi.ingsoft1.product_example.user.User;
 import ar.uba.fi.ingsoft1.product_example.promotions.Expr.*;
 import ar.uba.fi.ingsoft1.product_example.promotions.Action.*;
 import ar.uba.fi.ingsoft1.product_example.promotions.model.CategoryKey;
@@ -138,10 +139,10 @@ public class Seeder {
                 OrderService orderService
     ) {
         return args -> {
-        userService.createUser(
+        userService.userCreateSeeder(
             new UserCreateDTO(
-                "Kraska",
-                "rkraska@fi.uba.ar",
+                "Kraska1",
+                "rk@fi.uba.ar",
                 "password1",
                 "ROLE_USER",
                 "Rocio",
@@ -152,7 +153,7 @@ public class Seeder {
                 null
             )
         );
-        userService.createUser(
+        userService.userCreateSeeder(
             new UserCreateDTO(
                 "Paul",
                 "paulmaccarney@gmail.com",
@@ -523,7 +524,7 @@ public class Seeder {
                     ));
                 }
             } 
-            JwtUserDetails userDetails = new JwtUserDetails("Kraska", "ROLE_USER");
+            JwtUserDetails userDetails = new JwtUserDetails("Kraska1", "ROLE_USER");
             orderService.createOrder(userDetails, new OrderRequestDTO(
                 PaymentMethod.CASH,
                 "",
