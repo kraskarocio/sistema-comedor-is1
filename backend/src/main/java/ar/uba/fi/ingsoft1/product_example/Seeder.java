@@ -34,6 +34,7 @@ import ar.uba.fi.ingsoft1.product_example.promotions.model.CategoryKey;
 import ar.uba.fi.ingsoft1.product_example.promotions.ItemSelector;
 import ar.uba.fi.ingsoft1.product_example.user.UserService;
 import ar.uba.fi.ingsoft1.product_example.user.DTO.UserCreateDTO;
+import jakarta.validation.constraints.Size;
 import ar.uba.fi.ingsoft1.product_example.orders.dto.OrderRequestDTO;
 import ar.uba.fi.ingsoft1.product_example.orders.service.OrderService;
 import ar.uba.fi.ingsoft1.product_example.orders.order_item.OrderItemRequestDTO;
@@ -48,6 +49,8 @@ import java.util.Set;
 public class Seeder {
 
     private static final String URL_IMG_CLASSIC_HAMBURGER = "https://sqccfsqynvlxewsfanag.supabase.co/storage/v1/object/public/images/products/1764129445990-classicBurguer.jpg";
+    private static final String URL_IMG_PEPPERONI_PIZZA = "https://sqccfsqynvlxewsfanag.supabase.co/storage/v1/object/public/images/products/1764187880353-pepperoni_pizza.jpg";
+    private static final String URL_IMG_CHEESE_PIZZA = "https://sqccfsqynvlxewsfanag.supabase.co/storage/v1/object/public/images/products/1764188009387-cheese_pizza.jpg";
     private static final String URL_IMG_FRIES = "https://sqccfsqynvlxewsfanag.supabase.co/storage/v1/object/public/images/products/1764121020061-papas_fritas.jpg";
     private static final String URL_IMG_COKE = "https://sqccfsqynvlxewsfanag.supabase.co/storage/v1/object/public/images/products/1764120947166-cocucha.jpeg";
     private static final String URL_IMG_COMBO_CLASSIC = "https://sqccfsqynvlxewsfanag.supabase.co/storage/v1/object/public/images/products/1764121045158-istockphoto-495204032-612x612.jpg";
@@ -74,11 +77,15 @@ public class Seeder {
     private static final String URL_SALAD = "https://sqccfsqynvlxewsfanag.supabase.co/storage/v1/object/public/images/products/1764141686146-ensalada.jpg";
     private static final String URL_PROMOTIONS_20_OFF_SALADS_TUESDAY = "https://sqccfsqynvlxewsfanag.supabase.co/storage/v1/object/public/images/products/1764141893811-salads_promo.png";
     private static final String URL_5000_OFF = "https://sqccfsqynvlxewsfanag.supabase.co/storage/v1/object/public/images/products/1764142931596-5000off.png";
-    private static final String URL_COMPROBANTE ="https://sqccfsqynvlxewsfanag.supabase.co/storage/v1/object/public/images/products/1764148404700-compronterandom.jpeg";
+    private static final String URL_COMPROBANTE = "https://sqccfsqynvlxewsfanag.supabase.co/storage/v1/object/public/images/products/1764148404700-compronterandom.jpeg";
+    private static final @Size(max = 4000) @org.hibernate.validator.constraints.URL(regexp = "https?://.+", message = "{Promotion.urlImage.URL}") String URL_PROMOTION_10_PERCENT_FIUBA_EMAIL = "https://sqccfsqynvlxewsfanag.supabase.co/storage/v1/object/public/images/products/1764187377534-10forfiubaemails.png";
+    private static final @Size(max = 4000) @org.hibernate.validator.constraints.URL(regexp = "https?://.+", message = "{Promotion.urlImage.URL}") String URL_PROMOTION_2X1_PIZZAS_AFTER_18 = "https://sqccfsqynvlxewsfanag.supabase.co/storage/v1/object/public/images/products/1764187260867-pizza2x16pm.png";
     private IngredientDTO lettuce;
     private IngredientDTO tomato;
     private IngredientDTO beefPatty;
+    private IngredientDTO pepperoni;
     private IngredientDTO burgerBun;
+    private IngredientDTO pizzaBread;
     private IngredientDTO potato;
     private IngredientDTO cokeIngredient;
     private IngredientDTO milanesaCarne;
@@ -95,6 +102,7 @@ public class Seeder {
     private IngredientDTO coffe;
     private IngredientDTO sugar;
     private IngredientDTO milk;
+    private IngredientDTO cheese;
 
     private CategoryDTO beverages;
     private CategoryDTO pasta;
@@ -102,6 +110,7 @@ public class Seeder {
     private CategoryDTO snacks;
     private CategoryDTO coffeeCategory;
     private CategoryDTO burgers;
+    private CategoryDTO pizzas;
     private CategoryDTO desserts;
     private CategoryDTO veganCategory;
     private CategoryDTO premiumBurgers;
@@ -121,6 +130,8 @@ public class Seeder {
     private ProductDTO fantaProduct;
     private ProductDTO latte;
     private ProductDTO cappuccino;
+    private ProductDTO pepperoniPizza;
+    private ProductDTO cheesePizza;
     private ProductDTO milanesaCarneProduct;
     private ProductDTO milanesaMondongoProduct;
     private ProductDTO sandwitchProduct;
@@ -135,43 +146,40 @@ public class Seeder {
             IngredientService ingredientService,
             ComboService comboService,
             PromotionCrudService promotionService,
-                UserService userService,
-                OrderService orderService
-    ) {
+            UserService userService,
+            OrderService orderService) {
         return args -> {
-        userService.userCreateSeeder(
-            new UserCreateDTO(
-                "Kraska1",
-                "rk@fi.uba.ar",
-                "password1",
-                "ROLE_USER",
-                "Rocio",
-                "Kraska",
-                21,
-                "Other",
-                "Some address", 
-                null
-            )
-        );
-        userService.userCreateSeeder(
-            new UserCreateDTO(
-                "Paul",
-                "paulmaccarney@gmail.com",
-                "password1",
-                "ROLE_USER",
-                "Paul",
-                "Maccarney",
-                22,
-                "Male",
-                "Some address", 
-                null
-            )
-        );
+            userService.userCreateSeeder(
+                    new UserCreateDTO(
+                            "Kraska1",
+                            "rk@fi.uba.ar",
+                            "password1",
+                            "ROLE_USER",
+                            "Rocio",
+                            "Kraska",
+                            21,
+                            "Other",
+                            "Some address",
+                            null));
+            userService.userCreateSeeder(
+                    new UserCreateDTO(
+                            "Paul",
+                            "paulmaccarney@gmail.com",
+                            "password1",
+                            "ROLE_USER",
+                            "Paul",
+                            "Maccarney",
+                            22,
+                            "Male",
+                            "Some address",
+                            null));
 
-        if (ingredientService.isEmpty()) {
+            if (ingredientService.isEmpty()) {
                 lettuce = ingredientService.createIngredient(new IngredientCreateDTO("Lettuce", 10));
                 tomato = ingredientService.createIngredient(new IngredientCreateDTO("Tomato", 10));
+                pepperoni = ingredientService.createIngredient(new IngredientCreateDTO("Pepperoni", 100));
                 beefPatty = ingredientService.createIngredient(new IngredientCreateDTO("Beef Patty", 10));
+                pizzaBread = ingredientService.createIngredient(new IngredientCreateDTO("Pizza Bread", 100));
                 burgerBun = ingredientService.createIngredient(new IngredientCreateDTO("Burger Bun", 10));
                 potato = ingredientService.createIngredient(new IngredientCreateDTO("Potato", 10));
                 cokeIngredient = ingredientService.createIngredient(new IngredientCreateDTO("Coca-Cola Syrup", 10));
@@ -186,10 +194,14 @@ public class Seeder {
                 coffe = ingredientService.createIngredient(new IngredientCreateDTO("Coffee", 10));
                 sugar = ingredientService.createIngredient(new IngredientCreateDTO("Sugar", 10));
                 milk = ingredientService.createIngredient(new IngredientCreateDTO("Milk", 10));
+                cheese = ingredientService.createIngredient(new IngredientCreateDTO("Cheese", 100));
                 milanesaCarne = ingredientService.createIngredient(new IngredientCreateDTO("Milanesa de Carne", 10));
-                milanesaMondongo = ingredientService.createIngredient(new IngredientCreateDTO("Milanesa de Mondongo", 10));
-                alfajorGuaymallenIngredient = ingredientService.createIngredient(new IngredientCreateDTO("Alfajor Guaymallen", 10));
-                alfajorRastaIngredient = ingredientService.createIngredient(new IngredientCreateDTO("Alfajor Rasta", 10));
+                milanesaMondongo = ingredientService
+                        .createIngredient(new IngredientCreateDTO("Milanesa de Mondongo", 10));
+                alfajorGuaymallenIngredient = ingredientService
+                        .createIngredient(new IngredientCreateDTO("Alfajor Guaymallen", 10));
+                alfajorRastaIngredient = ingredientService
+                        .createIngredient(new IngredientCreateDTO("Alfajor Rasta", 10));
             }
 
             if (categoryService.isEmpty()) {
@@ -201,12 +213,13 @@ public class Seeder {
                 desserts = categoryService.createCategory(new CategoryCreateDTO("Desserts"));
                 veganCategory = categoryService.createCategory(new CategoryCreateDTO("Vegan"));
                 premiumBurgers = categoryService.createCategory(new CategoryCreateDTO("Premium Burgers"));
+                pizzas = categoryService.createCategory(new CategoryCreateDTO("Pizzas"));
                 coffeeCategory = categoryService.createCategory(new CategoryCreateDTO("Coffee"));
                 milanesasCategory = categoryService.createCategory(new CategoryCreateDTO("Milanesas"));
                 sandwichesCategory = categoryService.createCategory(new CategoryCreateDTO("Sandwich"));
                 alfajoresCategory = categoryService.createCategory(new CategoryCreateDTO("Alfajores"));
                 salads = categoryService.createCategory(new CategoryCreateDTO("Salads"));
-        }
+            }
 
             if (productService.isEmpty()) {
 
@@ -219,10 +232,8 @@ public class Seeder {
                                 new ProductIngredientCreateRequestDTO(lettuce.id(), 2.0),
                                 new ProductIngredientCreateRequestDTO(tomato.id(), 1.0),
                                 new ProductIngredientCreateRequestDTO(beefPatty.id(), 1.0),
-                                new ProductIngredientCreateRequestDTO(burgerBun.id(), 1.0)
-                        ),
-                        List.of(burgers.id())
-                ));
+                                new ProductIngredientCreateRequestDTO(burgerBun.id(), 1.0)),
+                        List.of(burgers.id())));
 
                 cokeProduct = productService.createProduct(new ProductCreateDTO(
                         "Coca-Cola",
@@ -230,8 +241,7 @@ public class Seeder {
                         URL_IMG_COKE,
                         500.0,
                         List.of(new ProductIngredientCreateRequestDTO(cokeIngredient.id(), 1.0)),
-                        List.of(beverages.id())
-                ));
+                        List.of(beverages.id())));
 
                 friesProduct = productService.createProduct(new ProductCreateDTO(
                         "Fries",
@@ -239,8 +249,7 @@ public class Seeder {
                         URL_IMG_FRIES,
                         700.0,
                         List.of(new ProductIngredientCreateRequestDTO(potato.id(), 1.0)),
-                        List.of(friesCategory.id())
-                ));
+                        List.of(friesCategory.id())));
 
                 veganBurgerProduct = productService.createProduct(new ProductCreateDTO(
                         "Vegan Burger",
@@ -251,10 +260,8 @@ public class Seeder {
                                 new ProductIngredientCreateRequestDTO(veganPatty.id(), 1.0),
                                 new ProductIngredientCreateRequestDTO(lettuce.id(), 2.0),
                                 new ProductIngredientCreateRequestDTO(tomato.id(), 1.0),
-                                new ProductIngredientCreateRequestDTO(burgerBun.id(), 1.0)
-                        ),
-                        List.of(veganCategory.id(), burgers.id())
-                ));
+                                new ProductIngredientCreateRequestDTO(burgerBun.id(), 1.0)),
+                        List.of(veganCategory.id(), burgers.id())));
                 doubleBaconBurgerProduct = productService.createProduct(new ProductCreateDTO(
                         "Double Bacon Burger",
                         "Double beef patties, bacon and melted cheese.",
@@ -262,10 +269,8 @@ public class Seeder {
                         2400.0,
                         List.of(
                                 new ProductIngredientCreateRequestDTO(beefPatty.id(), 2.0),
-                                new ProductIngredientCreateRequestDTO(burgerBun.id(), 1.0)
-                        ),
-                        List.of(premiumBurgers.id(), burgers.id())
-                ));
+                                new ProductIngredientCreateRequestDTO(burgerBun.id(), 1.0)),
+                        List.of(premiumBurgers.id(), burgers.id())));
                 iceCreamProduct = productService.createProduct(new ProductCreateDTO(
                         "Vanilla Ice Cream",
                         "Vanilla ice cream topped with chocolate sauce.",
@@ -273,26 +278,22 @@ public class Seeder {
                         800.0,
                         List.of(
                                 new ProductIngredientCreateRequestDTO(vanillaIceCream.id(), 1.0),
-                                new ProductIngredientCreateRequestDTO(chocolateSauce.id(), 1.0)
-                        ),
-                        List.of(desserts.id())
-                ));
+                                new ProductIngredientCreateRequestDTO(chocolateSauce.id(), 1.0)),
+                        List.of(desserts.id())));
                 waterProduct = productService.createProduct(new ProductCreateDTO(
                         "Water Bottle",
                         "Purified mineral water.",
                         URL_WATER,
                         400.0,
                         List.of(new ProductIngredientCreateRequestDTO(waterIngredient.id(), 1.0)),
-                        List.of(beverages.id())
-                ));
+                        List.of(beverages.id())));
                 fantaProduct = productService.createProduct(new ProductCreateDTO(
                         "Fanta",
                         "Orange-flavored soda.",
                         URL_FANTA,
                         500.0,
                         List.of(new ProductIngredientCreateRequestDTO(fantaIngredient.id(), 1.0)),
-                        List.of(beverages.id())
-                ));
+                        List.of(beverages.id())));
                 cappellettiWithWhiteSauceProduct = productService.createProduct(new ProductCreateDTO(
                         "Cappelletti with White Sauce",
                         "Cappelletti pasta served with a creamy white sauce.",
@@ -300,10 +301,8 @@ public class Seeder {
                         1800.0,
                         List.of(
                                 new ProductIngredientCreateRequestDTO(cappelletti.id(), 1.0),
-                                new ProductIngredientCreateRequestDTO(whiteSauce.id(), 1.0)
-                        ),
-                        List.of(pasta.id())
-                ));
+                                new ProductIngredientCreateRequestDTO(whiteSauce.id(), 1.0)),
+                        List.of(pasta.id())));
                 latte = productService.createProduct(new ProductCreateDTO(
                         "Latte",
                         "Espresso with steamed milk.",
@@ -312,10 +311,8 @@ public class Seeder {
                         List.of(
                                 new ProductIngredientCreateRequestDTO(coffe.id(), 1.0),
                                 new ProductIngredientCreateRequestDTO(milk.id(), 1.0),
-                                new ProductIngredientCreateRequestDTO(sugar.id(), 1.0)
-                        ),
-                        List.of(coffeeCategory.id(), beverages.id())
-                ));
+                                new ProductIngredientCreateRequestDTO(sugar.id(), 1.0)),
+                        List.of(coffeeCategory.id(), beverages.id())));
                 cappuccino = productService.createProduct(new ProductCreateDTO(
                         "Cappuccino",
                         "Espresso with steamed milk and milk foam.",
@@ -324,30 +321,24 @@ public class Seeder {
                         List.of(
                                 new ProductIngredientCreateRequestDTO(coffe.id(), 2.0),
                                 new ProductIngredientCreateRequestDTO(milk.id(), 1.0),
-                                new ProductIngredientCreateRequestDTO(sugar.id(), 1.0)
-                        ),
-                        List.of(coffeeCategory.id(), beverages.id())
-                ));
+                                new ProductIngredientCreateRequestDTO(sugar.id(), 1.0)),
+                        List.of(coffeeCategory.id(), beverages.id())));
                 milanesaCarneProduct = productService.createProduct(new ProductCreateDTO(
                         "Milanesa de Carne",
                         "Delicious breaded meat cutlet.",
                         URL_MILANESA_DE_CARNE,
                         2000.0,
                         List.of(
-                                new ProductIngredientCreateRequestDTO(milanesaCarne.id(), 1.0)
-                        ),
-                        List.of(milanesasCategory.id())
-                ));
+                                new ProductIngredientCreateRequestDTO(milanesaCarne.id(), 1.0)),
+                        List.of(milanesasCategory.id())));
                 milanesaMondongoProduct = productService.createProduct(new ProductCreateDTO(
                         "Milanesa de Mondongo",
                         "Tasty breaded tripe cutlet.",
                         URL_MILANESA_DE_MONDONGO,
                         2200.0,
-                        List.of(                        
-                                new ProductIngredientCreateRequestDTO(milanesaMondongo.id(), 1.0)
-                        ),                        
-                        List.of(milanesasCategory.id())
-                ));
+                        List.of(
+                                new ProductIngredientCreateRequestDTO(milanesaMondongo.id(), 1.0)),
+                        List.of(milanesasCategory.id())));
                 sandwitchProduct = productService.createProduct(new ProductCreateDTO(
                         "Ham and Cheese Sandwich",
                         "Classic ham and cheese sandwich with lettuce and tomato.",
@@ -357,10 +348,8 @@ public class Seeder {
                                 new ProductIngredientCreateRequestDTO(burgerBun.id(), 2.0),
                                 new ProductIngredientCreateRequestDTO(beefPatty.id(), 1.0),
                                 new ProductIngredientCreateRequestDTO(lettuce.id(), 1.0),
-                                new ProductIngredientCreateRequestDTO(tomato.id(), 1.0)
-                        ),
-                        List.of(sandwichesCategory.id())
-                ));
+                                new ProductIngredientCreateRequestDTO(tomato.id(), 1.0)),
+                        List.of(sandwichesCategory.id())));
 
                 alfajorGuaymallen = productService.createProduct(new ProductCreateDTO(
                         "Alfajor Guaymallen",
@@ -368,20 +357,16 @@ public class Seeder {
                         URL_GUAYMALLEN,
                         300.0,
                         List.of(
-                                new ProductIngredientCreateRequestDTO(alfajorGuaymallenIngredient.id(), 1.0)
-                        ),
-                        List.of(alfajoresCategory.id(), desserts.id())
-                ));
+                                new ProductIngredientCreateRequestDTO(alfajorGuaymallenIngredient.id(), 1.0)),
+                        List.of(alfajoresCategory.id(), desserts.id())));
                 alfajorRasta = productService.createProduct(new ProductCreateDTO(
                         "Alfajor Rasta",
                         "Delicious alfajor with coconut coating and dulce de leche filling.",
                         URL_RASTA,
                         350.0,
                         List.of(
-                                new ProductIngredientCreateRequestDTO(alfajorRastaIngredient.id(), 1.0)
-                        ),
-                        List.of(alfajoresCategory.id(), desserts.id())
-                ));
+                                new ProductIngredientCreateRequestDTO(alfajorRastaIngredient.id(), 1.0)),
+                        List.of(alfajoresCategory.id(), desserts.id())));
                 saladProduct = productService.createProduct(new ProductCreateDTO(
                         "Fresh Garden Salad",
                         "A mix of fresh lettuce, tomato, and other vegetables.",
@@ -389,10 +374,26 @@ public class Seeder {
                         900.0,
                         List.of(
                                 new ProductIngredientCreateRequestDTO(lettuce.id(), 2.0),
-                                new ProductIngredientCreateRequestDTO(tomato.id(), 1.0)
-                        ),
-                        List.of(salads.id())
-                ));
+                                new ProductIngredientCreateRequestDTO(tomato.id(), 1.0)),
+                        List.of(salads.id())));
+                pepperoniPizza = productService.createProduct(new ProductCreateDTO(
+                        "Pepperoni Pizza",
+                        "Delicious and classic pepperoni pizza",
+                        URL_IMG_PEPPERONI_PIZZA,
+                        8000.0,
+                        List.of(
+                                new ProductIngredientCreateRequestDTO(pepperoni.id(), 5.0),
+                                new ProductIngredientCreateRequestDTO(pizzaBread.id(), 1.0)),
+                        List.of(pizzas.id())));
+                cheesePizza = productService.createProduct(new ProductCreateDTO(
+                        "Cheese Pizza",
+                        "Delicious and classic cheese pizza",
+                        URL_IMG_CHEESE_PIZZA,
+                        7000.0,
+                        List.of(
+                                new ProductIngredientCreateRequestDTO(cheese.id(), 5.0),
+                                new ProductIngredientCreateRequestDTO(pizzaBread.id(), 1.0)),
+                        List.of(pizzas.id())));
 
             }
 
@@ -406,10 +407,8 @@ public class Seeder {
                         List.of(
                                 new ComboProductCreateRequestDTO(classicHamburgerProduct.id(), 1.0),
                                 new ComboProductCreateRequestDTO(friesProduct.id(), 1.0),
-                                new ComboProductCreateRequestDTO(cokeProduct.id(), 1.0)
-                        ),
-                        List.of(burgers.id(), friesCategory.id(), beverages.id())
-                ));
+                                new ComboProductCreateRequestDTO(cokeProduct.id(), 1.0)),
+                        List.of(burgers.id(), friesCategory.id(), beverages.id())));
 
                 comboService.createCombo(new ComboCreateDTO(
                         "Premium Double Bacon Combo",
@@ -419,10 +418,8 @@ public class Seeder {
                         List.of(
                                 new ComboProductCreateRequestDTO(doubleBaconBurgerProduct.id(), 1.0),
                                 new ComboProductCreateRequestDTO(friesProduct.id(), 1.0),
-                                new ComboProductCreateRequestDTO(cokeProduct.id(), 1.0)
-                        ),
-                        List.of(premiumBurgers.id(), friesCategory.id(), beverages.id())
-                ));
+                                new ComboProductCreateRequestDTO(cokeProduct.id(), 1.0)),
+                        List.of(premiumBurgers.id(), friesCategory.id(), beverages.id())));
 
                 comboService.createCombo(new ComboCreateDTO(
                         "Vegan Combo",
@@ -432,10 +429,8 @@ public class Seeder {
                         List.of(
                                 new ComboProductCreateRequestDTO(veganBurgerProduct.id(), 1.0),
                                 new ComboProductCreateRequestDTO(friesProduct.id(), 1.0),
-                                new ComboProductCreateRequestDTO(waterProduct.id(), 1.0)
-                        ),
-                        List.of(veganCategory.id(), friesCategory.id(), beverages.id())
-                ));
+                                new ComboProductCreateRequestDTO(waterProduct.id(), 1.0)),
+                        List.of(veganCategory.id(), friesCategory.id(), beverages.id())));
                 comboService.createCombo(new ComboCreateDTO(
                         "Milanesa with fries",
                         "Milanesa de Carne with fries.",
@@ -443,10 +438,8 @@ public class Seeder {
                         4000.0,
                         List.of(
                                 new ComboProductCreateRequestDTO(milanesaCarneProduct.id(), 1.0),
-                                new ComboProductCreateRequestDTO(friesProduct.id(), 1.0)
-                        ),
-                        List.of(milanesasCategory.id(), friesCategory.id())
-                ));
+                                new ComboProductCreateRequestDTO(friesProduct.id(), 1.0)),
+                        List.of(milanesasCategory.id(), friesCategory.id())));
                 if (promotionService.isEmpty()) {
                     OffsetDateTime now = OffsetDateTime.now(ZoneOffset.UTC);
                     OffsetDateTime endOfYear = OffsetDateTime.parse("2025-12-31T23:59:59Z");
@@ -461,36 +454,30 @@ public class Seeder {
                             URL_PROMOTION_ONE_SAN_ONE_COFFEE,
                             new ItemUnitsInCategoryAtLeast(
                                     CategoryKey.byName("Sandwich"),
-                                    1
-                            ),
+                                    1),
                             new BuyXGetY(
                                     1,
                                     1,
                                     new ItemSelector.InCategory(CategoryKey.byName("Sandwich")),
                                     new ItemSelector.InCategory(CategoryKey.byName("Coffee")),
-                                    null
-                            )
-                    ));
+                                    null)));
 
                     promotionService.create(new PromotionUpsertDTO(
                             "3x2 on alfajores",
                             10,
                             true,
-                            CombiningMode.NORMAL,
+                            CombiningMode.STACKABLE,
                             now,
                             endOfYear,
                             URL_PROMOTION_1_ALFAJOR_FREE,
                             new ItemUnitsInCategoryAtLeast(
                                     CategoryKey.byName("Alfajores"),
-                                    3
-                            ),
+                                    3),
                             new NForMInSelector(
                                     3,
                                     2,
                                     new ItemSelector.InCategory(CategoryKey.byName("Alfajores")),
-                                    null 
-                            )
-                    ));
+                                    null)));
 
                     promotionService.create(new PromotionUpsertDTO(
                             "20% off Salads on Tuesdays",
@@ -502,49 +489,73 @@ public class Seeder {
                             URL_PROMOTIONS_20_OFF_SALADS_TUESDAY,
                             new And(List.of(
                                     new DayOfWeekIn(Set.of(2)),
-                                    new ItemUnitsInCategoryAtLeast(CategoryKey.byName("Salads"), 1)
-                            )),
+                                    new ItemUnitsInCategoryAtLeast(CategoryKey.byName("Salads"), 1))),
                             new PercentOff(
-                                    20.0,    
-                                    "Salads",    
-                                    null
-                            )
-                    ));
+                                    20.0,
+                                    "Salads",
+                                    null)));
 
                     promotionService.create(new PromotionUpsertDTO(
                             "5000 off over 30000",
                             9,
                             true,
-                            CombiningMode.NORMAL,
+                            CombiningMode.EXCLUSIVE,
                             now,
                             endOfYear,
                             URL_5000_OFF,
-                            new Ge("cart.subtotal", 30000.0),
-                            new FixedOff(500000, null, null)
-                    ));
+                            new Ge("cart.subtotal", 3000000.0),
+                            new FixedOff(500000, null, null)));
+                    promotionService.create(new PromotionUpsertDTO(
+                            "2x1 Pizzas after 6 PM",
+                            7,
+                            true,
+                            CombiningMode.NORMAL,
+                            now,
+                            endOfYear,
+                            URL_PROMOTION_2X1_PIZZAS_AFTER_18,
+                            new And(List.of(
+                                    new TimeOfDayBetween("18:00", "23:59"),
+                                    new ItemUnitsInCategoryAtLeast(CategoryKey.byName("Pizzas"), 2))),
+                            new BuyXGetY(
+                                    2,
+                                    1,
+                                    new ItemSelector.InCategory(CategoryKey.byName("Pizzas")),
+                                    new ItemSelector.InCategory(CategoryKey.byName("Pizzas")),
+                                    null)));
+
+                    promotionService.create(new PromotionUpsertDTO(
+                            "10% off for FIUBA email addresses",
+                            6,
+                            true,
+                            CombiningMode.STACKABLE,
+                            now,
+                            endOfYear,
+                            URL_PROMOTION_10_PERCENT_FIUBA_EMAIL,
+                            new SegmentIn(Set.of("FIUBA")),
+                            new PercentOff(
+                                    10.0,
+                                    null,
+                                    null)));
                 }
-            } 
+
+            }
             JwtUserDetails userDetails = new JwtUserDetails("Kraska1", "ROLE_USER");
             orderService.createOrder(userDetails, new OrderRequestDTO(
-                PaymentMethod.CASH,
-                "",
-                List.of(
-                        new OrderItemRequestDTO(classicHamburgerProduct.id(), OrderItemType.PRODUCT, 2.0),
-                        new OrderItemRequestDTO(friesProduct.id(), OrderItemType.PRODUCT, 1.0),
-                        new OrderItemRequestDTO(cokeProduct.id(), OrderItemType.PRODUCT, 1.0)
-                ),
-                4200.0f
-            ));
+                    PaymentMethod.CASH,
+                    "",
+                    List.of(
+                            new OrderItemRequestDTO(classicHamburgerProduct.id(), OrderItemType.PRODUCT, 2.0),
+                            new OrderItemRequestDTO(friesProduct.id(), OrderItemType.PRODUCT, 1.0),
+                            new OrderItemRequestDTO(cokeProduct.id(), OrderItemType.PRODUCT, 1.0)),
+                    4200.0f));
             orderService.createOrder(userDetails, new OrderRequestDTO(
-                PaymentMethod.TRANSFER,
-                URL_COMPROBANTE,
-                List.of(
-                        new OrderItemRequestDTO(veganBurgerProduct.id(), OrderItemType.PRODUCT, 1.0),
-                        new OrderItemRequestDTO(friesProduct.id(), OrderItemType.PRODUCT, 1.0),
-                        new OrderItemRequestDTO(waterProduct.id(), OrderItemType.PRODUCT, 1.0)
-                ),
-                2800.0f
-            ));
+                    PaymentMethod.TRANSFER,
+                    URL_COMPROBANTE,
+                    List.of(
+                            new OrderItemRequestDTO(veganBurgerProduct.id(), OrderItemType.PRODUCT, 1.0),
+                            new OrderItemRequestDTO(friesProduct.id(), OrderItemType.PRODUCT, 1.0),
+                            new OrderItemRequestDTO(waterProduct.id(), OrderItemType.PRODUCT, 1.0)),
+                    2800.0f));
         };
     }
 }
