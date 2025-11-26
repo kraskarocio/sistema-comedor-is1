@@ -54,7 +54,7 @@ export function CashPaymentScreen() {
 
     const orderData: OrderCreateRequestDTO = {
       paymentMethod: 'CASH',
-      urlRecepit: '',
+      urlReceipt: '',
       items: orderItems,
       totalPrice: cartItems.reduce((acc, item) => acc + item.price * item.quantity, 0),
     };

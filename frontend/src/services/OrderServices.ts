@@ -36,6 +36,7 @@ export function useAllOrders(): UseQueryResult<Order[]> {
       const response = await callApi({
         method: 'GET',
         endpoint: ORDER_ENDPOINT,
+        needAuth: true,
       });
 
       return handleResponse(response, (json) => json as Order[]);
@@ -54,6 +55,7 @@ export function usePaginatedOrders(page = 0, size = NUMBER_ORDERS_PER_PAGE): Use
         method: 'GET',
         endpoint: `${ORDER_ENDPOINT}/pageable`,
         queryParams: { page, size },
+        needAuth: true,
       });
 
       return handleResponse(response, (json) => json as OrderPagedResult);
@@ -71,6 +73,7 @@ export function useMyOrders(): UseQueryResult<Order[]> {
       const response = await callApi({
         method: 'GET',
         endpoint: `${ORDER_ENDPOINT}/my_orders`,
+        needAuth: true,
       });
 
       return handleResponse(response, (json) => json as Order[]);
@@ -93,6 +96,7 @@ export function useMyOrdersPaginated(
         method: 'GET',
         endpoint: `${ORDER_ENDPOINT}/my_orders/pageable`,
         queryParams: { page, size, sortDir },
+        needAuth: true,
       });
 
       return handleResponse(response, (json) => json as OrderPagedResult);
@@ -111,6 +115,7 @@ export function useOrderById(id?: number): UseQueryResult<Order> {
       const response = await callApi({
         method: 'GET',
         endpoint: `${ORDER_ENDPOINT}/${id}`,
+        needAuth: true,
       });
 
       return handleResponse(response, (json) => json as Order);
@@ -130,6 +135,7 @@ export function useMyOrderById(id?: number): UseQueryResult<Order> {
       const response = await callApi({
         method: 'GET',
         endpoint: `${ORDER_ENDPOINT}/my_orders/${id}`,
+        needAuth: true,
       });
 
       return handleResponse(response, (json) => json as Order);
@@ -147,6 +153,7 @@ export function useCancelMyOrder(): UseMutationResult<void, Error, number> {
       const response = await callApi({
         method: 'PATCH',
         endpoint: `${ORDER_ENDPOINT}/my_orders/${id}/cancel`,
+        needAuth: true,
       });
 
       return handleResponse(response, () => undefined);
@@ -163,6 +170,7 @@ export function useAdvanceOrderState(): UseMutationResult<void, Error, number> {
       const response = await callApi({
         method: 'PATCH',
         endpoint: `${ORDER_ENDPOINT}/${id}/advance`,
+        needAuth: true,
       });
 
       return handleResponse(response, () => undefined);
