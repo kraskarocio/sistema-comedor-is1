@@ -7,6 +7,8 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import org.springframework.beans.factory.annotation.Value;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
@@ -23,6 +25,8 @@ public class PasswordResetController {
     private final PasswordResetService passwordResetService;
     private final EmailService emailService;
     private final UserService userService;
+    @Value("${EXTERNAL_URL}")
+    private String externalUrl;
 
     public PasswordResetController(
             UserRepository userRepository,
@@ -50,7 +54,7 @@ public class PasswordResetController {
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "No user found with the provided email"));
 
     PasswordResetToken token = passwordResetService.createFor(user);
-    String link = "https://localhost:20700/reset?token=" + token.value();
+    String link = externalUrl + "/reset?token=" + token.value();
     emailService.sendEmail(new ResetPasswordEmailContent(dto.email(), link));
 }
 
