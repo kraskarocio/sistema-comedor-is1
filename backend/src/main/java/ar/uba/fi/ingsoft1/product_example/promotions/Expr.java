@@ -206,7 +206,10 @@ public sealed interface Expr
             implements Expr {
         public boolean eval(PromoContext c) {
             Long cid = c.resolveCategoryId(category);
-						if (cid == null) return false;
+            if (cid == null) {
+                // Unknown category → condition is simply false.
+                return false;
+            }
             return c.items().stream().anyMatch(it -> it.categoryIds().contains(cid));
         }
     }
@@ -228,7 +231,11 @@ public sealed interface Expr
             @Schema(description = "Minimum number of distinct cart lines in the category.", example = "3") @PositiveOrZero int minLines)
             implements Expr {
         public boolean eval(PromoContext c) {
-            long cid = c.resolveCategoryId(category);
+            Long cid = c.resolveCategoryId(category);
+            if (cid == null) {
+                // Unknown category → no lines match this condition.
+                return false;
+            }
             long lines = c.items().stream()
                     .filter(it -> it.categoryIds().contains(cid))
                     .count();
@@ -252,7 +259,11 @@ public sealed interface Expr
             @Schema(description = "Minimum number of units in the category (sum of quantities).", example = "3") @PositiveOrZero int minUnits)
             implements Expr {
         public boolean eval(PromoContext c) {
-            long cid = c.resolveCategoryId(category);
+            Long cid = c.resolveCategoryId(category);
+            if (cid == null) {
+                // Unknown category → treat as 0 units.
+                return false;
+            }
             double units = c.items().stream()
                     .filter(it -> it.categoryIds().contains(cid))
                     .mapToDouble(CartItemView::quantity)
