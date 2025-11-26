@@ -94,9 +94,7 @@ export function OrderRow({ order, refetchOrders }: OrderRowProps) {
         <DialogContent>
           {order.urlReceipt ? (
             <img
-              src={
-                'https://sqccfsqynvlxewsfanag.supabase.co/storage/v1/object/public/images/images/1763581114644-comprobante.png'
-              }
+              src={order.urlReceipt}
               alt="Payment receipt"
               style={{ width: '100%', borderRadius: 8 }}
             />
