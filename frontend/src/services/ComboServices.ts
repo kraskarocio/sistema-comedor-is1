@@ -78,6 +78,7 @@ export function useComboCreate(): UseMutationResult<Combo, Error, ComboCreate> {
         method: 'POST',
         endpoint: COMBO_ENDPOINT,
         body: data,
+        needAuth: true,
       });
 
       return handleResponse(response, (json) => ComboSchema.parse(json));
@@ -98,6 +99,7 @@ export function useComboUpdate(): UseMutationResult<Combo, Error, ComboUpdate> {
         method: 'PATCH',
         endpoint: `${COMBO_ENDPOINT}/${data.id}`,
         body: data,
+        needAuth: true,
       });
 
       return handleResponse(response, (json) => ComboSchema.parse(json));
@@ -117,6 +119,7 @@ export function useComboDelete(): UseMutationResult<void, Error, ComboDelete> {
       const response = await callApi({
         method: 'DELETE',
         endpoint: `${COMBO_ENDPOINT}/${data.id}`,
+        needAuth: true,
       });
 
       return handleResponse(response, () => undefined);

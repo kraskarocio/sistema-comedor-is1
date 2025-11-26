@@ -1,76 +1,62 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { Router } from 'wouter';
 
-import { TokenProvider } from '@/services/TokenContext';
-import { SideBar } from '../../../components/SideBar/SideBar';
+import { UserRole } from '@/common/constants';
+import { SideBar } from '@/components/SideBar/SideBar';
 
+vi.mock('../../../services/TokenContext', () => ({
+  useToken: () => [null, vi.fn()],
+}));
 
-const localStorageMock = (() => {
-  let store: Record<string, string> = {};
-
-  return {
-    getItem: (key: string) => store[key] || null,
-    setItem: (key: string, value: string) => {
-      store[key] = value.toString();
-    },
-    removeItem: (key: string) => {
-      delete store[key];
-    },
-    clear: () => {
-      store = {};
-    },
-  };
-})();
-
-Object.defineProperty(window, 'localStorage', {
-  value: localStorageMock,
-});
-
-describe('SideBar', () => {
-  const mockOnClose = vi.fn();
+describe('SideBar component', () => {
+  let onClose: () => void;
 
   beforeEach(() => {
-    localStorageMock.clear();
-    mockOnClose.mockClear();
+    onClose = vi.fn();
   });
 
-  it('renders all navigation items correctly for ROLE_USER', () => {
+  const renderSideBar = (role: UserRole = UserRole.USER) =>
     render(
-      <TokenProvider>
-        <Router>
-          <SideBar open={true} onClose={mockOnClose} role="ROLE_USER" />
-        </Router>
-      </TokenProvider>,
+      <Router>
+        <SideBar open={true} onClose={onClose} role={role} />
+      </Router>,
     );
 
-    // Verificar que el drawer esté presente
-    expect(screen.getByText('Log out')).toBeInTheDocument();
+  it('renders navigation items and correct links for ROLE_USER', () => {
+    renderSideBar(UserRole.USER);
+    expect(screen.getByText('Menu').closest('a')).toHaveAttribute('href', '/');
+    expect(screen.getByText('Products').closest('a')).toHaveAttribute('href', '/products');
+    expect(screen.getByText('Combos').closest('a')).toHaveAttribute('href', '/combos');
+    expect(screen.getByText('Promotions').closest('a')).toHaveAttribute('href', '/promotions');
+    expect(screen.getByText('Cart').closest('a')).toHaveAttribute('href', '/cart');
   });
 
-  it('renders all navigation items correctly for ROLE_ADMIN', () => {
-    render(
-      <TokenProvider>
-        <Router>
-          <SideBar open={true} onClose={mockOnClose} role="ROLE_ADMIN" />
-        </Router>
-      </TokenProvider>,
-    );
-
-    // Verificar que el drawer esté presente
-    expect(screen.getByText('Log out')).toBeInTheDocument();
+  it('renders navigation items and correct links for ROLE_ADMIN', () => {
+    renderSideBar(UserRole.ADMIN);
+    expect(screen.getByText('Add New Employee').closest('a')).toHaveAttribute('href', '/admin/employees/add');
+    expect(screen.getByText('Add New Combo').closest('a')).toHaveAttribute('href', '/admin/combos/add');
+    expect(screen.getByText('Add New Ingredient').closest('a')).toHaveAttribute('href', '/admin/ingredients/add');
+    expect(screen.getByText('Add New Product').closest('a')).toHaveAttribute('href', '/admin/products/add');
+    expect(screen.getByText('Add New Promotion').closest('a')).toHaveAttribute('href', '/admin/promotions/add');
+    expect(screen.getByText('Add New Category').closest('a')).toHaveAttribute('href', '/admin/categories/add');
   });
 
-  it('has logout button with correct attributes', () => {
-    render(
-      <TokenProvider>
-        <Router>
-          <SideBar open={true} onClose={mockOnClose} role="ROLE_USER" />
-        </Router>
-      </TokenProvider>,
-    );
+  it('calls onClose when clicking the backdrop', () => {
+    renderSideBar();
 
-    const logoutButton = screen.getByText('Log out').closest('a');
-    expect(logoutButton).toHaveAttribute('href', '/login');
+    const backdrop = document.querySelector('.MuiBackdrop-root');
+    expect(backdrop).toBeTruthy();
+
+    fireEvent.click(backdrop!);
+
+    expect(onClose).toHaveBeenCalled();
+  });
+
+  it('renders the logout button with correct link', () => {
+    renderSideBar();
+
+    const logoutLink = screen.getByText('Log out').closest('a');
+    expect(logoutLink).toHaveAttribute('href', '/login');
   });
 });

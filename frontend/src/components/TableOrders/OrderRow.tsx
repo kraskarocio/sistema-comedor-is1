@@ -36,8 +36,8 @@ export function OrderRow({ order, refetchOrders }: OrderRowProps) {
         showSnackbar('Order status updated successfully.', 'success');
         refetchOrders();
       },
-      onError: () => {
-        showSnackbar('Something went wrong. Please try again.', 'error');
+      onError: (err: any) => {
+        showSnackbar(err?.detail || 'Something went wrong. Please try again.', 'error');
       },
     });
   };

@@ -28,7 +28,7 @@ export const TopBar = ({ titleTopBar, role, onMenuClick }: TopBarProps) => {
 
   return (
     <AppBar
-      position="fixed"
+      position="sticky"
       sx={{
         backgroundColor: '#000000',
         backdropFilter: 'blur(8px)',

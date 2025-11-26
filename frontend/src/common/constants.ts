@@ -8,7 +8,11 @@ export interface GenderOption {
   label: string;
   value: string;
 }
-export type UserRole = 'ROLE_ADMIN' | 'ROLE_USER' | 'ROLE_EMPLOYEE';
+export enum UserRole {
+  ADMIN = 'ROLE_ADMIN',
+  USER = 'ROLE_USER',
+  EMPLOYEE = 'ROLE_EMPLOYEE',
+}
 
 export type MarketeableKind = 'PRODUCT' | 'COMBO';
 
@@ -33,7 +37,7 @@ export type SortableKeys = 'name' | 'price';
 
 export const SIZE_CELL = 53;
 
-export const SNACKBAR_DURATION_MS = 5000;
+export const SNACKBAR_DURATION_MS = 6000;
 
 export interface FormRef {
   reset: () => void;

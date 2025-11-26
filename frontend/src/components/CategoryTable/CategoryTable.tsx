@@ -97,8 +97,8 @@ export function CategoriesTable() {
                               showSnackbar('Category deleted successfully', 'success');
                               options?.onSuccess?.();
                             },
-                            onError: (err) => {
-                              showSnackbar('Error deleting category', 'error');
+                            onError: (err: any) => {
+                              showSnackbar(err?.detail, 'error');
                               options?.onError?.(err);
                             },
                           },

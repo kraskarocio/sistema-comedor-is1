@@ -1,6 +1,6 @@
-import { Employee } from '@/models/Employee';
+import { User } from '@/models/User';
 
-export type EmployeeKeys = keyof Employee | 'actions';
+export type EmployeeKeys = keyof User | 'actions';
 
 export interface HeadCell {
   id: EmployeeKeys;

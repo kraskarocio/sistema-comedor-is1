@@ -6,12 +6,12 @@ import { SubmitButton } from '@/components/form-components/SubmitButton/SubmitBu
 import { useFormContext } from '@/config/form-context';
 
 export const FormContainer = ({
-  extraError,
+  extraError = null,
   submitLabel = 'Submit',
   isLoading = false,
   children,
 }: React.PropsWithChildren<{
-  extraError: Error | null;
+  extraError?: Error | null;
   isLoading?: boolean;
   submitLabel?: string;
 }>) => {

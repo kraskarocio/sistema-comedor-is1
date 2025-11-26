@@ -7,7 +7,7 @@ import { UserRole } from '@/common/constants';
 
 export const ProfileLayout = ({ children }: React.PropsWithChildren) => {
   const decodedToken = useDecodedToken();
-  const role = (decodedToken?.role as UserRole) || 'ROLE_USER';
+  const role = (decodedToken?.role as UserRole) || UserRole.USER;
 
   return (
     <Box sx={{ minHeight: '100vh', background: theme.palette.turquoise.gradientDark }}>

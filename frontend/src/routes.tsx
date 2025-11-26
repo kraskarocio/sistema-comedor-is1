@@ -49,6 +49,7 @@ export type Routes = {
 
 export const ROUTES: Routes = {
   LOGGED_OUT: [
+    { path: '/admin', component: <MainAdminScreen /> },
     { path: '/employee', component: <MainEmployeeScreen /> },
     { path: '/menu', component: <PrincipalMenuScreen /> },
     { path: '/paymentMethodSelection', component: <PaymentMethodScreen /> },

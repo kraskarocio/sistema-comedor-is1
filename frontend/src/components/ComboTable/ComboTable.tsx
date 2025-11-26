@@ -107,8 +107,8 @@ export function CombosTable() {
                               showSnackbar('Combo deleted successfully', 'success');
                               options?.onSuccess?.();
                             },
-                            onError: (err) => {
-                              showSnackbar('Error combo  ingredient', 'error');
+                            onError: (err: any) => {
+                              showSnackbar(err?.detail || 'Error deleting combo', 'error');
                               options?.onError?.(err);
                             },
                           },
