@@ -134,7 +134,7 @@ export function TableEmployee() {
                               options?.onSuccess?.();
                             },
                             onError: (err: any) => {
-                              showSnackbar(err?.detail || 'Error deleting employee', 'error');
+                              showSnackbar('Error deleting employee', 'error');
                               options?.onError?.(err);
                             },
                           },

@@ -88,22 +88,7 @@ export function CategoriesTable() {
                       typeItem="category"
                       row={row}
                       EditComponent={CategoryEditAdminScreen}
-                      onDelete={(item, options = {}) =>
-                        deleteCategory(
-                          { id: item.id },
-                          {
-                            ...options,
-                            onSuccess: () => {
-                              showSnackbar('Category deleted successfully', 'success');
-                              options?.onSuccess?.();
-                            },
-                            onError: (err: any) => {
-                              showSnackbar(err?.detail, 'error');
-                              options?.onError?.(err);
-                            },
-                          },
-                        )
-                      }
+                      onDelete={(item) => deleteCategory({ id: item.id })}
                       showSnackbar={showSnackbar}
                     />
                   </TableRow>

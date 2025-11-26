@@ -22,7 +22,7 @@ export function EmployeeCreateAdminScreen() {
         showSnackbar('Employee created successfully.', 'success');
         formRef.current?.reset();
       },
-      onError: () => showSnackbar('Something went wrong. Please try again.', 'error'),
+      onError: (err: any) => showSnackbar(err?.detail || 'Something went wrong. Please try again.', 'error'),
     });
   };
 

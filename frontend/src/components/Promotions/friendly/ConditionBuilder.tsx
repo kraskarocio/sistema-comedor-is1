@@ -379,7 +379,7 @@ function GroupEditor({
           <Box key={child.id} sx={{ position: 'relative' }}>
             <NodeEditor node={child} depth={depth + 1} maxDepth={maxDepth} onChange={(n) => replaceChild(i, n)} />
             <Box sx={{ position: 'absolute', right: 4, top: 4 }}>
-              <IconButton size="small" onClick={() => removeChild(i)} title="Remove">
+              <IconButton data-testid={`remove-child-${i}`} size="small" onClick={() => removeChild(i)} title="Remove">
                 <DeleteIcon fontSize="small" />
               </IconButton>
             </Box>

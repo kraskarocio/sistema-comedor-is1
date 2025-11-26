@@ -63,11 +63,7 @@ export const ROUTES: Routes = {
     { path: '*', redirectIfNotAllowed: '/login' },
   ],
   REFRESHING: [
-    { path: '/', component: <MainScreen /> },
-    { path: '/brands', component: <BrandListScreen /> },
-    { path: '/brands/new', component: <BrandCreateScreen /> },
-    { path: '/brands/:id', component: (params: Record<string, string>) => <BrandDetailScreen id={params.id!} /> },
-    { path: '*', redirectIfNotAllowed: '/' },
+    { path: '*', component: <MainScreen /> },
   ],
   LOGGED_IN: {
     ROLE_ADMIN: [

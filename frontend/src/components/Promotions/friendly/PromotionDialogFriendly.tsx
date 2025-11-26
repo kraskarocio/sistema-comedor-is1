@@ -248,7 +248,7 @@ export default function PromotionDialogFriendly({ open, initial, onClose, onSave
             <DateTimePicker
               label="Start At"
               value={startAt}
-              onChange={(newValue) => {
+              onChange={(newValue: any) => {
                 setStartAt(newValue);
                 if (fieldErrors.startAt)
                   setFieldErrors((s) => {
@@ -272,7 +272,7 @@ export default function PromotionDialogFriendly({ open, initial, onClose, onSave
             <DateTimePicker
               label="End At"
               value={endAt}
-              onChange={(newValue) => {
+              onChange={(newValue: any) => {
                 setEndAt(newValue);
                 if (fieldErrors.endAt)
                   setFieldErrors((s) => {
