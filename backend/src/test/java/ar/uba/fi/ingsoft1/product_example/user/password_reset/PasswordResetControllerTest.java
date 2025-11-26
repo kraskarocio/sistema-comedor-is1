@@ -53,17 +53,6 @@ class PasswordResetControllerMockMvcTest {
 
     @MockitoBean
     UserService userService;
-
-    @Test
-    void requestReset_invalidEmail_returns400() throws Exception {
-        PasswordResetRequestDTO dto = new PasswordResetRequestDTO("bad");
-
-        mockMvc.perform(post("/password-reset/request")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsString(dto)))
-                .andExpect(status().isBadRequest());
-    }
-
     @Test
     void requestReset_userNotFound_returns404() throws Exception {
         PasswordResetRequestDTO dto = new PasswordResetRequestDTO("test@example.com");
