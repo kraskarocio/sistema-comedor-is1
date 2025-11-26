@@ -6,7 +6,7 @@ import TableCell from '@mui/material/TableCell';
 import TableContainer from '@mui/material/TableContainer';
 import TableRow from '@mui/material/TableRow';
 import TextField from '@mui/material/TextField';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import { Order, SIZE_CELL, SortableKeys } from '@/common/constants';
 import { useFeedbackSnackbar } from '@/hooks/useFeedbackSnackbar';
@@ -15,12 +15,13 @@ import { usePaginatedProducts, useProductDelete } from '@/services/ProductServic
 import { formatPrice } from '@/utils/formatter';
 
 import { FeedbackSnackbar } from '../FeedbackSnackbar/FeedbackSnackbar';
+import { ItemsModal } from '../ItemsModal/ItemsModal';
 import { CategoryScrollableSectionVertical } from '../ScrollableCategorySection/ScrollableCategorySectionVertical';
 import { ActionsTable } from './ActionsTable';
 import { Pagination } from './Pagination';
 import { TableHeader } from './TableHeader';
 
-export function ProductsTable() {
+export function ProductsTable({ onRefetch }: { onRefetch?: (fn: () => void, isLoading: boolean) => void }) {
   const FIRST_PAGE = 0;
   const [orderMode, setOrderMode] = useState<Order>('asc');
   const [orderBy, setOrderBy] = useState<SortableKeys>('name');
@@ -30,13 +31,19 @@ export function ProductsTable() {
   const { mutate: deleteProduct } = useProductDelete();
   const { snackbar, showSnackbar, handleClose } = useFeedbackSnackbar();
 
-  const { data, isLoading, error } = usePaginatedProducts(
+  const { data, isLoading, error, refetch } = usePaginatedProducts(
     page,
     rowsPerPage,
     orderBy,
     orderMode,
     search.trim() || undefined,
   );
+
+  useEffect(() => {
+    if (onRefetch) {
+      onRefetch(refetch, isLoading);
+    }
+  }, [refetch, isLoading, onRefetch]);
 
   const rows = data?.content ?? [];
   const total = data?.totalElements ?? 0;
@@ -74,11 +81,11 @@ export function ProductsTable() {
             <TableBody>
               {isLoading ? (
                 <TableRow>
-                  <TableCell colSpan={6}>Loading...</TableCell>
+                  <TableCell colSpan={7}>Loading...</TableCell>
                 </TableRow>
               ) : error ? (
                 <TableRow>
-                  <TableCell colSpan={6}>Error loading products</TableCell>
+                  <TableCell colSpan={7}>Error loading products</TableCell>
                 </TableRow>
               ) : rows.length > 0 ? (
                 rows.map((row) => (
@@ -91,6 +98,9 @@ export function ProductsTable() {
                     </TableCell>
                     <TableCell align="right">{formatPrice(row.price)}</TableCell>
                     <TableCell align="right">{row.maxStockPossible}</TableCell>
+                    <TableCell align="right">
+                      <ItemsModal title="Ingredients" items={row.ingredients} />
+                    </TableCell>
                     <TableCell align="right">
                       <CategoryScrollableSectionVertical categories={row.categories} />
                     </TableCell>
@@ -120,12 +130,12 @@ export function ProductsTable() {
                 ))
               ) : (
                 <TableRow>
-                  <TableCell colSpan={6}>No products found</TableCell>
+                  <TableCell colSpan={7}>No products found</TableCell>
                 </TableRow>
               )}
               {emptyRows > 0 && (
                 <TableRow style={{ height: SIZE_CELL * emptyRows }}>
-                  <TableCell colSpan={6} />
+                  <TableCell colSpan={7} />
                 </TableRow>
               )}
             </TableBody>

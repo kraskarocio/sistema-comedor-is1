@@ -1,7 +1,7 @@
 import { UserRole } from '@/common/constants';
 import { BoxForModal } from '@/common/styles';
 import FormUser from '@/components/FormUser/FormUser';
-import { User, UserUpdate } from '@/models/User';
+import { UserCreateResponse, UserUpdate } from '@/models/User';
 import { useUserUpdate } from '@/services/UserServices';
 
 export function EmployeeEditAdminScreen({
@@ -10,7 +10,7 @@ export function EmployeeEditAdminScreen({
   onSuccess,
   onError,
 }: {
-  item: User;
+  item: UserCreateResponse;
   onClose: () => void;
   onSuccess?: () => void;
   onError?: (err: any) => void;

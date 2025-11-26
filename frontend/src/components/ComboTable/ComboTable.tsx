@@ -1,4 +1,4 @@
-import { TablePagination } from '@mui/material';
+import { TableHead, TablePagination, TableSortLabel } from '@mui/material';
 import Box from '@mui/material/Box';
 import Paper from '@mui/material/Paper';
 import Table from '@mui/material/Table';
@@ -7,9 +7,10 @@ import TableCell from '@mui/material/TableCell';
 import TableContainer from '@mui/material/TableContainer';
 import TableRow from '@mui/material/TableRow';
 import TextField from '@mui/material/TextField';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import { Order, SIZE_CELL, SortableKeys } from '@/common/constants';
+import { theme } from '@/config/theme';
 import { useFeedbackSnackbar } from '@/hooks/useFeedbackSnackbar';
 import { ComboEditAdminScreen } from '@/screens/admin/ComboEditAdminScreen';
 import { useComboDelete, usePaginatedCombos } from '@/services/ComboServices';
@@ -17,10 +18,11 @@ import { formatPrice } from '@/utils/formatter';
 
 import { FeedbackSnackbar } from '../FeedbackSnackbar/FeedbackSnackbar';
 import { ActionsTable } from '../ProductsTable/ActionsTable';
-import { TableHeader } from '../ProductsTable/TableHeader';
 import { CategoryScrollableSectionVertical } from '../ScrollableCategorySection/ScrollableCategorySectionVertical';
+import { HeadCell, headCells } from './constants';
+import { ItemsModal } from '../ItemsModal/ItemsModal';
 
-export function CombosTable() {
+export function CombosTable({ onRefetch }: { onRefetch?: (fn: () => void, isLoading: boolean) => void }) {
   const FIRST_PAGE = 0;
   const [orderMode, setOrderMode] = useState<Order>('asc');
   const [orderBy, setOrderBy] = useState<SortableKeys>('name');
@@ -30,13 +32,25 @@ export function CombosTable() {
   const { mutate: deleteCombo } = useComboDelete();
   const { snackbar, showSnackbar, handleClose } = useFeedbackSnackbar();
 
-  const { data, isLoading, error } = usePaginatedCombos(
+  const { data, isLoading, error, refetch } = usePaginatedCombos(
     page,
     rowsPerPage,
     orderBy,
     orderMode,
     search.trim() || undefined,
   );
+
+  useEffect(() => {
+    if (onRefetch) {
+      onRefetch(refetch, isLoading);
+    }
+  }, [refetch, isLoading, onRefetch]);
+
+  const createSortHandler = (property: SortableKeys) => () => {
+    const isAsc = orderBy === property && orderMode === 'asc';
+    setOrderMode(isAsc ? 'desc' : 'asc');
+    setOrderBy(property);
+  };
 
   const rows = data?.content ?? [];
   const emptyRows = rowsPerPage - rows.length;
@@ -70,15 +84,41 @@ export function CombosTable() {
         />
         <TableContainer>
           <Table sx={{ minWidth: 750 }}>
-            <TableHeader orderBy={orderBy} orderMode={orderMode} setOrderMode={setOrderMode} setOrderBy={setOrderBy} />
+            <TableHead>
+              <TableRow sx={{ backgroundColor: theme.palette.turquoise.turquoiseBlur }}>
+                {headCells.map((headCell: HeadCell) => {
+                  return (
+                    <TableCell
+                      key={headCell.id}
+                      align={headCell.numeric ? 'right' : 'left'}
+                      padding="normal"
+                      sortDirection={orderBy === headCell.id ? orderMode : false}
+                      sx={{ fontWeight: 'bold' }}
+                    >
+                      {headCell.isSortable ? (
+                        <TableSortLabel
+                          active={orderBy === headCell.id}
+                          direction={orderBy === headCell.id ? orderMode : 'asc'}
+                          onClick={createSortHandler(headCell.id as SortableKeys)}
+                        >
+                          {headCell.label}
+                        </TableSortLabel>
+                      ) : (
+                        headCell.label
+                      )}
+                    </TableCell>
+                  );
+                })}
+              </TableRow>
+            </TableHead>
             <TableBody>
               {isLoading ? (
                 <TableRow>
-                  <TableCell colSpan={6}>Loading...</TableCell>
+                  <TableCell colSpan={7}>Loading...</TableCell>
                 </TableRow>
               ) : error ? (
                 <TableRow>
-                  <TableCell colSpan={6}>Error loading combos</TableCell>
+                  <TableCell colSpan={7}>Error loading combos</TableCell>
                 </TableRow>
               ) : rows.length > 0 ? (
                 rows.map((row) => (
@@ -91,6 +131,9 @@ export function CombosTable() {
                     </TableCell>
                     <TableCell align="right">{formatPrice(row.price)}</TableCell>
                     <TableCell align="right">{row.maxStockPossible}</TableCell>
+                    <TableCell align="right">
+                      <ItemsModal title="Products" items={row.products} />
+                    </TableCell>
                     <TableCell align="right">
                       <CategoryScrollableSectionVertical categories={row.categories} />
                     </TableCell>
@@ -120,12 +163,12 @@ export function CombosTable() {
                 ))
               ) : (
                 <TableRow>
-                  <TableCell colSpan={6}>No combos found</TableCell>
+                  <TableCell colSpan={7}>No combos found</TableCell>
                 </TableRow>
               )}
               {emptyRows > 0 && (
                 <TableRow style={{ height: SIZE_CELL * emptyRows }}>
-                  <TableCell colSpan={6} />
+                  <TableCell colSpan={7} />
                 </TableRow>
               )}
             </TableBody>

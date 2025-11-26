@@ -1,6 +1,6 @@
-import { User } from '@/models/User';
+import { UserCreateResponse } from '@/models/User';
 
-export type EmployeeKeys = keyof User | 'actions';
+export type EmployeeKeys = keyof UserCreateResponse | 'actions';
 
 export interface HeadCell {
   id: EmployeeKeys;
@@ -9,7 +9,7 @@ export interface HeadCell {
   isSortable: boolean;
 }
 
-export type SortableKeys = 'name' | 'surname';
+export type SortableKeys = 'name';
 
 export const headCells: readonly HeadCell[] = [
   {

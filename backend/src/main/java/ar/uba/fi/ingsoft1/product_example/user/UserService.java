@@ -138,8 +138,8 @@ public class UserService implements UserDetailsService {
 
     public Page<UserDTO> getEmployeesPaginated(int page, int size, String sortDir) {
         Sort sort = sortDir.equalsIgnoreCase("asc")
-                ? Sort.by("username").ascending()
-                : Sort.by("username").descending();
+                ? Sort.by("name").ascending()
+                : Sort.by("name").descending();
 
         Pageable pageable = PageRequest.of(page, size, sort);
         return userRepository.findByRole("ROLE_EMPLOYEE", pageable).map(UserDTO::new);
