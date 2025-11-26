@@ -17,7 +17,6 @@ export function ResetPasswordScreen() {
   }>({ type: 'info', message: '', backgroundColor: '' });
 
   const [token, setToken] = useState('');
-
   const { mutate: passwordResetMutation, error, isPending } = usePasswordResetSubmit();
 
   const formData = useAppForm({
