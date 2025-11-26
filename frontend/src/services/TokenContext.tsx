@@ -98,7 +98,9 @@ export function useHandleResponse() {
       let errorJson;
       try {
         errorJson = JSON.parse(errorText);
+        console.log('ENTRA EL TRY Response errorJson:', errorJson);
       } catch {
+        console.log('ENTRA AL CATCH:', errorJson);
         errorJson = { details: errorText }
       }
       

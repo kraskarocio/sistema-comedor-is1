@@ -14,7 +14,7 @@ import IngredientForm from '../../components/IngredientForm/IngredientForm';
 
 export function IngredientCreateAdminScreen() {
   const theme = useTheme();
-  const { mutate, error } = useIngredientCreate();
+  const { mutate } = useIngredientCreate();
   const { snackbar, showSnackbar, handleClose } = useFeedbackSnackbar();
   const formRef = useRef<FormRef>(null);
 
@@ -24,7 +24,9 @@ export function IngredientCreateAdminScreen() {
         showSnackbar('Ingredient created successfully!', 'success');
         formRef.current?.reset();
       },
-      onError: () => showSnackbar('Something went wrong. Please try again.', 'error'),
+      onError: (error: any) => {
+        showSnackbar(error?.detail, 'error');
+      },
     });
   };
 
@@ -67,7 +69,7 @@ export function IngredientCreateAdminScreen() {
           </Typography>
 
           <Box mt={2}>
-            <IngredientForm ref={formRef} mode="create" title="" onSubmit={handleSubmit} submitError={error} />
+            <IngredientForm ref={formRef} mode="create" onSubmit={handleSubmit} />
           </Box>
         </Paper>
       </ScreenAdminLayout>
