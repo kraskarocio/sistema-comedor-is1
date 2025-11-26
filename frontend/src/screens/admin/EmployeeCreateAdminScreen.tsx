@@ -9,10 +9,10 @@ import { theme } from '@/config/theme';
 import { useFeedbackSnackbar } from '@/hooks/useFeedbackSnackbar';
 import { ScreenAdminLayout } from '@/layouts/CommonAdminLayout/CommonAdminLayout';
 import { UserCreate } from '@/models/User';
-import { useEmployeeCreate } from '@/services/UserServices';
+import { useUserCreate } from '@/services/UserServices';
 
 export function EmployeeCreateAdminScreen() {
-  const { mutate, error } = useEmployeeCreate();
+  const { mutate, error } = useUserCreate();
   const { snackbar, showSnackbar, handleClose } = useFeedbackSnackbar();
   const formRef = useRef<FormRef>(null);
 

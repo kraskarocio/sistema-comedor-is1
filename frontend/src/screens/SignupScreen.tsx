@@ -76,6 +76,7 @@ export const SignupScreen = () => {
             submitError={error}
             role={UserRole.USER}
             isLoading={isPending}
+            submitLabel="Sign Up"
           />
         </Paper>
       </Container>

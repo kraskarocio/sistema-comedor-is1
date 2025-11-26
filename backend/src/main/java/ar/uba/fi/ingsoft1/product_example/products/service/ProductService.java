@@ -1,5 +1,6 @@
 package ar.uba.fi.ingsoft1.product_example.products.service;
 
+import ar.uba.fi.ingsoft1.product_example.common.exception.CannotDeleteUsedItemException;
 import ar.uba.fi.ingsoft1.product_example.common.exception.DuplicatedIngredientException;
 import ar.uba.fi.ingsoft1.product_example.common.services.ImageService;
 import ar.uba.fi.ingsoft1.product_example.ingredient.IngredientRepository;
@@ -68,10 +69,8 @@ public class ProductService {
 
     private void addCategoriesToProduct(Product product, List<Long> categoryIds) {
         if (categoryIds == null || categoryIds.isEmpty()) return;
-        categoryIds.forEach(categoryId -> {
-            categoryRepository.findById(categoryId)
-                    .ifPresent(category -> product.getCategories().add(category));
-        });
+        categoryIds.forEach(categoryId -> categoryRepository.findById(categoryId)
+                .ifPresent(category -> product.getCategories().add(category)));
     }
 
     private void addIngredientsToProduct(Product product, List<ProductIngredientCreateRequestDTO> ingredients)
@@ -121,7 +120,9 @@ public class ProductService {
     public Optional<ProductDTO> deleteProduct(Long id) {
         return productRepository.findById(id)
                 .map(product -> {
-                    // Delete associated image from Supabase if exists
+                    if (product.hasCombos()) {
+                        throw new CannotDeleteUsedItemException(product.getName());
+                    }
                     if (product.getUrlImage() != null && !product.getUrlImage().isEmpty()) {
                         imageService.deleteImageFromUrl(product.getUrlImage());
                     }
