@@ -17,8 +17,6 @@ export function CommonClientLayout({ title, children }: Props) {
   const close = React.useCallback(() => setOpen(false), []);
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
 
-  console.log('Rendering CommonClientLayout');
-  console.log({ isMobile, open });
   if (!isMobile && open) {
     close();
   }

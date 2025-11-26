@@ -4,7 +4,7 @@ import styles from './CartFab.module.css';
 
 type Props = {
   count?: number; //(items in cart)
-  onClick?: () => void; // TODO: wire up later
+  onClick?: () => void;
 };
 
 export function CartFab({ count = 0, onClick }: Props) {

@@ -1,4 +1,4 @@
-import { Box, Button, Card, CardContent, Container, TextField, Typography } from '@mui/material';
+/* import { Box, Button, Card, CardContent, Container, TextField, Typography } from '@mui/material';
 import { useState } from 'react';
 import { useLocation } from 'wouter';
 
@@ -99,7 +99,6 @@ export const ProfileSettingsScreen = () => {
               Configuración del Perfil
             </Typography>
 
-            {/* Image Picker */}
             <Box sx={{ mb: 4 }}>
               <ProfileImagePicker
                 currentImageUrl={user.imageUrl}
@@ -163,7 +162,6 @@ export const ProfileSettingsScreen = () => {
               />
             </Box>
 
-            {/* Username (Read-only) */}
             <TextField
               label="Usuario"
               value={formData.username}
@@ -174,7 +172,6 @@ export const ProfileSettingsScreen = () => {
               sx={{ mb: 3, gridColumn: '1 / -1' }}
             />
 
-            {/* Buttons */}
             <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 2 }}>
               <Button
                 variant="outlined"
@@ -214,3 +211,4 @@ export const ProfileSettingsScreen = () => {
     </ProfileLayout>
   );
 };
+ */

@@ -1,8 +1,5 @@
 import React from 'react';
 
-import { BrandCreateScreen } from '@/screens/BrandCreateScreen';
-import { BrandDetailScreen } from '@/screens/BrandDetailScreen';
-import { BrandListScreen } from '@/screens/BrandListScreen';
 import { ComboDetailScreen } from '@/screens/ComboDetailScreen';
 import { ComboListScreen } from '@/screens/ComboListScreen';
 import { LoginScreen } from '@/screens/LoginScreen';
@@ -63,11 +60,7 @@ export const ROUTES: Routes = {
     { path: '*', redirectIfNotAllowed: '/login' },
   ],
   REFRESHING: [
-    { path: '/', component: <MainScreen /> },
-    { path: '/brands', component: <BrandListScreen /> },
-    { path: '/brands/new', component: <BrandCreateScreen /> },
-    { path: '/brands/:id', component: (params: Record<string, string>) => <BrandDetailScreen id={params.id!} /> },
-    { path: '*', redirectIfNotAllowed: '/' },
+    { path: '*', component: <MainScreen /> },
   ],
   LOGGED_IN: {
     ROLE_ADMIN: [

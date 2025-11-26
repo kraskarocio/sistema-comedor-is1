@@ -6,13 +6,14 @@ import { ButtonStyled } from '@/common/styles';
 interface ButtonBackProps {
   to: string;
   label?: string;
+  style?: any;
 }
 
-export function ButtonBack({ to, label = 'Back' }: ButtonBackProps) {
+export function ButtonBack({ to, label = 'Back', style }: ButtonBackProps) {
   const [, setLocation] = useLocation();
 
   return (
-    <ButtonStyled variant="contained" onClick={() => setLocation(to)} startIcon={<ArrowBackIosIcon />}>
+    <ButtonStyled style={style} variant="contained" onClick={() => setLocation(to)} startIcon={<ArrowBackIosIcon />}>
       {label}
     </ButtonStyled>
   );

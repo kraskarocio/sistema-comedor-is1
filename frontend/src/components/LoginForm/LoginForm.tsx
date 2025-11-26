@@ -10,7 +10,7 @@ export function LoginForm() {
       password: '',
     },
     validators: {
-      onChange: LoginRequestSchema,
+      onSubmit: LoginRequestSchema,
     },
     onSubmit: async ({ value }) => onSubmit(value),
   });

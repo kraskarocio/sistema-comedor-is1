@@ -15,7 +15,7 @@ interface ActionsTableProps<T> {
     item: T;
     onClose: () => void;
     onSuccess?: () => void;
-    onError?: () => void;
+    onError?: (err?: any) => void;
   }>;
   onDelete: (item: T, options?: { onSuccess?: () => void; onError?: (err: Error) => void }) => void;
   showSnackbar: (message: string, severity?: 'success' | 'error' | 'info' | 'warning') => void;
@@ -88,7 +88,7 @@ export function ActionsTable<T>({ typeItem, row, EditComponent, onDelete, showSn
           item={row}
           onClose={() => setOpenModalEdit(false)}
           onSuccess={() => showSnackbar(`${typeItem} updated successfully.`, 'success')}
-          onError={() => showSnackbar('Something went wrong. Please try again.', 'error')}
+          onError={(err: any) => showSnackbar(err?.detail || 'Something went wrong. Please try again.', 'error')}
         />
       </Dialog>
 
