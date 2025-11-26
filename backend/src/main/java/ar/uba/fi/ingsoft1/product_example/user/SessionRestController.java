@@ -19,7 +19,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 @RestController
 @RequestMapping("/sessions")
-@Tag(name = "2 - Sessions")
+@Tag(name = "Sessions")
 class SessionRestController {
 
     private final UserService userService;

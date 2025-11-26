@@ -46,7 +46,7 @@ public class IngredientRestController {
             description = "Retrieves ingredients in a paginated and sortable way, with optional name filtering."
     )
     @ApiResponse(responseCode = "200", description = "Page of ingredients successfully retrieved")
-    @GetMapping("/paginable")
+    @GetMapping("/pageable")
     public Page<IngredientDTO> getIngredientsPaginated(
             @Parameter(description = "Page number (0-indexed)") @RequestParam(defaultValue = "0") int page,
             @Parameter(description = "Number of items per page") @RequestParam(defaultValue = "10") int size,

@@ -11,6 +11,7 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.PostLoad;
 import jakarta.persistence.Transient;
+import lombok.Getter;
 import lombok.NoArgsConstructor;
 import java.sql.Timestamp;
 import jakarta.persistence.CascadeType;
@@ -30,12 +31,14 @@ import ar.uba.fi.ingsoft1.product_example.orders.state.order_states.InPreparatio
 import java.util.List;
 import java.util.ArrayList;
 
+@Getter
 @Entity(name = "orders")
 @NoArgsConstructor
 public class Order {
 
     @Id
     @GeneratedValue
+    @SuppressWarnings("unused")
     private Long id;
 
     @ManyToOne(optional = false)
@@ -48,7 +51,6 @@ public class Order {
     @Column(nullable = false)
     private Timestamp createdAt;
 
-    @Column(nullable = true)
     private String urlReceipt;
 
     @Column(nullable = false)
@@ -74,50 +76,9 @@ public class Order {
         this.items = new ArrayList<>();
     }
 
-    public Timestamp getCreatedAt() {
-        return createdAt;
-    }
-
-    public List<OrderItem> getItems() {
-        return items;
-    }
-
-    public Long getId() {
-        return id;
-    }
-
-    public User getUser() {
-        return user;
-    }
-
-    public OrderStatus getStatus() {
-        return status;
-    }
-
-    public PaymentMethod getPaymentMethod() {
-        return paymentMethod;
-    }
-
-    public String getUrlReceipt() {
-        return urlReceipt;
-    }
-
-    public Float getTotalPrice() {
-        return totalPrice;
-    }
-
-    public OrderState getState() {
-        return state;
-    }
-
 
     public void setUser(User user) {
         this.user = user;
-    }
-
-    public void addItem(OrderItem item) {
-        this.items.add(item);
-        item.setOrder(this);
     }
 
     public void setState(OrderState state) {

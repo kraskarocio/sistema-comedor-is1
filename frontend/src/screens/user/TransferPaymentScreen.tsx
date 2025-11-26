@@ -116,7 +116,7 @@ export function TransferPaymentScreen() {
               <Box display="flex" flexDirection="column" alignItems="center" gap={3}>
                 <formData.AppField
                   name="proofImage"
-                  children={(field) => <field.ImageField label="Attach transfer receipt" screen="SIGN_UP" />}
+                  children={(field) => <field.ImageField label="Upload payment receipt" screen="SIGN_UP" />}
                 />
               </Box>
             </formData.FormContainer>

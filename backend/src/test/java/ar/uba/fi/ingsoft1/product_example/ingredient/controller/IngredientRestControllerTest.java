@@ -225,7 +225,7 @@ class IngredientRestControllerTest {
         when(ingredientService.getIngredientsPaginated(anyInt(), anyInt(), anyString(), anyString(), any()))
                 .thenReturn(page);
 
-        mockMvc.perform(get("/ingredients/paginable")
+        mockMvc.perform(get("/ingredients/pageable")
                         .param("page", "0")
                         .param("size", "10")
                         .param("sortBy", "name")
@@ -242,7 +242,7 @@ class IngredientRestControllerTest {
 
     @Test
     void getIngredientsPaginatedWithoutAuthentication() throws Exception {
-        mockMvc.perform(get("/ingredients/paginable")
+        mockMvc.perform(get("/ingredients/pageable")
                         .param("page", "0")
                         .param("size", "10")
                         .param("sortBy", "name")

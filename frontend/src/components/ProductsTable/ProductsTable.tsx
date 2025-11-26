@@ -107,8 +107,8 @@ export function ProductsTable() {
                               showSnackbar('Product deleted successfully', 'success');
                               options?.onSuccess?.();
                             },
-                            onError: (err) => {
-                              showSnackbar('Error deleting product', 'error');
+                            onError: (err: any) => {
+                              showSnackbar(err?.detail || 'Error deleting product', 'error');
                               options?.onError?.(err);
                             },
                           },

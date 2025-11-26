@@ -142,7 +142,7 @@ public class GlobalControllerExceptionHandler {
         pd.setProperty("code", "JSON_PARSE_ERROR");
 
         String msg = Optional.ofNullable(ex.getMostSpecificCause()).map(Throwable::getMessage).orElse(ex.getMessage());
-        pd.setDetail("Cannot parse JSON body");
+        pd.setDetail("The request could not be processed. Please check the format of your input.");
         pd.setProperty("errors", List.of(Map.of("message", msg)));
         return pd;
     }

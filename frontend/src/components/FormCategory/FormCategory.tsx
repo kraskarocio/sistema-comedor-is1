@@ -10,14 +10,14 @@ type FormCategoryProps =
       mode: 'create';
       title?: string;
       onSubmit: (value: CategoryCreate) => void;
-      submitError: Error | null;
+      submitError?: Error | null;
       initialData?: Partial<CategoryCreate>;
     }
   | {
       mode: 'edit';
       title?: string;
       onSubmit: (value: CategoryUpdate) => void;
-      submitError: Error | null;
+      submitError?: Error | null;
       initialData: CategoryFormInitial;
     };
 

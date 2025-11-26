@@ -1,10 +1,50 @@
 import { Container, Paper, Typography } from '@mui/material';
+import { useEffect, useRef, useState } from 'react';
+import { useLocation } from 'wouter';
 
+import { FormRef, UserRole } from '@/common/constants';
 import { CommonLayout } from '@/components/CommonLayout/CommonLayout';
+import { ErrorDialog } from '@/components/Dialog/ErrorDialog/ErrorDialog';
+import { SuccessDialog } from '@/components/Dialog/SuccessDialog/SuccessDialog';
+import FormUser from '@/components/FormUser/FormUser';
 import { theme } from '@/config/theme';
-import { SignupForm } from '@/components/SignupForm/SignupForm';
+import { UserCreate } from '@/models/User';
+import { useUserCreate } from '@/services/UserServices';
 
 export const SignupScreen = () => {
+  const { mutate, isSuccess, error, isPending } = useUserCreate();
+  const formRef = useRef<FormRef>(null);
+  const [, setLocation] = useLocation();
+  const [openSuccess, setOpenSuccess] = useState(false);
+  const [openError, setOpenError] = useState(false);
+  const [errorMessage, setErrorMessage] = useState('');
+
+  console.log('el error de bueno de 15', error);
+
+  const handleSubmit = (data: UserCreate) => {
+    mutate(data, {
+      onSuccess: () => {
+        setOpenSuccess(true);
+        formRef.current?.reset();
+      },
+      onError: (error) => {
+        setErrorMessage((error as any)?.detail || error.message);
+        console.log('Error during user creation:', error);
+        setOpenError(true);
+      },
+    });
+  };
+
+  useEffect(() => {
+    if (isSuccess && openSuccess) {
+      const timer = setTimeout(() => {
+        setOpenSuccess(false);
+        setLocation('/login');
+      }, 3000);
+      return () => clearTimeout(timer);
+    }
+  }, [isSuccess, openSuccess, setLocation]);
+
   return (
     <CommonLayout>
       <Container maxWidth="sm" style={{ padding: '2rem 0' }}>
@@ -29,9 +69,23 @@ export const SignupScreen = () => {
           >
             Please enter your details
           </Typography>
-          <SignupForm />
+          <FormUser
+            ref={formRef}
+            mode="create"
+            onSubmit={handleSubmit}
+            submitError={error}
+            role={UserRole.USER}
+            isLoading={isPending}
+            submitLabel="Sign Up"
+          />
         </Paper>
       </Container>
+      <SuccessDialog open={openSuccess} onClose={() => setOpenSuccess(false)} />
+      <ErrorDialog
+        open={openError}
+        onClose={() => setOpenError(false)}
+        message={errorMessage ? errorMessage : 'An unknown error occurred.'}
+      />
     </CommonLayout>
   );
 };

@@ -18,8 +18,22 @@ export const FeedbackSnackbar = ({
   duration = SNACKBAR_DURATION_MS,
 }: FeedbackSnackbarProps) => {
   return (
-    <Snackbar open={open} autoHideDuration={duration} onClose={onClose}>
-      <Alert severity={severity} sx={{ width: '100%' }} onClose={onClose}>
+    <Snackbar
+      open={open}
+      autoHideDuration={duration}
+      onClose={onClose}
+      anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
+    >
+      <Alert
+        severity={severity}
+        onClose={onClose}
+        sx={{
+          width: '100%',
+          fontSize: '1.1rem',
+          p: 2,
+          borderRadius: 2,
+        }}
+      >
         {message}
       </Alert>
     </Snackbar>

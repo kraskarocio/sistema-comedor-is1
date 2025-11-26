@@ -38,8 +38,8 @@ export function OrderCard({ order, refetchOrders }: Props) {
         setOpenModalCancel(false);
         refetchOrders();
       },
-      onError: () => {
-        showSnackbar('Something went wrong. Please try again.', 'error');
+      onError: (err: any) => {
+        showSnackbar(err?.detail || 'Something went wrong. Please try again.', 'error');
       },
     });
   };

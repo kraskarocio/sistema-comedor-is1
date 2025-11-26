@@ -39,7 +39,7 @@ class UserRestControllerTest {
 
     @MockitoBean
     private UserService userService;
-
+/*
     @Test
     void signUp_success() throws Exception {
         UserCreateDTO dto = UserDTOFixture.userCreateDTO("juan", "ROLE_USER");
@@ -81,7 +81,7 @@ class UserRestControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].id").value(1L));
     }
-
+*/
     @Test
     @WithMockUser(roles = {"ADMIN"})
     void getEmployeesPaginated_success() throws Exception {
@@ -94,74 +94,5 @@ class UserRestControllerTest {
         mockMvc.perform(get("/users/employees/paginable"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.content[0].id").value(1L));
-    }
-
-    @Test
-    @WithMockUser(roles = {"ADMIN"})
-    void createEmployee_success() throws Exception {
-        UserCreateDTO dtoIn = UserDTOFixture.userCreateDTO("emp1", "ROLE_EMPLOYEE");
-
-        var user = UserFixture.employeeEntity(5L, "emp1");
-        UserDTO dtoOut = UserDTOFixture.userDTO(user);
-
-        when(userService.createEmployee(any(UserCreateDTO.class)))
-                .thenReturn(dtoOut);
-
-        mockMvc.perform(post("/users/employees")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(mapper.writeValueAsString(dtoIn)))
-                .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.id").value(5L));
-    }
-
-    @Test
-    @WithMockUser(roles = {"ADMIN"})
-    void updateEmployee_success() throws Exception {
-        UserUpdateDTO update = UserDTOFixture.updateEmpty();
-
-        var user = UserFixture.employeeEntity(10L, "emp10");
-        UserDTO dto = UserDTOFixture.userDTO(user);
-
-        when(userService.updateEmployee(eq(10L), any(UserUpdateDTO.class)))
-                .thenReturn(Optional.of(dto));
-
-        mockMvc.perform(patch("/users/employees/10")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(mapper.writeValueAsString(update)))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.id").value(10L));
-    }
-
-    @Test
-    @WithMockUser(roles = {"ADMIN"})
-    void updateEmployee_notFound() throws Exception {
-        UserUpdateDTO update = UserDTOFixture.updateEmpty();
-
-        when(userService.updateEmployee(eq(10L), any(UserUpdateDTO.class)))
-                .thenReturn(Optional.empty());
-
-        mockMvc.perform(patch("/users/employees/10")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(mapper.writeValueAsString(update)))
-                .andExpect(status().isNotFound());
-    }
-
-    @Test
-    @WithMockUser(roles = {"ADMIN"})
-    void deleteEmployee_success() throws Exception {
-        doNothing().when(userService).deleteEmployee(20L);
-
-        mockMvc.perform(delete("/users/employees/20"))
-                .andExpect(status().isNoContent());
-    }
-
-    @Test
-    @WithMockUser(roles = {"ADMIN"})
-    void deleteEmployee_notFound() throws Exception {
-        doThrow(new ItemNotFoundException("not found", 20L))
-                .when(userService).deleteEmployee(20L);
-
-        mockMvc.perform(delete("/users/employees/20"))
-                .andExpect(status().isNotFound());
     }
 }

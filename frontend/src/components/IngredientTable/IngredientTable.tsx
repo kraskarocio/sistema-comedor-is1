@@ -135,8 +135,8 @@ export function IngredientTable() {
                               showSnackbar('Ingredient deleted successfully', 'success');
                               options?.onSuccess?.();
                             },
-                            onError: (err) => {
-                              showSnackbar('Error deleting ingredient', 'error');
+                            onError: (err: any) => {
+                              showSnackbar(err?.detail || 'Error deleting ingredient', 'error');
                               options?.onError?.(err);
                             },
                           },

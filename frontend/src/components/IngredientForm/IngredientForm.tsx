@@ -10,14 +10,14 @@ type IngredientFormProps =
       mode: 'create';
       title?: string;
       onSubmit: (value: IngredientCreate) => void;
-      submitError: Error | null;
+      submitError?: Error | null;
       initialData?: Partial<IngredientCreate>;
     }
   | {
       mode: 'edit';
       title?: string;
       onSubmit: (value: IngredientUpdate) => void;
-      submitError: Error | null;
+      submitError?: Error | null;
       initialData: IngredientUpdate;
     };
 

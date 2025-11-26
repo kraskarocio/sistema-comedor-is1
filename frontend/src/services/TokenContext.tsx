@@ -85,6 +85,7 @@ export function useHandleResponse() {
 
   return async function handleResponse<T>(response: Response, parse: (json: unknown) => T): Promise<T> {
     const { status, ok } = response;
+    console.log('Response response:', response);
 
     if (status === 401) {
       mutate();
@@ -93,10 +94,13 @@ export function useHandleResponse() {
 
     if (!ok) {
       const errorText = await response.text();
+      console.log('Response errorText:', errorText);
       let errorJson;
       try {
         errorJson = JSON.parse(errorText);
+        console.log('ENTRA EL TRY Response errorJson:', errorJson);
       } catch {
+        console.log('ENTRA AL CATCH:', errorJson);
         errorJson = { details: errorText }
       }
       
@@ -105,10 +109,15 @@ export function useHandleResponse() {
         error.detail = errorJson.detail;
       }
 
+      console.log('Response errorJson DETAIL:', error.detail);
+
       throw error;
     }
 
     const data = status === 204 ? undefined : await response.json();
+    console.log('Response data:', data);
+    console.log(' parse(data)',  parse(data));
+
     return parse(data);
   };
 }
