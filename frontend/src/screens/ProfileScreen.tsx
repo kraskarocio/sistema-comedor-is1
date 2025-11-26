@@ -1,4 +1,4 @@
-import { Avatar, Box, Button, Card, CardContent, Container, Typography } from '@mui/material';
+/* import { Avatar, Box, Button, Card, CardContent, Container, Typography } from '@mui/material';
 import { useLocation } from 'wouter';
 
 import { ButtonBack } from '@/components/ButtonBack/ButtonBack';
@@ -120,3 +120,4 @@ const InfoField = ({ label, value }: InfoFieldProps) => (
     </Typography>
   </Box>
 );
+ */
