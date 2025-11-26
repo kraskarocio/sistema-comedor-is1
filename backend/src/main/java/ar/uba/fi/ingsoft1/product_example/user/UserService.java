@@ -162,4 +162,8 @@ public class UserService implements UserDetailsService {
         userRepository.save(user);
     }
 
+    public Optional<UserDTO> getUserById(Long id) {
+        return userRepository.findById(id).map(UserDTO::new);
+    }
+
 }
