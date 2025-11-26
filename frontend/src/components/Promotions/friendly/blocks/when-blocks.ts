@@ -63,6 +63,25 @@ export const dateBetween: BlockDef<DateBetweenVal> = {
   toPredicate: (v) => ({ op: 'dateBetween', startIso: v.startIso, endIso: v.endIso }),
 };
 
+type TimeOfDayBetweenVal = { startHHmm: string; endHHmm: string };
+export const timeOfDayBetween: BlockDef<TimeOfDayBetweenVal> = {
+  id: 'time_of_day_between',
+  label: 'Time of day between (HH:mm)',
+  defaultValue: { startHHmm: '18:00', endHHmm: '23:59' },
+  toPredicate: (v) => ({
+    op: 'timeOfDayBetween',
+    startHHmm: v.startHHmm,
+    endHHmm: v.endHHmm,
+  }),
+  validate: (v): asserts v is TimeOfDayBetweenVal => {
+    const obj = isObj(v) ? v : {};
+    const start = obj['startHHmm'];
+    const end = obj['endHHmm'];
+    if (typeof start !== 'string') throw new Error('startHHmm must be string');
+    if (typeof end !== 'string') throw new Error('endHHmm must be string');
+  },
+};
+
 // itemInCategory (by id|name)
 type CategoryKeyVal = { by: 'id' | 'name'; id?: number; name?: string };
 export const itemInCategory: BlockDef<CategoryKeyVal> = {
@@ -116,6 +135,7 @@ export const predicateBlocks = {
   categories_contains: categoriesContains,
   segment_in: segmentIn,
   date_between: dateBetween,
+  time_of_day_between: timeOfDayBetween,
   item_in_category: itemInCategory,
   item_count_in_category_at_least: itemCountInCategoryAtLeast,
   item_units_in_category_at_least: itemUnitsInCategoryAtLeast,

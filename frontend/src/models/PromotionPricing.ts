@@ -1,4 +1,3 @@
-// src/models/PromotionPricing.ts
 import type { MarketeableKind } from '@/common/constants';
 
 export interface AppliedPromotionDetail {
@@ -15,12 +14,12 @@ export interface PricingResult {
 }
 
 export interface CartPricingItemDTO {
-  referenceId: number;      // product/combo id
-  type: MarketeableKind;    // 'PRODUCT' | 'COMBO'
+  referenceId: number; // product/combo id
+  type: MarketeableKind; // 'PRODUCT' | 'COMBO'
   quantity: number;
 }
 
 export interface CartPricingRequestDTO {
+  customerId?: number | null;
   items: CartPricingItemDTO[];
 }
-

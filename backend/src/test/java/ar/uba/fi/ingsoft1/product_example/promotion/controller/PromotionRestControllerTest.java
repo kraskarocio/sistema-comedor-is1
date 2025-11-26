@@ -172,16 +172,14 @@ class PromotionRestControllerTest {
 
 		@Test
 		void priceCart_ReturnsPricingResult() throws Exception {
-				// Creamos un resultado de pricing simulado
 				List<PromotionPricingService.AppliedDetail> applied = List.of();
 				PromotionPricingService.PricingResult result =
 						new PromotionPricingService.PricingResult(1000, 200, 800, applied);
 
-				// Creamos request con lista vacía (necesario para el constructor del record)
-				CartPricingRequestDTO cartRequest = new CartPricingRequestDTO(List.of());
+				CartPricingRequestDTO cartRequest = new CartPricingRequestDTO(null, List.of());
 
 				when(cartRequestBuilder.fromRequest(any())).thenReturn(List.of());
-				when(pricingService.applyPromotionsToItems(any())).thenReturn(result);
+				when(pricingService.applyPromotionsToItems(any(), any())).thenReturn(result);
 
 				mockMvc.perform(post("/promotions/price-cart")
 												.contentType(MediaType.APPLICATION_JSON)

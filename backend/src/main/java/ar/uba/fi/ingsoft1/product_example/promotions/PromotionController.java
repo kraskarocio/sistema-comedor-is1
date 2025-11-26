@@ -11,11 +11,16 @@ import org.springframework.web.util.UriComponentsBuilder;
 import ar.uba.fi.ingsoft1.product_example.promotions.validation.OnCreate;
 import ar.uba.fi.ingsoft1.product_example.promotions.validation.OnPatch;
 import ar.uba.fi.ingsoft1.product_example.promotions.validation.OnUpdate;
+import ar.uba.fi.ingsoft1.product_example.user.User;
+import ar.uba.fi.ingsoft1.product_example.user.UserService;
 import ar.uba.fi.ingsoft1.product_example.promotions.support.CartItemViewFromCartRequestBuilder;
 
 import java.time.OffsetDateTime;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
+import java.util.Set;
 
 // --- Swagger / OpenAPI imports ---
 import io.swagger.v3.oas.annotations.Operation;
@@ -36,6 +41,7 @@ public class PromotionController {
     private final PromotionCrudService crudService;
     private final PromotionPricingService pricingService;
     private final CartItemViewFromCartRequestBuilder cartRequestBuilder;
+    private final UserService userService;
 
     @GetMapping
     @Operation(summary = "List promotions", description = "Returns all promotions. If `at` is provided, only promotions that are active at that moment are returned.")
@@ -126,6 +132,34 @@ public class PromotionController {
             @io.swagger.v3.oas.annotations.parameters.RequestBody(description = "Cart snapshot with item identifiers, type and quantity. "
                     + "Prices and categories are resolved on the backend.", required = true, content = @Content(schema = @Schema(implementation = CartPricingRequestDTO.class))) @RequestBody CartPricingRequestDTO request) {
         var items = cartRequestBuilder.fromRequest(request);
-        return pricingService.applyPromotionsToItems(items);
+        var segments = resolveSegmentsForRequest(request);
+        return pricingService.applyPromotionsToItems(items, segments);
     }
+
+    private Set<String> resolveSegmentsForRequest(CartPricingRequestDTO request) {
+        Long customerId = request.customerId();
+        if (customerId == null) {
+            return java.util.Set.of();
+        }
+
+        return userService.findById(customerId)
+                .map(this::segmentsForUser)
+                .orElse(java.util.Set.of());
+    }
+
+    private java.util.Set<String> segmentsForUser(User user) {
+        Set<String> result = new HashSet<>();
+
+        String email = user.getEmail();
+        if (email != null) {
+            String lower = email.toLowerCase(Locale.ROOT);
+            if (lower.endsWith("@fi.uba.ar")) {
+                result.add("FIUBA");
+            }
+            // Future: add more mappings here (e.g. VIP, STAFF, etc.)
+        }
+
+        return Set.copyOf(result);
+    }
+
 }

@@ -42,9 +42,10 @@ public class PromotionPricingService {
      * This is the method to use for cart pricing, order pricing, etc.
      */
     @Transactional(readOnly = true)
-    public PricingResult applyPromotionsToItems(List<CartItemView> items) {
+    public PricingResult applyPromotionsToItems(List<CartItemView> items, Set<String> customerSegments) {
         // Defensive null handling
         List<CartItemView> safeItems = (items == null) ? List.of() : items;
+        Set<String> safeSegments = (customerSegments == null) ? Set.of() : Set.copyOf(customerSegments);
 
         // Category resolver: by id if present, otherwise by name via CategoryService
         var resolver = (Function<CategoryKey, Long>) ck -> {
@@ -63,7 +64,7 @@ public class PromotionPricingService {
         };
 
         var now = OffsetDateTime.now(clock);
-        var promoCtx = new PromoContext(now, Set.of(), safeItems, resolver);
+        var promoCtx = new PromoContext(now, safeSegments, safeItems, resolver);
         var pricingCtx = new PricingContext(safeItems, resolver);
 
         final int subtotal = pricingCtx.cartSubtotalCents();
@@ -132,6 +133,12 @@ public class PromotionPricingService {
             applied.addAll(stackableApplied);
             return new PricingResult(subtotal, discount, subtotal - discount, applied);
         }
+    }
+
+    @Transactional(readOnly = true)
+    public PricingResult applyPromotionsToItems(List<CartItemView> items) {
+        // No customer segments (anonymous).
+        return applyPromotionsToItems(items, Set.of());
     }
 
     /**

@@ -33,7 +33,8 @@ import io.swagger.v3.oas.annotations.media.Schema;
         Expr.ItemInCategory.class,
         Expr.ItemCountInCategoryAtLeast.class,
         Expr.ItemUnitsInCategoryAtLeast.class,
-        Expr.DayOfWeekIn.class
+        Expr.DayOfWeekIn.class,
+        Expr.TimeOfDayBetween.class
 })
 @JsonTypeInfo(use = JsonTypeInfo.Id.NAME, property = "op")
 @JsonSubTypes({
@@ -48,10 +49,12 @@ import io.swagger.v3.oas.annotations.media.Schema;
         @JsonSubTypes.Type(value = Expr.ItemCountInCategoryAtLeast.class, name = "itemCountInCategoryAtLeast"),
         @JsonSubTypes.Type(value = Expr.ItemUnitsInCategoryAtLeast.class, name = "itemUnitsInCategoryAtLeast"),
         @JsonSubTypes.Type(value = Expr.DayOfWeekIn.class, name = "dayOfWeekIn"),
+        @JsonSubTypes.Type(value = Expr.TimeOfDayBetween.class, name = "timeOfDayBetween"),
 })
 public sealed interface Expr
         permits Expr.And, Expr.Or, Expr.Not, Expr.Ge, Expr.Contains, Expr.SegmentIn, Expr.DateBetween,
-        Expr.ItemInCategory, Expr.ItemCountInCategoryAtLeast, Expr.ItemUnitsInCategoryAtLeast, Expr.DayOfWeekIn {
+        Expr.ItemInCategory, Expr.ItemCountInCategoryAtLeast, Expr.ItemUnitsInCategoryAtLeast, Expr.DayOfWeekIn,
+        Expr.TimeOfDayBetween {
 
     boolean eval(PromoContext ctx);
 
@@ -269,4 +272,33 @@ public sealed interface Expr
             return days1to7 != null && days1to7.contains(dow);
         }
     }
+
+    @Schema(name = "ExprTimeOfDayBetween", description = """
+            Checks if the current local time-of-day (in store timezone) is between two values (inclusive).
+            Times must be in `HH:mm` 24-hour format.
+            JSON example:
+            `{ "op": "timeOfDayBetween", "startHHmm": "18:00", "endHHmm": "23:59" }`
+            """)
+    record TimeOfDayBetween(
+            @Schema(description = "Start time-of-day (inclusive) in HH:mm 24-hour format.", example = "18:00") @NotBlank @Pattern(regexp = "^\\d{2}:\\d{2}$") String startHHmm,
+
+            @Schema(description = "End time-of-day (inclusive) in HH:mm 24-hour format.", example = "23:59") @NotBlank @Pattern(regexp = "^\\d{2}:\\d{2}$") String endHHmm)
+            implements Expr {
+
+        @Override
+        public boolean eval(PromoContext c) {
+            var now = c.getNow().toLocalTime();
+            var start = java.time.LocalTime.parse(startHHmm);
+            var end = java.time.LocalTime.parse(endHHmm);
+
+            if (!start.isAfter(end)) {
+                // Normal case, same-day window (e.g. 18:00–23:59)
+                return !now.isBefore(start) && !now.isAfter(end);
+            } else {
+                // Window crosses midnight (e.g. 22:00–02:00)
+                return !now.isBefore(start) || !now.isAfter(end);
+            }
+        }
+    }
+
 }
