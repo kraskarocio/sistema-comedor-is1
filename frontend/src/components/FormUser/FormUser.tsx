@@ -1,4 +1,4 @@
-import { Box, MenuItem, TextField } from '@mui/material';
+import { Box, Grid, MenuItem, TextField } from '@mui/material';
 import { forwardRef, useImperativeHandle } from 'react';
 
 import { FormRef, GenderOption, UserRole, genderOptions } from '@/common/constants';
@@ -45,7 +45,7 @@ const FormUser = forwardRef<FormRef, UserFormProps>(
         role: role as string,
       },
       validators: {
-        onChange: mode === 'create' ? UserCreateSchema : UserUpdateSchema,
+        onSubmit: mode === 'create' ? UserCreateSchema : UserUpdateSchema,
       },
       onSubmit: async ({ value }) => {
         if (mode === 'edit') {
@@ -73,56 +73,75 @@ const FormUser = forwardRef<FormRef, UserFormProps>(
               />
             </Box>
 
-            <formData.AppField name="name" children={(field) => <field.TextField label="Name" testId="name-input" />} />
-            <formData.AppField
-              name="surname"
-              children={(field) => <field.TextField label="Surname" testId="surname-input" />}
-            />
+            <Grid container spacing={2}>
+              <Grid size={{ xs: 12, sm: 6 }}>
+                <formData.AppField
+                  name="name"
+                  children={(field) => <field.TextField label="Name" testId="name-input" />}
+                />
+              </Grid>
+              <Grid size={{ xs: 12, sm: 6 }}>
+                <formData.AppField
+                  name="surname"
+                  children={(field) => <field.TextField label="Surname" testId="surname-input" />}
+                />
+              </Grid>
+              <Grid size={{ xs: 12, sm: 6 }}>
+                <formData.AppField
+                  name="username"
+                  children={(field) => <field.TextField label="Username" testId="username-input" />}
+                />
+              </Grid>
+              <Grid size={{ xs: 12, sm: 6 }}>
+                <formData.AppField
+                  name="email"
+                  children={(field) => <field.TextField label="Email" testId="email-input" />}
+                />
+              </Grid>
+              <Grid size={{ xs: 12, sm: 6 }}>
+                <formData.AppField
+                  name="age"
+                  children={(field) => <field.NumberField label="Age" testId="age-input" />}
+                />
+              </Grid>
+              <Grid size={{ xs: 12, sm: 6 }}>
+                <formData.AppField
+                  name="gender"
+                  children={(field) => (
+                    <TextField
+                      label="Gender"
+                      select
+                      value={field.state.value || ''}
+                      onChange={(e) => field.handleChange(e.target.value)}
+                      onBlur={field.handleBlur}
+                      error={field.state.meta.errors?.length > 0}
+                      helperText={field.state.meta.errors?.[0]?.message ?? ''}
+                      fullWidth
+                      data-testid="gender-input"
+                      sx={commonFieldSx}
+                    >
+                      {genderOptions.map(({ label, value }: GenderOption) => (
+                        <MenuItem key={value} value={value}>
+                          {label}
+                        </MenuItem>
+                      ))}
+                    </TextField>
+                  )}
+                />
+              </Grid>
 
-            <formData.AppField
-              name="username"
-              children={(field) => <field.TextField label="Username" testId="username-input" />}
-            />
-
-            <formData.AppField
-              name="email"
-              children={(field) => <field.TextField label="Email" testId="email-input" />}
-            />
-
-            <formData.AppField name="age" children={(field) => <field.NumberField label="Age" testId="age-input" />} />
-
-            <formData.AppField
-              name="gender"
-              children={(field) => (
-                <TextField
-                  label="Gender"
-                  select
-                  value={field.state.value || ''}
-                  onChange={(e) => field.handleChange(e.target.value)}
-                  onBlur={field.handleBlur}
-                  error={field.state.meta.errors?.length > 0}
-                  helperText={field.state.meta.errors?.[0]?.message ?? ''}
-                  fullWidth
-                  data-testid="gender-input"
-                  sx={commonFieldSx}
-                  style={{ textAlign: 'left' }}
-                >
-                  {genderOptions.map(({ label, value }: GenderOption) => (
-                    <MenuItem key={value} value={value}>
-                      {label}
-                    </MenuItem>
-                  ))}
-                </TextField>
+              <Grid size={{ xs: 12 }}>
+                <formData.AppField
+                  name="address"
+                  children={(field) => <field.TextField label="Address" testId="address-input" />}
+                />
+              </Grid>
+              {mode === 'create' && (
+                <Grid size={{ xs: 12 }}>
+                  <formData.AppField name="password" children={(field) => <field.PasswordField label="Password" />} />
+                </Grid>
               )}
-            />
-            <formData.AppField
-              name="address"
-              children={(field) => <field.TextField label="Address" testId="address-input" />}
-            />
-
-            {mode === 'create' && (
-              <formData.AppField name="password" children={(field) => <field.PasswordField label="Password" />} />
-            )}
+            </Grid>
           </formData.FormContainer>
         </formData.AppForm>
       </Box>

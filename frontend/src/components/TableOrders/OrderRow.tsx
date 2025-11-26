@@ -29,7 +29,6 @@ export function OrderRow({ order, refetchOrders }: OrderRowProps) {
   const { snackbar, showSnackbar, handleClose } = useFeedbackSnackbar();
   const [openReceipt, setOpenReceipt] = useState(false);
 
-  console.log('order', order);
   const handleAdvance = () => {
     advanceOrder.mutate(order.id, {
       onSuccess: () => {

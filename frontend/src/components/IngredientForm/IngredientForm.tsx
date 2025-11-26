@@ -28,7 +28,7 @@ const IngredientForm = forwardRef<FormRef, IngredientFormProps>(({ mode, onSubmi
       stock: mode === 'edit' ? initialData.stock : '',
     },
     validators: {
-      onChange: IngredientCreateSchema,
+      onSubmit: IngredientCreateSchema,
     },
     onSubmit: async ({ value }) => {
       if (mode === 'edit') {

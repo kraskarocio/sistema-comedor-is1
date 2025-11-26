@@ -64,7 +64,7 @@ export const FormCombo = forwardRef<FormRef, FormComboProps>(({ mode, onSubmit, 
           : ((initialData as Partial<ComboCreate>)?.categoryIds ?? []),
     },
     validators: {
-      onChange: ComboCreateSchema,
+      onSubmit: ComboCreateSchema,
     },
     onSubmit: async ({ value }) => {
       if (mode === 'edit') {

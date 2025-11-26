@@ -61,7 +61,7 @@ const FormProduct = forwardRef<FormRef, FormProductProps>(({ mode, onSubmit, sub
           : ((initialData as Partial<ProductCreate>)?.categoryIds ?? []),
     },
     validators: {
-      onChange: ProductCreateSchema,
+      onSubmit: ProductCreateSchema,
     },
     onSubmit: async ({ value }) => {
       if (mode === 'edit') {
