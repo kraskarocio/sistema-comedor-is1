@@ -50,6 +50,7 @@ export function AddToCartButton({ marketeable }: Props) {
       {!showQty ? (
         <Tooltip title="Add to cart">
           <IconButton
+            data-testid="add-to-cart-button"
             onClick={handleAdd}
             sx={{
               backgroundColor: 'success.main',
