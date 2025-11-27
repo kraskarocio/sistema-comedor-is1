@@ -109,7 +109,6 @@ public class PromotionPricingService {
                     }
                 }
             } catch (JsonProcessingException e) {
-                // TODO: log & skip this promotion
                 // For now, we just skip this promo if JSON is invalid
             }
         }

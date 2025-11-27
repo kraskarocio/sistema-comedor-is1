@@ -5,8 +5,6 @@ import { useLocation } from 'wouter';
 
 import { PromotionCarouselSection } from '@/components/PromotionCarousel/PromotionCarouselSection';
 import { CommonClientLayout } from '@/layouts/CommonClientLayout/CommonClientLayout';
-
-//import { MarketeableCarousel} from '../components/MarketeableCarousel/MarketeableCarrousel';
 import { MarketeableCarouselSection } from '../components/MarketeableCarousel/MarketeableCarouselSection';
 import type { MarketeableFilters } from '../models/Marketeable';
 

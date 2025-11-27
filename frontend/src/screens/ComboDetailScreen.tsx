@@ -112,7 +112,7 @@ export function ComboDetailScreen({ id }: Props) {
               )}
             </Box>
           </Box>
-          <AddToCartButton />
+          <AddToCartButton marketeable={combo}/>
         </Box>
       </Container>
     </CommonClientLayout>

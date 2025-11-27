@@ -112,7 +112,7 @@ export function ProductDetailScreen({ id }: Props) {
               )}
             </Box>
           </Box>
-          <AddToCartButton />
+          <AddToCartButton marketeable={product} />
         </Box>
       </Container>
     </CommonClientLayout>

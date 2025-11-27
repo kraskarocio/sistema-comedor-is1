@@ -46,13 +46,6 @@ export type Routes = {
 
 export const ROUTES: Routes = {
   LOGGED_OUT: [
-    { path: '/admin', component: <MainAdminScreen /> },
-    { path: '/employee', component: <MainEmployeeScreen /> },
-    { path: '/menu', component: <PrincipalMenuScreen /> },
-    { path: '/paymentMethodSelection', component: <PaymentMethodScreen /> },
-    { path: '/transferPaymentMethod', component: <TransferPaymentScreen /> },
-    { path: '/cashPaymentMethod', component: <CashPaymentScreen /> },
-    { path: '/creditCard', component: <CashPaymentScreen /> },
     { path: '/signup', component: <SignupScreen /> },
     { path: '/login', component: <LoginScreen /> },
     { path: '/forgot-password', component: <ForgotPasswordScreen /> },
@@ -76,9 +69,6 @@ export const ROUTES: Routes = {
       { path: '/admin/employees/add', component: <EmployeeCreateAdminScreen /> },
       { path: '/admin/categories', component: <CategoryAdminScreen /> },
       { path: '/admin/categories/add', component: <CategoryCreateAdminScreen /> },
-      { path: '/products/:id', component: (params: Record<string, string>) => <ProductDetailScreen id={params.id!} /> },
-      { path: '/combos', component: <ComboListScreen /> },
-      { path: '/combos/:id', component: (params: Record<string, string>) => <ComboDetailScreen id={params.id!} /> },
       { path: '/admin/promotions', component: <PromotionRoutes /> },
       { path: '/admin/promotions/add', component: <PromotionRoutes /> },
       { path: '/admin/promotions/:id/edit', component: () => <PromotionRoutes /> },
