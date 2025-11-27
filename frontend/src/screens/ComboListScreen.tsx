@@ -32,7 +32,7 @@ export function ComboListScreen() {
   }
 
   function openCart() {
-    console.log('open cart');
+    navigate(`/cart`);
   }
 
   return (

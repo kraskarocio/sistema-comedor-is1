@@ -8,7 +8,6 @@ import { useEffect } from 'react';
 import useApi from '@/hooks/useApi';
 
 export const LoginScreen = () => {
-  console.log('LoginScreen render');
   const { callApi } = useApi();
 
   useEffect(() => {

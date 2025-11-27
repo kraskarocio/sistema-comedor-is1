@@ -62,7 +62,6 @@ export function CashPaymentScreen() {
     createOrder(orderData, {
       onSuccess: (orderCreate) => {
         setOrderId(orderCreate.id);
-        console.log('orderCreate', orderCreate);
         setModal({
           open: true,
           type: 'success',

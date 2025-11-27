@@ -1,6 +1,6 @@
 import FastfoodIcon from '@mui/icons-material/Fastfood';
-import LocalOfferIcon from '@mui/icons-material/LocalOffer';
 import RestaurantMenuIcon from '@mui/icons-material/RestaurantMenu';
+import ShoppingBagIcon from '@mui/icons-material/ShoppingBag';
 import ShoppingCartOutlinedIcon from '@mui/icons-material/ShoppingCartOutlined';
 import StorefrontIcon from '@mui/icons-material/Storefront';
 
@@ -39,7 +39,7 @@ export const TOPBAR_CONFIG_BY_ROLE: Record<UserRole, TopbarConfig> = {
       { label: 'Menu', path: '/', icon: <RestaurantMenuIcon /> },
       { label: 'Products', path: '/products', icon: <StorefrontIcon /> },
       { label: 'Combos', path: '/combos', icon: <FastfoodIcon /> },
-      { label: 'Promotions', path: '/promotions', icon: <LocalOfferIcon /> },
+      { label: 'My orders', path: '/my_orders', icon: <ShoppingBagIcon /> },
       { label: 'Cart', path: '/cart', icon: <ShoppingCartOutlinedIcon /> },
     ],
   },
