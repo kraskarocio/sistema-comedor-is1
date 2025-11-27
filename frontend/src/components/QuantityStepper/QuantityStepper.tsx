@@ -74,7 +74,7 @@ export function QuantityStepper({
         disabled={atMin}
         aria-disabled={atMin}
       >
-        <Minus size={QS_DEFAULTS.iconSize} aria-hidden="true" />
+        <Minus data-testid="decrease-button" size={QS_DEFAULTS.iconSize} aria-hidden="true" />
       </button>
 
       <output className={styles.value} aria-live="polite" aria-atomic="true">

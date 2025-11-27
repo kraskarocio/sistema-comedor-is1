@@ -1,88 +1,68 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it, vi } from 'vitest';
+import { Mock, describe, expect, it, vi } from 'vitest';
+
+import { useCart } from '@/contexts/CartContext';
+import { Marketeable } from '@/models/Marketeable';
 
 import { AddToCartButton } from '../../../components/AddToCartButton/AddToCartButton';
 
+vi.mock('@/contexts/CartContext', () => ({
+  useCart: vi.fn(),
+}));
+
+const mockMarketeable: Marketeable = {
+  id: 1,
+  name: 'Test Product',
+  description: 'A product for testing',
+  price: 100,
+  urlImage: 'test.jpg',
+  composedBy: [],
+  stock: 5,
+  kind: 'PRODUCT',
+  categories: [],
+};
+
 describe('AddToCartButton', () => {
-  it('renders with default props', () => {
-    render(<AddToCartButton />);
-    const button = screen.getByRole('button');
+  it('renders add to cart button initially', () => {
+    (useCart as Mock).mockReturnValue({
+      addToCart: vi.fn(),
+      updateQuantity: vi.fn(),
+      cartItems: [],
+    });
+
+    render(<AddToCartButton marketeable={mockMarketeable} />);
+    const button = screen.getByRole('button', { name: /add to cart/i });
     expect(button).toBeInTheDocument();
   });
 
-  it('uses custom label', () => {
-    const label = 'Add Pizza to cart';
-    render(<AddToCartButton label={label} />);
-    const button = screen.getByLabelText(label);
-    expect(button).toBeInTheDocument();
-  });
+  it('calls addToCart when clicked', async () => {
+    const addToCart = vi.fn();
+    (useCart as Mock).mockReturnValue({
+      addToCart,
+      updateQuantity: vi.fn(),
+      cartItems: [],
+    });
 
-  it('applies custom size', () => {
-    const size = 60;
-    render(<AddToCartButton size={size} />);
-    const button = screen.getByRole('button');
-    expect(button).toHaveStyle({ '--size': '60px' });
-  });
-
-  it('applies custom size with units', () => {
-    const size = '2rem';
-    render(<AddToCartButton size={size} />);
-    const button = screen.getByRole('button');
-    expect(button).toHaveStyle({ '--size': '2rem' });
-  });
-
-  it('calls onClick handler when clicked', async () => {
-    const onClick = vi.fn();
     const user = userEvent.setup();
-    render(<AddToCartButton onClick={onClick} />);
+    render(<AddToCartButton marketeable={mockMarketeable} />);
+    const button = screen.getByRole('button', { name: /add to cart/i });
 
-    const button = screen.getByRole('button');
     await user.click(button);
-
-    expect(onClick).toHaveBeenCalledTimes(1);
+    expect(addToCart).toHaveBeenCalledTimes(1);
+    expect(addToCart).toHaveBeenCalledWith(expect.objectContaining({ id: mockMarketeable.id, quantity: 1 }));
   });
 
-  it('applies custom className', () => {
-    const customClass = 'custom-class';
-    render(<AddToCartButton className={customClass} />);
-    const button = screen.getByRole('button');
-    expect(button).toHaveClass(customClass);
+  it('shows QuantityStepper when item exists in cart', () => {
+    (useCart as Mock).mockReturnValue({
+      addToCart: vi.fn(),
+      updateQuantity: vi.fn(),
+      cartItems: [{ id: mockMarketeable.id, quantity: 2 }],
+    });
+
+    render(<AddToCartButton marketeable={mockMarketeable} />);
+    const stepper = screen.getByRole('spinbutton');
+    expect(stepper).toBeInTheDocument();
   });
 
-  it('stops propagation when stopPropagation is true', async () => {
-    const onClick = vi.fn();
-    const onParentClick = vi.fn();
-    const user = userEvent.setup();
-
-    render(
-      <div onClick={onParentClick}>
-        <AddToCartButton onClick={onClick} stopPropagation={true} />
-      </div>,
-    );
-
-    const button = screen.getByRole('button');
-    await user.click(button);
-
-    expect(onClick).toHaveBeenCalledTimes(1);
-    expect(onParentClick).not.toHaveBeenCalled();
-  });
-
-  it('allows propagation when stopPropagation is false', async () => {
-    const onClick = vi.fn();
-    const onParentClick = vi.fn();
-    const user = userEvent.setup();
-
-    render(
-      <div onClick={onParentClick}>
-        <AddToCartButton onClick={onClick} stopPropagation={false} />
-      </div>,
-    );
-
-    const button = screen.getByRole('button');
-    await user.click(button);
-
-    expect(onClick).toHaveBeenCalledTimes(1);
-    expect(onParentClick).toHaveBeenCalledTimes(1);
-  });
 });

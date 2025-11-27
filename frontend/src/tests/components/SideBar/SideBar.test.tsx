@@ -28,7 +28,7 @@ describe('SideBar component', () => {
     expect(screen.getByText('Menu').closest('a')).toHaveAttribute('href', '/');
     expect(screen.getByText('Products').closest('a')).toHaveAttribute('href', '/products');
     expect(screen.getByText('Combos').closest('a')).toHaveAttribute('href', '/combos');
-    expect(screen.getByText('Promotions').closest('a')).toHaveAttribute('href', '/promotions');
+    expect(screen.getByText('My orders').closest('a')).toHaveAttribute('href', '/my_orders');
     expect(screen.getByText('Cart').closest('a')).toHaveAttribute('href', '/cart');
   });
 
